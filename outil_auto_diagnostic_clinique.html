@@ -72,7 +72,14 @@ textarea.open-field{resize:vertical;min-height:44px;}
 .bgrn{background:#15803d;color:#fff;}
 .spanel{display:none;}
 .yn-grid{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
-.yn-item{background:#fff;border:1.5px solid var(--br);border-radius:8px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.yn-item{background:#fff;border:1.5px solid var(--br);border-radius:8px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;}
+.yn-more{flex-basis:100%;display:none;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-top:8px;margin-top:2px;border-top:1px dashed var(--br);font-size:.76rem;color:#374151;}
+.yn-more.show{display:flex;}
+.yn-q{font-weight:700;margin-right:4px;}
+.yn-sub{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.yn-sub label{cursor:pointer;padding:3px 9px;border-radius:5px;border:1.5px solid var(--br);background:var(--lt);white-space:nowrap;font-weight:600;}
+.yn-sub label:has(input:checked){background:#e0f2fe;border-color:#7dd3fc;color:#0369a1;}
+.yn-sub input{display:none;}
 .yn-label{font-size:.83rem;font-weight:600;color:var(--dk);display:flex;align-items:center;gap:7px;flex:1;}
 .yn-cat{font-size:.65rem;font-weight:700;color:#fff;padding:2px 6px;border-radius:8px;white-space:nowrap;flex-shrink:0;}
 .yn-btns{display:flex;gap:6px;flex-shrink:0;}
@@ -696,7 +703,7 @@ textarea.open-field{resize:vertical;min-height:44px;}
 </div><div class="qcmt"><textarea placeholder="💬 Commentaires..." oninput="sv()"></textarea></div></div></div>
 <div class="nav-acts"><button class="btn bsec" onclick="goSec(10)">◀ Précédente</button><button class="btn bsav" onclick="sv();alert(&#39;Sauvegardé !&#39;)">💾 Sauvegarder</button><button class="btn bpri" onclick="goSec(12)">Documents et outils ▶</button></div></div>
 
-<div class="spanel" id="sp_12" style="display: block;"><div class="shdr" style="border-left-color:#374151"><span style="font-size:1.4rem">📋</span><div><div class="sname">Documents et outils en place</div><div class="scnt">Inventaire Oui / Non / N/A · Section 13/13</div></div></div><div class="info-box" style="margin-bottom:12px">Ces éléments correspondent directement aux outils de la Boîte à outils Gestion Mel.</div><div class="yn-grid"><div class="yn-item"><div class="yn-label"><span class="yn-cat" style="background:#7c3aed">RH</span>Code de conduite signé par tous les employés</div><div class="yn-btns"><label class="yn-oui"><input type="radio" name="yn_0" value="oui" onchange="sv()"> ✅ Oui</label><label class="yn-non"><input type="radio" name="yn_0" value="non" onchange="sv()"> ❌ Non</label><label class="yn-naa"><input type="radio" name="yn_0" value="na" onchange="sv()"> N/A</label></div></div>
+<div class="spanel" id="sp_12" style="display: block;"><div class="shdr" style="border-left-color:#374151"><span style="font-size:1.4rem">📋</span><div><div class="sname">Documents et outils en place</div><div class="scnt">Inventaire Oui / Non / N/A · Section 13/13</div></div></div><div class="info-box" style="margin-bottom:12px">Répondez <b>Oui</b> si vous avez déjà ce document ou cet outil, peu importe sa provenance (papier, fichier Word, autre fournisseur). Si vous répondez Oui, précisez sa forme et sa provenance. Pour chacun de ces éléments, un outil correspondant existe dans la Boîte à outils Gestion Mel.</div><div class="yn-grid"><div class="yn-item"><div class="yn-label"><span class="yn-cat" style="background:#7c3aed">RH</span>Code de conduite signé par tous les employés</div><div class="yn-btns"><label class="yn-oui"><input type="radio" name="yn_0" value="oui" onchange="sv()"> ✅ Oui</label><label class="yn-non"><input type="radio" name="yn_0" value="non" onchange="sv()"> ❌ Non</label><label class="yn-naa"><input type="radio" name="yn_0" value="na" onchange="sv()"> N/A</label></div></div>
 <div class="yn-item"><div class="yn-label"><span class="yn-cat" style="background:#7c3aed">RH</span>Protocole pour les avertissements disciplinaires</div><div class="yn-btns"><label class="yn-oui"><input type="radio" name="yn_1" value="oui" onchange="sv()"> ✅ Oui</label><label class="yn-non"><input type="radio" name="yn_1" value="non" onchange="sv()"> ❌ Non</label><label class="yn-naa"><input type="radio" name="yn_1" value="na" onchange="sv()"> N/A</label></div></div>
 <div class="yn-item"><div class="yn-label"><span class="yn-cat" style="background:#7c3aed">RH</span>Politique de prévention du harcèlement au travail</div><div class="yn-btns"><label class="yn-oui"><input type="radio" name="yn_2" value="oui" onchange="sv()"> ✅ Oui</label><label class="yn-non"><input type="radio" name="yn_2" value="non" onchange="sv()"> ❌ Non</label><label class="yn-naa"><input type="radio" name="yn_2" value="na" onchange="sv()"> N/A</label></div></div>
 <div class="yn-item"><div class="yn-label"><span class="yn-cat" style="background:#7c3aed">RH</span>Registre des accidents et incidents de travail</div><div class="yn-btns"><label class="yn-oui"><input type="radio" name="yn_3" value="oui" onchange="sv()"> ✅ Oui</label><label class="yn-non"><input type="radio" name="yn_3" value="non" onchange="sv()"> ❌ Non</label><label class="yn-naa"><input type="radio" name="yn_3" value="na" onchange="sv()"> N/A</label></div></div>
@@ -840,6 +847,27 @@ function buildRecs(){
 
 const NAMES=["Structure organisationnelle", "Gestion des ressources humaines", "Secrétariat et Administration", "Gestion des rendez-vous et des horaires", "Gestion des patients et des dossiers", "Répartition des tâches et des rôles", "Équipe et Communication", "Formation et Compétences", "Logiciels et Technologie", "Rentabilité et Productivité", "Protocoles Cliniques et Conformité"],ICONS=["🏗️", "👥", "📋", "📅", "🗂️", "🔄", "💬", "🎓", "💻", "💰", "🦷"],COLORS=["#1a6abf", "#7c3aed", "#0f766e", "#9d174d", "#1e3a5c", "#065f46", "#b45309", "#65a30d", "#1e40af", "#92400e", "#be123c"],COUNTS=[6, 10, 10, 12, 7, 6, 6, 5, 7, 9, 6],RECS=["Clarification des rôles, création d'organigramme et documentation des procédures", "Implantation d'un programme RH : embauche, intégration, évaluation, discipline, révisions salariales", "Restructuration des procédures administratives, du secrétariat et de la facturation", "Optimisation des horaires, réduction des no-shows et augmentation du taux d'occupation", "Suivi des plans de traitement, fidélisation des patients et protocoles d'accueil", "Clarification et documentation de la répartition des tâches par poste", "Amélioration de la communication interne, des réunions d'équipe et du climat de travail", "Développement d'un plan de formation continue adapté à chaque poste", "Formation sur les logiciels dentaires et optimisation des outils technologiques", "Mise en place de KPIs, réduction des créances et optimisation de la rentabilité", "Mise en conformité des protocoles cliniques et préparation aux normes 2026"],YN_LABELS=["Code de conduite signé par tous les employés", "Protocole pour les avertissements disciplinaires", "Politique de prévention du harcèlement au travail", "Registre des accidents et incidents de travail", "Politique sur les absences et les retards", "Formulaire d'embauche pour les nouveaux employés", "Checklist d'intégration (onboarding) pour les nouveaux employés", "Formulaire d'évaluation de performance annuelle", "Formulaire d'évaluation mi-annuelle", "Formulaire d'avertissement disciplinaire écrit", "Formulaire de fin d'emploi", "Formulaire de demande de congé", "Fiche d'information employé complète", "Lettre d'offre d'emploi type", "Entente financière : tous traitements", "Entente financière : orthodontie", "Protocole de gestion des comptes à recevoir", "Questionnaire d'inscription nouveau patient", "Politique d'annulation et rendez-vous manqué", "Formulaire de consentement RCSD", "Protocole d'urgence médicale en cabinet", "Checklist de nettoyage des salles de traitement", "Registre de stérilisation autoclave", "Consentements éclairés pour les traitements principaux", "Instructions post-opératoires pour les traitements principaux"];
 const SMAP={0:100,1:65,2:30,3:0},IDX='gm_d_idx',VER='gm_d_v6';
+// ===== Inventaire : forme et provenance quand la réponse est Oui =====
+function gmYnToggle(i){
+  const sel=document.querySelector('input[name="yn_'+i+'"]:checked');
+  const m=document.getElementById('ynm_'+i);if(m)m.classList.toggle('show',!!sel&&sel.value==='oui');
+}
+function gmYnToggleAll(){YN_LABELS.forEach((_,i)=>gmYnToggle(i));}
+(function gmBuildYnMore(){
+  YN_LABELS.forEach((_,i)=>{
+    const first=document.querySelector('input[name="yn_'+i+'"]');if(!first)return;
+    const item=first.closest('.yn-item');if(!item||document.getElementById('ynm_'+i))return;
+    item.querySelectorAll('input[name="yn_'+i+'"]').forEach(r=>r.addEventListener('change',()=>gmYnToggle(i)));
+    const d=document.createElement('div');d.className='yn-more';d.id='ynm_'+i;
+    d.innerHTML='<span class="yn-sub"><span class="yn-q">Sous quelle forme?</span>'+
+      '<label><input type="radio" name="ynf_'+i+'" value="papier" onchange="sv()"> 📄 Papier ou à imprimer</label>'+
+      '<label><input type="radio" name="ynf_'+i+'" value="ecran" onchange="sv()"> 💻 À remplir à l\u2019écran</label></span>'+
+      '<span class="yn-sub"><span class="yn-q">Provenance?</span>'+
+      '<label><input type="radio" name="yns_'+i+'" value="gm" onchange="sv()"> Gestion Mel</label>'+
+      '<label><input type="radio" name="yns_'+i+'" value="autre" onchange="sv()"> Autre</label></span>';
+    item.appendChild(d);
+  });
+})();
 let ans={},cur=-1;
 
 // ===== Intégration Supabase (Gestion Mel) =====
@@ -931,7 +959,9 @@ function updProg(){
 }
 function getOpen(){var r={};document.querySelectorAll('.open-field').forEach((el,i)=>r[i]=el.value);return r;}
 function getCmts(){var r=[];document.querySelectorAll('.qcmt textarea').forEach(ta=>r.push(ta.value));return r;}
-function getYN(){var r={};YN_LABELS.forEach((_,i)=>{const sel=document.querySelector('input[name="yn_'+i+'"]:checked');r[i]=sel?sel.value:'';}); return r;}
+function getYN(){var r={};YN_LABELS.forEach((_,i)=>{const sel=document.querySelector('input[name="yn_'+i+'"]:checked');r[i]=sel?sel.value:'';
+  const f=document.querySelector('input[name="ynf_'+i+'"]:checked'),s=document.querySelector('input[name="yns_'+i+'"]:checked');
+  if(f)r['f'+i]=f.value;if(s)r['s'+i]=s.value;}); return r;}
 
 function sv(){
   clearTimeout(gmSaveTimer);
@@ -1037,7 +1067,11 @@ function applyData(d){
   }
   if(d.cmts){const tas=document.querySelectorAll('.qcmt textarea');d.cmts.forEach((v,i)=>{if(tas[i]&&v){tas[i].value=v;tas[i].style.minHeight=tas[i].scrollHeight+'px';}});}
   if(d.open){const els=document.querySelectorAll('.open-field');Object.keys(d.open).forEach(i=>{if(els[i]&&d.open[i])els[i].value=d.open[i];});}
-  if(d.yn){Object.keys(d.yn).forEach(i=>{if(d.yn[i]){const r=document.querySelector('input[name="yn_'+i+'"][value="'+d.yn[i]+'"]');if(r)r.checked=true;}});}
+  if(d.yn){Object.keys(d.yn).forEach(i=>{if(!d.yn[i])return;
+    const m=/^([fs])(\d+)$/.exec(i);
+    const nm=m?('yn'+m[1]+'_'+m[2]):('yn_'+i);
+    const r=document.querySelector('input[name="'+nm+'"][value="'+d.yn[i]+'"]');if(r)r.checked=true;});}
+  gmYnToggleAll();
   updProg();
 }
 
@@ -1161,6 +1195,16 @@ function showRes(){
     ynDiv.innerHTML='<div class="pri-title">\uD83D\uDCCB Documents et outils manquants ('+ynMissing.length+')</div>'+
       ynMissing.map(l=>'<div style="font-size:.78rem;padding:4px 0;border-bottom:1px solid #f0f0f0;color:#374151">\u274C '+l+'</div>').join('');
   }else{ynDiv.innerHTML='<div style="font-size:.82rem;color:#15803d">\u2705 Tous les documents et outils sont en place!</div>';}
+  const ynPaper=[];YN_LABELS.forEach((lbl,i)=>{
+    const sel=document.querySelector('input[name="yn_'+i+'"]:checked');
+    const f=document.querySelector('input[name="ynf_'+i+'"]:checked'),s=document.querySelector('input[name="yns_'+i+'"]:checked');
+    if(sel&&sel.value==='oui'&&f&&f.value==='papier'&&!(s&&s.value==='gm'))ynPaper.push(lbl);
+  });
+  if(ynPaper.length>0){
+    ynDiv.innerHTML+='<div class="pri-title" style="margin-top:14px">\uD83D\uDCC4 Vous les avez sur papier ('+ynPaper.length+')</div>'+
+      '<div style="font-size:.78rem;color:#374151;padding:2px 0 6px">Ces documents existent aussi en version interactive, à remplir directement à l\u2019écran, dans la Boîte à outils Gestion Mel.</div>'+
+      ynPaper.map(l=>'<div style="font-size:.78rem;padding:4px 0;border-bottom:1px solid #f0f0f0;color:#374151">\uD83D\uDCC4 '+l+'</div>').join('');
+  }
   document.getElementById('mainArea').scrollTop=0;
   buildRecs();
 }
@@ -1179,6 +1223,7 @@ function clearForm(){
   ans={};
   document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);
   document.querySelectorAll('.qcard').forEach(c=>c.classList.remove('answered'));
+  document.querySelectorAll('.yn-more').forEach(m=>m.classList.remove('show'));
   document.querySelectorAll('.open-field').forEach(el=>el.value='');
   document.querySelectorAll('.qcmt textarea').forEach(ta=>{ta.value='';ta.style.minHeight='30px';});
   document.getElementById('cName').value='';
