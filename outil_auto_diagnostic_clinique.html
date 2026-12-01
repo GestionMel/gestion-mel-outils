@@ -197,7 +197,7 @@ textarea.open-field{resize:vertical;min-height:44px;}
   </div>
   <div class="sb-btns">
     <button class="sb-btn sb-res" onclick="showRes()">📊 Voir les résultats</button>
-    <button class="sb-btn sb-save" onclick="saveNamed()">💾 Sauvegarder ce diagnostic</button>
+    <button class="sb-btn sb-save" onclick="saveNamed()">💾 Enregistrer une copie</button>
     <button class="sb-btn sb-load" onclick="showSaves()">📁 Mes diagnostics</button>
     <button class="sb-btn" style="background:rgba(33,150,243,.15);color:#93c5fd;border:1px solid rgba(33,150,243,.3);" onclick="gmCopyMyLink()">🔗 Mon lien personnel</button>
     <button class="sb-btn" style="background:rgba(220,38,38,.15);color:#fca5a5;border:1px solid rgba(220,38,38,.3);" onclick="clearAll()">🗑 Réinitialiser</button>
@@ -1001,7 +1001,7 @@ function saveNamed(){
   (async()=>{
     try{
       gmSetStatus('busy','⏳ Sauvegarde...');
-      // Un clic sur "Sauvegarder ce diagnostic" crée toujours un NOUVEAU snapshot,
+      // Un clic sur "Enregistrer une copie" crée toujours un NOUVEAU snapshot,
       // pour permettre de comparer les scores avant/après un mandat.
       const rows=await gmRpc('create_diagnostic',{p_owner_token:GM_OWNER_TOKEN});
       const token=rows[0].session_token;
@@ -1019,7 +1019,7 @@ function saveNamed(){
       });
       // Le diagnostic en cours continue d'être celui qu'on modifie (autosave sv())
       gmSetStatus('ok','✅ Sauvegardé');
-      alert('\u2705 Diagnostic de '+cn+' sauvegard\u00e9!');
+      alert('\u2705 Copie du diagnostic de '+cn+' enregistr\u00e9e!\n\nVous la retrouverez dans \u00ab Mes diagnostics \u00bb.');
     }catch(e){gmSetStatus('err','⚠️ Erreur de sauvegarde');alert('Erreur de sauvegarde.');}
   })();
 }
