@@ -1119,7 +1119,7 @@ async function loadDiag(token){
   }catch(e){alert('Erreur.');}
 }
 async function delDiag(token){
-  if(!confirm('Supprimer ce diagnostic?'))return;
+  if(!confirm('Supprimer d\u00e9finitivement cette copie du diagnostic?\n\nAttention : cette action est irr\u00e9versible, la copie ne pourra pas \u00eatre r\u00e9cup\u00e9r\u00e9e.'))return;
   try{
     await gmRpc('delete_diagnostic',{p_token:token,p_owner_token:GM_OWNER_TOKEN});
     if(token===gmCurrentToken){gmCurrentToken=null;localStorage.removeItem(GM_CUR_KEY);}
