@@ -1181,7 +1181,7 @@ function showRes(){
   srt.slice(0,5).forEach((item,i)=>{
     const div=document.createElement('div');div.className='pi';
     div.innerHTML='<div class="prank" style="background:'+pc[i]+'">'+(i+1)+'</div>'+
-      '<div><div class="pname">'+item.icon+' '+item.name+' \u2014 '+item.score+'%</div>'+
+      '<div><div class="pname">'+item.icon+' '+item.name+' : '+item.score+'%</div>'+
       '<div class="prec">'+(RECS[item.idx]||'Accompagnement recommand\u00e9')+'</div></div>';
     pl.appendChild(div);
   });
@@ -1212,11 +1212,12 @@ function showRes(){
 function sendEmail(){
   const cn=document.getElementById('cName').value||'Clinique';
   const cd=document.getElementById('cDate').value||new Date().toLocaleDateString('fr-CA');
-  const scores=NAMES.map((n,i)=>n+': '+(secScore(i+1)||0)+'%').join('\n');
+  const scores=NAMES.map((n,i)=>n+' : '+(secScore(i+1)||0)+' %').join('\n');
   const notes=(document.getElementById('notesF')||{}).value||'';
   const plan=(document.getElementById('planF')||{}).value||'';
-  const body='Rapport de diagnostic\n'+cn+' \u2014 '+cd+'\n\n=== SCORES PAR SECTION ===\n'+scores+'\n\n=== NOTES ===\n'+notes+'\n\n=== PLAN D\'ACTION ===\n'+plan;
-  window.location.href='mailto:?subject=Diagnostic+Gestion+Mel+\u2014+'+encodeURIComponent(cn)+'&body='+encodeURIComponent(body);
+  const link=window.location.href;
+  const body='Rapport de diagnostic\n'+cn+', '+cd+'\n\n=== SCORES PAR SECTION ===\n'+scores+'\n\n=== VOTRE LIEN PERSONNEL ===\n'+link+'\nCe lien vous permet de retrouver votre diagnostic plus tard, même sur un autre appareil. Il donne accès à vos données : transmettez-le seulement aux personnes autorisées.\n\n=== NOTES ===\n'+notes+'\n\n=== PLAN D\'ACTION ===\n'+plan;
+  window.location.href='mailto:?subject='+encodeURIComponent('Diagnostic Gestion Mel : '+cn)+'&body='+encodeURIComponent(body);
 }
 
 function clearForm(){
