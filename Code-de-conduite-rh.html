@@ -35,7 +35,25 @@
   .btn-primary { background: var(--blue); color: white; }
   .btn-secondary { background: white; color: var(--blue); border: 1.5px solid var(--blue); }
   .footer-note { text-align: center; font-size: 0.75rem; color: #8a9ab0; padding: 12px; }
-  @media print { body { background: white; } .page-header, .actions, .clinic-banner { display: none; } .container { box-shadow: none; margin: 0; } }
+  .clinic-name { font-size:1rem; font-weight:700; margin-top:6px; opacity:1 !important; color:#9fd3ff; }
+  .bank { background:#fff; border-bottom:1px solid var(--border); padding:16px 36px; }
+  .bank-title { font-size:.8rem; font-weight:700; color:var(--blue); text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; }
+  .bank-help { font-size:.8rem; color:#5a6a80; line-height:1.5; margin-bottom:10px; }
+  .bank-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:7px; }
+  .bank-btn { text-align:left; padding:7px 10px; border-radius:6px; border:1.5px solid var(--border); background:var(--light); font-family:inherit; font-size:.8rem; color:var(--text); cursor:pointer; }
+  .bank-btn:hover { border-color:var(--accent); background:#fff; }
+  .bank-btn.added { background:#e8f6ee; border-color:#2e8b57; color:#2e8b57; cursor:default; }
+  .bank-actions { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
+  .sbtn { font-family:inherit; font-size:.8rem; font-weight:600; padding:6px 12px; border-radius:6px; border:1.5px solid var(--blue); background:#fff; color:var(--blue); cursor:pointer; }
+  .art-tools { display:flex; gap:6px; justify-content:flex-end; margin:-4px 0 6px; }
+  .art-tools button, .lctl button { font-family:inherit; font-size:.68rem; font-weight:600; padding:2px 8px; border-radius:4px; border:1px solid var(--border); background:#fff; color:#5a6a80; cursor:pointer; }
+  .art-tools button:hover, .lctl button:hover { border-color:var(--accent); color:var(--blue); }
+  .lctl { display:inline-flex; gap:4px; margin-left:8px; vertical-align:middle; }
+  li.off, .article.off { opacity:.38; } li.off .ltext, .article.off .atitle { text-decoration:line-through; }
+  li.added { background:#f2fbf6; border-radius:3px; } .article.added { background:#f7fcf9; }
+  [contenteditable="true"]:hover { background:#f7fbff; } [contenteditable="true"]:focus { outline:1px dashed var(--accent); background:#f7fbff; }
+  .atitle { flex:1; }
+  @media print { .bank, .art-tools, .lctl, li.off, .article.off { display:none !important; } li.added, .article.added { background:none !important; } [contenteditable] { outline:none !important; } body { background: white; } .page-header, .actions, .clinic-banner, .bank { display: none; } .container { box-shadow: none; margin: 0; } }
 </style>
 </head>
 <body>
@@ -47,115 +65,243 @@
   <div class="doc-header">
     <h1>Code de conduite</h1>
     <p>Politiques et comportements attendus de tous les membres de l'équipe</p>
+    <p class="clinic-name" id="clinicName"></p>
   </div>
 
   <div class="clinic-banner">
     <label style="font-size:0.75rem; font-weight:600; color:#5a6a80; text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:6px;">Nom de la clinique</label>
-    <input type="text" placeholder="Clinique Dentaire ...">
+    <input type="text" id="f_clinic" placeholder="Clinique Dentaire ..." oninput="syncClinic()">
   </div>
 
-  <div class="article">
-    <div class="article-title">Article 1 : Respect et professionnalisme</div>
-    <p>Chaque membre de l'équipe s'engage à traiter ses collègues, les patients et les fournisseurs avec respect, dignité et courtoisie en tout temps. Aucune forme de discrimination, d'intimidation, de harcèlement ou de violence n'est tolérée.</p>
+  <div class="bank">
+    <div class="bank-title">🧩 Adapter le code de conduite à votre clinique</div>
+    <div class="bank-help">Cliquez dans n'importe quel texte pour le modifier. Chaque règle a un bouton <b>Retirer</b> (elle ne sera pas imprimée) et <b>Remettre</b>. Vous pouvez ajouter une règle dans un article, un article tout prêt ci-dessous, ou votre propre article. La numérotation se met à jour toute seule, et vos changements sont conservés sur cet ordinateur.</div>
+    <div class="bank-list" id="bankList"></div>
+    <div class="bank-actions"><button class="sbtn" onclick="addArticle()">＋ Ajouter un article personnalisé</button><button class="sbtn" onclick="resetDoc()">↺ Revenir au modèle de départ</button></div>
+  </div>
+
+  <div class="article" data-std="1">
+    <div class="article-title"><span class="anum"></span><span class="atitle" contenteditable="true">Respect et professionnalisme</span></div>
+    <p class="intro-p" contenteditable="true">Chaque membre de l'équipe s'engage à traiter ses collègues, les patients et les fournisseurs avec respect, dignité et courtoisie en tout temps. Aucune forme de discrimination, d'intimidation, de harcèlement ou de violence n'est tolérée.</p>
     <ul>
-      <li>Adopter un langage professionnel en tout temps, que ce soit en personne, au téléphone ou par courriel.</li>
-      <li>Respecter les différences culturelles, religieuses et personnelles de chaque individu.</li>
-      <li>Signaler tout comportement inapproprié au gestionnaire immédiat.</li>
+      <li><span class="ltext" contenteditable="true">Adopter un langage professionnel en tout temps, que ce soit en personne, au téléphone ou par courriel.</span></li>
+      <li><span class="ltext" contenteditable="true">Respecter les différences culturelles, religieuses et personnelles de chaque individu.</span></li>
+      <li><span class="ltext" contenteditable="true">Signaler tout comportement inapproprié au gestionnaire immédiat.</span></li>
     </ul>
   </div>
 
-  <div class="article">
-    <div class="article-title">Article 2 : Confidentialité et protection des renseignements</div>
-    <p>Tous les renseignements personnels des patients et de l'équipe sont strictement confidentiels. L'employé(e) s'engage à :</p>
+  <div class="article" data-std="1">
+    <div class="article-title"><span class="anum"></span><span class="atitle" contenteditable="true">Confidentialité et protection des renseignements</span></div>
+    <p class="intro-p" contenteditable="true">Tous les renseignements personnels des patients et de l'équipe sont strictement confidentiels. L'employé(e) s'engage à :</p>
     <ul>
-      <li>Ne jamais divulguer d'informations sur les patients à des tiers non autorisés.</li>
-      <li>Respecter la Loi sur la protection des renseignements personnels dans le secteur privé (Loi 25).</li>
-      <li>Protéger les accès informatiques et ne pas partager ses identifiants.</li>
-      <li>Ne pas discuter des dossiers patients dans les espaces communs ou publics.</li>
+      <li><span class="ltext" contenteditable="true">Ne jamais divulguer d'informations sur les patients à des tiers non autorisés.</span></li>
+      <li><span class="ltext" contenteditable="true">Respecter la Loi sur la protection des renseignements personnels dans le secteur privé (Loi 25).</span></li>
+      <li><span class="ltext" contenteditable="true">Protéger les accès informatiques et ne pas partager ses identifiants.</span></li>
+      <li><span class="ltext" contenteditable="true">Ne pas discuter des dossiers patients dans les espaces communs ou publics.</span></li>
     </ul>
   </div>
 
-  <div class="article">
-    <div class="article-title">Article 3 : Ponctualité et assiduité</div>
-    <p>La présence et la ponctualité sont essentielles au bon fonctionnement de la clinique et au service aux patients.</p>
+  <div class="article" data-std="1">
+    <div class="article-title"><span class="anum"></span><span class="atitle" contenteditable="true">Ponctualité et assiduité</span></div>
+    <p class="intro-p" contenteditable="true">La présence et la ponctualité sont essentielles au bon fonctionnement de la clinique et au service aux patients.</p>
     <ul>
-      <li>Se présenter à l'heure pour chaque quart de travail, prêt(e) à commencer.</li>
-      <li>Aviser le gestionnaire dès que possible en cas d'absence imprévue.</li>
-      <li>Respecter les procédures de demande de congé établies.</li>
-      <li>Les retards répétés ou absences non justifiées feront l'objet de mesures disciplinaires.</li>
+      <li><span class="ltext" contenteditable="true">Se présenter à l'heure pour chaque quart de travail, prêt(e) à commencer.</span></li>
+      <li><span class="ltext" contenteditable="true">Aviser le gestionnaire dès que possible en cas d'absence imprévue.</span></li>
+      <li><span class="ltext" contenteditable="true">Respecter les procédures de demande de congé établies.</span></li>
+      <li><span class="ltext" contenteditable="true">Les retards répétés ou absences non justifiées feront l'objet de mesures disciplinaires.</span></li>
     </ul>
   </div>
 
-  <div class="article">
-    <div class="article-title">Article 4 : Apparence et hygiène professionnelle</div>
-    <p>Dans un environnement de soins de santé, l'hygiène et la tenue vestimentaire professionnelle sont primordiales.</p>
+  <div class="article" data-std="1">
+    <div class="article-title"><span class="anum"></span><span class="atitle" contenteditable="true">Apparence et hygiène professionnelle</span></div>
+    <p class="intro-p" contenteditable="true">Dans un environnement de soins de santé, l'hygiène et la tenue vestimentaire professionnelle sont primordiales.</p>
     <ul>
-      <li>Porter l'uniforme ou la tenue de travail propre et appropriée en tout temps.</li>
-      <li>Respecter les normes d'hygiène personnelle exigées dans le milieu de la santé.</li>
-      <li>Éviter les parfums forts pouvant incommoder les patients ou collègues.</li>
-      <li>Respecter les protocoles de lavage des mains et d'équipements de protection.</li>
+      <li><span class="ltext" contenteditable="true">Porter l'uniforme ou la tenue de travail propre et appropriée en tout temps.</span></li>
+      <li><span class="ltext" contenteditable="true">Respecter les normes d'hygiène personnelle exigées dans le milieu de la santé.</span></li>
+      <li><span class="ltext" contenteditable="true">Éviter les parfums forts pouvant incommoder les patients ou collègues.</span></li>
+      <li><span class="ltext" contenteditable="true">Respecter les protocoles de lavage des mains et d'équipements de protection.</span></li>
     </ul>
   </div>
 
-  <div class="article">
-    <div class="article-title">Article 5 : Utilisation des équipements et ressources</div>
-    <p>Les équipements, ressources et installations de la clinique sont destinés à un usage professionnel uniquement.</p>
+  <div class="article" data-std="1">
+    <div class="article-title"><span class="anum"></span><span class="atitle" contenteditable="true">Utilisation des équipements et ressources</span></div>
+    <p class="intro-p" contenteditable="true">Les équipements, ressources et installations de la clinique sont destinés à un usage professionnel uniquement.</p>
     <ul>
-      <li>Utiliser les équipements et fournitures de manière responsable et appropriée.</li>
-      <li>Ne pas utiliser les équipements de la clinique à des fins personnelles sans autorisation.</li>
-      <li>L'utilisation des téléphones personnels pendant les heures de travail doit être minimale et discrète.</li>
-      <li>Signaler tout bris ou dysfonctionnement d'équipement au gestionnaire.</li>
+      <li><span class="ltext" contenteditable="true">Utiliser les équipements et fournitures de manière responsable et appropriée.</span></li>
+      <li><span class="ltext" contenteditable="true">Ne pas utiliser les équipements de la clinique à des fins personnelles sans autorisation.</span></li>
+      <li><span class="ltext" contenteditable="true">L'utilisation des téléphones personnels pendant les heures de travail doit être minimale et discrète.</span></li>
+      <li><span class="ltext" contenteditable="true">Signaler tout bris ou dysfonctionnement d'équipement au gestionnaire.</span></li>
     </ul>
   </div>
 
-  <div class="article">
-    <div class="article-title">Article 6 : Réseaux sociaux et communications</div>
-    <p>L'utilisation des réseaux sociaux en lien avec la clinique doit respecter les règles suivantes :</p>
+  <div class="article" data-std="1">
+    <div class="article-title"><span class="anum"></span><span class="atitle" contenteditable="true">Réseaux sociaux et communications</span></div>
+    <p class="intro-p" contenteditable="true">L'utilisation des réseaux sociaux en lien avec la clinique doit respecter les règles suivantes :</p>
     <ul>
-      <li>Il est strictement interdit de publier des photos, vidéos ou informations concernant les patients.</li>
-      <li>Tout commentaire public sur la clinique doit être respectueux et approuvé par la direction.</li>
-      <li>Les conflits internes ne doivent jamais être exprimés sur les réseaux sociaux.</li>
+      <li><span class="ltext" contenteditable="true">Il est strictement interdit de publier des photos, vidéos ou informations concernant les patients.</span></li>
+      <li><span class="ltext" contenteditable="true">Tout commentaire public sur la clinique doit être respectueux et approuvé par la direction.</span></li>
+      <li><span class="ltext" contenteditable="true">Les conflits internes ne doivent jamais être exprimés sur les réseaux sociaux.</span></li>
     </ul>
   </div>
 
-  <div class="article">
-    <div class="article-title">Article 7 : Santé et sécurité</div>
-    <p>La sécurité de tous est une priorité absolue.</p>
+  <div class="article" data-std="1">
+    <div class="article-title"><span class="anum"></span><span class="atitle" contenteditable="true">Santé et sécurité</span></div>
+    <p class="intro-p" contenteditable="true">La sécurité de tous est une priorité absolue.</p>
     <ul>
-      <li>Respecter tous les protocoles de santé et sécurité en vigueur dans la clinique.</li>
-      <li>Utiliser les équipements de protection individuelle (EPI) requis selon les tâches effectuées.</li>
-      <li>Signaler immédiatement tout incident, accident ou risque potentiel au gestionnaire.</li>
-      <li>Participer aux formations de santé et sécurité offertes.</li>
+      <li><span class="ltext" contenteditable="true">Respecter tous les protocoles de santé et sécurité en vigueur dans la clinique.</span></li>
+      <li><span class="ltext" contenteditable="true">Utiliser les équipements de protection individuelle (EPI) requis selon les tâches effectuées.</span></li>
+      <li><span class="ltext" contenteditable="true">Signaler immédiatement tout incident, accident ou risque potentiel au gestionnaire.</span></li>
+      <li><span class="ltext" contenteditable="true">Participer aux formations de santé et sécurité offertes.</span></li>
     </ul>
   </div>
 
-  <div class="article">
-    <div class="article-title">Article 8 : Conséquences en cas de manquement</div>
-    <p>Tout manquement au présent code de conduite pourra entraîner des mesures disciplinaires progressives :</p>
+  <div class="article" data-std="1">
+    <div class="article-title"><span class="anum"></span><span class="atitle" contenteditable="true">Conséquences en cas de manquement</span></div>
+    <p class="intro-p" contenteditable="true">Tout manquement au présent code de conduite pourra entraîner des mesures disciplinaires progressives :</p>
     <ul>
-      <li>1er manquement : Avertissement verbal ou écrit</li>
-      <li>2e manquement : Avertissement formel au dossier</li>
-      <li>Manquements répétés ou graves : Suspension ou congédiement pour cause juste et suffisante</li>
+      <li><span class="ltext" contenteditable="true">1er manquement : Avertissement verbal ou écrit</span></li>
+      <li><span class="ltext" contenteditable="true">2e manquement : Avertissement formel au dossier</span></li>
+      <li><span class="ltext" contenteditable="true">Manquements répétés ou graves : Suspension ou congédiement pour cause juste et suffisante</span></li>
     </ul>
   </div>
 
+  <div id="artEnd"></div>
   <div class="signature-section">
     <div class="sig-title">Attestation de lecture et d'acceptation</div>
     <p style="font-size:0.85rem; margin-bottom:16px; color:#2a3a4a;">Je soussigné(e) déclare avoir lu, compris et accepté l'ensemble des dispositions du présent code de conduite. Je m'engage à les respecter en tout temps dans l'exercice de mes fonctions.</p>
     <div class="grid">
-      <div class="field"><label>Nom de l'employé(e)</label><input type="text" placeholder="Nom et prénom"></div>
-      <div class="field"><label>Poste occupé</label><input type="text" placeholder="Titre du poste"></div>
-      <div class="field"><label>Signature</label><input type="text" placeholder="Signature manuscrite"></div>
-      <div class="field"><label>Date</label><input type="date"></div>
-      <div class="field"><label>Signature du gestionnaire</label><input type="text" placeholder="Signature manuscrite"></div>
-      <div class="field"><label>Date</label><input type="date"></div>
+      <div class="field"><label>Nom de l'employé(e)</label><input id="sig1" type="text" placeholder="Nom et prénom"></div>
+      <div class="field"><label>Poste occupé</label><input id="sig2" type="text" placeholder="Titre du poste"></div>
+      <div class="field"><label>Signature</label><input id="sig3" type="text" placeholder="Signature manuscrite"></div>
+      <div class="field"><label>Date</label><input id="sig4" type="date"></div>
+      <div class="field"><label>Signature du gestionnaire</label><input id="sig5" type="text" placeholder="Signature manuscrite"></div>
+      <div class="field"><label>Date</label><input id="sig6" type="date"></div>
     </div>
   </div>
 
   <div class="actions">
     <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimer / Sauvegarder en PDF</button>
   </div>
-  <div class="footer-note">© Gestion Mel | gestionmel.com | Document confidentiel | usage interne uniquement</div>
+  <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com | Document confidentiel, usage interne uniquement</div>
 </div>
+<script>
+const KEY = 'gm_code_conduite_v2';
+const BANK = [
+  { id:'harcelement', t:'Harcèlement psychologique ou sexuel', intro:"La clinique offre un milieu de travail exempt de harcèlement psychologique ou sexuel, conformément à la Loi sur les normes du travail.",
+    items:["Prendre connaissance de la Politique de prévention et de prise en charge des situations de harcèlement de la clinique.","Signaler toute situation de harcèlement, vécue ou observée, selon la procédure prévue à la politique.","Collaborer, en toute confidentialité, au traitement d'une plainte."] },
+  { id:'alcool', t:'Alcool, drogues et cannabis', intro:"Pour la sécurité des patients et de l'équipe :",
+    items:["Il est interdit de travailler sous l'effet de l'alcool, de drogues ou de cannabis.","Il est interdit d'en consommer ou d'en apporter sur les lieux de travail.","Un médicament qui peut nuire à la capacité de travailler de façon sécuritaire doit être signalé au gestionnaire, sans avoir à en préciser la nature."] },
+  { id:'cellulaire', t:'Téléphone cellulaire', intro:"L'utilisation du téléphone cellulaire personnel est encadrée afin de préserver la qualité du service aux patients.",
+    items:["Le cellulaire est en mode silencieux pendant les heures de travail.","Il n'est pas utilisé devant les patients ni en salle de traitement.","Les appels et messages personnels se font pendant les pauses, sauf en cas d'urgence."] },
+  { id:'patients', t:'Service aux patients', intro:"Chaque patient doit vivre une expérience accueillante et professionnelle.",
+    items:["Accueillir chaque patient avec courtoisie, en l'appelant par son nom.","Répondre au téléphone de façon professionnelle, selon la formule d'accueil de la clinique.","Diriger toute plainte d'un patient vers la personne responsable, sans la minimiser."] },
+  { id:'interets', t:'Conflits d\'intérêts et cadeaux', intro:"L'employé(e) évite toute situation où son intérêt personnel pourrait nuire à celui de la clinique.",
+    items:["Déclarer au gestionnaire tout conflit d'intérêts réel ou possible.","Ne pas accepter de cadeau d'une valeur importante d'un patient ou d'un fournisseur sans en informer le gestionnaire.","Ne pas solliciter la patientèle de la clinique à des fins personnelles."] },
+  { id:'espaces', t:'Espaces communs et cuisine', intro:"Les espaces communs sont partagés par toute l'équipe.",
+    items:["Garder la cuisine et la salle des employés propres et rangées.","Ne pas laisser de nourriture périmée dans le réfrigérateur.","Respecter les autres pendant les pauses et les repas."] },
+  { id:'communication', t:'Communication et collaboration', intro:"Une bonne communication est la base d'une équipe efficace.",
+    items:["Régler les désaccords directement et avec respect, en privé, ou avec l'aide du gestionnaire.","Partager l'information utile aux collègues, notamment lors du caucus du matin.","Éviter les rumeurs et les commérages."] },
+  { id:'remuneration', t:'Discrétion sur la rémunération', intro:"L'employé(e) fait preuve de discrétion à l'égard des conditions de travail.",
+    items:["Ne pas divulguer la rémunération des autres membres du personnel dont il ou elle aurait connaissance dans le cadre de ses fonctions.","Cette règle ne limite pas les droits que la loi reconnaît à l'employé(e), notamment auprès de la CNESST."] }
+];
+function q(s, el){ return (el||document).querySelector(s); }
+function qa(s, el){ return Array.from((el||document).querySelectorAll(s)); }
+function lctl(added){ return '<span class="lctl">' + (added ? '<button onclick="delItem(this)">✕ Supprimer</button>' : '<button onclick="toggleItem(this)">✕ Retirer</button>') + '</span>'; }
+function liHTML(txt, added){ return '<li' + (added ? ' class="added"' : '') + '><span class="ltext" contenteditable="true">' + txt + '</span>' + lctl(added) + '</li>'; }
+function toolsHTML(custom){
+  return '<div class="art-tools"><button onclick="addItem(this)">＋ Ajouter une règle</button>' +
+    (custom ? '<button onclick="delArticle(this)">✕ Supprimer l\'article</button>' : '<button onclick="toggleArticle(this)">✕ Retirer l\'article</button>') + '</div>';
+}
+function articleHTML(id, title, intro, items){
+  return '<div class="article added"' + (id ? ' data-bank="' + id + '"' : '') + '><div class="article-title"><span class="anum"></span><span class="atitle" contenteditable="true">' + title + '</span></div>' +
+    toolsHTML(true) + '<p class="intro-p" contenteditable="true">' + intro + '</p><ul>' + items.map(t => liHTML(t, true)).join('') + '</ul></div>';
+}
+function init(){
+  qa('.container .article').forEach(a => {
+    if (!q('.art-tools', a)) q('.article-title', a).insertAdjacentHTML('afterend', toolsHTML(!a.dataset.std));
+    if (!q('ul', a)) a.insertAdjacentHTML('beforeend', '<ul></ul>');
+    qa('li', a).forEach(li => { if (!q('.lctl', li)) li.insertAdjacentHTML('beforeend', lctl(li.classList.contains('added'))); });
+  });
+}
+function renumber(){
+  let n = 0;
+  qa('.container .article').forEach(a => {
+    const s = q('.anum', a);
+    if (a.classList.contains('off')) { s.textContent = ''; return; }
+    n++; s.textContent = 'Article ' + n + ' : ';
+  });
+  renderBank(); save();
+}
+function renderBank(){
+  const list = q('#bankList'); if (!list) return; list.innerHTML = '';
+  BANK.forEach(b => {
+    const added = !!q('.article[data-bank="' + b.id + '"]');
+    const btn = document.createElement('button');
+    btn.className = 'bank-btn' + (added ? ' added' : '');
+    btn.textContent = (added ? '✓ ' : '＋ ') + b.t;
+    if (!added) btn.onclick = () => addBank(b.id);
+    list.appendChild(btn);
+  });
+}
+function insertBeforeConsequences(html){
+  const arts = qa('.container .article');
+  const last = arts.find(a => /manquement/i.test(q('.atitle', a).textContent)) ;
+  if (last) last.insertAdjacentHTML('beforebegin', html); else q('#artEnd').insertAdjacentHTML('beforebegin', html);
+}
+function addBank(id){
+  const b = BANK.find(x => x.id === id);
+  insertBeforeConsequences(articleHTML(b.id, b.t, b.intro, b.items));
+  renumber();
+  const a = q('.article[data-bank="' + id + '"]'); if (a) a.scrollIntoView({behavior:'smooth', block:'center'});
+}
+function addArticle(){
+  insertBeforeConsequences(articleHTML(null, 'Titre de l\'article', 'Écrivez ici une courte introduction.', ['Écrivez votre règle ici.']));
+  renumber();
+  const a = qa('.article.added:not([data-bank])').pop();
+  const t = q('.atitle', a); a.scrollIntoView({behavior:'smooth', block:'center'}); t.focus(); document.getSelection().selectAllChildren(t);
+}
+function addItem(btn){
+  const a = btn.closest('.article'); let ul = q('ul', a);
+  ul.insertAdjacentHTML('beforeend', liHTML('Écrivez votre règle ici.', true));
+  const t = q('.ltext', ul.lastElementChild); t.focus(); document.getSelection().selectAllChildren(t);
+  save();
+}
+function toggleItem(btn){ const li = btn.closest('li'); const off = li.classList.toggle('off'); btn.textContent = off ? '↺ Remettre' : '✕ Retirer'; save(); }
+function delItem(btn){ btn.closest('li').remove(); save(); }
+function toggleArticle(btn){ const a = btn.closest('.article'); const off = a.classList.toggle('off'); btn.textContent = off ? "↺ Remettre l'article" : "✕ Retirer l'article"; renumber(); }
+function delArticle(btn){ btn.closest('.article').remove(); renumber(); }
+function syncClinic(){ q('#clinicName').textContent = q('#f_clinic').value; save(); }
+
+let timer = null;
+function save(){
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    try {
+      const f = {}; qa('input[id]').forEach(i => f[i.id] = i.value);
+      const arts = qa('.container .article').map(a => a.outerHTML).join('');
+      localStorage.setItem(KEY, JSON.stringify({ arts, f }));
+    } catch(e) {}
+  }, 400);
+}
+function resetDoc(){
+  if (!confirm('Revenir au modèle de départ ? Vos modifications et vos articles ajoutés seront effacés.')) return;
+  try { localStorage.removeItem(KEY); } catch(e) {}
+  location.reload();
+}
+(function start(){
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s && s.arts) {
+      qa('.container .article').forEach(a => a.remove());
+      q('#artEnd').insertAdjacentHTML('beforebegin', s.arts);
+      Object.entries(s.f || {}).forEach(([k, v]) => { const el = document.getElementById(k); if (el) el.value = v; });
+      q('#clinicName').textContent = q('#f_clinic').value;
+    }
+  } catch(e) {}
+  init(); renumber();
+  ['input', 'change'].forEach(ev => document.addEventListener(ev, save));
+})();
+
+</script>
 </body>
 </html>
