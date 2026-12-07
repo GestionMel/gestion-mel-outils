@@ -107,6 +107,34 @@
   .sig-col .sig-name{font-weight:700;font-size:.86rem;}
   .sig-col .sig-role{font-size:.78rem;color:#5a6a80;}
 
+
+  /* ===== CLAUSES MODULABLES ===== */
+  .bank{max-width:820px;margin:20px auto 0;padding:0 20px;}
+  .bank-in{background:white;border:2px solid var(--border);border-radius:8px;padding:14px 18px;}
+  .bank-title{font-size:.8rem;font-weight:700;color:var(--dark);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+  .bank-help{font-size:.8rem;color:#5a6a80;margin-bottom:10px;line-height:1.5;}
+  .bank-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:7px;}
+  .bank-btn{text-align:left;padding:7px 10px;border-radius:6px;border:1.5px solid var(--border);background:var(--light);font-family:inherit;font-size:.8rem;color:var(--text);cursor:pointer;line-height:1.35;}
+  .bank-btn:hover{border-color:var(--accent);background:white;}
+  .bank-btn small{display:block;color:#5a6a80;font-size:.7rem;}
+  .bank-btn.added{background:#e8f6ee;border-color:var(--green);color:var(--green);cursor:default;}
+  .bank-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  .ctl{display:flex;gap:4px;justify-content:flex-end;margin-top:-4px;grid-column:2;}
+  .ctl button,.art-tools button{font-family:inherit;font-size:.68rem;font-weight:600;padding:2px 8px;border-radius:4px;border:1px solid var(--border);background:white;color:#5a6a80;cursor:pointer;}
+  .ctl button:hover,.art-tools button:hover{border-color:var(--accent);color:var(--blue);}
+  .ctl .del:hover{border-color:var(--red);color:var(--red);}
+  .art-tools{display:flex;gap:6px;justify-content:flex-end;margin:-4px 0 8px;}
+  .clause.off,.article.off{opacity:.38;}
+  .clause.off .ctext,.article.off .article-title{text-decoration:line-through;}
+  .clause.off .clause-num::after{content:" retirée";font-size:.62rem;color:var(--red);display:block;font-weight:600;text-decoration:none;}
+  .clause.added{background:#f2fbf6;border-left:3px solid var(--green);padding-left:4px;border-radius:3px;}
+  .ctext[contenteditable]:focus{outline:none;background:#f7fbff;}
+  .article-title [contenteditable]:focus{outline:none;background:#e3f2fd;}
+  @media print{
+    .bank,.ctl,.art-tools,.clause.off,.article.off,.no-print{display:none!important;}
+    .clause.added{background:none;border:none;padding-left:0;}
+  }
+
   /* PRINT */
   @media print{
     body{background:white;}
@@ -134,6 +162,7 @@
 <div class="top-bar">
   <div class="brand">Gestion<span>Mel</span> : Contrat de travail</div>
   <div class="top-actions">
+    <button class="btn-top" onclick="resetContrat()">↺ Nouveau contrat (tout effacer)</button>
     <button class="btn-top primary" onclick="window.print()">🖨️ Imprimer / Sauvegarder PDF</button>
   </div>
 </div>
@@ -192,6 +221,16 @@
   </div>
 </div>
 
+<!-- BANQUE DE CLAUSES -->
+<div class="bank no-print"><div class="bank-in">
+  <div class="bank-title">🧩 Adapter les clauses du contrat</div>
+  <div class="bank-help">Cliquez sur une clause optionnelle pour l'ajouter au bon article. Dans le contrat, chaque clause a ses boutons : <b>Retirer</b> (elle ne sera pas imprimée), <b>Remettre</b>, <b>Supprimer</b> pour une clause ajoutée. Vous pouvez aussi modifier le texte directement en cliquant dedans. La numérotation se met à jour toute seule. Vos changements sont conservés sur cet ordinateur.</div>
+  <div class="bank-list" id="bankList"></div>
+  <div class="bank-actions">
+    <button class="btn-sm" onclick="addArticle()">＋ Ajouter un article personnalisé</button>
+  </div>
+</div></div>
+
 <!-- CONTRACT PAPER -->
 <div class="paper-wrap">
 <div class="paper">
@@ -238,31 +277,31 @@
   </div>
 
   <!-- ARTICLE 1 -->
-  <div class="article">
+  <div class="article" data-key="emb">
     <div class="article-title"><span class="article-num">1.</span> Embauche</div>
-    <div style="font-size:.9rem;line-height:1.85;text-align:justify;">
+    <div class="ctext" contenteditable="true" style="font-size:.9rem;line-height:1.85;text-align:justify;">
       <strong>L'EMPLOYEUR</strong> retient les services professionnels de <strong>L'EMPLOYÉ(E)</strong> à titre de <strong><span class="s-poste ef" contenteditable="true">Poste</span></strong> pour un contrat de <span class="s-typecontrat ef" contenteditable="true">durée indéterminée</span>, à compter du <span class="s-dateemb ef" contenteditable="true">Date d'embauche</span>, indépendamment de la date de signature des présentes.
     </div>
   </div>
 
   <!-- ARTICLE 2 -->
-  <div class="article">
+  <div class="article" data-key="resp">
     <div class="article-title"><span class="article-num">2.</span> Responsabilités</div>
     <div class="clause">
       <div class="clause-num">2.1</div>
-      <div>Sous l'autorité de <span class="s-representant ef" contenteditable="true">Représentant(e)</span>, <strong>L'EMPLOYÉ(E)</strong> a les responsabilités décrites dans la description de poste annexée à la présente et faisant partie intégrante du présent contrat.</div>
+      <div class="ctext" contenteditable="true">Sous l'autorité de <span class="s-representant ef" contenteditable="true">Représentant(e)</span>, <strong>L'EMPLOYÉ(E)</strong> a les responsabilités décrites dans la description de poste annexée à la présente et faisant partie intégrante du présent contrat.</div>
     </div>
     <div class="clause">
       <div class="clause-num">2.2</div>
-      <div>L'énumération des tâches mentionnées en pièce jointe n'est pas restrictive. Dans l'exécution de ses fonctions, <strong>L'EMPLOYÉ(E)</strong> effectue toutes tâches connexes à son emploi ou conformes à ses fonctions.</div>
+      <div class="ctext" contenteditable="true">L'énumération des tâches mentionnées en pièce jointe n'est pas restrictive. Dans l'exécution de ses fonctions, <strong>L'EMPLOYÉ(E)</strong> effectue toutes tâches connexes à son emploi ou conformes à ses fonctions.</div>
     </div>
     <div class="clause">
       <div class="clause-num">2.3</div>
-      <div>Pour le bon fonctionnement de l'entreprise, <strong>L'EMPLOYEUR</strong> pourra être appelé à modifier les tâches de <strong>L'EMPLOYÉ(E)</strong>. <strong>L'EMPLOYEUR</strong> s'engage à informer <strong>L'EMPLOYÉ(E)</strong> de ces modifications à ses fonctions.</div>
+      <div class="ctext" contenteditable="true">Pour le bon fonctionnement de l'entreprise, <strong>L'EMPLOYEUR</strong> pourra être appelé à modifier les tâches de <strong>L'EMPLOYÉ(E)</strong>. <strong>L'EMPLOYEUR</strong> s'engage à informer <strong>L'EMPLOYÉ(E)</strong> de ces modifications à ses fonctions.</div>
     </div>
     <div class="clause">
       <div class="clause-num">2.4</div>
-      <div><strong>L'EMPLOYÉ(E)</strong> a le devoir d'agir de bonne foi, avec respect et loyauté envers ses supérieurs et collègues. <strong>L'EMPLOYÉ(E)</strong> respectera les politiques et directives de l'entreprise.</div>
+      <div class="ctext" contenteditable="true"><strong>L'EMPLOYÉ(E)</strong> a le devoir d'agir de bonne foi, avec respect et loyauté envers ses supérieurs et collègues. <strong>L'EMPLOYÉ(E)</strong> respectera les politiques et directives de l'entreprise.</div>
     </div>
   </div>
 
@@ -271,33 +310,33 @@
   <div class="page-break"></div>
 
   <!-- ARTICLE 3 -->
-  <div class="article">
+  <div class="article" data-key="dispo">
     <div class="article-title"><span class="article-num">3.</span> Disponibilité et exclusivité</div>
     <div class="clause">
       <div class="clause-num">3.1</div>
-      <div>La semaine normale de travail est <strong>en moyenne de <span class="s-heures ef" contenteditable="true">35</span> heures</strong>. Cependant, <strong>L'EMPLOYÉ(E)</strong> est conscient(e) que le temps nécessaire peut excéder les heures normales de travail pendant les périodes plus achalandées. <strong>L'EMPLOYÉ(E)</strong> est responsable de son horaire et de travailler le nombre d'heures nécessaires pour réaliser l'ensemble des tâches qui lui sont confiées.</div>
+      <div class="ctext" contenteditable="true">La semaine normale de travail est <strong>en moyenne de <span class="s-heures ef" contenteditable="true">35</span> heures</strong>. Cependant, <strong>L'EMPLOYÉ(E)</strong> est conscient(e) que le temps nécessaire peut excéder les heures normales de travail pendant les périodes plus achalandées. <strong>L'EMPLOYÉ(E)</strong> est responsable de son horaire et de travailler le nombre d'heures nécessaires pour réaliser l'ensemble des tâches qui lui sont confiées.</div>
     </div>
     <div class="clause">
       <div class="clause-num">3.2</div>
-      <div><strong>L'EMPLOYEUR</strong> est dans le droit de demander à <strong>L'EMPLOYÉ(E)</strong> d'effectuer des heures en dehors de l'horaire habituel de la clinique dans le but d'assister à des formations, réunions ou toutes autres demandes jugées pertinentes.</div>
+      <div class="ctext" contenteditable="true"><strong>L'EMPLOYEUR</strong> est dans le droit de demander à <strong>L'EMPLOYÉ(E)</strong> d'effectuer des heures en dehors de l'horaire habituel de la clinique dans le but d'assister à des formations, réunions ou toutes autres demandes jugées pertinentes.</div>
     </div>
   </div>
 
   <!-- ARTICLE 4 -->
-  <div class="article">
+  <div class="article" data-key="remu">
     <div class="article-title"><span class="article-num">4.</span> Rémunération et avantages sociaux</div>
     <div style="font-size:.88rem;margin-bottom:10px;font-style:italic;">En contrepartie de l'exécution par <strong>L'EMPLOYÉ(E)</strong> de ses fonctions :</div>
     <div class="clause">
       <div class="clause-num">4.1</div>
-      <div><strong>L'EMPLOYEUR</strong> s'engage à verser à <strong>L'EMPLOYÉ(E)</strong> un salaire de <strong><span class="s-salaire ef ef-long" contenteditable="true">00,00 $/h</span></strong> duquel seront prises les déductions usuelles et obligatoires d'emploi, y compris les contributions aux divers régimes gouvernementaux. <strong>L'EMPLOYÉ(E)</strong> consent à ce que <strong>L'EMPLOYEUR</strong> procède à des déductions directes sur son salaire dans les cas où des sommes lui auraient été versées en trop.</div>
+      <div class="ctext" contenteditable="true"><strong>L'EMPLOYEUR</strong> s'engage à verser à <strong>L'EMPLOYÉ(E)</strong> un salaire de <strong><span class="s-salaire ef ef-long" contenteditable="true">00,00 $/h</span></strong> duquel seront prises les déductions usuelles et obligatoires d'emploi, y compris les contributions aux divers régimes gouvernementaux. <strong>L'EMPLOYÉ(E)</strong> consent à ce que <strong>L'EMPLOYEUR</strong> procède à des déductions directes sur son salaire dans les cas où des sommes lui auraient été versées en trop.</div>
     </div>
     <div class="clause">
       <div class="clause-num">4.2</div>
-      <div>La paie est versée <span class="s-paie ef" contenteditable="true">aux deux semaines</span> par dépôt direct.</div>
+      <div class="ctext" contenteditable="true">La paie est versée <span class="s-paie ef" contenteditable="true">aux deux semaines</span> par dépôt direct.</div>
     </div>
     <div class="clause">
       <div class="clause-num">4.3</div>
-      <div>
+      <div class="ctext" contenteditable="true">
         <strong>Avantages sociaux offerts :</strong>
         <div style="margin-top:8px;">
         <table class="benefits-table">
@@ -316,23 +355,23 @@
   </div>
 
   <!-- ARTICLE 5 -->
-  <div class="article">
+  <div class="article" data-key="vac">
     <div class="article-title"><span class="article-num">5.</span> Vacances</div>
     <div class="clause">
       <div class="clause-num">5.1</div>
-      <div><strong>L'EMPLOYEUR</strong> accorde à <strong>L'EMPLOYÉ(E)</strong> <strong><span class="s-vacances ef" contenteditable="true">__</span> semaines</strong> de vacances par année, conformément à la <em>Loi sur les normes du travail</em> du Québec, à compter de la date d'entrée en vigueur du contrat.</div>
+      <div class="ctext" contenteditable="true"><strong>L'EMPLOYEUR</strong> accorde à <strong>L'EMPLOYÉ(E)</strong> <strong><span class="s-vacances ef" contenteditable="true">__</span> semaines</strong> de vacances par année, conformément à la <em>Loi sur les normes du travail</em> du Québec, à compter de la date d'entrée en vigueur du contrat.</div>
     </div>
     <div class="clause">
       <div class="clause-num">5.2</div>
-      <div><strong>L'EMPLOYÉ(E)</strong> qui désire prendre des vacances doit obtenir l'autorisation préalable de <strong>L'EMPLOYEUR</strong> en respectant le délai de préavis d'usage.</div>
+      <div class="ctext" contenteditable="true"><strong>L'EMPLOYÉ(E)</strong> qui désire prendre des vacances doit obtenir l'autorisation préalable de <strong>L'EMPLOYEUR</strong> en respectant le délai de préavis d'usage.</div>
     </div>
     <div class="clause">
       <div class="clause-num">5.3</div>
-      <div>Le choix des vacances se fait en fonction des activités de la clinique et peut être refusé si cela compromet le bon fonctionnement de l'entreprise. <strong>L'EMPLOYEUR</strong> se réserve le droit d'apporter des modifications au calendrier des vacances.</div>
+      <div class="ctext" contenteditable="true">Le choix des vacances se fait en fonction des activités de la clinique et peut être refusé si cela compromet le bon fonctionnement de l'entreprise. <strong>L'EMPLOYEUR</strong> se réserve le droit d'apporter des modifications au calendrier des vacances.</div>
     </div>
     <div class="clause">
       <div class="clause-num">5.4</div>
-      <div>Les vacances doivent être prises dans l'année de référence et ne peuvent être reportées d'année en année; elles sont non monnayables et doivent être prises en congé.</div>
+      <div class="ctext" contenteditable="true">Les vacances doivent être prises dans l'année de référence et ne peuvent être reportées d'année en année; elles sont non monnayables et doivent être prises en congé.</div>
     </div>
   </div>
 
@@ -340,69 +379,70 @@
   <div class="page-break"></div>
 
   <!-- ARTICLE 6 -->
-  <div class="article">
+  <div class="article" data-key="biens">
     <div class="article-title"><span class="article-num">6.</span> Utilisation et conservation des biens</div>
     <div class="clause">
       <div class="clause-num">6.1</div>
-      <div><strong>L'EMPLOYÉ(E)</strong> qui désire utiliser les biens de la clinique à des fins personnelles doit obtenir préalablement l'autorisation de son supérieur immédiat.</div>
+      <div class="ctext" contenteditable="true"><strong>L'EMPLOYÉ(E)</strong> qui désire utiliser les biens de la clinique à des fins personnelles doit obtenir préalablement l'autorisation de son supérieur immédiat.</div>
     </div>
     <div class="clause">
       <div class="clause-num">6.2</div>
-      <div><strong>L'EMPLOYÉ(E)</strong> consent à ce que <strong>L'EMPLOYEUR</strong> se réserve le droit de fouiller les sacs, sacoches, mallettes, casier, véhicules automobiles et autres biens personnels, en compagnie de <strong>L'EMPLOYÉ(E)</strong>, lorsque des circonstances sérieuses le justifient. Un refus de la part de <strong>L'EMPLOYÉ(E)</strong> constitue un bris de ses conditions de travail et peut entraîner un congédiement.</div>
+      <div class="ctext" contenteditable="true"><strong>L'EMPLOYÉ(E)</strong> consent à ce que <strong>L'EMPLOYEUR</strong> se réserve le droit de fouiller les sacs, sacoches, mallettes, casier, véhicules automobiles et autres biens personnels, en compagnie de <strong>L'EMPLOYÉ(E)</strong>, lorsque des circonstances sérieuses le justifient. Un refus de la part de <strong>L'EMPLOYÉ(E)</strong> constitue un bris de ses conditions de travail et peut entraîner un congédiement.</div>
     </div>
   </div>
 
   <!-- ARTICLE 7 -->
-  <div class="article">
+  <div class="article" data-key="engemp">
     <div class="article-title"><span class="article-num">7.</span> Engagement de l'employé(e)</div>
     <div class="clause">
       <div class="clause-num">7.1</div>
-      <div><strong>L'EMPLOYÉ(E)</strong> s'engage à fournir les efforts nécessaires à l'atteinte des objectifs fixés par son supérieur immédiat et à la réalisation de sa description d'emploi ci-jointe, en conformité avec les valeurs, les orientations et les politiques de <strong>L'EMPLOYEUR</strong>.</div>
+      <div class="ctext" contenteditable="true"><strong>L'EMPLOYÉ(E)</strong> s'engage à fournir les efforts nécessaires à l'atteinte des objectifs fixés par son supérieur immédiat et à la réalisation de sa description d'emploi ci-jointe, en conformité avec les valeurs, les orientations et les politiques de <strong>L'EMPLOYEUR</strong>.</div>
     </div>
     <div class="clause">
       <div class="clause-num">7.2</div>
-      <div><strong>L'EMPLOYÉ(E)</strong> qui veut mettre fin à ce contrat doit aviser, par écrit, <strong>L'EMPLOYEUR</strong> dans un délai raisonnable qui permettra le transfert de son travail, conformément aux dispositions de la <em>Loi sur les normes du travail</em>.</div>
+      <div class="ctext" contenteditable="true"><strong>L'EMPLOYÉ(E)</strong> qui veut mettre fin à ce contrat doit aviser, par écrit, <strong>L'EMPLOYEUR</strong> dans un délai raisonnable qui permettra le transfert de son travail, conformément aux dispositions de la <em>Loi sur les normes du travail</em>.</div>
     </div>
     <div class="clause">
       <div class="clause-num">7.3</div>
-      <div><strong>L'EMPLOYÉ(E)</strong> s'engage à maintenir la confidentialité de toutes les informations relatives à la clinique, à ses patients et à ses employés, et ce, même après la fin de son emploi.</div>
+      <div class="ctext" contenteditable="true"><strong>L'EMPLOYÉ(E)</strong> s'engage à maintenir la confidentialité de toutes les informations relatives à la clinique, à ses patients et à ses employés, et ce, même après la fin de son emploi.</div>
     </div>
   </div>
 
   <!-- ARTICLE 8 -->
-  <div class="article">
+  <div class="article" data-key="engemployeur">
     <div class="article-title"><span class="article-num">8.</span> Engagement de l'employeur</div>
     <div class="clause">
       <div class="clause-num">8.1</div>
-      <div><strong>L'EMPLOYEUR</strong> s'engage à supporter <strong>L'EMPLOYÉ(E)</strong> dans le cadre de ses fonctions et s'engage à tout mettre en œuvre afin de faciliter l'exécution de ses attributions, le tout dans l'intérêt de l'entreprise.</div>
+      <div class="ctext" contenteditable="true"><strong>L'EMPLOYEUR</strong> s'engage à supporter <strong>L'EMPLOYÉ(E)</strong> dans le cadre de ses fonctions et s'engage à tout mettre en œuvre afin de faciliter l'exécution de ses attributions, le tout dans l'intérêt de l'entreprise.</div>
     </div>
     <div class="clause">
       <div class="clause-num">8.2</div>
-      <div><strong>L'EMPLOYEUR</strong> s'engage à aviser, par écrit, <strong>L'EMPLOYÉ(E)</strong> de la fin de son contrat, dans un délai respectant les dispositions de la <em>Loi sur les normes du travail</em> du Québec.</div>
+      <div class="ctext" contenteditable="true"><strong>L'EMPLOYEUR</strong> s'engage à aviser, par écrit, <strong>L'EMPLOYÉ(E)</strong> de la fin de son contrat, dans un délai respectant les dispositions de la <em>Loi sur les normes du travail</em> du Québec.</div>
     </div>
   </div>
 
   <!-- ARTICLE 9 -->
-  <div class="article">
+  <div class="article" data-key="duree">
     <div class="article-title"><span class="article-num">9.</span> Durée, modification, renouvellement du contrat et rencontre annuelle</div>
     <div class="clause">
       <div class="clause-num">9.1</div>
-      <div><strong>L'EMPLOYÉ(E)</strong> est assujetti(e) à une période d'essai de <span class="s-probation ef" contenteditable="true">trois (3) mois</span> à partir de la date d'embauche. Durant cette période, <strong>L'EMPLOYEUR</strong> peut mettre fin au contrat d'emploi pour tout motif qu'il juge raisonnable. À la suite de la terminaison de son emploi durant cette période, <strong>L'EMPLOYÉ(E)</strong> n'a droit à aucun préavis.</div>
+      <div class="ctext" contenteditable="true"><strong>L'EMPLOYÉ(E)</strong> est assujetti(e) à une période d'essai de <span class="s-probation ef" contenteditable="true">trois (3) mois</span> à partir de la date d'embauche. Durant cette période, <strong>L'EMPLOYEUR</strong> peut mettre fin au contrat d'emploi pour tout motif qu'il juge raisonnable. À la suite de la terminaison de son emploi durant cette période, <strong>L'EMPLOYÉ(E)</strong> n'a droit à aucun préavis.</div>
     </div>
     <div class="clause">
       <div class="clause-num">9.2</div>
-      <div><strong>L'EMPLOYEUR</strong> se réserve le droit de mettre fin au présent contrat pour cause justifiée, à savoir et non limitativement, la malveillance, la fraude ou le vol.</div>
+      <div class="ctext" contenteditable="true"><strong>L'EMPLOYEUR</strong> se réserve le droit de mettre fin au présent contrat pour cause justifiée, à savoir et non limitativement, la malveillance, la fraude ou le vol.</div>
     </div>
     <div class="clause">
       <div class="clause-num">9.3</div>
-      <div>Toute modification au présent contrat ne pourra être rendue possible sans le consentement exclusif et écrit des deux parties.</div>
+      <div class="ctext" contenteditable="true">Toute modification au présent contrat ne pourra être rendue possible sans le consentement exclusif et écrit des deux parties.</div>
     </div>
     <div class="clause">
       <div class="clause-num">9.4</div>
-      <div>Une rencontre annuelle d'évaluation du rendement sera tenue entre <strong>L'EMPLOYEUR</strong> et <strong>L'EMPLOYÉ(E)</strong> afin de faire le bilan de l'année écoulée, de fixer les objectifs de l'année à venir et de discuter des conditions d'emploi.</div>
+      <div class="ctext" contenteditable="true">Une rencontre annuelle d'évaluation du rendement sera tenue entre <strong>L'EMPLOYEUR</strong> et <strong>L'EMPLOYÉ(E)</strong> afin de faire le bilan de l'année écoulée, de fixer les objectifs de l'année à venir et de discuter des conditions d'emploi.</div>
     </div>
   </div>
 
+  <div id="artEnd"></div>
   <hr class="divider">
 
   <!-- SIGNATURES -->
@@ -415,7 +455,7 @@
         <div style="font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">L'Employeur</div>
         <div class="sig-line">
           <div class="sig-name s-representant">Représentant(e)</div>
-          <div class="sig-role s-titlerep">Titre</div>
+          <div class="sig-role s-titrerep">Titre</div>
         </div>
       </div>
       <div class="sig-col">
@@ -478,9 +518,172 @@ function syncDate(inputId, selector) {
   document.querySelectorAll(selector).forEach(el => el.textContent = formatted);
 }
 
-// Auto-set today as signature date
-document.getElementById('f_dateSig').valueAsDate = new Date();
-syncDate('f_dateSig', '.s-datesig');
+// ===== CLAUSES MODULABLES =====
+const E = "<strong>L'EMPLOYÉ(E)</strong>";
+const R = "<strong>L'EMPLOYEUR</strong>";
+const BANK = [
+  { id:'conf-sal', art:'remu', t:'Confidentialité de la rémunération', where:'Article Rémunération',
+    txt: E+" s'engage à faire preuve de discrétion à l'égard de sa rémunération et des conditions particulières de son emploi, et à ne pas divulguer la rémunération des autres membres du personnel dont il ou elle pourrait avoir connaissance dans le cadre de ses fonctions. La présente clause n'a pas pour effet de limiter les droits que la loi reconnaît à "+E+", notamment auprès de la CNESST." },
+  { id:'rev-sal', art:'remu', t:'Révision salariale annuelle', where:'Article Rémunération',
+    txt: "La rémunération de "+E+" est révisée une fois par année, en <span class=\"ef\" contenteditable=\"true\">janvier</span>, à la suite de la rencontre annuelle. La révision tient compte du rendement, de l'ancienneté, de la cohérence interne de la clinique et du marché. Elle n'est pas automatique." },
+  { id:'h-sup', art:'dispo', t:'Heures supplémentaires', where:'Article Disponibilité',
+    txt: "Les heures effectuées au-delà de la semaine normale de travail prévue par la <em>Loi sur les normes du travail</em> (40 heures) sont rémunérées à taux et demi ou, à la demande de "+E+" et avec l'accord de "+R+", remplacées par un congé d'une durée équivalente aux heures supplémentaires effectuées, majorée de 50 %. Toute heure supplémentaire doit être autorisée au préalable par "+R+"." },
+  { id:'exclu', art:'dispo', t:'Exclusivité', where:'Article Disponibilité',
+    txt: "Pendant la durée de son emploi, "+E+" s'engage à ne pas occuper un autre emploi dans une clinique dentaire concurrente sans l'autorisation écrite de "+R+"." },
+  { id:'code', art:'engemp', t:'Code de conduite et politique de harcèlement', where:'Article Engagement de l\'employé(e)',
+    txt: E+" reconnaît avoir reçu le guide de l'employé, le code de conduite et la Politique de prévention et de prise en charge des situations de harcèlement psychologique ou sexuel de la clinique, et s'engage à les respecter." },
+  { id:'loi25', art:'engemp', t:'Protection des renseignements personnels (Loi 25)', where:'Article Engagement de l\'employé(e)',
+    txt: E+" s'engage à respecter les politiques de la clinique en matière de protection des renseignements personnels, conformément à la <em>Loi sur la protection des renseignements personnels dans le secteur privé</em>. Il ou elle consulte seulement les renseignements nécessaires à ses fonctions et signale sans délai à "+R+" tout incident de confidentialité." },
+  { id:'medias', art:'engemp', t:'Médias sociaux', where:'Article Engagement de l\'employé(e)',
+    txt: E+" s'engage à ne publier sur les médias sociaux aucune information, photo ou commentaire concernant la clinique, sa patientèle ou ses collègues sans l'autorisation préalable de "+R+", et à ne pas tenir de propos pouvant nuire à leur réputation." },
+  { id:'tenue', art:'engemp', t:'Tenue vestimentaire et uniforme', where:'Article Engagement de l\'employé(e)',
+    txt: E+" respecte le code vestimentaire de la clinique. Lorsque "+R+" exige le port d'un uniforme, les modalités de fourniture et d'entretien sont précisées au tableau des avantages sociaux." },
+  { id:'formation', art:'engemp', t:'Formation payée par l\'employeur', where:'Article Engagement de l\'employé(e)',
+    txt: "Lorsque "+R+" assume les frais d'une formation externe, "+E+" qui quitte volontairement son emploi dans les <span class=\"ef\" contenteditable=\"true\">douze (12)</span> mois suivant la fin de la formation s'engage à rembourser ces frais au prorata des mois restants. Toute retenue sur le salaire à cette fin se fait seulement avec l'autorisation écrite de "+E+"." },
+  { id:'non-sollic', art:'engemp', t:'Non-sollicitation', where:'Article Engagement de l\'employé(e)',
+    txt: "Pendant la durée de son emploi et pendant les <span class=\"ef\" contenteditable=\"true\">douze (12)</span> mois suivant sa fin, "+E+" s'engage à ne pas solliciter, directement ou indirectement, la patientèle de la clinique ni les membres de son personnel dans le but de les inciter à quitter la clinique." },
+  { id:'demission', art:'engemp', t:'Préavis de démission', where:'Article Engagement de l\'employé(e)',
+    txt: E+" qui démissionne s'engage à remettre à "+R+" un préavis écrit d'au moins <span class=\"ef\" contenteditable=\"true\">deux (2) semaines</span>." },
+  { id:'prolong', art:'duree', t:'Prolongation de la période d\'essai', where:'Article Durée',
+    txt: "La période d'essai peut être prolongée une seule fois, d'au plus <span class=\"ef\" contenteditable=\"true\">trois (3) mois</span>, par entente écrite entre les parties, avant la fin de la période d'essai initiale." }
+];
+const STORE_KEY = 'gm_contrat_travail_v2';
+
+function ctlHTML(added){
+  return added
+    ? '<div class="ctl"><button class="del" onclick="delClause(this)">✕ Supprimer</button></div>'
+    : '<div class="ctl"><button onclick="toggleClause(this)">✕ Retirer</button></div>';
+}
+function clauseHTML(bankId, txt){
+  return '<div class="clause added"'+(bankId?' data-bank="'+bankId+'"':'')+'><div class="clause-num"></div><div class="ctext" contenteditable="true">'+txt+'</div>'+ctlHTML(true)+'</div>';
+}
+function artToolsHTML(custom){
+  return '<div class="art-tools"><button onclick="addCustom(this)">＋ Ajouter une clause</button>'+
+    (custom ? '<button class="del" onclick="delArticle(this)">✕ Supprimer l\'article</button>'
+            : '<button onclick="toggleArticle(this)">✕ Retirer l\'article</button>')+'</div>';
+}
+function initControls(){
+  document.querySelectorAll('.paper .article').forEach(art=>{
+    if(!art.querySelector('.art-tools')){
+      art.querySelector('.article-title').insertAdjacentHTML('afterend', artToolsHTML(art.dataset.key==='custom'));
+    }
+    art.querySelectorAll('.clause').forEach(cl=>{
+      if(!cl.querySelector('.ctl')) cl.insertAdjacentHTML('beforeend', ctlHTML(cl.classList.contains('added')));
+    });
+  });
+}
+function renumber(){
+  let a=0;
+  document.querySelectorAll('.paper .article').forEach(art=>{
+    const num=art.querySelector('.article-num');
+    if(art.classList.contains('off')){ num.textContent='·'; return; }
+    a++; num.textContent=a+'.';
+    let c=0;
+    art.querySelectorAll('.clause').forEach(cl=>{
+      const n=cl.querySelector('.clause-num');
+      if(cl.classList.contains('off')) n.textContent='·';
+      else { c++; n.textContent=a+'.'+c; }
+    });
+  });
+  renderBank(); save();
+}
+function renderBank(){
+  const list=document.getElementById('bankList'); if(!list) return;
+  list.innerHTML='';
+  BANK.forEach(b=>{
+    const added=!!document.querySelector('.paper .clause[data-bank="'+b.id+'"]');
+    const btn=document.createElement('button');
+    btn.className='bank-btn'+(added?' added':'');
+    btn.innerHTML=(added?'✓ ':'＋ ')+b.t+'<small>'+(added?'Ajoutée au contrat':b.where)+'</small>';
+    if(!added) btn.onclick=()=>addBank(b.id);
+    list.appendChild(btn);
+  });
+}
+function addBank(id){
+  const b=BANK.find(x=>x.id===id);
+  const art=document.querySelector('.paper .article[data-key="'+b.art+'"]');
+  if(!art) return;
+  art.classList.remove('off');
+  const t=art.querySelector('.art-tools button:last-child'); if(t && t.textContent.includes('Remettre')) t.textContent="✕ Retirer l'article";
+  art.insertAdjacentHTML('beforeend', clauseHTML(b.id, b.txt));
+  renumber();
+  art.lastElementChild.scrollIntoView({behavior:'smooth', block:'center'});
+}
+function addCustom(btn){
+  const art=btn.closest('.article');
+  art.insertAdjacentHTML('beforeend', clauseHTML(null, 'Écrivez votre clause ici.'));
+  renumber();
+  const t=art.lastElementChild.querySelector('.ctext'); t.focus();
+  document.getSelection().selectAllChildren(t);
+}
+function addArticle(){
+  const html='<div class="article" data-key="custom"><div class="article-title"><span class="article-num"></span> <span contenteditable="true">Titre de l\'article</span></div>'+
+    artToolsHTML(true)+clauseHTML(null,'Écrivez votre clause ici.')+'</div>';
+  document.getElementById('artEnd').insertAdjacentHTML('beforebegin', html);
+  renumber();
+  const t=document.getElementById('artEnd').previousElementSibling.querySelector('.article-title [contenteditable]');
+  t.scrollIntoView({behavior:'smooth', block:'center'}); t.focus(); document.getSelection().selectAllChildren(t);
+}
+function toggleClause(btn){
+  const cl=btn.closest('.clause'); const off=cl.classList.toggle('off');
+  btn.textContent= off ? '↺ Remettre' : '✕ Retirer';
+  renumber();
+}
+function toggleArticle(btn){
+  const art=btn.closest('.article'); const off=art.classList.toggle('off');
+  btn.textContent= off ? "↺ Remettre l'article" : "✕ Retirer l'article";
+  renumber();
+}
+function delClause(btn){ btn.closest('.clause').remove(); renumber(); }
+function delArticle(btn){ btn.closest('.article').remove(); renumber(); }
+
+// ===== SAUVEGARDE SUR CET ORDINATEUR =====
+let saveTimer=null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    try{
+      document.querySelectorAll('.paper input').forEach(i=>{
+        if(i.type==='checkbox'){ i.checked ? i.setAttribute('checked','') : i.removeAttribute('checked'); }
+        else i.setAttribute('value', i.value);
+      });
+      const f={};
+      document.querySelectorAll('.fields-bar input:not([type=file]), .fields-bar select').forEach(x=>{ if(x.id) f[x.id]=x.value; });
+      localStorage.setItem(STORE_KEY, JSON.stringify({paper:document.querySelector('.paper').innerHTML, fields:f}));
+    }catch(e){}
+  },400);
+}
+function resetContrat(){
+  if(!confirm('Effacer tout le contrat (informations et clauses) et recommencer à neuf ?')) return;
+  try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+  location.reload();
+}
+(function start(){
+  let restored=false;
+  try{
+    const s=JSON.parse(localStorage.getItem(STORE_KEY)||'null');
+    if(s && s.paper){
+      document.querySelector('.paper').innerHTML=s.paper;
+      Object.entries(s.fields||{}).forEach(([k,v])=>{ const el=document.getElementById(k); if(el) el.value=v; });
+      const lg=document.getElementById('contractLogo');
+      if(lg && lg.style.display!=='none'){
+        const box=document.getElementById('logoBox');
+        document.getElementById('logoPlaceholder').style.display='none';
+        const img=document.createElement('img'); img.src=document.getElementById('contractLogoImg').src;
+        img.style.cssText='width:100%;height:100%;object-fit:contain;'; box.appendChild(img);
+        document.getElementById('btnDelLogo').style.display='block';
+      }
+      restored=true;
+    }
+  }catch(e){}
+  if(!restored){
+    document.getElementById('f_dateSig').valueAsDate = new Date();
+    syncDate('f_dateSig', '.s-datesig');
+  }
+  initControls(); renumber();
+  ['input','change'].forEach(ev=>document.addEventListener(ev, save));
+})();
+
 </script>
 
 
