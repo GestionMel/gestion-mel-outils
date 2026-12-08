@@ -41,7 +41,9 @@
     '.gm-sig .gm-sig-lbl{position:absolute;left:16px;bottom:8px;font-size:.72rem;color:#8a9ab0;pointer-events:none}' +
     '.gm-sig .gm-sig-eff{position:absolute;right:8px;top:8px;border:1px solid #d0dff0;background:#f4f8ff;color:#1a6abf;border-radius:5px;padding:3px 9px;font-size:.74rem;cursor:pointer}' +
     '.gm-sig-note{font-size:.74rem;color:#8a9ab0;margin-top:4px}' +
-    '@media print{.gm-ctl,.gm-x,.gm-add,.gm-barre,.gm-aide-edit,.gm-sig-eff,.gm-sig-note,.no-print{display:none!important}' +
+    '.gm-ta-print{display:none;white-space:pre-wrap;word-wrap:break-word;border:1px solid #c9d6e6;border-radius:6px;padding:8px 10px;line-height:1.6;min-height:60px;font-family:inherit;color:#1a2535;background:#fff}' +
+    '@media print{textarea.gm-ta-imp{display:none!important}.gm-ta-print{display:block!important;break-inside:auto}' +
+    '.gm-ctl,.gm-x,.gm-add,.gm-barre,.gm-aide-edit,.gm-sig-eff,.gm-sig-note,.no-print{display:none!important}' +
     '.gm-txt{outline:none!important;background:none!important}' +
     '.gm-sig{border:none}.gm-sig canvas{height:110px}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -62,7 +64,8 @@
   function propre(el) {
     if (el.hasAttribute('data-gm-valeurs')) figerValeurs(el);
     var c = el.cloneNode(true);
-    c.querySelectorAll('.gm-x,.gm-add,.gm-ctl,.gm-sig-note').forEach(function (n) { n.remove(); });
+    c.querySelectorAll('.gm-x,.gm-add,.gm-ctl,.gm-sig-note,.gm-ta-print').forEach(function (n) { n.remove(); });
+    c.querySelectorAll('.gm-ta-imp').forEach(function (n) { n.classList.remove('gm-ta-imp'); });
     c.querySelectorAll('.gm-sig').forEach(function (n) { n.innerHTML = ''; });
     c.querySelectorAll('[contenteditable]').forEach(function (n) { n.removeAttribute('contenteditable'); });
     return c.innerHTML;
@@ -352,6 +355,20 @@
       w.document.close();
     });
   };
+
+  /* ---------- Impression des zones de texte : tout le texte, format normal ---------- */
+  GM.preparerImpression = function () {
+    document.querySelectorAll('textarea').forEach(function (t) {
+      if (t.closest('.gm-ctl')) return;
+      var d = t.nextElementSibling;
+      if (!(d && d.classList.contains('gm-ta-print'))) { d = document.createElement('div'); d.className = 'gm-ta-print'; t.parentNode.insertBefore(d, t.nextSibling); }
+      d.textContent = t.value;
+      var cs = getComputedStyle(t);
+      d.style.fontSize = cs.fontSize;
+      t.classList.add('gm-ta-imp');
+    });
+  };
+  window.addEventListener('beforeprint', GM.preparerImpression);
 
   /* ---------- Démarrage ---------- */
   function demarrer() {

@@ -676,5 +676,14 @@ document.getElementById('dateGuide').valueAsDate = new Date();
 </script>
 
 
+<script id="gm-autogrow">
+(function(){
+  const grow = t => { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; };
+  const tous = () => document.querySelectorAll('textarea').forEach(grow);
+  document.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') grow(e.target); });
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.tab-btn, .nav-tabs button, [onclick*="show"]')) setTimeout(tous, 30); });
+  window.addEventListener('load', () => setTimeout(tous, 300));
+})();
+</script>
 <script src="gm-outils.js"></script>
 </body></html>
