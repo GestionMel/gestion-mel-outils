@@ -55,7 +55,7 @@
     c.querySelectorAll('[contenteditable]').forEach(function (n) { n.removeAttribute('contenteditable'); });
     return c.innerHTML;
   }
-  function estDansCtl(n) { return n.parentElement && n.parentElement.closest('.gm-x,.gm-add,.gm-ctl,script,style,button,select,textarea,option'); }
+  function estDansCtl(n) { return n.parentElement && n.parentElement.closest('.gm-x,.gm-add,.gm-ctl,.gm-fixe,script,style,button,select,textarea,option'); }
 
   function envelopperTextes(item) {
     var w = document.createTreeWalker(item, NodeFilter.SHOW_TEXT, null), t, liste = [];

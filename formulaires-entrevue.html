@@ -112,11 +112,57 @@
     body{background:white;font-size:11px;}
     .page-header,.nav-tabs,.actions,.btn-add-q,.btn-del-q{display:none!important;}
     .container{box-shadow:none;margin:0;border-radius:0;}
-    .tab-content{display:block!important;}
+    .tab-content{display:none!important;}
+    .tab-content.active{display:block!important;}
     .doc-header,.q-num,.cat-title,.poste-btn.active{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
     input,textarea,select{border:none!important;background:transparent!important;}
-    .section{page-break-inside:avoid;}
   }
+
+  /* ===== 2e entrevue : profil comportemental ===== */
+  .pc-intro{background:#e8f4fd;border-left:4px solid var(--blue);border-radius:4px;padding:12px 16px;font-size:.85rem;color:#0d3a6e;line-height:1.6;margin-bottom:6px;}
+  .pc-warn{background:#fff8e1;border:1.5px solid #f0c040;border-radius:7px;padding:12px 16px;font-size:.83rem;color:#5a4300;line-height:1.6;}
+  table.pref{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:10px;}
+  table.pref th{background:var(--dark);color:white;padding:8px 6px;font-weight:600;font-size:.74rem;text-align:center;}
+  table.pref td{border-bottom:1px solid var(--border);padding:8px 6px;vertical-align:middle;}
+  table.pref td.a{text-align:right;width:34%;}
+  table.pref td.b{text-align:left;width:34%;}
+  table.pref td.n{width:26px;font-weight:700;color:var(--blue);text-align:center;}
+  table.pref td.c{text-align:center;width:7%;}
+  table.pref input[type=radio]{width:18px;height:18px;accent-color:var(--blue);cursor:pointer;}
+  table.pref tr.fort td.a, table.pref tr.fort td.b{font-weight:600;}
+  .pc-sec{border:1.5px solid var(--border);border-radius:9px;margin-bottom:14px;overflow:hidden;}
+  .pc-sec-tete{display:flex;justify-content:space-between;align-items:center;background:var(--light);padding:10px 16px;font-weight:700;color:var(--dark);font-size:.95rem;}
+  .pc-sec-tete .min{font-size:.76rem;font-weight:600;color:#5a6a80;background:white;border:1px solid var(--border);border-radius:20px;padding:2px 10px;}
+  .pc-qs{padding:6px 16px 10px;}
+  .pc-q{padding:10px 0;border-bottom:1px dashed var(--border);}
+  .pc-q:last-child{border-bottom:none;}
+  .pc-q-l{display:flex;align-items:flex-start;gap:10px;font-size:.88rem;line-height:1.5;}
+  .pc-1re{flex:0 0 auto;display:flex;align-items:center;gap:4px;font-size:.72rem;font-weight:700;color:#5a6a80;background:#f0f5fb;border-radius:5px;padding:2px 7px;margin-top:1px;cursor:pointer;}
+  .pc-1re input{width:14px;height:14px;}
+  .pc-q.deja .pc-qt{color:#8a9ab0;text-decoration:line-through;}
+  .pc-ess{color:#d4880f;font-weight:700;}
+  .pc-ecoute{display:block;font-size:.78rem;color:#1a6abf;font-style:italic;margin-top:2px;}
+  .pc-q textarea{width:100%;margin-top:6px;min-height:46px;font-size:.84rem;}
+  .pc-script{font-style:italic;font-size:.86rem;color:#2a3a4a;background:#f7f9fc;border-radius:6px;padding:8px 12px;margin:8px 0;}
+  table.grille2{width:100%;border-collapse:collapse;font-size:.86rem;}
+  table.grille2 td{border-bottom:1px solid var(--border);padding:8px 6px;}
+  table.grille2 td.sc{white-space:nowrap;text-align:right;}
+  table.grille2 label.s{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1.5px solid var(--border);border-radius:6px;margin-left:4px;cursor:pointer;font-weight:700;color:#5a6a80;}
+  table.grille2 input{display:none;}
+  table.grille2 input:checked + span{color:white;}
+  table.grille2 label.s:has(input:checked){background:var(--blue);border-color:var(--blue);color:white;}
+  .pc-total{display:flex;justify-content:space-between;align-items:center;background:var(--dark);color:white;border-radius:8px;padding:12px 18px;margin-top:12px;font-weight:700;}
+  .pc-total .v{font-size:1.4rem;color:#7cc4ff;}
+  @media print{
+    body.imp-pref .doc-header, body.imp-pref .footer-note, body.imp-pref #tab-2 > *:not(#prefBloc), body.imp-pref .gm-barre{display:none!important;}
+    body.imp-pref #prefBloc .no-cand{display:none!important;}
+    body.imp-pref #prefBloc .print-cand{display:block!important;}
+    table.grille2 label.s:has(input:checked){-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .pc-total,table.pref th,.pc-sec-tete{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .pc-q{page-break-inside:avoid;}
+    #btnImpPref,#btnImpPref + span{display:none!important;}
+  }
+  .print-cand{display:none;}
   @media(max-width:600px){
     .section{padding:14px 16px;}
     .grid,.grid3{grid-template-columns:1fr;}
@@ -126,7 +172,7 @@
   }
 </style>
 </head>
-<body>
+<body data-gm-barre="Formulaires d'entrevue">
 
 <div class="page-header">
   <div class="brand">Gestion<span>Mel</span></div>
@@ -142,6 +188,7 @@
   <div class="nav-tabs">
     <button class="tab-btn active" onclick="showTab(0)">📞 Entrevue téléphonique</button>
     <button class="tab-btn" onclick="showTab(1)">👥 Entrevue en présentiel</button>
+    <button class="tab-btn" onclick="showTab(2)">🧭 2e entrevue : profil comportemental</button>
   </div>
 
   <!-- ============================================================ -->
@@ -709,7 +756,64 @@
     </div>
   </div>
 
-  <div class="footer-note">© Gestion Mel | gestionmel.com | info@gestionmel.com | 581-849-7425</div>
+
+  <!-- ============================================================ -->
+  <!-- 2e ENTREVUE : PROFIL COMPORTEMENTAL -->
+  <!-- ============================================================ -->
+  <div class="tab-content" id="tab-2">
+    <div class="section">
+      <div class="section-title">Informations générales</div>
+      <div class="grid3">
+        <div class="field"><label>Nom de la clinique</label><input type="text" id="pcClinique" placeholder="Clinique Dentaire..."></div>
+        <div class="field"><label>Nom du (de la) candidat(e)</label><input type="text" id="pcNom" placeholder="Prénom et nom"></div>
+        <div class="field"><label>Date de l'entrevue</label><input type="date" id="pcDate"></div>
+        <div class="field"><label>Poste</label><input type="text" placeholder="Ex : Secrétaire dentaire"></div>
+        <div class="field"><label>Intervieweur(euse)s</label><input type="text" placeholder="Noms"></div>
+        <div class="field"><label>Heure</label><input type="time"></div>
+      </div>
+      <div class="pc-intro" style="margin-top:14px;">Ce formulaire sert à la <strong>2e entrevue</strong>. Avant de commencer, cochez <strong>« 1re »</strong> devant chaque question déjà posée en 1re entrevue : vous pourrez la reposer brièvement ou passer aux autres questions de la même section. <span class="pc-ess">★</span> = question essentielle. Le questionnaire de préférences se remplit dans la salle d'attente, avant la rencontre.</div>
+    </div>
+
+    <div class="section" id="prefBloc">
+      <div class="print-cand" style="margin-bottom:10px;"><h2 style="font-size:1.3rem;color:var(--dark);">Mes préférences de travail</h2><p style="font-size:.85rem;margin-top:8px;">Nom : ______________________________________ &nbsp;&nbsp; Date : ____________________</p></div>
+      <div class="section-title no-cand">A. Questionnaire « Mes préférences de travail »</div>
+      <p style="font-size:.85rem;line-height:1.6;color:#2a3a4a;">Pour chaque ligne, cochez une seule case : plus vous êtes près d'un énoncé, plus il vous ressemble. Il n'y a pas de bonnes ou de mauvaises réponses : ce n'est pas un test. Ce questionnaire sert seulement à mieux vous connaître et à guider la discussion. Environ 5 minutes.</p>
+      <table class="pref"><thead><tr><th></th><th style="text-align:right;">Énoncé A</th><th>Tout à fait A</th><th>Plutôt A</th><th>Plutôt B</th><th>Tout à fait B</th><th style="text-align:left;">Énoncé B</th></tr></thead><tbody><tr><td class="n">1</td><td class="a">J'aime planifier ma journée à l'avance et suivre mon plan.</td><td class="c"><input type="radio" name="pref1" value="A2" aria-label="Tout à fait A"></td><td class="c"><input type="radio" name="pref1" value="A1" aria-label="Plutôt A"></td><td class="c"><input type="radio" name="pref1" value="B1" aria-label="Plutôt B"></td><td class="c"><input type="radio" name="pref1" value="B2" aria-label="Tout à fait B"></td><td class="b">J'aime m'adapter au fil de la journée, sans plan précis.</td></tr><tr><td class="n">2</td><td class="a">Je vérifie mon travail plusieurs fois avant de le remettre.</td><td class="c"><input type="radio" name="pref2" value="A2" aria-label="Tout à fait A"></td><td class="c"><input type="radio" name="pref2" value="A1" aria-label="Plutôt A"></td><td class="c"><input type="radio" name="pref2" value="B1" aria-label="Plutôt B"></td><td class="c"><input type="radio" name="pref2" value="B2" aria-label="Tout à fait B"></td><td class="b">Je préfère avancer vite et corriger au besoin.</td></tr><tr><td class="n">3</td><td class="a">Je suis à l'aise de parler à des gens toute la journée.</td><td class="c"><input type="radio" name="pref3" value="A2" aria-label="Tout à fait A"></td><td class="c"><input type="radio" name="pref3" value="A1" aria-label="Plutôt A"></td><td class="c"><input type="radio" name="pref3" value="B1" aria-label="Plutôt B"></td><td class="c"><input type="radio" name="pref3" value="B2" aria-label="Tout à fait B"></td><td class="b">Je préfère des tâches plus calmes, avec moins de contacts.</td></tr><tr><td class="n">4</td><td class="a">J'aime travailler en équipe et échanger souvent.</td><td class="c"><input type="radio" name="pref4" value="A2" aria-label="Tout à fait A"></td><td class="c"><input type="radio" name="pref4" value="A1" aria-label="Plutôt A"></td><td class="c"><input type="radio" name="pref4" value="B1" aria-label="Plutôt B"></td><td class="c"><input type="radio" name="pref4" value="B2" aria-label="Tout à fait B"></td><td class="b">Je suis plus efficace quand je travaille seul(e).</td></tr><tr><td class="n">5</td><td class="a">J'aime essayer de nouvelles façons de faire et de nouveaux logiciels.</td><td class="c"><input type="radio" name="pref5" value="A2" aria-label="Tout à fait A"></td><td class="c"><input type="radio" name="pref5" value="A1" aria-label="Plutôt A"></td><td class="c"><input type="radio" name="pref5" value="B1" aria-label="Plutôt B"></td><td class="c"><input type="radio" name="pref5" value="B2" aria-label="Tout à fait B"></td><td class="b">Je préfère des méthodes stables, que je maîtrise bien.</td></tr><tr><td class="n">6</td><td class="a">J'aime apprendre de nouvelles tâches, même en dehors de mon poste.</td><td class="c"><input type="radio" name="pref6" value="A2" aria-label="Tout à fait A"></td><td class="c"><input type="radio" name="pref6" value="A1" aria-label="Plutôt A"></td><td class="c"><input type="radio" name="pref6" value="B1" aria-label="Plutôt B"></td><td class="c"><input type="radio" name="pref6" value="B2" aria-label="Tout à fait B"></td><td class="b">J'aime approfondir les tâches de mon poste.</td></tr><tr><td class="n">7</td><td class="a">Je reste calme quand tout arrive en même temps.</td><td class="c"><input type="radio" name="pref7" value="A2" aria-label="Tout à fait A"></td><td class="c"><input type="radio" name="pref7" value="A1" aria-label="Plutôt A"></td><td class="c"><input type="radio" name="pref7" value="B1" aria-label="Plutôt B"></td><td class="c"><input type="radio" name="pref7" value="B2" aria-label="Tout à fait B"></td><td class="b">J'ai besoin d'un moment pour me remettre quand c'est la course.</td></tr><tr><td class="n">8</td><td class="a">Une critique me motive à m'améliorer rapidement.</td><td class="c"><input type="radio" name="pref8" value="A2" aria-label="Tout à fait A"></td><td class="c"><input type="radio" name="pref8" value="A1" aria-label="Plutôt A"></td><td class="c"><input type="radio" name="pref8" value="B1" aria-label="Plutôt B"></td><td class="c"><input type="radio" name="pref8" value="B2" aria-label="Tout à fait B"></td><td class="b">Une critique me fait réfléchir longtemps.</td></tr><tr><td class="n">9</td><td class="a">Je dis franchement quand je ne suis pas d'accord.</td><td class="c"><input type="radio" name="pref9" value="A2" aria-label="Tout à fait A"></td><td class="c"><input type="radio" name="pref9" value="A1" aria-label="Plutôt A"></td><td class="c"><input type="radio" name="pref9" value="B1" aria-label="Plutôt B"></td><td class="c"><input type="radio" name="pref9" value="B2" aria-label="Tout à fait B"></td><td class="b">J'évite les confrontations et je cherche le compromis.</td></tr><tr><td class="n">10</td><td class="a">J'aime prendre des initiatives et des décisions.</td><td class="c"><input type="radio" name="pref10" value="A2" aria-label="Tout à fait A"></td><td class="c"><input type="radio" name="pref10" value="A1" aria-label="Plutôt A"></td><td class="c"><input type="radio" name="pref10" value="B1" aria-label="Plutôt B"></td><td class="c"><input type="radio" name="pref10" value="B2" aria-label="Tout à fait B"></td><td class="b">J'aime avoir des consignes claires avant d'agir.</td></tr><tr><td class="n">11</td><td class="a">J'aimerais un jour former ou encadrer d'autres personnes.</td><td class="c"><input type="radio" name="pref11" value="A2" aria-label="Tout à fait A"></td><td class="c"><input type="radio" name="pref11" value="A1" aria-label="Plutôt A"></td><td class="c"><input type="radio" name="pref11" value="B1" aria-label="Plutôt B"></td><td class="c"><input type="radio" name="pref11" value="B2" aria-label="Tout à fait B"></td><td class="b">Je préfère me concentrer sur mon propre travail.</td></tr><tr><td class="n">12</td><td class="a">Les chiffres, la facturation et les rapports m'intéressent.</td><td class="c"><input type="radio" name="pref12" value="A2" aria-label="Tout à fait A"></td><td class="c"><input type="radio" name="pref12" value="A1" aria-label="Plutôt A"></td><td class="c"><input type="radio" name="pref12" value="B1" aria-label="Plutôt B"></td><td class="c"><input type="radio" name="pref12" value="B2" aria-label="Tout à fait B"></td><td class="b">Le contact avec les patients m'intéresse davantage.</td></tr></tbody></table>
+      <div class="print-cand" style="margin-top:14px;font-size:.85rem;">Merci! Remettez cette feuille à la personne qui vous accueille.</div>
+      <div class="no-cand" style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-secondary" type="button" id="btnImpPref">🖨️ Imprimer le questionnaire vierge pour le (la) candidat(e)</button>
+        <span style="font-size:.8rem;color:#5a6a80;">Ou faites-le remplir directement ici sur une tablette. Les réponses « Tout à fait » ressortent en gras : ce sont de bonnes questions de discussion.</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">B. Guide de 2e entrevue</div>
+      <p style="font-size:.8rem;color:#5a6a80;margin-bottom:12px;">Cliquez sur « ✏️ Modifier le contenu » en haut de la page pour ajouter, retirer ou reformuler des questions.</p>
+      <div class="pc-sec"><div class="pc-sec-tete"><span class="gm-txt-t">1. Accueil et préférences de travail</span><span class="min">5 min</span></div><div class="pc-qs"><div class="pc-script">« Cette 2e rencontre porte surtout sur des mises en situation. Il n'y a pas de piège. »</div><div class="pc-liste" data-gm-list=".pc-q" data-gm-ajout="+ Ajouter une question" data-gm-defaut="Nouvelle question"><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span class="pc-ess">★ </span><span>Questionnaire de préférences (rempli dans la salle d'attente) : choisir 1 ou 2 réponses « Tout à fait » et demander : « Vous avez répondu… Donnez-moi un exemple concret. »</span></div></div><textarea placeholder="Réponse, notes"></textarea></div></div></div></div><div class="pc-sec"><div class="pc-sec-tete"><span class="gm-txt-t">2. Motivation et projet</span><span class="min">5 min</span></div><div class="pc-qs"><div class="pc-liste" data-gm-list=".pc-q" data-gm-ajout="+ Ajouter une question" data-gm-defaut="Nouvelle question"><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span class="pc-ess">★ </span><span>Qu'est-ce qui vous attire dans ce poste, ici, à notre clinique?</span></div></div><textarea placeholder="Réponse, notes"></textarea></div><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span class="pc-ess">★ </span><span>Où vous voyez-vous dans 2 ou 3 ans? Des tâches de gestion ou d'administration vous intéressent-elles?</span><span class="pc-ecoute">On écoute : l'envie d'apprendre et de grandir.</span></div></div><textarea placeholder="Réponse, notes"></textarea></div><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span class="pc-ess">★ </span><span>Êtes-vous prête à suivre de la formation? Jusqu'à quel point (en dehors des heures, formation en ligne, cours)?</span><span class="pc-ecoute">On écoute : l'ouverture et l'engagement.</span></div></div><textarea placeholder="Réponse, notes"></textarea></div><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span>Qu'est-ce qui vous motive le plus au travail? Et qu'est-ce qui vous démotive?</span></div></div><textarea placeholder="Réponse, notes"></textarea></div><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span>Comment aimez-vous être encadré(e) par votre gestionnaire?</span></div></div><textarea placeholder="Réponse, notes"></textarea></div></div></div></div><div class="pc-sec"><div class="pc-sec-tete"><span class="gm-txt-t">3. Mises en situation au poste</span><span class="min">10 min</span></div><div class="pc-qs"><div class="pc-liste" data-gm-list=".pc-q" data-gm-ajout="+ Ajouter une question" data-gm-defaut="Nouvelle question"><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span class="pc-ess">★ </span><span>Il est 8 h. Deux patients attendent au comptoir, le téléphone sonne, un dentiste vous demande un dossier et une urgence appelle. Que faites-vous, et dans quel ordre?</span><span class="pc-ecoute">On écoute : priorités claires, calme, communication avec l'équipe.</span></div></div><textarea placeholder="Réponse, notes"></textarea></div><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span class="pc-ess">★ </span><span>Un patient conteste son solde après le paiement de son assurance (délégation de paiement). Comment lui expliquez-vous?</span></div></div><textarea placeholder="Réponse, notes"></textarea></div><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span>Une ouverture d'une heure se libère demain à 9 h. Que faites-vous?</span><span class="pc-ecoute">On écoute : liste prioritaire, réflexe de combler l'horaire.</span></div></div><textarea placeholder="Réponse, notes"></textarea></div><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span class="pc-ess">★ </span><span>Quels logiciels dentaires connaissez-vous? Êtes-vous à l'aise avec Excel, les courriels, Teams?</span></div></div><textarea placeholder="Réponse, notes"></textarea></div><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span>Décrivez-moi une journée type à votre poste actuel.</span></div></div><textarea placeholder="Réponse, notes"></textarea></div><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span>Comment faites-vous le suivi de vos tâches : plans de traitement à rappeler, soldes, rappels?</span></div></div><textarea placeholder="Réponse, notes"></textarea></div><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span>Un dentiste vous demande d'ajouter un patient dans une journée déjà pleine. Que faites-vous?</span></div></div><textarea placeholder="Réponse, notes"></textarea></div><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span>Un patient vous demande des renseignements sur le dossier d'un membre de sa famille. Que répondez-vous?</span><span class="pc-ecoute">On écoute : confidentialité, Loi 25.</span></div></div><textarea placeholder="Réponse, notes"></textarea></div></div></div></div><div class="pc-sec"><div class="pc-sec-tete"><span class="gm-txt-t">4. Potentiel administration et gestion</span><span class="min">8 min</span></div><div class="pc-qs"><div class="pc-liste" data-gm-list=".pc-q" data-gm-ajout="+ Ajouter une question" data-gm-defaut="Nouvelle question"><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span class="pc-ess">★ </span><span>Avez-vous déjà fait de la conciliation, des comptes à recevoir, des paies ou des factures de fournisseurs? Racontez.</span></div></div><textarea placeholder="Réponse, notes"></textarea></div><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span class="pc-ess">★ </span><span>Avez-vous déjà formé ou encadré une collègue? Donnez-moi un exemple.</span></div></div><textarea placeholder="Réponse, notes"></textarea></div><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span>Une collègue arrive souvent en retard et son travail retombe sur vous. Que faites-vous?</span></div></div><textarea placeholder="Réponse, notes"></textarea></div></div></div></div><div class="pc-sec"><div class="pc-sec-tete"><span class="gm-txt-t">5. Savoir-être</span><span class="min">7 min</span></div><div class="pc-qs"><div class="pc-liste" data-gm-list=".pc-q" data-gm-ajout="+ Ajouter une question" data-gm-defaut="Nouvelle question"><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span class="pc-ess">★ </span><span>Un patient se fâche au comptoir, devant la salle d'attente. Comment réagissez-vous?</span></div></div><textarea placeholder="Réponse, notes"></textarea></div><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span>Parlez-moi d'une erreur que vous avez faite au travail. Qu'avez-vous fait ensuite?</span></div></div><textarea placeholder="Réponse, notes"></textarea></div><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span>Comment faites-vous votre place dans une équipe déjà en place?</span></div></div><textarea placeholder="Réponse, notes"></textarea></div><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span>Une collègue vous donne une consigne contraire à celle du dentiste. Comment réagissez-vous?</span></div></div><textarea placeholder="Réponse, notes"></textarea></div><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span>La clinique change de logiciel. Comment vivez-vous ce genre de changement? Un exemple?</span></div></div><textarea placeholder="Réponse, notes"></textarea></div></div></div></div><div class="pc-sec"><div class="pc-sec-tete"><span class="gm-txt-t">6. Fin de la rencontre</span><span class="min">5 min</span></div><div class="pc-qs"><div class="pc-liste" data-gm-list=".pc-q" data-gm-ajout="+ Ajouter une question" data-gm-defaut="Nouvelle question"><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span class="pc-ess">★ </span><span>Date d'entrée possible (préavis à donner) et disponibilités.</span></div></div><textarea placeholder="Réponse, notes"></textarea></div><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span class="pc-ess">★ </span><span>Attentes salariales.</span></div></div><textarea placeholder="Réponse, notes"></textarea></div><div class="pc-q"><div class="pc-q-l"><label class="pc-1re no-cand gm-fixe" title="Question déjà posée en 1re entrevue"><input type="checkbox" class="chk1re"> 1re</label><div class="pc-qt"><span>Avez-vous des questions pour nous?</span></div></div><textarea placeholder="Réponse, notes"></textarea></div></div></div></div>
+      <div class="pc-warn"><strong>À ne pas demander (Charte des droits et libertés de la personne) :</strong> l'âge, la situation familiale, une grossesse ou des projets d'enfants, la santé, l'origine, la religion, l'orientation sexuelle. Si le (la) candidat(e) en parle de lui-même ou d'elle-même, on n'enchaîne pas là-dessus. Le questionnaire de préférences est un outil exploratoire, pas un test psychométrique : il alimente la discussion et n'est jamais le seul critère de sélection.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">C. Grille d'évaluation (à remplir seul(e) tout de suite après la rencontre)</div>
+      <p style="font-size:.82rem;color:#5a6a80;margin-bottom:8px;">Note de 1 à 5 : 1 = faible, 3 = correct, 5 = excellent. Chaque évaluateur remplit sa grille, puis on compare.</p>
+      <table class="grille2"><tbody><tr><td>Motivation pour le poste et la clinique</td><td class="sc"><label class="s"><input type="radio" name="g0" value="1"><span>1</span></label><label class="s"><input type="radio" name="g0" value="2"><span>2</span></label><label class="s"><input type="radio" name="g0" value="3"><span>3</span></label><label class="s"><input type="radio" name="g0" value="4"><span>4</span></label><label class="s"><input type="radio" name="g0" value="5"><span>5</span></label></td></tr><tr><td>Organisation et priorités</td><td class="sc"><label class="s"><input type="radio" name="g1" value="1"><span>1</span></label><label class="s"><input type="radio" name="g1" value="2"><span>2</span></label><label class="s"><input type="radio" name="g1" value="3"><span>3</span></label><label class="s"><input type="radio" name="g1" value="4"><span>4</span></label><label class="s"><input type="radio" name="g1" value="5"><span>5</span></label></td></tr><tr><td>Assurances et facturation</td><td class="sc"><label class="s"><input type="radio" name="g2" value="1"><span>1</span></label><label class="s"><input type="radio" name="g2" value="2"><span>2</span></label><label class="s"><input type="radio" name="g2" value="3"><span>3</span></label><label class="s"><input type="radio" name="g2" value="4"><span>4</span></label><label class="s"><input type="radio" name="g2" value="5"><span>5</span></label></td></tr><tr><td>Logiciels et informatique</td><td class="sc"><label class="s"><input type="radio" name="g3" value="1"><span>1</span></label><label class="s"><input type="radio" name="g3" value="2"><span>2</span></label><label class="s"><input type="radio" name="g3" value="3"><span>3</span></label><label class="s"><input type="radio" name="g3" value="4"><span>4</span></label><label class="s"><input type="radio" name="g3" value="5"><span>5</span></label></td></tr><tr><td>Potentiel administration et gestion</td><td class="sc"><label class="s"><input type="radio" name="g4" value="1"><span>1</span></label><label class="s"><input type="radio" name="g4" value="2"><span>2</span></label><label class="s"><input type="radio" name="g4" value="3"><span>3</span></label><label class="s"><input type="radio" name="g4" value="4"><span>4</span></label><label class="s"><input type="radio" name="g4" value="5"><span>5</span></label></td></tr><tr><td>Communication et service aux patients</td><td class="sc"><label class="s"><input type="radio" name="g5" value="1"><span>1</span></label><label class="s"><input type="radio" name="g5" value="2"><span>2</span></label><label class="s"><input type="radio" name="g5" value="3"><span>3</span></label><label class="s"><input type="radio" name="g5" value="4"><span>4</span></label><label class="s"><input type="radio" name="g5" value="5"><span>5</span></label></td></tr><tr><td>Esprit d'équipe et intégration</td><td class="sc"><label class="s"><input type="radio" name="g6" value="1"><span>1</span></label><label class="s"><input type="radio" name="g6" value="2"><span>2</span></label><label class="s"><input type="radio" name="g6" value="3"><span>3</span></label><label class="s"><input type="radio" name="g6" value="4"><span>4</span></label><label class="s"><input type="radio" name="g6" value="5"><span>5</span></label></td></tr><tr><td>Gestion du stress et des erreurs</td><td class="sc"><label class="s"><input type="radio" name="g7" value="1"><span>1</span></label><label class="s"><input type="radio" name="g7" value="2"><span>2</span></label><label class="s"><input type="radio" name="g7" value="3"><span>3</span></label><label class="s"><input type="radio" name="g7" value="4"><span>4</span></label><label class="s"><input type="radio" name="g7" value="5"><span>5</span></label></td></tr><tr><td>Préférences de travail cohérentes avec le poste</td><td class="sc"><label class="s"><input type="radio" name="g8" value="1"><span>1</span></label><label class="s"><input type="radio" name="g8" value="2"><span>2</span></label><label class="s"><input type="radio" name="g8" value="3"><span>3</span></label><label class="s"><input type="radio" name="g8" value="4"><span>4</span></label><label class="s"><input type="radio" name="g8" value="5"><span>5</span></label></td></tr></tbody></table>
+      <div class="pc-total"><span>Total</span><span><span class="v" id="pcTotal">0</span> / 45</span></div>
+      <div class="grid" style="margin-top:14px;">
+        <div class="field"><label>Date d'entrée possible</label><input type="text"></div>
+        <div class="field"><label>Attentes salariales</label><input type="text"></div>
+        <div class="field" style="grid-column:1/-1;"><label>Impressions et points à vérifier</label><textarea style="min-height:70px;"></textarea></div>
+        <div class="field"><label>Décision</label><select><option value="">À décider</option><option>Premier choix</option><option>Deuxième choix</option><option>Journée d'essai</option><option>Ne pas retenir</option></select></div>
+        <div class="field"><label>Prochaines étapes</label><input type="text" placeholder="Ex. : offre écrite, contrat de travail"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="showTab(1)">← Présentiel</button>
+      <button class="btn btn-print" onclick="window.print()">🖨️ Imprimer</button>
+    </div>
+  </div>
+
+  <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com | info@gestionmel.com | 581-849-7425</div>
 </div>
 
 <script>
@@ -937,10 +1041,31 @@ function showTab(n){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
+
+// ===== 2e entrevue : profil comportemental =====
+(function(){
+  const t2 = document.getElementById('tab-2'); if (!t2) return;
+  t2.addEventListener('change', e => {
+    if (e.target.classList.contains('chk1re')) e.target.closest('.pc-q').classList.toggle('deja', e.target.checked);
+    if (e.target.name && /^pref\d+$/.test(e.target.name)) e.target.closest('tr').classList.toggle('fort', /2$/.test(e.target.value));
+    if (e.target.name && /^g\d+$/.test(e.target.name)) {
+      let t = 0; t2.querySelectorAll('table.grille2 input:checked').forEach(i => t += +i.value);
+      document.getElementById('pcTotal').textContent = t;
+    }
+  });
+  document.getElementById('btnImpPref').addEventListener('click', () => {
+    const sauv = [...t2.querySelectorAll('table.pref input:checked')];
+    sauv.forEach(i => i.checked = false);
+    document.body.classList.add('imp-pref');
+    window.print();
+    setTimeout(() => { document.body.classList.remove('imp-pref'); sauv.forEach(i => i.checked = true); }, 500);
+  });
+  const d = document.getElementById('pcDate'); if (d && !d.value) d.valueAsDate = new Date();
+})();
+
 // Init on load
 loadTel('sec', document.querySelector('#tab-0 .pb-sec'));
 loadPres('sec', document.querySelector('#tab-1 .pb-sec'));
 </script>
-
-
+<script src="gm-outils.js"></script>
 </body></html>
