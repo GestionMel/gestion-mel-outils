@@ -44,6 +44,15 @@
   textarea { resize: vertical; min-height: 70px; }
   .radio-group { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 4px; }
   .radio-group label { display: flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 400; color: var(--text); text-transform: none; letter-spacing: 0; cursor: pointer; }
+  .fe-btn{border:1.5px solid var(--blue);background:white;color:var(--blue);border-radius:6px;padding:4px 10px;font-size:.74rem;font-weight:600;cursor:pointer;text-transform:none;letter-spacing:0;}
+  .fe-rm{display:none;border:none;background:#fde8e8;color:#b42318;border-radius:50%;width:20px;height:20px;font-weight:700;cursor:pointer;flex:0 0 auto;font-size:.75rem;}
+  body.fe-edit .fe-rm{display:inline-block;}
+  .checklist-item.fe-retire{display:none;}
+  .fe-add,.fe-ret{display:none;gap:8px;padding:8px 0;flex-wrap:wrap;font-size:.8rem;color:#5a6a80;}
+  body.fe-edit .fe-add,body.fe-edit .fe-ret{display:flex;}
+  .fe-add input{flex:1;border:1.5px dashed var(--blue);border-radius:6px;padding:7px 10px;font-family:inherit;font-size:.85rem;}
+  .fe-add button{border:none;background:var(--blue);color:#fff;border-radius:6px;padding:7px 12px;font-weight:600;cursor:pointer;}
+  .fe-ret button{border:1px solid var(--border);background:#fff;border-radius:5px;padding:2px 8px;cursor:pointer;font-size:.76rem;}
   .checklist-item { display: flex; align-items: flex-start; gap: 12px; padding: 9px 0; border-bottom: 1px dashed var(--border); }
   .checklist-item:last-child { border-bottom: none; }
   .checklist-item input[type="checkbox"] { width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; accent-color: var(--blue); }
@@ -391,15 +400,19 @@ window.gmAcces = (function () {
   </div>
 
   <div class="section">
-    <div class="section-title">Liste de vérification : Départ</div>
-    <div class="checklist-item"><input type="checkbox" id="c_cles" onchange="scheduleSave()"><span>Clés, carte d'accès ou badge remis</span></div>
-    <div class="checklist-item"><input type="checkbox" id="c_equipement" onchange="scheduleSave()"><span>Équipement remis (tablette, téléphone, uniforme, etc.)</span></div>
-    <div class="checklist-item"><input type="checkbox" id="c_acces" onchange="scheduleSave()"><span>Accès informatiques désactivés (logiciel dentaire, courriel, etc.)</span></div>
-    <div class="checklist-item"><input type="checkbox" id="c_dossiers" onchange="scheduleSave()"><span>Dossiers et fichiers transférés / archivés</span></div>
-    <div class="checklist-item"><input type="checkbox" id="c_re" onchange="scheduleSave()"><span>Relevé d'emploi (RE) émis à Service Canada</span></div>
-    <div class="checklist-item"><input type="checkbox" id="c_cheque" onchange="scheduleSave()"><span>Dernier chèque de paie remis</span></div>
-    <div class="checklist-item"><input type="checkbox" id="c_entretien" onchange="scheduleSave()"><span>Entretien de départ complété</span></div>
-    <div class="checklist-item"><input type="checkbox" id="c_confidentialite" onchange="scheduleSave()"><span>Rappel de la clause de confidentialité (si applicable)</span></div>
+    <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">Liste de vérification : Départ <button type="button" class="fe-btn no-print" id="btnFeEdit" onclick="feEdition()">✏️ Ajouter ou retirer</button></div>
+    <div id="feListe">
+    <div class="checklist-item" data-id="c_cles"><button type="button" class="fe-rm no-print" onclick="feRetirer(\'c_cles\')" title="Retirer pour cet employé">✕</button><input type="checkbox" id="c_cles" onchange="scheduleSave()"><span>Clés, carte d'accès ou badge remis</span></div>
+    <div class="checklist-item" data-id="c_equipement"><button type="button" class="fe-rm no-print" onclick="feRetirer(\'c_equipement\')" title="Retirer pour cet employé">✕</button><input type="checkbox" id="c_equipement" onchange="scheduleSave()"><span>Équipement remis (tablette, téléphone, uniforme, etc.)</span></div>
+    <div class="checklist-item" data-id="c_acces"><button type="button" class="fe-rm no-print" onclick="feRetirer(\'c_acces\')" title="Retirer pour cet employé">✕</button><input type="checkbox" id="c_acces" onchange="scheduleSave()"><span>Accès informatiques désactivés (logiciel dentaire, courriel, etc.)</span></div>
+    <div class="checklist-item" data-id="c_dossiers"><button type="button" class="fe-rm no-print" onclick="feRetirer(\'c_dossiers\')" title="Retirer pour cet employé">✕</button><input type="checkbox" id="c_dossiers" onchange="scheduleSave()"><span>Dossiers et fichiers transférés / archivés</span></div>
+    <div class="checklist-item" data-id="c_re"><button type="button" class="fe-rm no-print" onclick="feRetirer(\'c_re\')" title="Retirer pour cet employé">✕</button><input type="checkbox" id="c_re" onchange="scheduleSave()"><span>Relevé d'emploi (RE) émis à Service Canada</span></div>
+    <div class="checklist-item" data-id="c_cheque"><button type="button" class="fe-rm no-print" onclick="feRetirer(\'c_cheque\')" title="Retirer pour cet employé">✕</button><input type="checkbox" id="c_cheque" onchange="scheduleSave()"><span>Dernier chèque de paie remis</span></div>
+    <div class="checklist-item" data-id="c_entretien"><button type="button" class="fe-rm no-print" onclick="feRetirer(\'c_entretien\')" title="Retirer pour cet employé">✕</button><input type="checkbox" id="c_entretien" onchange="scheduleSave()"><span>Entretien de départ complété</span></div>
+    <div class="checklist-item" data-id="c_confidentialite"><button type="button" class="fe-rm no-print" onclick="feRetirer(\'c_confidentialite\')" title="Retirer pour cet employé">✕</button><input type="checkbox" id="c_confidentialite" onchange="scheduleSave()"><span>Rappel de la clause de confidentialité (si applicable)</span></div>
+    </div>
+    <div class="fe-add no-print"><input type="text" id="feAddInp" placeholder="Nouvel élément pour cet employé (ex. : carte de stationnement remise)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();feAjouter();}"><button type="button" onclick="feAjouter()">+ Ajouter</button></div>
+    <div class="fe-ret no-print" id="feRet"></div>
   </div>
 
   <div class="section">
@@ -485,6 +498,7 @@ async function creerNouveau() {
 async function ouvrirDoc(token) {
   isLoading = true;
   recordToken = token;
+  perso = { retires: [], ajouts: [] }; feDessiner();
   const params = new URLSearchParams(window.location.search);
   params.set('doc', token);
   window.history.replaceState({}, '', window.location.pathname + '?' + params.toString());
@@ -501,6 +515,8 @@ async function ouvrirDoc(token) {
         const r = document.querySelector(`input[name="raison"][value="${d.raison}"]`);
         if (r) r.checked = true;
       }
+      perso = (d.perso && typeof d.perso === 'object') ? { retires: d.perso.retires || [], ajouts: d.perso.ajouts || [] } : { retires: [], ajouts: [] };
+      feDessiner();
     }
     setStatus('ok');
   } catch (e) { console.error(e); setStatus('err'); }
@@ -522,12 +538,37 @@ function scheduleSave() {
   saveTimer = setTimeout(doSave, 800);
 }
 
+
+// ===== Liste personnalisable par employé =====
+let perso = { retires: [], ajouts: [] };
+function feEsc(t) { return String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function feDessiner() {
+  document.querySelectorAll('#feListe .checklist-item.ajout').forEach(n => n.remove());
+  document.querySelectorAll('#feListe .checklist-item[data-id]').forEach(n => n.classList.toggle('fe-retire', perso.retires.includes(n.dataset.id)));
+  const liste = document.getElementById('feListe');
+  perso.ajouts.forEach(a => {
+    if (perso.retires.includes(a.id)) return;
+    const d = document.createElement('div'); d.className = 'checklist-item ajout'; d.dataset.id = a.id;
+    d.innerHTML = `<button type="button" class="fe-rm no-print" title="Retirer">✕</button><input type="checkbox"${a.fait ? ' checked' : ''}><span>${feEsc(a.label)}</span>`;
+    d.querySelector('input').addEventListener('change', e => { a.fait = e.target.checked; scheduleSave(); });
+    d.querySelector('.fe-rm').addEventListener('click', () => { perso.ajouts = perso.ajouts.filter(x => x.id !== a.id); feDessiner(); scheduleSave(); });
+    liste.appendChild(d);
+  });
+  const ret = perso.retires.map(id => { const n = document.querySelector(`#feListe .checklist-item[data-id="${id}"] span`); return n ? `<button type="button" onclick="feRemettre('${id}')">↺ ${feEsc(n.textContent.slice(0, 45))}</button>` : ''; }).join('');
+  document.getElementById('feRet').innerHTML = ret ? 'Retirés : ' + ret : '';
+}
+function feRetirer(id) { if (!perso.retires.includes(id)) perso.retires.push(id); const cb = document.getElementById(id); if (cb) cb.checked = false; feDessiner(); scheduleSave(); }
+function feRemettre(id) { perso.retires = perso.retires.filter(x => x !== id); feDessiner(); scheduleSave(); }
+function feAjouter() { const i = document.getElementById('feAddInp'), v = i.value.trim(); if (!v) { i.focus(); return; } perso.ajouts.push({ id: 'x' + Date.now(), label: v, fait: false }); i.value = ''; feDessiner(); scheduleSave(); }
+function feEdition() { const on = document.body.classList.toggle('fe-edit'); document.getElementById('btnFeEdit').textContent = on ? '✅ Terminer' : '✏️ Ajouter ou retirer'; }
+
 async function doSave() {
   const details = {};
   FIELD_IDS.forEach(id => { const el = document.getElementById(id); if (el) details[id] = el.value; });
   CHECK_IDS.forEach(id => { const el = document.getElementById(id); if (el) details[id] = el.checked; });
   const raisonEl = document.querySelector('input[name="raison"]:checked');
   details.raison = raisonEl ? raisonEl.value : '';
+  details.perso = perso;
   try {
     const { error } = await sb.rpc('save_fin_emploi_doc', {
       p_record_token: recordToken,
