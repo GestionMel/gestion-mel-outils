@@ -93,7 +93,8 @@ p.desc{font-size:0.88rem;line-height:1.7;margin-bottom:10px;}
   .container{box-shadow:none;margin:0;border-radius:0;}
   .montant-card,.option-card:has(input:checked){-webkit-print-color-adjust:exact;print-color-adjust:exact;}
 }
-</style></head>
+</style><style id="gm-print-entete">@media print{.doc-header,.doc-header *,.entete,.entete *,.header,.header *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}}</style>
+</head>
 <body>
 <div class="page-header">
   <div class="brand">Gestion<span>Mel</span></div>
