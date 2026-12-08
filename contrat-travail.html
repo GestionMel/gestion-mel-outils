@@ -131,6 +131,7 @@
   .ctext[contenteditable]:focus{outline:none;background:#f7fbff;}
   .article-title [contenteditable]:focus{outline:none;background:#e3f2fd;}
   @media print{
+.benefits-table input::placeholder,.ben input::placeholder{color:transparent!important;}    .benefits-table tbody tr:has(td:nth-child(2) input[type=checkbox]:not(:checked)){display:none!important;}
     .bank,.ctl,.art-tools,.clause.off,.article.off,.no-print{display:none!important;}
     .clause.added{background:none;border:none;padding-left:0;}
   }
@@ -342,13 +343,18 @@
         <table class="benefits-table">
           <thead><tr><th>Avantage</th><th>Offert</th><th>Contribution employeur</th><th>Détails</th></tr></thead>
           <tbody>
-            <tr><td>Assurances collectives</td><td style="text-align:center;"><input type="checkbox"></td><td><input type="text" placeholder="ex : 25% de la prime"></td><td><input type="text" placeholder="Précisions..."></td></tr>
-            <tr><td>REER collectif</td><td style="text-align:center;"><input type="checkbox"></td><td><input type="text" placeholder="ex : 50% jusqu&#39;à 2%"></td><td><input type="text" placeholder="Précisions..."></td></tr>
+            <tr><td>Assurance collective</td><td style="text-align:center;"><input type="checkbox"></td><td><input type="text" placeholder="ex : 50 % de la prime"></td><td><input type="text" placeholder="ex : 3 forfaits au choix (bronze, argent, or)"></td></tr>
+            <tr><td>REER collectif</td><td style="text-align:center;"><input type="checkbox"></td><td><input type="text" placeholder="ex : à parts égales, jusqu&#39;à 3 % du salaire"></td><td><input type="text" placeholder="ex : après 3 mois de service"></td></tr>
+            <tr><td>Uniformes</td><td style="text-align:center;"><input type="checkbox"></td><td><input type="text" placeholder="ex : 2 uniformes complets par année"></td><td><input type="text" placeholder="ex : haut et bas"></td></tr>
+            <tr><td>Stationnement</td><td style="text-align:center;"><input type="checkbox"></td><td><input type="text" placeholder="ex : stationnement intérieur payé"></td><td><input type="text" placeholder="Précisions..."></td></tr>
+            <tr><td>Soins dentaires</td><td style="text-align:center;"><input type="checkbox"></td><td><input type="text" placeholder="ex : rabais de 30 %"></td><td><input type="text" placeholder="ex : employé(e) et personnes vivant sous son toit, jusqu&#39;à 2 500 $ par famille par année ; autres traitements selon entente"></td></tr>
+            <tr><td>Cotisation à l&#39;ordre professionnel</td><td style="text-align:center;"><input type="checkbox"></td><td><input type="text" placeholder="ex : cotisation annuelle payée"></td><td><input type="text" placeholder="ex : hygiénistes (OHDQ)"></td></tr>
+            <tr><td>Formation continue</td><td style="text-align:center;"><input type="checkbox"></td><td><input type="text" placeholder="ex : enveloppe de 400 $ par année"></td><td><input type="text" placeholder="ex : selon le plan de formation"></td></tr>
             <tr><td>Bonus annuel</td><td style="text-align:center;"><input type="checkbox"></td><td><input type="text" placeholder="ex : selon performance"></td><td><input type="text" placeholder="Critères..."></td></tr>
-            <tr><td>Uniforme / sarrau</td><td style="text-align:center;"><input type="checkbox"></td><td><input type="text" placeholder="ex : fourni"></td><td><input type="text" placeholder=""></td></tr>
             <tr><td><input type="text" placeholder="Autre avantage..."></td><td style="text-align:center;"><input type="checkbox"></td><td><input type="text" placeholder=""></td><td><input type="text" placeholder=""></td></tr>
           </tbody>
         </table>
+        <div class="no-print" style="margin-top:4px;font-size:.75rem;color:#5a6a80;" contenteditable="false">Cochez « Offert » pour chaque avantage : seuls les avantages cochés seront imprimés. <button type="button" onclick="addBenefit(this)" style="font-family:inherit;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:4px;border:1px solid var(--border);background:white;color:var(--blue);cursor:pointer;">＋ Ajouter un avantage</button></div>
         </div>
       </div>
     </div>
@@ -547,7 +553,7 @@ const BANK = [
   { id:'prolong', art:'duree', t:'Prolongation de la période d\'essai', where:'Article Durée',
     txt: "La période d'essai peut être prolongée une seule fois, d'au plus <span class=\"ef\" contenteditable=\"true\">trois (3) mois</span>, par entente écrite entre les parties, avant la fin de la période d'essai initiale." }
 ];
-const STORE_KEY = 'gm_contrat_travail_v2';
+const STORE_KEY = 'gm_contrat_travail_v3';
 
 function ctlHTML(added){
   return added
@@ -637,6 +643,11 @@ function toggleArticle(btn){
 function delClause(btn){ btn.closest('.clause').remove(); renumber(); }
 function delArticle(btn){ btn.closest('.article').remove(); renumber(); }
 
+function addBenefit(btn){
+  const tb=btn.closest('.ctext').querySelector('.benefits-table tbody');
+  tb.insertAdjacentHTML('beforeend','<tr><td><input type="text" placeholder="Autre avantage..."></td><td style="text-align:center;"><input type="checkbox" checked></td><td><input type="text" placeholder=""></td><td><input type="text" placeholder=""></td></tr>');
+  tb.lastElementChild.querySelector('input').focus(); save();
+}
 // ===== SAUVEGARDE SUR CET ORDINATEUR =====
 let saveTimer=null;
 function save(){
