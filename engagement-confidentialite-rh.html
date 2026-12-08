@@ -21,7 +21,7 @@
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
   .field{display:flex;flex-direction:column;gap:4px;}
   label{font-size:.74rem;font-weight:600;color:#5a6a80;text-transform:uppercase;letter-spacing:.5px;}
-  input[type=text],input[type=date],select{border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:.9rem;font-family:inherit;color:var(--text);background:var(--light);}
+  input[type=text],input[type=date],select,textarea.adr{border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:.9rem;font-family:inherit;color:var(--text);background:var(--light);}
   input:focus,select:focus{outline:none;border-color:var(--accent);background:white;}
   .article{padding:16px 18px;background:var(--light);border:1.5px solid var(--border);border-radius:8px;margin-bottom:12px;}
   .article-num{font-size:.72rem;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
@@ -40,8 +40,16 @@
     .page-header,.actions{display:none!important;}
     .container{box-shadow:none;margin:0;border-radius:0;}
     .doc-header{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-    input,select{border:none!important;background:transparent!important;}
+    input,select,textarea{border:none!important;background:transparent!important;}
+    textarea.adr{resize:none;overflow:hidden;}
+    .section{padding:10px 20px!important;}
+    .article{padding:8px 12px!important;margin-bottom:7px!important;break-inside:avoid;page-break-inside:avoid;}
+    .article-num{break-after:avoid;page-break-after:avoid;}
+    .article-text{line-height:1.5!important;font-size:.82rem!important;}
+    .parties-box,.grid{break-inside:avoid;page-break-inside:avoid;}
+    .footer-note{padding:6px!important;break-before:avoid;page-break-before:avoid;}
   }
+  textarea.adr{width:100%;resize:vertical;min-height:38px;font-family:inherit;}
   @media(max-width:600px){.section{padding:14px 16px;}.grid{grid-template-columns:1fr;}.partie-row{grid-template-columns:1fr;}}
 </style>
 </head>
@@ -58,7 +66,7 @@
         <div>
           <div class="grid">
             <div class="field"><label>Nom et prénom de l'employé(e)</label><input type="text" placeholder="Prénom et nom"></div>
-            <div class="field"><label>Adresse</label><input type="text" placeholder="Adresse complète"></div>
+            <div class="field" style="grid-column:1/-1;"><label>Adresse</label><textarea class="adr" rows="1" placeholder="Adresse complète (numéro, rue, appartement)"></textarea></div>
             <div class="field"><label>Ville</label><input type="text" placeholder="Ville, province"></div>
           </div>
         </div>
@@ -68,7 +76,7 @@
         <div>
           <div class="grid">
             <div class="field"><label>Nom de la clinique</label><input type="text" placeholder="Clinique Dentaire..."></div>
-            <div class="field"><label>Adresse de la clinique</label><input type="text" placeholder="Adresse complète"></div>
+            <div class="field" style="grid-column:1/-1;"><label>Adresse de la clinique</label><textarea class="adr" rows="1" placeholder="Adresse complète (numéro, rue, ville, code postal)"></textarea></div>
             <div class="field"><label>Représentant(e) de la clinique</label><input type="text" placeholder="Nom du propriétaire / gestionnaire"></div>
             <div class="field"><label>Titre</label><input type="text" placeholder="Ex : Propriétaire, Gestionnaire RH..."></div>
           </div>
@@ -135,8 +143,11 @@
   </div>
 
   <div class="actions"><button class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer / Sauvegarder en PDF</button></div>
-  <div class="footer-note">© Gestion Mel | gestionmel.com | info@gestionmel.com | 581-849-7425</div>
+  <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com</div>
 </div>
 
 
+<script>
+document.querySelectorAll('textarea.adr').forEach(t=>{const h=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px';};t.addEventListener('input',h);h();});
+</script>
 </body></html>
