@@ -96,6 +96,7 @@
   .sync-status.saving{background:#fff8f0;color:var(--orange);border:1px solid rgba(230,126,34,.25);}
   .sync-status.err{background:#fef2f2;color:var(--red);border:1px solid rgba(192,57,43,.25);}
   @media print{ .sync-status,.selector-screen,.btn-retour{display:none!important;} }
+.fe-rm{display:none;border:none;background:#fde8e8;color:#b42318;border-radius:50%;width:22px;height:22px;font-weight:700;cursor:pointer;flex:0 0 auto;}body.fe-edit .fe-rm{display:inline-block;}.fe-add,.fe-ret{display:none;gap:8px;padding:8px 10px;flex-wrap:wrap;font-size:.8rem;color:#5a6a80;}body.fe-edit .fe-add,body.fe-edit .fe-ret{display:flex;}.fe-add input{flex:1;border:1.5px dashed #1a6abf;border-radius:6px;padding:7px 10px;font-family:inherit;font-size:.85rem;}.fe-add button{border:none;background:#1a6abf;color:#fff;border-radius:6px;padding:7px 12px;font-weight:600;cursor:pointer;}.fe-ret button{border:1px solid #d0dff0;background:#fff;border-radius:5px;padding:2px 8px;cursor:pointer;font-size:.76rem;}
 </style>
 </head>
 <body>
@@ -149,6 +150,7 @@
     </div>
   </div>
   <div class="actions">
+    <button class="btn btn-secondary" type="button" id="btnFeEdit" onclick="feEdition()">✏️ Ajouter ou retirer des points</button>
     <button class="btn btn-reset" onclick="resetAll()">↺ Réinitialiser</button>
     <button class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
   </div>
@@ -207,30 +209,66 @@ const SECTIONS = [
   ]},
 ];
 
+let perso = { retires: {}, ajouts: {} };
+function itemsSection(sec, si) {
+  return sec.items.concat((perso.ajouts[si] || []).map(l => ({ label: l, required: false, ajout: true })));
+}
+function escH(t) { return String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function buildChecklist() {
   const cont = document.getElementById('checklistContainer');
   cont.innerHTML = '';
   SECTIONS.forEach((sec, si) => {
     const div = document.createElement('div');
     div.className = 'section';
-    let itemsHtml = sec.items.map((item, ii) => {
+    const tous = itemsSection(sec, si);
+    let itemsHtml = tous.map((item, ii) => {
+      const key = `${si}_${ii}`;
+      if (perso.retires[key]) return '';
       const id = `cb_${si}_${ii}`;
-      return `<div class="item-row" id="row_${si}_${ii}">
+      return `<div class="item-row" id="row_${si}_${ii}" data-key="${key}" data-si="${si}">
+        <button type="button" class="fe-rm no-print" onclick="feRetirer('${key}')" title="Retirer ce point pour cet employé">✕</button>
         <input type="checkbox" class="item-cb" id="${id}" onchange="updateRow(${si},${ii},this)">
-        <label class="item-label" for="${id}">${item.label}</label>
-        ${item.required ? '<span class="badge-required">Obligatoire</span>' : '<span class="badge-info">Recommandé</span>'}
+        <label class="item-label" for="${id}">${item.ajout ? escH(item.label) : item.label}</label>
+        ${item.ajout ? '<span class="badge-info">Ajouté</span>' : item.required ? '<span class="badge-required">Obligatoire</span>' : '<span class="badge-info">Recommandé</span>'}
         <input class="item-note no-print" type="text" id="note_${si}_${ii}" oninput="scheduleSave()" placeholder="Note..." title="Ajouter une note">
       </div>`;
     }).join('');
+    const retires = tous.map((it, ii) => ({ it, key: `${si}_${ii}` })).filter(x => perso.retires[x.key]);
     div.innerHTML = `
       <div class="sec-hd" style="background:${sec.color};">
         <span class="sec-icon">${sec.icon}</span>
         <span class="sec-title">${sec.title}</span>
-        <span class="sec-prog" id="secprog_${si}">0/${sec.items.length}</span>
+        <span class="sec-prog" id="secprog_${si}">0/0</span>
       </div>
-      <div class="item-list">${itemsHtml}</div>`;
+      <div class="item-list">${itemsHtml}
+        <div class="fe-add no-print"><input type="text" id="feAdd_${si}" placeholder="Nouveau point pour cet employé" onkeydown="if(event.key==='Enter'){event.preventDefault();feAjouter(${si});}"><button type="button" onclick="feAjouter(${si})">+ Ajouter</button></div>
+        ${retires.length ? `<div class="fe-ret no-print">Retirés : ${retires.map(x => `<button type="button" onclick="feRemettre('${x.key}')">↺ ${escH(String(x.it.label).replace(/<[^>]+>/g, '').slice(0, 45))}</button>`).join('')}</div>` : ''}
+      </div>`;
     cont.appendChild(div);
   });
+}
+function etatCases() {
+  const c = {}, n = {};
+  document.querySelectorAll('.item-row').forEach(r => { const k = r.dataset.key; const cb = r.querySelector('.item-cb'), no = r.querySelector('.item-note'); if (cb.checked) c[k] = true; if (no.value) n[k] = no.value; });
+  return { c, n };
+}
+function reconstruire() {
+  const { c, n } = etatCases();
+  buildChecklist();
+  Object.keys(c).forEach(k => { const [si, ii] = k.split('_'); const cb = document.getElementById(`cb_${si}_${ii}`); if (cb) { cb.checked = true; document.getElementById(`row_${si}_${ii}`).classList.add('done'); } });
+  Object.keys(n).forEach(k => { const [si, ii] = k.split('_'); const inp = document.getElementById(`note_${si}_${ii}`); if (inp) inp.value = n[k]; });
+  updateProgress(); scheduleSave();
+}
+function feRetirer(key) { perso.retires[key] = true; reconstruire(); }
+function feRemettre(key) { delete perso.retires[key]; reconstruire(); }
+function feAjouter(si) {
+  const inp = document.getElementById('feAdd_' + si), v = inp.value.trim();
+  if (!v) { inp.focus(); return; }
+  (perso.ajouts[si] = perso.ajouts[si] || []).push(v); reconstruire();
+}
+function feEdition() {
+  const on = document.body.classList.toggle('fe-edit');
+  const b = document.getElementById('btnFeEdit'); if (b) b.textContent = on ? '✅ Terminer' : '✏️ Ajouter ou retirer des points';
 }
 
 function updateRow(si, ii, cb) {
@@ -243,14 +281,11 @@ function updateRow(si, ii, cb) {
 function updateProgress() {
   let total = 0, done = 0;
   SECTIONS.forEach((sec, si) => {
+    const rows = document.querySelectorAll(`.item-row[data-si="${si}"]`);
     let secDone = 0;
-    sec.items.forEach((_, ii) => {
-      total++;
-      const cb = document.getElementById(`cb_${si}_${ii}`);
-      if (cb && cb.checked) { done++; secDone++; }
-    });
+    rows.forEach(r => { total++; if (r.querySelector('.item-cb').checked) { done++; secDone++; } });
     const sp = document.getElementById(`secprog_${si}`);
-    if (sp) sp.textContent = `${secDone}/${sec.items.length}`;
+    if (sp) sp.textContent = `${secDone}/${rows.length}`;
   });
   const pct = total > 0 ? Math.round(done/total*100) : 0;
   document.getElementById('progFill').style.width = pct+'%';
@@ -357,6 +392,7 @@ async function creerNouvelleChecklist() {
 async function ouvrirChecklist(token) {
   isLoading = true;
   recordToken = token;
+  perso = { retires: {}, ajouts: {} };
   const params = new URLSearchParams(window.location.search);
   params.set('checklist', token);
   window.history.replaceState({}, '', window.location.pathname + '?' + params.toString());
@@ -380,6 +416,9 @@ async function ouvrirChecklist(token) {
       document.getElementById('sigNom').value = row.gestionnaire_nom || '';
       document.getElementById('sigTitre').value = row.gestionnaire_titre || '';
       document.getElementById('dateCompletion').value = row.date_completion || '';
+      perso = { retires: {}, ajouts: {} };
+      try { const pz = (row.notes_items || {}).__perso; if (pz) { const o = JSON.parse(pz); perso.retires = o.retires || {}; perso.ajouts = o.ajouts || {}; } } catch (e) {}
+      buildChecklist();
       const checked = row.checked || {};
       Object.keys(checked).forEach(key => {
         if (!checked[key]) return;
@@ -389,6 +428,7 @@ async function ouvrirChecklist(token) {
       });
       const notesItems = row.notes_items || {};
       Object.keys(notesItems).forEach(key => {
+        if (key === '__perso') return;
         const [si, ii] = key.split('_');
         const inp = document.getElementById(`note_${si}_${ii}`);
         if (inp) inp.value = notesItems[key];
@@ -418,16 +458,8 @@ function scheduleSave() {
 }
 
 async function doSave() {
-  const checked = {};
-  const notesItems = {};
-  SECTIONS.forEach((sec, si) => {
-    sec.items.forEach((_, ii) => {
-      const cb = document.getElementById(`cb_${si}_${ii}`);
-      if (cb && cb.checked) checked[`${si}_${ii}`] = true;
-      const note = document.getElementById(`note_${si}_${ii}`);
-      if (note && note.value) notesItems[`${si}_${ii}`] = note.value;
-    });
-  });
+  const { c: checked, n: notesItems } = etatCases();
+  if (Object.keys(perso.retires).length || Object.keys(perso.ajouts).length) notesItems.__perso = JSON.stringify(perso);
   try {
     const { error } = await sb.rpc('save_checklist_fin_emploi', {
       p_record_token: recordToken,
