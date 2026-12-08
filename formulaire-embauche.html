@@ -37,7 +37,7 @@
   .btn-secondary { background: white; color: var(--blue); border: 1.5px solid var(--blue); }
   .note-box { background: #fff8e1; border-left: 4px solid #ffc107; border-radius: 4px; padding: 10px 14px; font-size: 0.82rem; color: #5a4a00; margin-top: 10px; }
   .footer-note { text-align: center; font-size: 0.75rem; color: #8a9ab0; padding: 12px; }
-  @media print { body { background: white; } .page-header, .actions { display: none; } .container { box-shadow: none; margin: 0; } }
+  @media print { body { background: white; } .page-header, .actions { display: none; } .container { box-shadow: none; margin: 0; } .section, .field, .check-item, .gm-sig, tr { break-inside: avoid; page-break-inside: avoid; } .section-title { break-after: avoid; page-break-after: avoid; } ::placeholder { color: transparent !important; } }
   .other-in{border:none;border-bottom:1px solid var(--border);background:transparent;font-family:inherit;font-size:.88rem;padding:2px 4px;min-width:220px;}
 </style>
 </head>
