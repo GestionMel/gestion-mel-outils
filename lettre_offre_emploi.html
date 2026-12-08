@@ -55,11 +55,12 @@
       <div class="field"><label>Signé à</label><input type="text" placeholder="Québec"></div>
       <div class="field"><label>Le (date)</label><input type="date"></div>
       <div class="field"><label>Nom du (de la) candidat(e)</label><input type="text"></div>
-      <div class="field"><label>Signature candidat(e)</label><input type="text" placeholder="(manuscrite à l'impression)"></div>
+      <div class="field"><label>Signature candidat(e)</label><input style="display:none" type="text" placeholder="(manuscrite à l'impression)"><div class="gm-sig" data-label="Signature candidat(e)"></div></div>
       <div class="field"><label>Nom du (de la) gestionnaire / dentiste</label><input type="text"></div>
-      <div class="field"><label>Signature employeur</label><input type="text" placeholder="(manuscrite à l'impression)"></div>
+      <div class="field"><label>Signature employeur</label><input style="display:none" type="text" placeholder="(manuscrite à l'impression)"><div class="gm-sig" data-label="Signature employeur"></div></div>
     </div>
   </div>
   <div class="actions"><button class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button></div>
   <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com | Document RH | Copie au dossier de l'employé(e) et à l'employeur</div>
-</div><script>function addBen(){const b=document.getElementById("benBody");b.insertAdjacentHTML("beforeend",'<tr><td class="bn"><input type="text" placeholder="Autre avantage..."></td><td class="bc"><input type="checkbox" checked></td><td><input type="text"></td></tr>');b.lastElementChild.querySelector("input").focus();}</script></body></html>
+</div><script>function addBen(){const b=document.getElementById("benBody");b.insertAdjacentHTML("beforeend",'<tr><td class="bn"><input type="text" placeholder="Autre avantage..."></td><td class="bc"><input type="checkbox" checked></td><td><input type="text"></td></tr>');b.lastElementChild.querySelector("input").focus();}</script><script src="gm-outils.js"></script>
+</body></html>

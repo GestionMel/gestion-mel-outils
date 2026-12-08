@@ -172,9 +172,9 @@
     <div class="grid">
       <div class="field"><label>Nom de l'employé(e)</label><input id="sig1" type="text" placeholder="Nom et prénom"></div>
       <div class="field"><label>Poste occupé</label><input id="sig2" type="text" placeholder="Titre du poste"></div>
-      <div class="field"><label>Signature</label><input id="sig3" type="text" placeholder="Signature manuscrite"></div>
+      <div class="field"><label>Signature</label><input style="display:none" id="sig3" type="text" placeholder="Signature manuscrite"><div class="gm-sig" data-label="Signature"></div></div>
       <div class="field"><label>Date</label><input id="sig4" type="date"></div>
-      <div class="field"><label>Signature du gestionnaire</label><input id="sig5" type="text" placeholder="Signature manuscrite"></div>
+      <div class="field"><label>Signature du gestionnaire</label><input style="display:none" id="sig5" type="text" placeholder="Signature manuscrite"><div class="gm-sig" data-label="Signature du gestionnaire"></div></div>
       <div class="field"><label>Date</label><input id="sig6" type="date"></div>
     </div>
   </div>
@@ -303,5 +303,6 @@ function resetDoc(){
 })();
 
 </script>
+<script src="gm-outils.js"></script>
 </body>
 </html>
