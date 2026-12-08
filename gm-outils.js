@@ -29,7 +29,7 @@
     'body.gm-edit .gm-txt{outline:1px dashed #9bbbe0;outline-offset:2px;border-radius:3px;cursor:text;min-width:20px;display:inline-block}' +
     'body.gm-edit .gm-txt:focus{outline:2px solid #1a6abf;background:#fffbe6}' +
     '.gm-barre{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;padding:8px 14px;background:#0d1b2a;color:#fff;font-family:"Segoe UI",Arial,sans-serif;font-size:.84rem}' +
-    '.gm-barre .gm-info{margin-right:auto;opacity:.85}' +
+    '.gm-barre .gm-info{margin-right:auto;opacity:.85;flex:1 1 160px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.gm-barre button{border:1.5px solid #fff;background:transparent;color:#fff;border-radius:6px;padding:6px 12px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit}' +
     '.gm-barre button.on{background:#f0c040;color:#0d1b2a;border-color:#f0c040}' +
     '.gm-barre button:hover{background:rgba(255,255,255,.15)}' +
@@ -49,9 +49,21 @@
   /* ---------- Utilitaires ---------- */
   function lire() { try { return JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) { return {}; } }
   function ecrire(o) { try { localStorage.setItem(CLE, JSON.stringify(o)); } catch (e) {} }
+  function figerValeurs(el) {
+    el.querySelectorAll('textarea').forEach(function (t) { t.textContent = t.value; });
+    el.querySelectorAll('input').forEach(function (i) {
+      if (i.type === 'checkbox' || i.type === 'radio') { if (i.checked) i.setAttribute('checked', ''); else i.removeAttribute('checked'); }
+      else if (i.type !== 'file' && i.type !== 'password') i.setAttribute('value', i.value);
+    });
+    el.querySelectorAll('select').forEach(function (s) {
+      Array.prototype.forEach.call(s.options, function (o) { if (o.selected) o.setAttribute('selected', ''); else o.removeAttribute('selected'); });
+    });
+  }
   function propre(el) {
+    if (el.hasAttribute('data-gm-valeurs')) figerValeurs(el);
     var c = el.cloneNode(true);
-    c.querySelectorAll('.gm-x,.gm-add,.gm-ctl').forEach(function (n) { n.remove(); });
+    c.querySelectorAll('.gm-x,.gm-add,.gm-ctl,.gm-sig-note').forEach(function (n) { n.remove(); });
+    c.querySelectorAll('.gm-sig').forEach(function (n) { n.innerHTML = ''; });
     c.querySelectorAll('[contenteditable]').forEach(function (n) { n.removeAttribute('contenteditable'); });
     return c.innerHTML;
   }
@@ -124,13 +136,14 @@
     b.addEventListener('click', function (e) {
       e.preventDefault();
       var sel = conteneur.getAttribute('data-gm-list');
-      var tpl = document.createElement('template'); tpl.innerHTML = modeles[id];
+      var tpl = document.createElement('template'); tpl.innerHTML = conteneur.getAttribute('data-gm-nouveau') || modeles[id];
       var nouv = tpl.content.firstElementChild;
       if (!nouv) return;
       nouv.querySelectorAll('input[type=checkbox],input[type=radio]').forEach(function (i) { i.checked = false; i.removeAttribute('checked'); });
       nouv.querySelectorAll('input[type=text],input:not([type]),input[type=date],input[type=number],textarea').forEach(function (i) { i.value = ''; i.removeAttribute('value'); });
       var txts = nouv.querySelectorAll('.gm-txt');
-      if (!txts.length) { envelopperTextes(nouv); txts = nouv.querySelectorAll('.gm-txt'); }
+      if (conteneur.getAttribute('data-gm-nouveau')) txts = [];
+      else if (!txts.length) { envelopperTextes(nouv); txts = nouv.querySelectorAll('.gm-txt'); }
       var defaut = conteneur.getAttribute('data-gm-defaut') || 'Nouvel élément (cliquez pour modifier)';
       txts.forEach(function (t, k) { t.textContent = k === 0 ? defaut : (txts.length > 1 && k > 0 ? '' : t.textContent); });
       // retirer les sous-listes clonées : on garde un seul élément vide
@@ -194,9 +207,11 @@
     var t = e.target.closest && e.target.closest('.gm-txt');
     if (t && t.closest('label')) e.preventDefault();
   }, true);
+  function dansRacineValeurs(t) { var r = t.closest && t.closest('[data-gm-valeurs]'); return !!r; }
   document.addEventListener('input', function (e) {
-    if (e.target.closest && e.target.closest('.gm-txt')) sauver();
+    if (e.target.closest && (e.target.closest('.gm-txt') || dansRacineValeurs(e.target))) sauver();
   });
+  document.addEventListener('change', function (e) { if (dansRacineValeurs(e.target)) sauver(); });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('gm-txt')) { e.preventDefault(); e.target.blur(); }
   });
@@ -219,6 +234,7 @@
     document.querySelectorAll('[data-gm-list]').forEach(function (c) { c.removeAttribute('data-gm-ok'); });
     document.querySelectorAll('[data-gm-list]').forEach(initListe);
     document.querySelectorAll('[data-gm-list]').forEach(renumeroter);
+    document.querySelectorAll('.gm-sig').forEach(function (z) { GM.signature(z); });
     document.dispatchEvent(new CustomEvent('gm:pret'));
   };
 
@@ -260,6 +276,7 @@
     if (zone.__gmsig) return; zone.__gmsig = true;
     var lbl = zone.getAttribute('data-label') || 'Signature';
     zone.innerHTML = '<canvas></canvas><div class="gm-sig-ligne"></div><div class="gm-sig-lbl">' + lbl + '</div><button type="button" class="gm-sig-eff">Effacer</button>';
+    var vieille = zone.nextElementSibling; if (vieille && vieille.classList.contains('gm-sig-note')) vieille.remove();
     var note = document.createElement('div'); note.className = 'gm-sig-note';
     note.textContent = 'Signez avec le doigt, un stylet ou la souris. Vous pouvez aussi imprimer et signer à la main.';
     zone.parentNode.insertBefore(note, zone.nextSibling);
