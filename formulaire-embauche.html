@@ -38,6 +38,7 @@
   .note-box { background: #fff8e1; border-left: 4px solid #ffc107; border-radius: 4px; padding: 10px 14px; font-size: 0.82rem; color: #5a4a00; margin-top: 10px; }
   .footer-note { text-align: center; font-size: 0.75rem; color: #8a9ab0; padding: 12px; }
   @media print { body { background: white; } .page-header, .actions { display: none; } .container { box-shadow: none; margin: 0; } }
+  .other-in{border:none;border-bottom:1px solid var(--border);background:transparent;font-family:inherit;font-size:.88rem;padding:2px 4px;min-width:220px;}
 </style>
 </head>
 <body>
@@ -120,7 +121,25 @@
       <label><input type="checkbox"> Formulaire TP-1015.3-V (provincial)</label>
       <label><input type="checkbox"> Formulaire de dépôt direct</label>
       <label><input type="checkbox"> Document d'intégration / accueil</label>
+      <label><input type="checkbox"> Autre : <input type="text" class="other-in" placeholder="Précisez..."></label>
     </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Objets remis à l'employé(e) (à remettre au départ)</div>
+    <div class="checkbox-group">
+      <label><input type="checkbox"> Clés de la clinique</label>
+      <label><input type="checkbox"> Carte ou code du système d'alarme</label>
+      <label><input type="checkbox"> Carte ou passe de stationnement</label>
+      <label><input type="checkbox"> Uniformes (nombre : ____ )</label>
+      <label><input type="checkbox"> Carte d'accès ou porte-nom</label>
+      <label><input type="checkbox"> Casque téléphonique</label>
+      <label><input type="checkbox"> Matériel informatique (portable, tablette)</label>
+      <label><input type="checkbox"> Dosimètre</label>
+      <label><input type="checkbox"> Autre : <input type="text" class="other-in" placeholder="Précisez..."></label>
+      <label><input type="checkbox"> Autre : <input type="text" class="other-in" placeholder="Précisez..."></label>
+    </div>
+    <p style="font-size:.78rem;color:#5a6a80;margin-top:8px">Ces objets devront être remis à la fin de l'emploi (voir la Checklist de fin d'emploi).</p>
   </div>
 
   <div class="section">
@@ -143,7 +162,7 @@
     <button class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
     <button class="btn btn-primary">💾 Sauvegarder en PDF</button>
   </div>
-  <div class="footer-note">© Gestion Mel | gestionmel.com | Document confidentiel | usage interne uniquement</div>
+  <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com | Document confidentiel | usage interne uniquement</div>
 </div>
 </body>
 </html>
