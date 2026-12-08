@@ -49,6 +49,9 @@
   .ti:hover{background:var(--light);}
   .ti.done{background:#f0fdf4;}
   .ti.done .tl{text-decoration:line-through;color:#aaa;}
+  .autre-in{flex:1;min-width:0;border:none;border-bottom:1.5px dashed #c9d6e6;background:transparent;font-size:.81rem;font-family:inherit;padding:1px 4px;}
+  .ti-autre.done .autre-in{text-decoration:line-through;color:#aaa;}
+  @media print{.autre-in{border-bottom:1px solid #999;}}
   .ti-cb{width:17px;height:17px;cursor:pointer;accent-color:var(--green);flex-shrink:0;margin-top:2px;}
   .tl{flex:1;font-size:.81rem;line-height:1.4;color:var(--text);word-break:break-word;}
   .tl-edit{flex:1;border:none;background:transparent;font-family:inherit;font-size:.81rem;line-height:1.4;color:var(--text);resize:none;padding:0;min-height:20px;width:100%;}
@@ -405,7 +408,7 @@ function draw(){
       </div>
       <div class="role-body" id="rb_${r.id}_${mode}">
         ${rt.map(t=>drawTask(t)).join('')}
-        ${editing?`<button class="btn-addtask" onclick="t_add('${r.id}')">+ Ajouter une tâche</button>`:''}
+        ${editing?`<button class="btn-addtask" onclick="t_add('${r.id}')">+ Ajouter une tâche</button>`:`<div class="ti ti-autre${r['af'+mode]?' done':''}"><input type="checkbox" class="ti-cb" ${r['af'+mode]?'checked':''} onchange="r_autre('${r.id}','af'+${mode},this.checked);this.parentNode.classList.toggle('done',this.checked)"><span style="font-size:.81rem;font-weight:600;flex:0 0 auto;">Autre :</span><input type="text" class="autre-in" value="${String(r['at'+mode]||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" oninput="r_autre('${r.id}','at'+${mode},this.value)" placeholder="Tâche ponctuelle du jour"></div>`}
       </div>`;
     g.appendChild(col);
   });
@@ -444,6 +447,7 @@ function t_del(id){tasks=tasks.filter(t=>t.id!==id);draw();scheduleSave();}
 function t_move(id,newRId){const t=find_t(id);if(t&&newRId){t.rId=newRId;draw();scheduleSave();}}
 
 // ROLE ACTIONS
+function r_autre(id,k,v){const r=find_r(id);if(r){r[k]=v;scheduleSave();}}
 function r_name(id,v){const r=find_r(id);if(r)r.name=v;updateRoleProg();scheduleSave();}
 function r_color(id,v){const r=find_r(id);if(r){r.color=v;draw();scheduleSave();}}
 function r_add(){const id='r'+Date.now();roles.push({id,name:'Nouveau rôle',color:COLORS[roles.length%COLORS.length]});draw();scheduleSave();}
@@ -481,7 +485,7 @@ function toggleEdit(){
 }
 function resetChecks(){
   if(!confirm('Réinitialiser toutes les cases?'))return;
-  tasks.forEach(t=>t.done=false);draw();scheduleSave();
+  tasks.forEach(t=>t.done=false);roles.forEach(r=>{r.af0=false;r.af1=false;r.at0='';r.at1='';});drawBoth();scheduleSave();
 }
 function drawBoth(){const prev=mode;mode=0;draw();mode=1;draw();mode=prev;draw();updateProg();}
 function auto_h(el){el.style.height='auto';el.style.height=el.scrollHeight+'px';}
