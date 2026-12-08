@@ -80,6 +80,17 @@
   .modal .boutons .btn { padding: 10px 18px; font-size: .88rem; }
   @media (max-width: 650px) { .page-header { padding: 14px 18px; } .selector-box, .section, .actions { padding-left: 18px; padding-right: 18px; } .doc-header { padding: 22px 18px; } .bandeau-gest { margin-left: 18px; margin-right: 18px; } .grid { grid-template-columns: 1fr; } }
   @media print { body { background: white; } .page-header, .actions, .sync-status, .selector-screen, .btn-retour, .bandeau-gest, .modal-fond { display: none !important; } .container { box-shadow: none; margin: 0; border-radius: 0; } }
+
+  @media print {
+    body.vierge .container { display: block !important; }
+    body.vierge input[type=text], body.vierge input[type=email], body.vierge input[type=tel], body.vierge input[type=date], body.vierge input:not([type]), body.vierge select, body.vierge textarea {
+      border: none !important; border-bottom: 1px solid #555 !important; border-radius: 0 !important; background: transparent !important; color: transparent !important; height: 30px; }
+    body.vierge textarea { height: 70px !important; border: 1px solid #999 !important; }
+    body.vierge ::placeholder { color: transparent !important; }
+    body.vierge input[type=date]::-webkit-datetime-edit, body.vierge input[type=date]::-webkit-calendar-picker-indicator { color: transparent !important; opacity: 0; }
+    body.vierge select { appearance: none; -webkit-appearance: none; }
+    body.vierge .section { break-inside: avoid; page-break-inside: avoid; }
+  }
 </style>
 </head>
 <body>
@@ -97,6 +108,7 @@
     <button class="btn-new" id="btnNouvelle">+ Nouvelle fiche</button>
     <button class="btn-lien" id="btnMaFiche">🔍 Retrouver ma fiche</button>
     <button class="btn-lien" id="btnToutes">🔒 Voir toutes les fiches (gestionnaire)</button>
+    <button class="btn-lien" id="btnVierge">🖨️ Imprimer une fiche vierge (à remplir à la main)</button>
     <div class="gest-panel" id="gestPanel">
       <div class="ligne">
         <label for="notifEmail" style="min-width:100%;">📧 Courriel de notification</label>
@@ -199,7 +211,7 @@
     <button class="btn" style="background:var(--green);color:white;" id="btnAviser">📤 Aviser la gestionnaire de cette mise à jour</button>
     <button class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer / Sauvegarder en PDF</button>
   </div>
-  <div class="footer-note">© Gestion Mel · gestionmel.com | Document confidentiel, usage interne uniquement</div>
+  <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. · gestionmel.com | Document confidentiel, usage interne uniquement</div>
 </div>
 
 <div class="modal-fond" id="modalFond">
@@ -494,7 +506,18 @@ async function doSave() {
 }
 
 // ===================== DEMARRAGE =====================
+function imprimerVierge() {
+  if (recordToken) return window.print();
+  FIELD_IDS.forEach(id => { const el = $(id); if (el.tagName === 'SELECT') el.selectedIndex = -1; else el.value = ''; });
+  document.querySelectorAll('input[name="type-emploi"]').forEach(x => x.checked = false);
+  document.body.classList.add('vierge');
+  $('mainContainer').style.display = 'block';
+  const fin = () => { document.body.classList.remove('vierge'); $('mainContainer').style.display = 'none'; window.removeEventListener('afterprint', fin); };
+  window.addEventListener('afterprint', fin);
+  setTimeout(() => { window.print(); setTimeout(() => { if (document.body.classList.contains('vierge')) fin(); }, 1500); }, 50);
+}
 function brancher() {
+  $('btnVierge').addEventListener('click', imprimerVierge);
   $('btnNouvelle').addEventListener('click', creerNouveau);
   $('btnMaFiche').addEventListener('click', voirMaFiche);
   $('btnToutes').addEventListener('click', voirToutesLesFiches);
