@@ -158,7 +158,7 @@
 </style>
 <style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
 </head>
-<body>
+<body data-gm-dossier="Contrat de travail">
 
 <!-- TOP BAR -->
 <div class="top-bar">
@@ -235,7 +235,7 @@
 
 <!-- CONTRACT PAPER -->
 <div class="paper-wrap">
-<div class="paper">
+<div class="paper" data-gm-pdf>
 
   <!-- LOGO -->
   <div class="contract-logo" id="contractLogo" style="display:none;"><img id="contractLogoImg" src="file:///C:/Users/info/Downloads/contrat-travail.html" alt="Logo"></div>
@@ -702,4 +702,5 @@ function resetContrat(){
 
 
 <script src="gm-outils.js"></script>
+<script src="gm-dossier.js"></script>
 </body></html>

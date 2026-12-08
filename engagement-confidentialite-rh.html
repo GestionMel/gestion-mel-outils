@@ -54,7 +54,7 @@
 </style>
 <style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
 </head>
-<body>
+<body data-gm-dossier="Engagement de confidentialité">
 <div class="page-header"><div class="brand">Gestion<span>Mel</span></div><div>Clinique dentaire : Ressources humaines</div></div>
 <div class="container">
   <div class="doc-header"><h1>Engagement de confidentialité</h1><p>Document confidentiel : Versé au dossier de l'employé(e)</p></div>
@@ -132,12 +132,12 @@
     </div>
     <div class="grid" style="margin-top:24px;">
       <div>
-        <div class="field" style="margin-bottom:28px;"><label>Représentant(e) de la clinique</label><input type="text" placeholder="Nom et titre"></div>
-        <div class="sig-box">Signature ____________________________<br><br>Date : ___________________________</div>
+        <div class="field"><label>Représentant(e) de la clinique</label><input type="text" placeholder="Nom et titre"></div>
+        <div class="gm-sig" data-label="Signature du (de la) représentant(e)"></div>
       </div>
       <div>
-        <div class="field" style="margin-bottom:28px;"><label>Employé(e)</label><input type="text" placeholder="Nom et prénom"></div>
-        <div class="sig-box">Signature ____________________________<br><br>Date : ___________________________</div>
+        <div class="field"><label>Employé(e)</label><input type="text" placeholder="Nom et prénom"></div>
+        <div class="gm-sig" data-label="Signature de l'employé(e)"></div>
       </div>
     </div>
     <p style="font-size:.76rem;color:#8a9ab0;font-style:italic;margin-top:14px;">Une copie signée doit être remise à l'employé(e) et une copie versée à son dossier d'employé.</p>
@@ -151,4 +151,6 @@
 <script>
 document.querySelectorAll('textarea.adr').forEach(t=>{const h=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px';};t.addEventListener('input',h);h();});
 </script>
+<script src="gm-outils.js"></script>
+<script src="gm-dossier.js"></script>
 </body></html>
