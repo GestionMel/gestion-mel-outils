@@ -391,7 +391,7 @@ window.gmAcces = (function () {
       <label><input type="checkbox" id="m_negligence" onchange="scheduleSave()"> Négligence dans l'exécution des tâches</label>
       <label><input type="checkbox" id="m_sst" onchange="scheduleSave()"> Non-respect des protocoles de santé et sécurité</label>
       <label><input type="checkbox" id="m_equipement" onchange="scheduleSave()"> Utilisation inappropriée des équipements ou ressources</label>
-      <label><input type="checkbox" id="m_autre" onchange="scheduleSave()"> Autre (préciser ci-dessous)</label>
+      <label style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><input type="checkbox" id="m_autre" onchange="scheduleSave()"> Autre :<input type="text" id="f_autreMotif" oninput="document.getElementById('m_autre').checked = this.value.trim() !== ''; scheduleSave()" placeholder="Préciser le motif" style="flex:1;min-width:220px;border:none;border-bottom:1.5px solid #c9d6e6;background:transparent;padding:4px 6px;font-size:.9rem;font-family:inherit;"></label>
     </div>
     <div class="field"><label>Description détaillée des faits</label><textarea id="f_description" oninput="scheduleSave()" placeholder="Décrire avec précision les faits reprochés : date, heure, lieu, témoins, comportement observé..."></textarea></div>
   </div>
@@ -432,7 +432,7 @@ window.gmAcces = (function () {
 </div>
 
 <script>
-const FIELD_IDS = ['f_nomEmploye','f_poste','f_dateIncident','f_dateAvert','f_description','f_mesures','f_commentairesEmp','f_sigEmp','f_sigEmpDate','f_gestNom','f_gestSig','f_gestDate','f_temoin'];
+const FIELD_IDS = ['f_autreMotif','f_nomEmploye','f_poste','f_dateIncident','f_dateAvert','f_description','f_mesures','f_commentairesEmp','f_sigEmp','f_sigEmpDate','f_gestNom','f_gestSig','f_gestDate','f_temoin'];
 const CHECK_IDS = ['m_retards','m_conduite','m_comportement','m_negligence','m_sst','m_equipement','m_autre','f_refuseSigner'];
 let niveau = 1;
 

@@ -149,6 +149,123 @@ const TREATMENTS = [
 let currentTreat = null;
 
 const TEMPLATES = {
+  exam_lim: {
+    title: '🔎 Examen limité ou d\'urgence',
+    sections: [
+      { title: 'Motif de consultation', fields: [
+        { type:'textarea', label:'Plainte principale (dans les mots du patient)', rows:2, ph:'Ex : Douleur au bas à gauche depuis 3 jours, pire la nuit et au froid.' },
+        { type:'select', label:'Début des symptômes', opts:['Moins de 24 heures','1 à 3 jours','4 à 7 jours','Plus d\'une semaine','Récurrent'] },
+        { type:'select', label:'Intensité de la douleur (0 à 10)', opts:['0 : aucune','1 à 3 : légère','4 à 6 : modérée','7 à 10 : sévère'] },
+        { type:'checkrow', label:'Caractéristiques', options:['Au froid','Au chaud','À la mastication','Spontanée','Nocturne','Lancinante','Enflure','Fièvre'] },
+        { type:'text', label:'Médicaments pris pour soulager', ph:'Ex : Ibuprofène 400 mg, dernière dose à 8 h' }
+      ]},
+      { title: 'Questionnaire médical', fields: [
+        { type:'select', label:'Questionnaire médical', opts:['Revu, aucun changement','Revu et mis à jour','Nouveau questionnaire rempli'] },
+        { type:'text', label:'Allergies et conditions à noter', ph:'Ex : Allergie à la pénicilline' }
+      ]},
+      { title: 'Examen', fields: [
+        { type:'text', label:'Dent(s) ou région', ph:'Ex : 3.6' },
+        { type:'checkrow', label:'Tests effectués', options:['Test froid','Percussion','Palpation','Mobilité','Sondage','Morsure'] },
+        { type:'textarea', label:'Observations cliniques', rows:3, ph:'Ex : Carie profonde distale 3.6, percussion positive, aucune enflure.' },
+        { type:'text', label:'Radiographie(s)', ph:'Ex : 1 périapicale 3.6 : radioclarté apicale' }
+      ]},
+      { title: 'Diagnostic et conduite', fields: [
+        { type:'textarea', label:'Diagnostic provisoire', rows:2, ph:'Ex : Pulpite irréversible symptomatique 3.6' },
+        { type:'textarea', label:'Traitement fait aujourd\'hui', rows:2, ph:'Ex : Pulpotomie d\'urgence, obturation temporaire' },
+        { type:'textarea', label:'Options présentées au patient', rows:2, ph:'Ex : Traitement de canal et couronne, ou extraction. Coûts estimés remis.' },
+        { type:'text', label:'Prescription', ph:'Ex : Aucune / Analgésique' },
+        { type:'select', label:'Suivi', opts:['Rendez-vous à fixer pour le traitement','Rappeler si la douleur persiste','Référence à un spécialiste','Aucun suivi requis'] }
+      ]}
+    ]
+  },
+  paro: {
+    title: '🩺 Traitement parodontal (surfaçage radiculaire)',
+    sections: [
+      { title: 'Évaluation', fields: [
+        { type:'select', label:'Questionnaire médical', opts:['Revu, aucun changement','Revu et mis à jour'] },
+        { type:'text', label:'Quadrant(s) ou sextant(s) traité(s)', ph:'Ex : Quadrants 1 et 4' },
+        { type:'select', label:'Diagnostic parodontal', opts:['Gingivite','Parodontite stade I','Parodontite stade II','Parodontite stade III','Parodontite stade IV','Maladie péri-implantaire'] },
+        { type:'textarea', label:'Profondeurs de poche et saignement', rows:2, ph:'Ex : Poches de 5 à 6 mm en 1.6, 1.7 et 4.6, saignement au sondage généralisé.' },
+        { type:'checkrow', label:'Facteurs de risque', options:['Tabac','Diabète','Plaque abondante','Tartre sous-gingival','Mobilité','Atteinte de furcation'] }
+      ]},
+      { title: 'Traitement', fields: [
+        { type:'select', label:'Anesthésie', opts:['Aucune','Anesthésie topique','Anesthésie locale (préciser)'] },
+        { type:'text', label:'Anesthésique et quantité', ph:'Ex : Articaïne 4 % 1:100 000, 1,7 ml' },
+        { type:'checkrow', label:'Instruments utilisés', options:['Ultrasons','Curettes','Polissage','Irrigation'] },
+        { type:'textarea', label:'Déroulement', rows:2, ph:'Ex : Surfaçage complet des quadrants 1 et 4. Patient confortable.' },
+        { type:'textarea', label:'Enseignement d\'hygiène', rows:2, ph:'Ex : Brossettes interdentaires et soie dentaire montrées. Brosse électrique recommandée.' }
+      ]},
+      { title: 'Suivi', fields: [
+        { type:'select', label:'Prochaine étape', opts:['Autres quadrants à traiter','Réévaluation dans 4 à 6 semaines','Entretien parodontal aux 3 mois','Référence en parodontie'] },
+        { type:'textarea', label:'Notes', rows:2, ph:'' }
+      ]}
+    ]
+  },
+  blanchiment: {
+    title: '✨ Blanchiment',
+    sections: [
+      { title: 'Évaluation', fields: [
+        { type:'select', label:'Questionnaire médical', opts:['Revu, aucun changement','Revu et mis à jour'] },
+        { type:'select', label:'Type de blanchiment', opts:['En clinique','À la maison (gouttières)','Combiné (clinique et maison)'] },
+        { type:'text', label:'Teinte de départ', ph:'Ex : A3 (teintier Vita)' },
+        { type:'checkrow', label:'Vérifié avant le traitement', options:['Pas de carie active','Gencives saines','Restaurations visibles notées','Sensibilité existante notée','Consentement signé','Photos avant'] }
+      ]},
+      { title: 'Traitement', fields: [
+        { type:'text', label:'Produit et concentration', ph:'Ex : Peroxyde d\'hydrogène 35 %' },
+        { type:'text', label:'Nombre de séances ou durée', ph:'Ex : 3 applications de 15 minutes' },
+        { type:'text', label:'Teinte finale', ph:'Ex : A1' },
+        { type:'select', label:'Sensibilité pendant ou après', opts:['Aucune','Légère','Modérée','Importante : traitement interrompu'] },
+        { type:'textarea', label:'Consignes remises', rows:2, ph:'Ex : Éviter café, thé, vin rouge et tabac 48 heures. Dentifrice pour dents sensibles au besoin.' }
+      ]},
+      { title: 'Suivi', fields: [
+        { type:'textarea', label:'Notes', rows:2, ph:'Ex : Gouttières remises pour l\'entretien. Rappel : les restaurations ne blanchissent pas.' }
+      ]}
+    ]
+  },
+  scellant: {
+    title: '🛡️ Scellants',
+    sections: [
+      { title: 'Évaluation', fields: [
+        { type:'select', label:'Questionnaire médical', opts:['Revu, aucun changement','Revu et mis à jour'] },
+        { type:'text', label:'Dent(s) scellée(s)', ph:'Ex : 1.6, 2.6, 3.6, 4.6' },
+        { type:'checkrow', label:'Vérifié', options:['Puits et fissures sans carie','Dent complètement éruptée','Isolation possible','Consentement du parent'] }
+      ]},
+      { title: 'Traitement', fields: [
+        { type:'checkrow', label:'Étapes', options:['Nettoyage des surfaces','Isolation (rouleaux ou digue)','Mordançage','Rinçage et séchage','Application du scellant','Photopolymérisation','Vérification de l\'occlusion','Vérification de la rétention'] },
+        { type:'text', label:'Produit utilisé', ph:'Ex : Scellant à base de résine' },
+        { type:'textarea', label:'Observations', rows:2, ph:'Ex : Bonne rétention, occlusion vérifiée.' }
+      ]},
+      { title: 'Suivi', fields: [
+        { type:'select', label:'Vérification', opts:['Au prochain rappel','Dans 6 mois','Dans 12 mois'] },
+        { type:'textarea', label:'Consignes remises au patient ou au parent', rows:2, ph:'Ex : Peut manger normalement. Les scellants seront vérifiés à chaque rappel.' }
+      ]}
+    ]
+  },
+  trauma: {
+    title: '🚨 Trauma dentaire',
+    sections: [
+      { title: 'Circonstances', fields: [
+        { type:'text', label:'Date et heure de l\'accident', ph:'Ex : 8 décembre, vers 16 h' },
+        { type:'textarea', label:'Comment l\'accident est arrivé', rows:2, ph:'Ex : Chute à vélo, impact au visage.' },
+        { type:'checkrow', label:'À vérifier', options:['Perte de conscience','Nausées ou vomissements','Autres blessures','Vaccin antitétanique à jour','Dent retrouvée','Dent conservée dans du lait'] },
+        { type:'text', label:'Délai avant la consultation', ph:'Ex : 1 heure' }
+      ]},
+      { title: 'Examen', fields: [
+        { type:'text', label:'Dent(s) touchée(s)', ph:'Ex : 1.1 et 2.1' },
+        { type:'select', label:'Type de blessure', opts:['Fracture de l\'émail','Fracture émail et dentine','Fracture avec exposition pulpaire','Fracture radiculaire','Concussion ou subluxation','Luxation','Intrusion','Avulsion','Blessure des tissus mous'] },
+        { type:'checkrow', label:'Tests', options:['Mobilité','Percussion','Test froid','Couleur de la dent','Occlusion'] },
+        { type:'text', label:'Radiographie(s)', ph:'Ex : 2 périapicales, aucune fracture radiculaire visible' },
+        { type:'textarea', label:'Photos et observations', rows:2, ph:'' }
+      ]},
+      { title: 'Traitement et suivi', fields: [
+        { type:'textarea', label:'Traitement fait', rows:2, ph:'Ex : Collage du fragment, contention souple 2 semaines' },
+        { type:'textarea', label:'Consignes remises', rows:2, ph:'Ex : Diète molle, brossage doux, rince-bouche à la chlorhexidine.' },
+        { type:'select', label:'Suivi prévu', opts:['Contrôle dans 1 à 2 semaines','Contrôle dans 4 semaines','Contrôle dans 3 mois','Référence en endodontie','Référence en chirurgie'] },
+        { type:'text', label:'Parents ou tuteurs avisés (si mineur)', ph:'Nom et date' }
+      ]}
+    ]
+  },
+
   exam: {
     title: '🔍 Examen complet (01100)',
     sections: [
@@ -381,7 +498,7 @@ function renderNote(){
   html+=`<div class="sig-row">
     <div class="sig-field">
       <label>Dentiste / Hygiéniste responsable</label>
-      <div style="margin-top:30px;" class="sig-line">Signature _________________________________ Date _________</div>
+      <div class="gm-sig" data-label="Signature" style="margin-top:6px;"></div>
     </div>
     <div class="sig-field">
       <label>Notes supplémentaires</label>
@@ -390,6 +507,7 @@ function renderNote(){
   </div>`;
 
   document.getElementById('noteWrap').innerHTML=html;
+  if (window.GM && GM.signature) document.querySelectorAll('#noteWrap .gm-sig').forEach(GM.signature);
 }
 
 function clearNote(){currentTreat=null;renderTreatButtons();document.getElementById('noteWrap').innerHTML='<div style="padding:24px;text-align:center;color:#8a9ab0;">👆 Sélectionnez un type de traitement ci-dessus pour afficher le gabarit correspondant.</div>';}
@@ -397,6 +515,5 @@ function clearNote(){currentTreat=null;renderTreatButtons();document.getElementB
 renderTreatButtons();
 document.getElementById('noteWrap').innerHTML='<div style="padding:24px;text-align:center;color:#8a9ab0;">👆 Sélectionnez un type de traitement ci-dessus pour afficher le gabarit correspondant.</div>';
 </script>
-
-
+<script src="gm-outils.js"></script>
 </body></html>
