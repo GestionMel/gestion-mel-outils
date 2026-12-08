@@ -35,10 +35,10 @@
   .btn-primary { background: var(--blue); color: white; }
   .btn-secondary { background: white; color: var(--blue); border: 1.5px solid var(--blue); }
   .footer-note { text-align: center; font-size: 0.75rem; color: #8a9ab0; padding: 12px; }
-  @media print { body { background: white; } .page-header, .actions, .clinic-info { display: none; } .container { box-shadow: none; margin: 0; } }
+  @media print { body { background: white; } .page-header, .actions, .clinic-info { display: none; } .container { box-shadow: none; margin: 0; } .section { padding-top: 12px !important; padding-bottom: 12px !important; } .field, li { break-inside: avoid; } }
 </style>
 <style id="gm-print-entete">@media print{.doc-header,.doc-header *,.entete,.entete *,.header,.header *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}}</style>
-<style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}}</style>
+<style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
 </head>
 <body>
 <div class="page-header">
@@ -127,7 +127,7 @@
   <div class="actions">
     <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimer / Sauvegarder en PDF</button>
   </div>
-  <div class="footer-note">© Gestion Mel | gestionmel.com | Ce document est conforme à la Loi sur les normes du travail du Québec</div>
+  <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com | Ce document est conforme à la Loi sur les normes du travail du Québec</div>
 </div>
 </body>
 </html>
