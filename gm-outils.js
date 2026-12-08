@@ -171,7 +171,7 @@
 
   function preparerItem(item, conteneur) {
     envelopperTextes(item);
-    boutonX(item, conteneur);
+    if (!conteneur.hasAttribute('data-gm-texte-seul')) boutonX(item, conteneur);
   }
 
   var compteur = 0;
@@ -189,7 +189,7 @@
       modeles[modeleId] = src.outerHTML;
     }
     items.forEach(function (it) { preparerItem(it, conteneur); });
-    boutonAjout(conteneur, modeleId);
+    if (!conteneur.hasAttribute('data-gm-texte-seul')) boutonAjout(conteneur, modeleId);
   }
 
   function setEdition(on) {

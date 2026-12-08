@@ -72,7 +72,7 @@
   @media print{body{background:white;}.page-header,.nav-tabs,.actions,.btn-add,.btn-del,.btn{display:none!important;}.container{box-shadow:none;margin:0;border-radius:0;}.tab-pane{display:block!important;}.sn{-webkit-print-color-adjust:exact;print-color-adjust:exact;}input,select{border:none!important;background:transparent!important;}}
 </style>
 </head>
-<body>
+<body data-gm-barre="Protocole : confirmations de rendez-vous">
 <div class="page-header"><div class="brand">Gestion<span>Mel</span></div><div style="font-size:.79rem;opacity:.7;">Clinique dentaire : Administration</div></div>
 <div class="container">
   <div class="doc-header"><h1>📞 Protocole : Confirmations de rendez-vous</h1><p>Procédures, délais, scripts et suivi des confirmations</p></div>
@@ -87,31 +87,31 @@
   <div class="tab-pane active" id="tp0">
     <div class="info-box">Le protocole de confirmation des rendez-vous est l'une des pratiques les plus efficaces pour réduire les no-shows (objectif : ≤ 5%). Une confirmation bien faite augmente le taux de présence et permet de remplir les plages libérées rapidement.</div>
     <div class="sec-title">Étapes du protocole de confirmation</div>
-    <div class="step-list">
-      <div class="step"><div class="sn" style="background:var(--purple);">1</div><div class="step-line"></div><div class="sb"><div class="sb-title">Extraction de la liste des RV du lendemain</div><div class="sb-desc">Chaque jour en fin d'après-midi (15h30–16h), extraire la liste complète des rendez-vous du lendemain depuis le logiciel dentaire. Trier par heure et noter les coordonnées de chaque patient (téléphone, mode de contact préféré).</div><div class="sb-time">⏱️ La veille, entre 15h30 et 16h00</div></div></div>
-      <div class="step"><div class="sn" style="background:var(--blue);">2</div><div class="step-line"></div><div class="sb"><div class="sb-title">Confirmation par le canal préféré du patient</div><div class="sb-desc">Contacter chaque patient selon son mode préféré : appel téléphonique, texto ou courriel. Prioriser les RV de longue durée (extraction, traitement de canal, couronne). Les RV de moins de 30 min peuvent être confirmés par texto ou courriel.</div><div class="sb-time">⏱️ La veille du RV, entre 15h30 et 17h00</div></div></div>
-      <div class="step"><div class="sn" style="background:var(--green);">3</div><div class="step-line"></div><div class="sb"><div class="sb-title">Consigner le statut de confirmation</div><div class="sb-desc">Pour chaque tentative de contact, inscrire dans le logiciel : ✅ Confirmé · 📞 Message laissé · ❌ Sans réponse · ⚠️ Annulation. Si le patient annule, mettre à jour l'horaire et contacter immédiatement la liste d'attente.</div><div class="sb-time">⏱️ Immédiatement après chaque contact</div></div></div>
-      <div class="step"><div class="sn" style="background:var(--orange);">4</div><div class="step-line"></div><div class="sb"><div class="sb-title">Relance pour les non-confirmés</div><div class="sb-desc">Le matin du rendez-vous (8h–9h), relancer par téléphone les patients qui n'ont pas confirmé la veille. Si toujours sans réponse à 30 min avant le RV, aviser le dentiste ou l'hygiéniste et proposer une alternative de la liste d'attente.</div><div class="sb-time">⏱️ Le matin du RV, entre 8h00 et 9h00</div></div></div>
-      <div class="step"><div class="sn" style="background:var(--red);">5</div><div class="step-line"></div><div class="sb"><div class="sb-title">Gestion des annulations de dernière minute</div><div class="sb-desc">Si un patient annule le jour même : 1) Contacter immédiatement les 3 premiers patients de la liste de priorité d'attente correspondant au type de RV. 2) Documenter l'annulation au dossier. 3) Replanifier le patient dès que possible.</div><div class="sb-time">⏱️ Immédiatement à la réception de l'annulation</div></div></div>
+    <div class="step-list" data-gm-list=".step" data-gm-ajout="+ Ajouter une étape" data-gm-defaut="Nouvelle étape">
+      <div class="step"><div class="sn" data-gm-num="" style="background:var(--purple);">1</div><div class="step-line"></div><div class="sb"><div class="sb-title">Pré-confirmation des rendez-vous pris d'avance</div><div class="sb-desc">Pour les rendez-vous fixés plusieurs semaines ou mois d'avance (rappels d'hygiène, suivis), contacter le patient environ 3 semaines avant pour vérifier que la date lui convient toujours. On libère ainsi les plages assez tôt pour les offrir à la liste prioritaire. En profiter pour mettre à jour le questionnaire médical, l'assurance et les coordonnées si nécessaire.</div><div class="sb-time">⏱️ Environ 3 semaines avant le rendez-vous</div></div></div>
+      <div class="step"><div class="sn" data-gm-num="" style="background:var(--blue);">2</div><div class="step-line"></div><div class="sb"><div class="sb-title">Rappel automatique par courriel et texto</div><div class="sb-desc">Le logiciel dentaire envoie automatiquement un rappel par courriel et par texto 48 heures avant le rendez-vous, avec un lien ou une réponse simple pour confirmer. Vérifier chaque matin que les envois sont bien partis.</div><div class="sb-time">⏱️ 48 heures avant le rendez-vous</div></div></div>
+      <div class="step"><div class="sn" data-gm-num="" style="background:var(--green);">3</div><div class="step-line"></div><div class="sb"><div class="sb-title">Appels aux patients non confirmés</div><div class="sb-desc">La veille, extraire la liste des rendez-vous du lendemain qui ne sont pas encore confirmés et appeler chacun de ces patients. Laisser un message clair si nécessaire et noter la tentative au dossier.</div><div class="sb-time">⏱️ 24 heures avant, en après-midi</div></div></div>
+      <div class="step"><div class="sn" data-gm-num="" style="background:var(--orange);">4</div><div class="step-line"></div><div class="sb"><div class="sb-title">Consigner le statut de confirmation</div><div class="sb-desc">Pour chaque contact, inscrire dans le logiciel : ✅ Confirmé · 📞 Message laissé · ❌ Sans réponse · ⚠️ Annulation. Si le patient annule, mettre à jour l'horaire et contacter immédiatement la liste prioritaire.</div><div class="sb-time">⏱️ Immédiatement après chaque contact</div></div></div>
+      <div class="step"><div class="sn" data-gm-num="" style="background:var(--red);">5</div><div class="step-line"></div><div class="sb"><div class="sb-title">Gestion des annulations de dernière minute</div><div class="sb-desc">Si un patient annule le jour même : 1) contacter immédiatement les premiers patients de la liste prioritaire correspondant au type de rendez-vous; 2) documenter l'annulation au dossier; 3) appliquer la politique d'annulation, s'il y a lieu; 4) replanifier le patient dès que possible.</div><div class="sb-time">⏱️ Dès la réception de l'annulation</div></div></div>
     </div>
 
     <div class="sec-title" style="margin-top:18px;">Règles de base</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
       <div style="background:var(--light);border:1.5px solid var(--border);border-radius:8px;padding:12px 15px;">
         <div style="font-size:.8rem;font-weight:700;color:var(--blue);margin-bottom:8px;">📏 Délais recommandés</div>
-        <ul style="font-size:.8rem;line-height:2.2;padding-left:16px;">
-          <li><strong>RV de 60 min et plus :</strong> Confirmation 48h avant</li>
-          <li><strong>RV de 30 à 60 min :</strong> Confirmation 24h avant</li>
-          <li><strong>RV de moins de 30 min :</strong> Confirmation la veille</li>
-          <li><strong>Patients à risque de no-show :</strong> Double confirmation</li>
+        <ul style="font-size:.8rem;line-height:2.2;padding-left:16px;" data-gm-list="li" data-gm-ajout="+ Ajouter une règle">
+          <li><strong>Rendez-vous pris d'avance :</strong> pré-confirmation environ 3 semaines avant</li>
+          <li><strong>Tous les rendez-vous :</strong> rappel automatique par courriel et texto 48 h avant</li>
+          <li><strong>Non confirmés :</strong> appel 24 h avant</li>
+          <li><strong>Patients à risque d'absence :</strong> appel en plus du rappel automatique</li>
         </ul>
       </div>
       <div style="background:var(--light);border:1.5px solid var(--border);border-radius:8px;padding:12px 15px;">
         <div style="font-size:.8rem;font-weight:700;color:var(--blue);margin-bottom:8px;">⚠️ À ne jamais faire</div>
-        <ul style="font-size:.8rem;line-height:2.2;padding-left:16px;">
-          <li>Confirmer un RV important uniquement par texto</li>
+        <ul style="font-size:.8rem;line-height:2.2;padding-left:16px;" data-gm-list="li" data-gm-ajout="+ Ajouter une règle">
+          <li>Considérer un rendez-vous confirmé sans réponse du patient</li>
           <li>Omettre de confirmer les nouveaux patients</li>
-          <li>Laisser un créneau vide sans tenter de le remplir</li>
+          <li>Laisser une ouverture vide sans tenter de la combler</li>
           <li>Ne pas documenter les tentatives de contact</li>
         </ul>
       </div>
@@ -147,11 +147,16 @@
         <div class="cc-cons">❌ Peut paraître impersonnel<br>❌ Ne remplace pas le contact humain pour les RV importants<br>❌ Dépend du logiciel dentaire</div>
       </div>
     </div>
-    <div class="info-box" style="margin-top:4px;"><strong>💡 Recommandation Gestion Mel :</strong> Combiner le rappel automatisé (48h avant) avec un appel téléphonique personnalisé (24h avant) pour les RV de 60 min et plus. Réserver le texto pour les confirmations rapides et les patients qui le préfèrent.</div>
+    <div class="info-box" style="margin-top:4px;"><strong>💡 Recommandation Gestion Mel :</strong> Pré-confirmer environ 3 semaines avant les rendez-vous pris d'avance, laisser le logiciel envoyer le rappel par courriel et texto 48 heures avant, puis appeler seulement les patients qui n'ont pas confirmé, 24 heures avant. L'équipe passe ainsi son temps au téléphone là où ça compte.</div>
   </div>
 
   <!-- SCRIPTS -->
   <div class="tab-pane" id="tp2">
+    <div class="script-card" style="border-left-color:var(--purple);">
+      <div class="sc-title" style="color:var(--purple);">📞 Script : Pré-confirmation environ 3 semaines avant (rendez-vous pris d'avance)</div>
+      <div class="sc-text">« Bonjour <span class="ph">[Prénom]</span>, c'est <span class="ph">[Votre prénom]</span> de la Clinique <span class="ph">[Nom]</span>. Vous avez un rendez-vous de <span class="ph">[type de soin]</span> prévu le <span class="ph">[jour et date]</span> à <span class="ph">[heure]</span>. Il a été fixé il y a quelques mois, alors je voulais m'assurer que cette date vous convient toujours. Est-ce que c'est encore bon pour vous? »</div>
+      <div class="sc-note">Si oui : « Parfait! Vous recevrez aussi un rappel par courriel et texto 48 heures avant. Avez-vous eu des changements à votre santé, à votre assurance ou à vos coordonnées? » Si non : proposer une autre date tout de suite, puis offrir la plage libérée à la liste prioritaire.</div>
+    </div>
     <div class="script-card">
       <div class="sc-title">📞 Script : Confirmation téléphonique (RV général)</div>
       <div class="sc-text">« Bonjour, puis-je parler à <span class="ph">[Prénom du patient]</span>? … Bonjour <span class="ph">[Prénom]</span>, c'est <span class="ph">[Votre prénom]</span> de la Clinique <span class="ph">[Nom]</span>. Je vous appelle pour confirmer votre rendez-vous de <span class="ph">[type de soin]</span> prévu le <span class="ph">[jour et date]</span> à <span class="ph">[heure]</span> avec <span class="ph">[Dr/Hygéniste nom]</span>. Est-ce que vous confirmez votre présence? »</div>
@@ -246,7 +251,7 @@
   </div>
 
   <div class="actions"><button class="btn primary" onclick="window.print()">🖨️ Imprimer</button></div>
-  <div class="footer-note">© Gestion Mel | gestionmel.com</div>
+  <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com</div>
 </div>
 <script>
 function go(n,btn){document.querySelectorAll('.tab-pane').forEach((p,i)=>p.classList.toggle('active',i===n));document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===n));}
@@ -286,4 +291,5 @@ for(let i=0;i<5;i++)addSuiviRow();
 </script>
 
 
+<script src="gm-outils.js"></script>
 </body></html>
