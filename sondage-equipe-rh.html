@@ -760,11 +760,15 @@ function dessinerLien() {
   } else {
     box.innerHTML = `<strong style="color:var(--green);">🟢 Le vote est ouvert</strong><div style="font-size:.84rem;color:#2a3a4a;margin-top:6px;line-height:1.6;">Envoyez ce lien à l'équipe (groupe de messagerie, courriel ou texto).</div>
       <div class="lien-row"><input type="text" id="lienVote" readonly value="${esc(url)}"><button class="btn btn-primary btn-sm" id="btnCopier">📋 Copier</button></div>
-      <div class="btn-row"><button class="btn btn-secondary btn-sm" id="btnCourriel">✉️ Préparer un courriel</button><a class="btn btn-secondary btn-sm" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none;">👁️ Voir la page de vote</a><button class="btn btn-danger btn-sm" id="btnFermerVote">🔒 Fermer le vote</button></div>`;
+      <div style="display:flex;gap:14px;align-items:center;margin:10px 0;"><div id="qrSE" style="background:white;border:1px solid var(--border);border-radius:8px;padding:4px;"></div><div style="font-size:.8rem;color:#2a3a4a;line-height:1.5;">📲 Les employés peuvent aussi balayer ce code QR avec leur cellulaire. Imprimez l'affiche pour la salle des employés.</div></div>
+      <div class="btn-row"><button class="btn btn-secondary btn-sm" id="btnAfficheSE">🖨️ Imprimer l'affiche</button><button class="btn btn-secondary btn-sm" id="btnQrSE">⬇️ Code QR</button><button class="btn btn-secondary btn-sm" id="btnCourriel">✉️ Préparer un courriel</button><a class="btn btn-secondary btn-sm" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none;">👁️ Voir la page de vote</a><button class="btn btn-danger btn-sm" id="btnFermerVote">🔒 Fermer le vote</button></div>`;
   }
   const on = (id, f) => { const el = $(id); if (el) el.addEventListener('click', f); };
   on('btnOuvrirVote', () => changerVote(true)); on('btnFermerVote', () => changerVote(false));
   on('btnCopier', copierLien); on('btnCourriel', courriel);
+  on('btnAfficheSE', () => GM.affiche({ lien: url, titre: etat.champs.titre || 'Sondage d\'équipe', sousTitre: 'Votre avis compte! Répondez au sondage sur votre cellulaire (2 minutes).' }));
+  on('btnQrSE', () => GM.telechargerQr(url, 'code-qr-sondage-equipe.png'));
+  if (ouvert && $('qrSE') && window.GM) GM.qrDans($('qrSE'), url, 260);
 }
 
 async function changerVote(o) {
@@ -954,5 +958,6 @@ async function initGestion() {
 
 if (lienVote) initVote(); else initGestion();
 </script>
+<script src="gm-outils.js"></script>
 </body>
 </html>

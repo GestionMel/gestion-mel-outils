@@ -203,7 +203,7 @@
           <div class="ttl">🔗 Lien pour vos employés</div>
           <div class="lien-row"><input type="text" id="lienEmploye" readonly><button class="btn primary" id="btnCopier">📋 Copier</button></div>
           <div class="aide2">Envoyez ce lien à votre équipe (texto, courriel, groupe de messagerie) ou affichez le code QR dans la salle des employés. Vos employés pourront déposer leurs suggestions de leur cellulaire. Le tableau de bord reste protégé par votre mot de passe.</div>
-          <button class="btn" id="btnQr">⬇️ Télécharger le code QR</button>
+          <button class="btn" id="btnQr">⬇️ Télécharger le code QR</button> <button class="btn" type="button" id="btnAfficheBS" onclick="GM.affiche({lien:document.getElementById('lienEmploye').value,titre:'Boîte à suggestions',sousTitre:'Une idée pour améliorer la clinique? Déposez votre suggestion sur votre cellulaire. C'est 100 % anonyme.'})">🖨️ Imprimer l'affiche</button>
         </div>
         <canvas id="qrCanvas"></canvas>
       </div>
@@ -576,5 +576,6 @@ async function initPage() {
 }
 initPage();
 </script>
+<script src="gm-outils.js"></script>
 </body>
 </html>

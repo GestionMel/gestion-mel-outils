@@ -471,6 +471,7 @@ window.gmAcces = (function () {
   <div class="doc-header">
     <h1>🌡️ Baromètre de mobilisation</h1>
     <p id="docSous">Mesure trimestrielle de l'engagement, du sentiment d'appartenance et de la motivation de l'équipe</p>
+    <p id="qrNote" style="margin-top:8px;font-size:.82rem;opacity:.95;background:rgba(255,255,255,.12);border-radius:6px;padding:6px 10px;display:inline-block;">📲 Le lien et le code QR à afficher pour l\'équipe apparaissent dès que le sondage est créé, dans l\'onglet « Partager le sondage ».</p>
   </div>
 
   <!-- CHARGEMENT -->
@@ -527,6 +528,7 @@ window.gmAcces = (function () {
       <div class="msg" id="cfgMsg"></div>
       <div class="field"><label>Nom de la clinique</label><input type="text" id="cfgClinique" maxlength="150" placeholder="Clinique dentaire..."></div>
       <button class="btn primary" id="btnCreer">Créer le baromètre</button>
+      <div class="info-box" style="margin-top:12px;">📲 <strong>Le code QR apparaît après la création.</strong> Dès que vous cliquez sur le bouton ci-dessus, le lien et le code QR de votre clinique s\'affichent dans l\'onglet « Partager le sondage ». Vous pourrez alors imprimer l\'affiche pour la salle des employés.</div>
     </div>
   </div>
 
@@ -713,7 +715,7 @@ async function envoyer() {
 }
 
 async function initEmploye() {
-  $('docSous').textContent = 'Sondage anonyme · Environ 5 minutes';
+  $('docSous').textContent = 'Sondage anonyme · Environ 5 minutes'; if ($('qrNote')) $('qrNote').style.display = 'none';
   construireQuestions();
   $('btnEnvoyer').addEventListener('click', envoyer);
   try {

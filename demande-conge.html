@@ -122,6 +122,18 @@
         <button class="btn btn-secondary btn-petit" id="btnVerrouiller">🔒 Verrouiller</button>
       </div>
       <span style="font-size:.74rem;color:#8a9ab0;">Un courriel est envoyé à cette adresse quand une nouvelle demande est soumise.</span>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid #d0dff0;text-align:left;">
+        <div id="qrConge" style="background:white;border:1px solid #d0dff0;border-radius:8px;padding:4px;min-width:120px;min-height:120px;"></div>
+        <div style="flex:1;min-width:220px;">
+          <div style="font-weight:700;font-size:.88rem;margin-bottom:4px;">📲 Lien et code QR pour l'équipe</div>
+          <div style="font-size:.78rem;color:#5a6a80;line-height:1.5;margin-bottom:8px;">Affichez le code QR dans la salle des employés ou envoyez le lien : vos employés font leurs demandes sur leur cellulaire. La liste des demandes reste protégée par votre mot de passe.</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-petit" type="button" id="btnCopierConge">📋 Copier le lien</button>
+            <button class="btn btn-secondary btn-petit" type="button" id="btnAfficheConge">🖨️ Imprimer l'affiche</button>
+            <button class="btn btn-secondary btn-petit" type="button" id="btnQrConge">⬇️ Télécharger le code QR</button>
+          </div>
+        </div>
+      </div>
       <div class="msg" id="gestMsg"></div>
     </div>
     <div class="selector-list" id="selectorList"></div>
@@ -587,9 +599,18 @@ function brancher() {
     el.addEventListener(el.type === 'date' ? 'change' : 'input', () => { if (!el.readOnly) { if (id === 'f_dateDebut' || id === 'f_dateFin') calcJours(); scheduleSave(); } });
   });
 }
+function lienConge() { return location.origin + location.pathname + '?clinique=' + ownerToken; }
+function brancherQrConge() {
+  const go = () => { if (window.GM && GM.qrDans) GM.qrDans($('qrConge'), lienConge(), 300); };
+  if (window.GM) go(); else window.addEventListener('load', go);
+  $('btnCopierConge').addEventListener('click', async () => { try { await navigator.clipboard.writeText(lienConge()); $('btnCopierConge').textContent = '✅ Copié'; setTimeout(() => $('btnCopierConge').textContent = '📋 Copier le lien', 2000); } catch (e) { prompt('Copiez ce lien :', lienConge()); } });
+  $('btnAfficheConge').addEventListener('click', () => GM.affiche({ lien: lienConge(), titre: 'Demande de congé', sousTitre: 'Faites votre demande de congé ou de vacances directement sur votre cellulaire.' }));
+  $('btnQrConge').addEventListener('click', () => GM.telechargerQr(lienConge(), 'code-qr-demande-conge.png'));
+}
 async function initPage() {
   brancher();
   ownerToken = getOwnerToken();
+  brancherQrConge();
   try {
     const r = await appel('conge_etat', { p_owner_token: ownerToken });
     if (r && r.ok) configure = !!r.configure;
@@ -598,5 +619,6 @@ async function initPage() {
 }
 initPage();
 </script>
+<script src="gm-outils.js"></script>
 </body>
 </html>
