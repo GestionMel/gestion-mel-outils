@@ -12,7 +12,7 @@
   var MORCEAU = 900000; // caractères base64 par morceau
   var MAX = 10 * 1024 * 1024;
   var TYPES = ['Contrat de travail', "Lettre d'offre", 'Code de conduite', "Formulaire d'embauche", 'Engagement de confidentialité',
-    'Avertissement disciplinaire', 'Évaluation', 'Formation', "Attestation (guide de l'employé)", "Fin d'emploi", 'Dépôt direct', 'Autre'];
+    'Avertissement disciplinaire', 'Évaluation', 'Formation', "Attestation (guide de l'employé)", "Fin d'emploi", 'Dépôt direct', 'Politique signée', 'Autre'];
 
   function charger(src, test) {
     return new Promise(function (ok, ko) {
