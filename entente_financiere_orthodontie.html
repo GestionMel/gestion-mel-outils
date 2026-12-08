@@ -1,62 +1,394 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Entente financière orthodontie | Gestion Mel</title>
-<style>:root{--blue:#1a6abf;--dark:#0d1b2a;--accent:#2196f3;--light:#f4f8ff;--border:#d0dff0;--text:#1a2535;--orange:#e67e22;--green:#1a9e5a;--red:#c0392b;}*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'Segoe UI',Arial,sans-serif;background:#eef4fb;color:var(--text);}.page-header{background:var(--dark);color:white;padding:18px 40px;display:flex;align-items:center;justify-content:space-between;}.page-header .brand{font-size:1.5rem;font-weight:700;}.page-header .brand span{color:var(--accent);}.container{max-width:860px;margin:30px auto;background:white;border-radius:10px;box-shadow:0 4px 24px rgba(26,106,191,0.10);overflow:hidden;}.doc-header{background:linear-gradient(135deg,var(--dark) 0%,#1a3a5c 100%);color:white;padding:28px 36px;}.doc-header h1{font-size:1.4rem;font-weight:700;margin-bottom:4px;}.doc-header p{font-size:0.85rem;opacity:0.75;}.section{padding:22px 36px;border-bottom:1px solid var(--border);}.section-title{font-size:0.8rem;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:16px;display:flex;align-items:center;gap:8px;}.section-title::before{content:'';display:block;width:3px;height:14px;background:var(--accent);border-radius:2px;}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}.field{display:flex;flex-direction:column;gap:4px;}.field.full{grid-column:1/-1;}label{font-size:0.75rem;font-weight:600;color:#5a6a80;text-transform:uppercase;letter-spacing:0.5px;}input[type=text],input[type=date]{border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:0.9rem;font-family:inherit;color:var(--text);background:var(--light);}input:focus{outline:none;border-color:var(--accent);background:white;}.montant-card{background:linear-gradient(135deg,var(--dark),#1a3a5c);color:white;border-radius:8px;padding:20px 24px;text-align:center;margin:14px 0;}.montant-card .label{font-size:0.8rem;opacity:0.8;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;color:white;font-weight:700;}.montant-card .valeur{font-size:2rem;font-weight:700;color:var(--accent);}.option-card{border:2px solid var(--border);border-radius:8px;padding:16px 20px;margin-bottom:12px;cursor:pointer;transition:all 0.15s;position:relative;}.option-card:hover{border-color:var(--accent);}.option-card input[type=radio]{margin-right:10px;width:18px;height:18px;}.option-card strong{font-size:0.95rem;}.option-card p{font-size:0.84rem;color:#555;margin-top:6px;margin-left:28px;line-height:1.6;}.option-card.selected{border-color:var(--blue);background:#f0f6ff;}.includes-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0;}.inc-item{display:flex;align-items:center;gap:8px;font-size:0.84rem;padding:5px 0;}.inc-item.yes{color:#1a5a2a;}.inc-item.no{color:var(--red);}.tip-box{background:#e8f4fd;border-left:4px solid var(--blue);border-radius:4px;padding:10px 14px;font-size:0.83rem;color:#0d3a6e;margin:10px 0;line-height:1.6;}.initials-row{display:flex;align-items:center;gap:12px;background:#fff8e1;border:1.5px solid #f0c040;border-radius:6px;padding:10px 16px;margin:14px 0;}.initials-row span{font-size:0.85rem;font-weight:700;color:#7a5500;white-space:nowrap;}.initials-row input{width:100px;text-align:center;font-weight:700;font-size:1rem;}p.desc{font-size:0.88rem;line-height:1.7;margin-bottom:10px;}.btn{padding:11px 28px;border-radius:7px;font-size:0.92rem;font-weight:600;cursor:pointer;border:none;}.btn-secondary{background:white;color:var(--blue);border:1.5px solid var(--blue);}.actions{padding:24px 36px;background:var(--light);display:flex;gap:12px;justify-content:flex-end;}.footer-note{text-align:center;font-size:0.75rem;color:#8a9ab0;padding:12px;}@media print{body{background:white;}.page-header,.actions{display:none;}.container{box-shadow:none;margin:0;border-radius:0;}.montant-card{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}</style></head>
-<body>
-<div class="page-header"><div class="brand">Gestion<span>Mel</span></div><div>Clinique dentaire : Orthodontie Invisalign</div></div>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entente financière : traitements spécialisés | Gestion Mel</title>
+<style>
+:root{--blue:#1a6abf;--dark:#0d1b2a;--accent:#2196f3;--light:#f4f8ff;--border:#d0dff0;--text:#1a2535;--green:#1a9e5a;--red:#c0392b;--gold:#f0c040;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#eef4fb;color:var(--text);}
+.container{max-width:880px;margin:24px auto;background:white;border-radius:10px;box-shadow:0 4px 24px rgba(26,106,191,0.10);overflow:hidden;}
+.doc-header{background:linear-gradient(135deg,var(--dark) 0%,#1a3a5c 100%);color:white;padding:26px 36px;}
+.doc-header .cli{font-size:.95rem;color:#9cc9f5;font-weight:600;margin-bottom:6px;}
+.doc-header .cli input{background:transparent;border:none;border-bottom:1px dashed rgba(255,255,255,.4);color:#9cc9f5;font-size:.95rem;font-weight:600;width:100%;max-width:420px;padding:2px 0;font-family:inherit;}
+.doc-header h1{font-size:1.4rem;font-weight:700;margin-bottom:4px;}
+.doc-header p{font-size:0.85rem;opacity:0.8;}
+.section{padding:22px 36px;border-bottom:1px solid var(--border);}
+.section-title{font-size:0.8rem;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.section-title::before{content:'';display:block;width:3px;height:14px;background:var(--accent);border-radius:2px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.field{display:flex;flex-direction:column;gap:4px;}
+.field.full{grid-column:1/-1;}
+label.lbl,.lbl{font-size:0.74rem;font-weight:600;color:#5a6a80;text-transform:uppercase;letter-spacing:0.5px;}
+input[type=text],input[type=date],input[type=number],select,textarea{border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:0.92rem;font-family:inherit;color:var(--text);background:var(--light);width:100%;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);background:white;}
+.montants{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;}
+.mt{border-radius:8px;padding:14px 16px;text-align:center;border:1.5px solid var(--border);background:var(--light);}
+.mt .lbl{display:block;margin-bottom:6px;}
+.mt input{text-align:center;font-size:1.15rem;font-weight:700;background:white;}
+.mt.solde{background:linear-gradient(135deg,var(--dark),#1a3a5c);border:none;color:white;}
+.mt.solde .lbl{color:#cfe3f8;}
+.mt.solde .val{font-size:1.5rem;font-weight:700;color:#7cc4ff;}
+.hint{font-size:.78rem;color:#6a7a90;margin-top:6px;line-height:1.5;}
+
+/* Options de paiement */
+.offre-aide{font-size:.84rem;color:#3a4a5c;background:#fff8e1;border:1.5px solid var(--gold);border-radius:7px;padding:10px 14px;margin-bottom:14px;line-height:1.55;}
+.opt{border:2px solid var(--border);border-radius:10px;margin-bottom:14px;overflow:hidden;background:white;}
+.opt.choisie{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,106,191,.12);}
+.opt.non-offerte{opacity:.45;}
+.opt-tete{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--light);cursor:pointer;}
+.opt.choisie .opt-tete{background:#e6f0fc;}
+.opt-tete input[type=radio]{width:20px;height:20px;accent-color:var(--blue);flex:0 0 auto;}
+.opt-num{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--dark);color:white;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9rem;}
+.opt-titre{font-weight:700;font-size:1rem;flex:1;}
+.opt-titre small{display:block;font-weight:400;font-size:.82rem;color:#5a6a80;margin-top:2px;}
+.offert{font-size:.76rem;color:#5a6a80;display:flex;align-items:center;gap:5px;white-space:nowrap;}
+.opt-corps{padding:14px 18px 16px;font-size:.88rem;line-height:1.6;}
+.ligne-calc{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px;}
+.resultat{margin-top:12px;background:#eaf6ef;border:1.5px solid #b7e0c6;border-radius:7px;padding:10px 14px;font-weight:600;color:#14532d;font-size:.9rem;}
+table.cal{width:100%;border-collapse:collapse;margin-top:12px;font-size:.84rem;}
+table.cal th{background:var(--dark);color:white;padding:7px 10px;text-align:left;font-weight:600;}
+table.cal td{border-bottom:1px solid var(--border);padding:6px 10px;}
+table.cal td input{padding:5px 8px;font-size:.84rem;}
+table.cal tfoot td{font-weight:700;background:var(--light);}
+.btn-mini{border:1.5px dashed var(--blue);background:var(--light);color:var(--blue);border-radius:6px;padding:6px 12px;font-size:.8rem;font-weight:600;cursor:pointer;margin-top:8px;}
+.del{border:none;background:#fde8e8;color:#b42318;border-radius:50%;width:22px;height:22px;cursor:pointer;font-weight:700;}
+
+.inc{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;}
+.inc li{display:flex;align-items:flex-start;gap:8px;font-size:.86rem;padding:4px 0;line-height:1.45;}
+.inc.oui li::before{content:'✅';flex:0 0 auto;}
+.inc.non li::before{content:'❌';flex:0 0 auto;}
+.cond{list-style:none;counter-reset:c;}
+.cond li{counter-increment:c;position:relative;padding:6px 0 6px 30px;font-size:.87rem;line-height:1.55;}
+.cond li::before{content:counter(c);position:absolute;left:0;top:7px;width:20px;height:20px;border-radius:50%;background:var(--blue);color:white;font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.initials-row{display:flex;align-items:center;gap:12px;background:#fff8e1;border:1.5px solid var(--gold);border-radius:6px;padding:9px 16px;margin-top:14px;}
+.initials-row span{font-size:.84rem;font-weight:700;color:#7a5500;}
+.initials-row input{width:100px;text-align:center;font-weight:700;background:white;}
+p.desc{font-size:0.88rem;line-height:1.7;margin-bottom:10px;}
+.sigs{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px;}
+.actions{padding:20px 36px;background:var(--light);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;}
+.btn{padding:10px 22px;border-radius:7px;font-size:0.9rem;font-weight:600;cursor:pointer;border:1.5px solid var(--blue);background:white;color:var(--blue);font-family:inherit;}
+.btn.primary{background:var(--blue);color:white;}
+.footer-note{text-align:center;font-size:0.75rem;color:#8a9ab0;padding:12px;}
+.print-only{display:none;}
+@media (max-width:700px){.grid,.grid3,.montants,.ligne-calc,.inc,.sigs{grid-template-columns:1fr;}.section{padding:18px;}}
+@media print{
+  body{background:white;}
+  .container{box-shadow:none;margin:0;border-radius:0;max-width:none;}
+  .actions,.offre-aide,.btn-mini,.del,.offert,.hint,.no-print{display:none!important;}
+  .opt.non-offerte{display:none!important;}
+  body.a-choix .opt:not(.choisie){display:none!important;}
+  .opt-tete,.mt.solde,.doc-header,table.cal th,.opt-num,.cond li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .section{padding:12px 22px;}
+  .opt,.sigs,.initials-row,.mt,table.cal tr{page-break-inside:avoid;break-inside:avoid;}
+  .print-only{display:block;}
+  .container input[type=text],.container input[type=date],.container input[type=number],.container select,.container textarea{border:none!important;border-bottom:1px solid #999!important;border-radius:0;background:transparent!important;padding:4px 2px;}
+  .mt input{border:none!important;}
+  select{appearance:none;-webkit-appearance:none;}
+  input::placeholder{color:transparent;}
+}
+</style>
+</head>
+<body data-gm-barre="Entente financière : traitements spécialisés">
 <div class="container">
-  <div class="doc-header"><h1>Entente financière et engagement : Orthodontie</h1><p>Entente entre la clinique dentaire et le patient</p></div>
-  <div class="section">
-    <div class="section-title">Identification</div>
-    <div class="grid">
-      <div class="field"><label>Nom du (de la) patient(e)</label><input type="text" placeholder="Nom, Prénom"></div>
-      <div class="field"><label>Responsable du paiement</label><input type="text" placeholder="Nom du responsable (si différent)"></div>
-      <div class="field"><label>Dentiste traitant(e)</label><input type="text" placeholder="Dr. / Dre."></div>
-      <div class="field"><label>Date de l'entente</label><input type="date"></div>
-    </div>
-    <div class="montant-card">
-      <div class="label">Montant total du traitement d'orthodontie</div>
-      <div class="valeur"><input type="text" style="background:transparent;border:none;border-bottom:2px solid rgba(255,255,255,0.5);color:var(--accent);font-size:1.6rem;font-weight:700;text-align:center;width:180px;" placeholder="0,00 $"></div>
-    </div>
+  <div class="doc-header">
+    <div class="cli"><input type="text" id="clinique" placeholder="Nom de la clinique" aria-label="Nom de la clinique"></div>
+    <h1>Entente financière et engagement : <span id="titreTrait">orthodontie</span></h1>
+    <p>Pour les traitements spécialisés ou coûteux (orthodontie, implants, prothèses, réhabilitation). Entente entre la clinique et le (la) patient(e)</p>
   </div>
+
+  <div class="section">
+    <div class="section-title">Identification et traitement</div>
+    <div class="grid">
+      <div class="field"><label class="lbl" for="patient">Nom du (de la) patient(e)</label><input type="text" id="patient" placeholder="Nom, Prénom"></div>
+      <div class="field"><label class="lbl" for="responsable">Responsable du paiement</label><input type="text" id="responsable" placeholder="Si différent du (de la) patient(e)"></div>
+      <div class="field"><label class="lbl" for="dentiste">Dentiste traitant(e)</label><input type="text" id="dentiste" placeholder="Dr / Dre"></div>
+      <div class="field"><label class="lbl" for="dateEntente">Date de l'entente</label><input type="date" id="dateEntente"></div>
+      <div class="field"><label class="lbl" for="typeTrait">Type de traitement</label>
+        <select id="typeTrait">
+          <option value="ortho">Orthodontie (broches)</option>
+          <option value="aligneurs">Orthodontie par aligneurs (Invisalign ou autre)</option>
+          <option value="implant">Implant(s) dentaire(s)</option>
+          <option value="prothese">Prothèse(s) (complète, partielle, sur implants)</option>
+          <option value="couronnes">Couronnes, ponts ou facettes</option>
+          <option value="rehab">Réhabilitation complète</option>
+          <option value="autre">Autre traitement</option>
+        </select>
+      </div>
+      <div class="field"><label class="lbl" for="descTrait">Description du traitement</label><input type="text" id="descTrait" placeholder="Ex. : implant 36 avec couronne"></div>
+      <div class="field"><label class="lbl" for="duree">Durée prévue du traitement</label><input type="text" id="duree" placeholder="Ex. : 18 mois"></div>
+      <div class="field"><label class="lbl" for="debut">Début prévu</label><input type="date" id="debut"></div>
+    </div>
+    <div class="montants">
+      <div class="mt"><span class="lbl">Coût total du traitement</span><input type="text" id="total" inputmode="decimal" placeholder="0,00 $"></div>
+      <div class="mt"><span class="lbl">Part estimée de l'assurance</span><input type="text" id="assurance" inputmode="decimal" placeholder="0,00 $"></div>
+      <div class="mt solde"><span class="lbl">Montant à payer par le (la) patient(e)</span><div class="val" id="solde">0,00 $</div></div>
+    </div>
+    <p class="hint">La part de l'assurance est une estimation. Si l'assurance paie moins que prévu, la différence demeure à la charge du (de la) patient(e).</p>
+  </div>
+
   <div class="section">
     <div class="section-title">Options de paiement</div>
-    <label class="option-card"><input type="radio" name="paiement"> <strong>Option 1 : Versements mensuels</strong><p>Un comptant initial payable par carte de crédit, suivi de versements mensuels égaux payables par carte de crédit.<br><strong>Comptant initial :</strong> <input type="text" style="border:none;border-bottom:1.5px solid var(--border);background:transparent;width:100px;font-size:0.88rem;padding:2px 4px;"> &nbsp;&nbsp; <strong>Nombre de versements :</strong> <input type="text" style="border:none;border-bottom:1.5px solid var(--border);background:transparent;width:60px;font-size:0.88rem;padding:2px 4px;"> &nbsp;&nbsp; <strong>Montant par versement :</strong> <input type="text" style="border:none;border-bottom:1.5px solid var(--border);background:transparent;width:90px;font-size:0.88rem;padding:2px 4px;"></p></label>
-    <label class="option-card"><input type="radio" name="paiement"> <strong>Option 2 : Financement santé (Dentoplan)</strong><p>Prêt santé contracté pour le montant total du traitement, sur approbation de crédit. Programme en collaboration avec la section de Financement biens de consommation de la Banque Nationale. Si vous êtes détenteur d'une assurance dentaire, vous devrez quand même payer la totalité des versements et vous faire rembourser par votre assurance.</p></label>
+    <div class="offre-aide">👉 <strong>Pour la clinique :</strong> décochez « Offert » pour retirer une option que votre clinique n'offre pas. Quand le (la) patient(e) a choisi son option, seule l'option choisie s'imprime. Sans choix, toutes les options offertes s'impriment. Les montants se calculent automatiquement à partir du montant à payer.</div>
+
+    <div class="opt" data-opt="1">
+      <div class="opt-tete"><input type="radio" name="choix" value="1" aria-label="Choisir l'option 1"><span class="opt-num">1</span>
+        <div class="opt-titre">Paiement complet<small>Le montant total est payé avant ou au début du traitement</small></div>
+        <label class="offert"><input type="checkbox" class="chk-offert" checked> Offert</label></div>
+      <div class="opt-corps">
+        <div class="ligne-calc" style="grid-template-columns:repeat(3,1fr);">
+          <div class="field"><span class="lbl">Escompte accordé (%)</span><input type="number" id="o1esc" min="0" max="100" step="0.5" placeholder="0"></div>
+          <div class="field"><span class="lbl">Date du paiement</span><input type="date" id="o1date"></div>
+          <div class="field"><span class="lbl">Mode de paiement</span><select id="o1mode"><option>Carte de crédit</option><option>Carte de débit</option><option>Virement Interac</option><option>Chèque</option><option>Comptant</option></select></div>
+        </div>
+        <div class="resultat" id="o1res">Montant à payer : 0,00 $</div>
+      </div>
+    </div>
+
+    <div class="opt" data-opt="2">
+      <div class="opt-tete"><input type="radio" name="choix" value="2" aria-label="Choisir l'option 2"><span class="opt-num">2</span>
+        <div class="opt-titre">Dépôt et versements<small>Un dépôt au départ, puis des versements égaux pendant le traitement</small></div>
+        <label class="offert"><input type="checkbox" class="chk-offert" checked> Offert</label></div>
+      <div class="opt-corps">
+        <div class="ligne-calc">
+          <div class="field"><span class="lbl">Dépôt initial</span><input type="text" id="o2depot" inputmode="decimal" placeholder="0,00 $"></div>
+          <div class="field"><span class="lbl">Nombre de versements</span><input type="number" id="o2nb" min="1" max="120" placeholder="12"></div>
+          <div class="field"><span class="lbl">Fréquence</span><select id="o2freq"><option value="m">Chaque mois</option><option value="2s">Aux 2 semaines</option><option value="s">Chaque semaine</option></select></div>
+          <div class="field"><span class="lbl">1er versement le</span><input type="date" id="o2prem"></div>
+        </div>
+        <div class="ligne-calc" style="grid-template-columns:1fr 1fr;">
+          <div class="field"><span class="lbl">Mode de paiement</span><select id="o2mode"><option>Carte de crédit au dossier (autorisation signée)</option><option>Prélèvement préautorisé</option><option>Virement Interac</option><option>Chèques postdatés</option><option>Paiement à chaque rendez-vous</option></select></div>
+          <div class="field"><span class="lbl">Frais d'administration (s'il y a lieu)</span><input type="text" id="o2frais" inputmode="decimal" placeholder="0,00 $"></div>
+        </div>
+        <div class="resultat" id="o2res">Versement : 0,00 $</div>
+        <table class="cal" id="o2cal"><thead><tr><th style="width:60px;">No</th><th>Date</th><th style="text-align:right;">Montant</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+      </div>
+    </div>
+
+    <div class="opt" data-opt="3">
+      <div class="opt-tete"><input type="radio" name="choix" value="3" aria-label="Choisir l'option 3"><span class="opt-num">3</span>
+        <div class="opt-titre">Paiement par étape du traitement<small>Un montant payé à chaque étape (utile pour les implants et les prothèses)</small></div>
+        <label class="offert"><input type="checkbox" class="chk-offert" checked> Offert</label></div>
+      <div class="opt-corps">
+        <table class="cal" id="o3tab"><thead><tr><th>Étape</th><th style="width:150px;">Date prévue</th><th style="width:150px;text-align:right;">Montant</th><th class="no-print" style="width:40px;"></th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+        <button type="button" class="btn-mini" id="o3add">+ Ajouter une étape</button>
+        <div class="resultat" id="o3res"></div>
+      </div>
+    </div>
+
+    <div class="opt" data-opt="4">
+      <div class="opt-tete"><input type="radio" name="choix" value="4" aria-label="Choisir l'option 4"><span class="opt-num">4</span>
+        <div class="opt-titre">Financement externe<small>Prêt santé auprès d'une compagnie de financement, sur approbation de crédit</small></div>
+        <label class="offert"><input type="checkbox" class="chk-offert" checked> Offert</label></div>
+      <div class="opt-corps">
+        <div class="ligne-calc" style="grid-template-columns:1fr 1fr;">
+          <div class="field"><span class="lbl">Compagnie de financement</span><input type="text" id="o4cie" placeholder="Ex. : Dentoplan, iFinance, Medicard"></div>
+          <div class="field"><span class="lbl">Montant financé</span><input type="text" id="o4mt" inputmode="decimal" placeholder="0,00 $"></div>
+        </div>
+        <p style="margin-top:10px;">La clinique reçoit le paiement directement de la compagnie de financement. Le (la) patient(e) rembourse ensuite la compagnie selon son propre contrat. Si le (la) patient(e) a une assurance dentaire, il (elle) doit quand même rembourser le prêt au complet et se faire rembourser par son assureur.</p>
+      </div>
+    </div>
     <div class="initials-row"><span>✍️ Initiales du (de la) patient(e) :</span><input type="text" maxlength="6" placeholder="___"></div>
   </div>
+
   <div class="section">
     <div class="section-title">Les honoraires comprennent</div>
-    <div class="includes-grid">
-      <div class="inc-item yes">✅ Le diagnostic du problème</div>
-      <div class="inc-item yes">✅ La recherche des possibilités de traitement</div>
-      <div class="inc-item yes">✅ Le plan de traitement</div>
-      <div class="inc-item yes">✅ Les radiographies nécessaires au traitement</div>
-      <div class="inc-item yes">✅ Les empreintes optiques</div>
-      <div class="inc-item yes">✅ Le suivi mensuel</div>
-      <div class="inc-item yes">✅ Les raffinements post-traitement</div>
-      <div class="inc-item yes">✅ La rétention post-orthodontique (coquille + fil lingual si nécessaire)</div>
-      <div class="inc-item yes">✅ Un traitement de blanchiment offert à la fin (après nettoyage à vos frais)</div>
-    </div>
+    <ul class="inc oui" id="incOui" data-gm-list="li" data-gm-ajout="+ Ajouter un élément compris" data-gm-defaut="Nouvel élément compris"></ul>
     <div class="section-title" style="margin-top:16px;">Les honoraires ne comprennent pas</div>
-    <div class="includes-grid">
-      <div class="inc-item no">❌ Les traitements de dentisterie générale</div>
-      <div class="inc-item no">❌ Les frais de rendez-vous d'hygiène</div>
-      <div class="inc-item no">❌ Les soins chirurgicaux</div>
-      <div class="inc-item no">❌ Le remplacement d'appareil perdu ou brisé</div>
-    </div>
+    <ul class="inc non" id="incNon" data-gm-list="li" data-gm-ajout="+ Ajouter un élément non compris" data-gm-defaut="Nouvel élément non compris"></ul>
+    <p class="hint no-print">Les listes changent selon le type de traitement choisi. Cliquez sur « ✏️ Modifier le contenu » en haut pour ajouter, retirer ou modifier des éléments.</p>
     <div class="initials-row"><span>✍️ Initiales du (de la) patient(e) :</span><input type="text" maxlength="6" placeholder="___"></div>
   </div>
+
   <div class="section">
-    <div class="section-title">Engagement</div>
-    <p class="desc">Après avoir lu et compris les différentes ententes financières proposées, <strong>je m'engage à respecter ma séquence de rendez-vous et à aviser dans un délai raisonnable de 48 heures si je ne peux me présenter à l'un de ceux-ci.</strong></p>
-    <div class="grid" style="margin-top:12px;">
-      <div class="field"><label>Signé à (ville)</label><input type="text" placeholder="Québec"></div>
-      <div class="field"><label>Le (date)</label><input type="date"></div>
-      <div class="field"><label>Nom du (de la) patient(e)</label><input type="text"></div>
-      <div class="field"><label>Signature (manuscrite à l'impression)</label><input type="text"></div>
-      <div class="field"><label>Nom du (de la) dentiste</label><input type="text"></div>
-      <div class="field"><label>Signature dentiste</label><input type="text"></div>
+    <div class="section-title">Conditions</div>
+    <ol class="cond" id="cond" data-gm-list="li" data-gm-ajout="+ Ajouter une condition" data-gm-defaut="Nouvelle condition">
+      <li>Le plan de traitement et son coût ont été expliqués. Tout changement au plan de traitement sera présenté et accepté avant d'être fait, et pourrait modifier le coût.</li>
+      <li>Un versement refusé (carte refusée, provision insuffisante) entraîne des frais de 25 $. Après deux versements manqués, le solde complet devient payable et le traitement peut être suspendu, sauf en cas d'urgence.</li>
+      <li>Si le traitement est interrompu ou abandonné, les honoraires sont calculés selon les étapes déjà faites. Le montant payé en trop est remboursé ou le montant dû est facturé.</li>
+      <li>La part de l'assurance est une estimation. La différence entre l'estimation et le remboursement réel est à la charge du (de la) patient(e).</li>
+      <li>Je m'engage à respecter ma séquence de rendez-vous et à aviser la clinique au moins 48 heures à l'avance si je ne peux pas me présenter, selon la politique d'annulation de la clinique.</li>
+    </ol>
+    <div class="initials-row"><span>✍️ Initiales du (de la) patient(e) :</span><input type="text" maxlength="6" placeholder="___"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Engagement et signatures</div>
+    <p class="desc">Après avoir lu et compris cette entente, <strong>j'accepte l'option de paiement cochée ci-dessus et les conditions de l'entente.</strong></p>
+    <div class="grid">
+      <div class="field"><label class="lbl" for="lieu">Signé à (ville)</label><input type="text" id="lieu" placeholder="Ville"></div>
+      <div class="field"><label class="lbl" for="dateSig">Le (date)</label><input type="date" id="dateSig"></div>
+    </div>
+    <div class="sigs">
+      <div><div class="field"><label class="lbl" for="nomSigPat">Nom du (de la) patient(e) ou du (de la) responsable</label><input type="text" id="nomSigPat"></div><div class="gm-sig" data-label="Signature du (de la) patient(e)"></div></div>
+      <div><div class="field"><label class="lbl" for="nomSigCli">Nom du (de la) dentiste ou de la personne autorisée</label><input type="text" id="nomSigCli"></div><div class="gm-sig" data-label="Signature pour la clinique"></div></div>
     </div>
   </div>
-  <div class="actions"><button class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button></div>
-  <div class="footer-note">© Gestion Mel | gestionmel.com | Outil de gestion clinique</div>
-</div></body></html>
+
+  <div class="actions">
+    <button class="btn" type="button" id="btnNouveau">🆕 Nouvelle entente</button>
+    <button class="btn" type="button" onclick="window.print()">🖨️ Imprimer</button>
+    <button class="btn primary" type="button" id="btnPdf">📄 Enregistrer en PDF</button>
+  </div>
+  <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com</div>
+</div>
+
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+const LISTES = {
+  ortho: {titre:'orthodontie', oui:['Le diagnostic et l\'analyse orthodontique','Le plan de traitement','Les radiographies et photos nécessaires au traitement','Les empreintes ou empreintes optiques','La pose et l\'ajustement des appareils','Les visites de suivi pendant le traitement','Le retrait des appareils','La rétention après le traitement (appareil de rétention et fil collé, si nécessaire)'], non:['Les traitements de dentisterie générale (obturations, extractions, etc.)','Les rendez-vous d\'hygiène (nettoyages)','Les soins chirurgicaux','Le remplacement d\'un appareil perdu ou brisé','Les rendez-vous d\'urgence causés par le non-respect des consignes']},
+  aligneurs: {titre:'orthodontie par aligneurs', oui:['Le diagnostic et le plan de traitement numérique','Les radiographies et photos nécessaires au traitement','Les empreintes optiques','Les séries d\'aligneurs prévues au plan','Les visites de suivi','Les raffinements après le traitement (s\'il y a lieu)','La rétention après le traitement (coquille et fil collé, si nécessaire)'], non:['Les traitements de dentisterie générale','Les rendez-vous d\'hygiène (nettoyages)','Les soins chirurgicaux','Le remplacement d\'aligneurs perdus ou brisés','Le blanchiment, sauf s\'il est offert par la clinique']},
+  implant: {titre:'implant dentaire', oui:['La consultation et le plan de traitement','Les radiographies et l\'imagerie 3D nécessaires','La chirurgie de pose de l\'implant','Les visites de contrôle après la chirurgie','Le pilier et la couronne sur implant','Les ajustements de la couronne'], non:['La greffe osseuse ou de gencive, si elle devient nécessaire','La sédation, si elle est demandée','Les extractions préalables (sauf si indiqué au plan)','Les médicaments prescrits','Le remplacement d\'une couronne brisée par un accident']},
+  prothese: {titre:'prothèse dentaire', oui:['La consultation et le plan de traitement','Les empreintes et les essais','La fabrication de la prothèse','La livraison et les ajustements pendant les 3 premiers mois','Les consignes d\'entretien'], non:['Les extractions préalables','Le regarnissage après la période d\'ajustement','Le remplacement d\'une prothèse perdue ou brisée','Les implants, s\'ils ne sont pas prévus au plan']},
+  couronnes: {titre:'couronnes, ponts ou facettes', oui:['La consultation et le plan de traitement','La préparation des dents','Les empreintes ou empreintes optiques','La restauration temporaire','La fabrication et la pose de la restauration finale','Les ajustements après la pose'], non:['Le traitement de canal, s\'il devient nécessaire','Les reconstitutions ou tenons, s\'ils deviennent nécessaires','Le blanchiment des autres dents','Le remplacement d\'une restauration brisée par un accident']},
+  rehab: {titre:'réhabilitation complète', oui:['L\'examen complet et le plan de traitement','Les radiographies, photos et modèles d\'étude','Les étapes prévues au plan de traitement','Les restaurations temporaires','Les visites de suivi et ajustements'], non:['Les traitements non prévus au plan','La sédation, si elle est demandée','Les rendez-vous d\'hygiène','Le remplacement de restaurations brisées par un accident']},
+  autre: {titre:'traitement', oui:['La consultation et le plan de traitement','Les étapes prévues au plan de traitement','Les visites de suivi'], non:['Les traitements non prévus au plan','Les rendez-vous d\'hygiène']}
+};
+const ETAPES = {
+  implant:[['Consultation, imagerie et planification',''],['Chirurgie de pose de l\'implant',''],['Pose du pilier et de la couronne','']],
+  prothese:[['Empreintes et début de fabrication',''],['Essai',''],['Livraison de la prothèse','']],
+  couronnes:[['Préparation et restauration temporaire',''],['Pose de la restauration finale','']],
+  ortho:[['Pose des appareils',''],['Mi-traitement',''],['Retrait des appareils et rétention','']],
+  aligneurs:[['Début du traitement (1re série d\'aligneurs)',''],['Mi-traitement',''],['Fin du traitement et rétention','']],
+  rehab:[['Phase 1',''],['Phase 2',''],['Phase 3','']],
+  autre:[['Étape 1',''],['Étape 2','']]
+};
+const KEY = 'gm_entente_speciale_v1';
+const nombre = s => { s = String(s||'').replace(/[^0-9,.\-]/g,'').replace(/\s/g,''); if (s.indexOf(',')>-1 && s.indexOf('.')>-1) s = s.replace(/\./g,'').replace(',', '.'); else s = s.replace(',', '.'); const n = parseFloat(s); return isNaN(n)?0:n; };
+const argent = n => (Math.round(n*100)/100).toLocaleString('fr-CA',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' $';
+const dateFr = d => d ? d.toLocaleDateString('fr-CA',{year:'numeric',month:'long',day:'numeric'}) : '';
+const esc = s => String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function remplirListe(ul, items){ ul.innerHTML = items.map(t=>'<li>'+esc(t)+'</li>').join(''); }
+
+function solde(){ return Math.max(0, nombre($('total').value) - nombre($('assurance').value)); }
+
+function calculer(){
+  const s = solde();
+  $('solde').textContent = argent(s);
+  // Option 1
+  const esc1 = Math.min(100, Math.max(0, nombre($('o1esc').value)));
+  $('o1res').textContent = esc1 ? `Montant à payer après escompte de ${esc1.toLocaleString('fr-CA')} % : ${argent(s*(1-esc1/100))} (économie de ${argent(s*esc1/100)})` : `Montant à payer : ${argent(s)}`;
+  // Option 2
+  const dep = nombre($('o2depot').value), nb = parseInt($('o2nb').value,10)||0, frais = nombre($('o2frais').value);
+  const reste = Math.max(0, s - dep + frais);
+  const tb = $('o2cal').querySelector('tbody'), tf = $('o2cal').querySelector('tfoot');
+  if (nb>0){
+    const base = Math.floor(reste/nb*100)/100, dernier = Math.round((reste - base*(nb-1))*100)/100;
+    $('o2res').textContent = `Dépôt de ${argent(dep)}, puis ${nb} versement${nb>1?'s':''} de ${argent(base)}${dernier!==base?' (dernier versement : '+argent(dernier)+')':''}. Total : ${argent(dep+reste)}`;
+    const p = $('o2prem').value ? new Date($('o2prem').value+'T12:00:00') : null, f = $('o2freq').value;
+    let rows = dep ? `<tr><td>Dépôt</td><td>${p?'À la signature':'À la signature'}</td><td style="text-align:right;">${argent(dep)}</td></tr>` : '';
+    const max = Math.min(nb, 120);
+    for (let i=0;i<max;i++){
+      let d = null;
+      if (p){ d = new Date(p); if (f==='m') d.setMonth(p.getMonth()+i); else d.setDate(p.getDate()+i*(f==='2s'?14:7)); }
+      rows += `<tr><td>${i+1}</td><td>${d?dateFr(d):''}</td><td style="text-align:right;">${argent(i===nb-1?dernier:base)}</td></tr>`;
+    }
+    tb.innerHTML = rows; tf.innerHTML = `<tr><td colspan="2">Total</td><td style="text-align:right;">${argent(dep+reste)}</td></tr>`;
+  } else { $('o2res').textContent = 'Inscrivez le nombre de versements pour voir le calendrier.'; tb.innerHTML=''; tf.innerHTML=''; }
+  // Option 3
+  let t3 = 0; $('o3tab').querySelectorAll('tbody tr').forEach(tr=>{ t3 += nombre(tr.querySelector('.mt3').value); });
+  $('o3tab').querySelector('tfoot').innerHTML = `<tr><td colspan="2">Total des étapes</td><td style="text-align:right;">${argent(t3)}</td><td class="no-print"></td></tr>`;
+  const ecart = Math.round((s - t3)*100)/100;
+  $('o3res').textContent = Math.abs(ecart) < 0.01 ? '✅ Le total des étapes correspond au montant à payer.' : (ecart>0 ? `Il reste ${argent(ecart)} à répartir dans les étapes.` : `Le total des étapes dépasse le montant à payer de ${argent(-ecart)}.`);
+  $('o3res').style.background = Math.abs(ecart) < 0.01 ? '' : '#fff8e1';
+  $('o3res').style.borderColor = Math.abs(ecart) < 0.01 ? '' : '#f0c040';
+  $('o3res').style.color = Math.abs(ecart) < 0.01 ? '' : '#7a5500';
+  // Option 4
+  if (!$('o4mt').dataset.touche) $('o4mt').value = s ? argent(s) : '';
+}
+
+function ligneEtape(nom, date, mt){
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><input type="text" class="et3" value="${esc(nom)}"></td><td><input type="date" class="dt3" value="${esc(date||'')}"></td><td><input type="text" class="mt3" inputmode="decimal" style="text-align:right;" value="${esc(mt||'')}" placeholder="0,00 $"></td><td class="no-print"><button type="button" class="del" title="Retirer l'étape">✕</button></td>`;
+  tr.querySelector('.del').addEventListener('click', ()=>{ tr.remove(); calculer(); sauver(); });
+  $('o3tab').querySelector('tbody').appendChild(tr);
+}
+function etapesParDefaut(type){
+  $('o3tab').querySelector('tbody').innerHTML = '';
+  (ETAPES[type]||ETAPES.autre).forEach(e=>ligneEtape(e[0], '', ''));
+}
+
+function majOptions(){
+  document.querySelectorAll('.opt').forEach(o=>{
+    const off = o.querySelector('.chk-offert').checked, r = o.querySelector('input[type=radio]');
+    o.classList.toggle('non-offerte', !off); r.disabled = !off; if (!off && r.checked) r.checked = false;
+    o.classList.toggle('choisie', r.checked);
+  });
+  document.body.classList.toggle('a-choix', !!document.querySelector('input[name=choix]:checked'));
+}
+
+function changerType(init){
+  const t = $('typeTrait').value, L = LISTES[t]||LISTES.autre;
+  $('titreTrait').textContent = L.titre;
+  if (!init){
+    remplirListe($('incOui'), L.oui); remplirListe($('incNon'), L.non);
+    etapesParDefaut(t);
+    if (window.GM && GM.listes){ ['incOui','incNon'].forEach(id=>$(id).removeAttribute('data-gm-ok')); reinitGM(); }
+  }
+  calculer();
+}
+function reinitGM(){
+  // on réenregistre la version de GM (ajout/retrait) pour ces deux listes
+  try { const o = JSON.parse(localStorage.getItem('gm_mod_v1:entente_financiere_orthodontie.html')||'{}'); delete o[$('incOui').getAttribute('data-gm-id')]; delete o[$('incNon').getAttribute('data-gm-id')]; localStorage.setItem('gm_mod_v1:entente_financiere_orthodontie.html', JSON.stringify(o)); } catch(e){}
+  document.querySelectorAll('.gm-add').forEach(b=>{ if (b.__pour===$('incOui')||b.__pour===$('incNon')) b.remove(); });
+  GM.listes();
+}
+
+/* Sauvegarde locale (sans signatures) */
+function etat(){
+  const o = {champs:{}, offerts:[], choix:null, etapes:[]};
+  document.querySelectorAll('.container input[id], .container select[id]').forEach(el=>{ o.champs[el.id] = el.value; });
+  document.querySelectorAll('.chk-offert').forEach((c,i)=>o.offerts[i]=c.checked);
+  const r = document.querySelector('input[name=choix]:checked'); o.choix = r ? r.value : null;
+  $('o3tab').querySelectorAll('tbody tr').forEach(tr=>o.etapes.push([tr.querySelector('.et3').value, tr.querySelector('.dt3').value, tr.querySelector('.mt3').value]));
+  o.o4touche = !!$('o4mt').dataset.touche;
+  return o;
+}
+let minut=null;
+function sauver(){ clearTimeout(minut); minut = setTimeout(()=>{ try{ localStorage.setItem(KEY, JSON.stringify(etat())); }catch(e){} }, 300); }
+function charger(){
+  let o=null; try{ o = JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
+  if (!o) return false;
+  Object.keys(o.champs||{}).forEach(k=>{ const el=$(k); if (el) el.value = o.champs[k]; });
+  document.querySelectorAll('.chk-offert').forEach((c,i)=>{ if (o.offerts && typeof o.offerts[i]==='boolean') c.checked = o.offerts[i]; });
+  if (o.choix){ const r = document.querySelector('input[name=choix][value="'+o.choix+'"]'); if (r) r.checked = true; }
+  $('o3tab').querySelector('tbody').innerHTML=''; (o.etapes||[]).forEach(e=>ligneEtape(e[0],e[1],e[2]));
+  if (o.o4touche) $('o4mt').dataset.touche = '1';
+  return true;
+}
+
+// Listes de départ (avant gm-outils, qui restaure les modifications de la clinique)
+const deja = charger();
+const t0 = $('typeTrait').value;
+remplirListe($('incOui'), (LISTES[t0]||LISTES.autre).oui);
+remplirListe($('incNon'), (LISTES[t0]||LISTES.autre).non);
+if (!deja){ etapesParDefaut(t0); $('dateEntente').valueAsDate = new Date(); }
+changerType(true); majOptions();
+
+$('typeTrait').addEventListener('change', ()=>{ changerType(false); sauver(); });
+document.querySelector('.container').addEventListener('input', e=>{ if (e.target.id==='o4mt') e.target.dataset.touche='1'; calculer(); sauver(); });
+document.querySelector('.container').addEventListener('change', e=>{ if (e.target.classList.contains('chk-offert') || e.target.name==='choix') majOptions(); calculer(); sauver(); });
+document.querySelectorAll('.opt-tete').forEach(h=>h.addEventListener('click', e=>{ if (e.target.closest('.offert')) return; const r=h.querySelector('input[type=radio]'); if (!r.disabled && e.target!==r){ r.checked=true; majOptions(); sauver(); } }));
+$('o3add').addEventListener('click', ()=>{ ligneEtape('Nouvelle étape','',''); calculer(); sauver(); });
+$('btnNouveau').addEventListener('click', ()=>{
+  if (!confirm('Commencer une nouvelle entente? Les champs du (de la) patient(e) seront vidés. Le nom de la clinique, les options offertes et vos listes sont conservés.')) return;
+  const garder = {clinique:$('clinique').value};
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  document.querySelectorAll('.container input[type=text], .container input[type=date], .container input[type=number]').forEach(i=>{ if (i.id!=='clinique') i.value=''; });
+  document.querySelectorAll('input[name=choix]').forEach(r=>r.checked=false);
+  delete $('o4mt').dataset.touche;
+  document.querySelectorAll('.gm-sig .gm-sig-eff').forEach(b=>b.click());
+  $('clinique').value = garder.clinique; $('dateEntente').valueAsDate = new Date();
+  etapesParDefaut($('typeTrait').value); majOptions(); calculer(); sauver();
+});
+$('btnPdf').addEventListener('click', ()=>{ alert('Dans la fenêtre qui va s\'ouvrir, choisissez « Enregistrer au format PDF » comme imprimante, puis cliquez sur Enregistrer.'); window.print(); });
+calculer();
+})();
+</script>
+<script src="gm-outils.js"></script>
+</body>
+</html>
