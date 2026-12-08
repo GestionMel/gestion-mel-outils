@@ -189,6 +189,7 @@
   function genererPdf() {
     return charger('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js', function () { return !!window.html2pdf; }).then(function () {
       if (GM.edition) GM.edition(false);
+      if (GM.preparerImpression) GM.preparerImpression();
       document.body.classList.add('gm-capture');
       // reproduire la mise en page d'impression pendant la capture
       var txt = '';
