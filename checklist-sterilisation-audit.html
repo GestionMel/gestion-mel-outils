@@ -66,6 +66,7 @@ table.plan td input{width:100%;padding:6px 8px;font-size:.82rem;}
 .actions{padding:24px 36px;background:var(--light);display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;}
 .footer-note{text-align:center;font-size:.75rem;color:#8a9ab0;padding:12px 20px;line-height:1.6;}
 .only-print{display:none;}
+.rm{display:none;border:none;background:#fde8e8;color:#b42318;border-radius:50%;width:22px;height:22px;font-weight:700;cursor:pointer;flex:0 0 auto;}body.edit-liste .rm{display:inline-block;}.add-row{display:none;gap:8px;padding:8px 12px;}body.edit-liste .add-row{display:flex;}.add-row input{flex:1;border:1.5px dashed #1a6abf;border-radius:6px;padding:7px 10px;font-family:inherit;font-size:.85rem;}.add-row button{border:none;background:#1a6abf;color:#fff;border-radius:6px;padding:7px 12px;font-weight:600;cursor:pointer;}.btn-edit-liste.on{background:#f0c040!important;color:#0d1b2a!important;border-color:#f0c040!important;}.retires{display:none;font-size:.8rem;color:#5a6a80;padding:6px 12px;}body.edit-liste .retires{display:block;}.retires button{border:1px solid #d0dff0;background:#fff;border-radius:5px;padding:2px 8px;margin:2px;cursor:pointer;font-size:.76rem;}@media print{.rm,.add-row,.retires,.btn-edit-liste{display:none!important;}}
 @media (max-width:640px){.section,.doc-header,.actions{padding-left:16px;padding-right:16px;}.page-header{padding:14px 16px;}.audit-row{grid-template-columns:1fr;}.container{margin:12px auto;}}
 @media print{body{background:white;}.page-header,.actions,.tabs{display:none;}.container{box-shadow:none;margin:0;border-radius:0;max-width:none;}.panel{display:none!important;}.panel.on{display:block!important;}.only-print{display:block;}.choix button:not(.on){display:none;}.check-section,.audit-row,tr{break-inside:avoid;}}
 </style></head>
@@ -145,6 +146,7 @@ table.plan td input{width:100%;padding:6px 8px;font-size:.82rem;}
   </div>
 
   <div class="actions">
+    <button class="btn btn-ghost btn-edit-liste" id="btnEditListe" type="button">✏️ Ajouter ou retirer des points</button>
     <button class="btn btn-ghost" id="btnReset">Effacer cet onglet</button>
     <button class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
   </div>
@@ -283,20 +285,29 @@ try { etat = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; } catch (e) { 
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+const retire = id => !!(etat.retires || {})[id];
+const ajouts = cle => ((etat.ajouts || {})[cle] || []);
+function itemsQuot(s, si) { return s.items.concat(ajouts('q' + si)).filter(i => !retire('q:' + i.id)); }
+function itemsAudit(s, si) { return s.items.concat(ajouts('a' + si)).filter(i => !retire('a:' + i.id)); }
+function addRow(cle) { return `<div class="add-row"><input type="text" data-add="${cle}" placeholder="Nouveau point à ajouter dans cette section"><button type="button" data-addbtn="${cle}">+ Ajouter</button></div>`; }
+function retiresHtml(liste, pref) {
+  const r = []; const vus = {}; liste.forEach((s, si) => s.items.concat(ajouts(pref + si)).forEach(i => { const k = pref + ':' + i.id; if (retire(k) && !vus[k]) { vus[k] = 1; r.push(Object.assign({ k }, i)); } }));
+  return r.length ? `<div class="retires">Points retirés (cliquez pour remettre) : ${r.map(i => `<button type="button" data-remettre="${i.k}" title="${esc(i.x)}">↺ ${esc(i.x.slice(0, 40))}${i.x.length > 40 ? '…' : ''}</button>`).join('')}</div>` : '';
+}
 /* ---------- Rendu : retraitement quotidien ---------- */
 function rendreQuot() {
   const classe = etat.q_classe || 'B', hebdo = !!etat.q_hebdo, impl = !!etat.q_impl;
   let h = '<div class="section-title">Étapes du retraitement</div>';
-  for (const s of QUOT) {
-    const items = s.items.filter(i => (!i.classe || i.classe === classe) && (!i.hebdo || hebdo) && (!i.impl || impl));
-    if (!items.length) continue;
+  QUOT.forEach((s, si) => {
+    const items = itemsQuot(s, si).filter(i => (!i.classe || i.classe === classe) && (!i.hebdo || hebdo) && (!i.impl || impl));
     h += `<div class="check-section"><h4>${s.t}${s.z ? `<small>${s.z}</small>` : ''}</h4>`;
     for (const i of items) {
       const k = 'qc_' + i.id, fait = !!etat[k];
-      h += `<div class="check-row${fait ? ' fait' : ''}"><input type="checkbox" id="${k}" data-k="${k}"${fait ? ' checked' : ''}><span><label for="${k}">${esc(i.x)}</label></span><input class="ini" type="text" data-k="qi_${i.id}" placeholder="Initiales" value="${esc(etat['qi_' + i.id] || '')}"></div>`;
+      h += `<div class="check-row${fait ? ' fait' : ''}"><button type="button" class="rm" data-rm="q:${i.id}" title="Retirer ce point">✕</button><input type="checkbox" id="${k}" data-k="${k}"${fait ? ' checked' : ''}><span><label for="${k}">${esc(i.x)}</label></span><input class="ini" type="text" data-k="qi_${i.id}" placeholder="Initiales" value="${esc(etat['qi_' + i.id] || '')}"></div>`;
     }
-    h += '</div>';
-  }
+    h += addRow('q' + si) + '</div>';
+  });
+  h += retiresHtml(QUOT, 'q');
   document.getElementById('q_liste').innerHTML = h;
   progression();
 }
@@ -310,20 +321,21 @@ function progression() {
 /* ---------- Rendu : audit ---------- */
 function rendreAudit() {
   let h = '';
-  for (const s of AUDIT) {
+  AUDIT.forEach((s, si) => {
     h += `<div class="check-section"><h4>${s.t}</h4>`;
-    for (const i of s.items) {
+    for (const i of itemsAudit(s, si)) {
       const v = etat['a_' + i.id] || '';
-      h += `<div class="audit-row${v === 'n' ? ' nc' : ''}" data-id="${i.id}"><div class="txt"><span class="q">${esc(i.x)} <span class="ref">(${i.p})</span></span><span class="tag ${i.o ? 'oblig' : 'recom'}">${i.o ? 'Obligatoire' : 'Recommandé'}</span></div>
+      h += `<div class="audit-row${v === 'n' ? ' nc' : ''}" data-id="${i.id}"><div class="txt"><button type="button" class="rm" data-rm="a:${i.id}" title="Retirer ce point" style="margin-right:6px;">✕</button><span class="q">${esc(i.x)} <span class="ref">(${i.p})</span></span><span class="tag ${i.o ? 'oblig' : 'recom'}">${i.o ? 'Obligatoire' : 'Recommandé'}</span></div>
         <div class="choix"><button type="button" class="c${v === 'c' ? ' on' : ''}" data-v="c">Conforme</button><button type="button" class="n${v === 'n' ? ' on' : ''}" data-v="n">À corriger</button><button type="button" class="s${v === 's' ? ' on' : ''}" data-v="s">S. O.</button></div></div>`;
     }
-    h += '</div>';
-  }
+    h += addRow('a' + si) + '</div>';
+  });
+  h += retiresHtml(AUDIT, 'a');
   document.getElementById('a_liste').innerHTML = h;
   resultat();
 }
 function resultat() {
-  const tous = AUDIT.flatMap(s => s.items);
+  const tous = AUDIT.flatMap((s, si) => itemsAudit(s, si));
   const val = i => etat['a_' + i.id] || '';
   const obl = tous.filter(i => i.o && (val(i) === 'c' || val(i) === 'n'));
   const oblC = obl.filter(i => val(i) === 'c').length;
@@ -363,6 +375,25 @@ document.getElementById('a_liste').addEventListener('click', e => {
   row.classList.toggle('nc', etat[k] === 'n');
   resultat();
 });
+document.addEventListener('click', e => {
+  const rm = e.target.closest('[data-rm]'), re = e.target.closest('[data-remettre]'), ad = e.target.closest('[data-addbtn]');
+  if (!rm && !re && !ad) return;
+  e.preventDefault();
+  if (rm) { etat.retires = etat.retires || {}; etat.retires[rm.dataset.rm] = true; }
+  if (re) { if (etat.retires) delete etat.retires[re.dataset.remettre]; }
+  if (ad) {
+    const cle = ad.dataset.addbtn, inp = document.querySelector(`[data-add="${cle}"]`), x = inp.value.trim();
+    if (!x) { inp.focus(); return; }
+    etat.ajouts = etat.ajouts || {}; (etat.ajouts[cle] = etat.ajouts[cle] || []).push(cle[0] === 'a' ? { id: 'x' + Date.now(), o: 0, p: 'ajouté par la clinique', x } : { id: 'x' + Date.now(), x });
+  }
+  sauver();
+  if (onglet === 'quot') { rendreQuot(); restaurerChamps(); } else { rendreAudit(); restaurerChamps(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.add) { e.preventDefault(); const b = document.querySelector(`[data-addbtn="${e.target.dataset.add}"]`); if (b) b.click(); } });
+document.getElementById('btnEditListe').addEventListener('click', () => {
+  const on = document.body.classList.toggle('edit-liste');
+  const b = document.getElementById('btnEditListe'); b.classList.toggle('on', on); b.textContent = on ? '✅ Terminer' : '✏️ Ajouter ou retirer des points';
+});
 let onglet = 'quot';
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
   onglet = t.dataset.p;
@@ -374,7 +405,7 @@ const btnReset = document.getElementById('btnReset'); let arme = null;
 function desarmer() { clearTimeout(arme); arme = null; btnReset.classList.remove('arme'); btnReset.textContent = 'Effacer cet onglet'; }
 btnReset.addEventListener('click', () => {
   if (!arme) { btnReset.classList.add('arme'); btnReset.textContent = 'Cliquez encore pour confirmer'; arme = setTimeout(desarmer, 4000); return; }
-  const pref = onglet === 'quot' ? ['q_', 'qc_', 'qi_'] : ['a_', 'ar_', 'ae_'];
+  const pref = onglet === 'quot' ? ['q_', 'qc_', 'qi_'] : ['a_', 'ar_', 'ae_']; /* les points ajoutés ou retirés par la clinique sont conservés */
   for (const k of Object.keys(etat)) if (pref.some(p => k.startsWith(p))) delete etat[k];
   sauver(); desarmer();
   document.querySelectorAll(`#p-${onglet} [data-k]`).forEach(el => { if (el.type === 'checkbox') el.checked = false; else if (el.tagName === 'SELECT') el.selectedIndex = 0; else el.value = ''; });
