@@ -947,23 +947,34 @@
   function formulaireLicence() {
     var p = lireP(CLE_CLI);
     var opts = ''; for (var i = 1; i <= 12; i++) opts += '<option' + (i === 5 ? ' selected' : '') + '>' + i + '</option>';
-    var b = boiteSimple('<h3>Activer ma licence gratuitement</h3><p>À faire une seule fois, sur le premier appareil de la clinique. Votre licence est activée tout de suite.</p>' +
-      '<label>Nom de la clinique</label><input type="text" class="gm-f1" value="' + escH(p.nom || '') + '">' +
-      '<label>Nom de la gestionnaire</label><input type="text" class="gm-f2" value="' + escH(p.gestionnaire || '') + '">' +
+    var b = boiteSimple('<h3>Activer ma licence gratuitement</h3><p>À faire une seule fois, sur le premier appareil. Votre licence est activée tout de suite.</p>' +
+      '<label>Type de licence</label><div class="gm-type-lic" style="display:flex;gap:8px;flex-wrap:wrap"><label style="text-transform:none;font-size:.88rem;color:#1a2535;margin:0;display:flex;gap:6px;align-items:center"><input type="radio" name="gmTypeLic" value="clinique" checked style="width:auto"> Clinique dentaire</label><label style="text-transform:none;font-size:.88rem;color:#1a2535;margin:0;display:flex;gap:6px;align-items:center"><input type="radio" name="gmTypeLic" value="perso" style="width:auto"> Personnelle (à la maison)</label></div>' +
+      '<label class="gm-l1">Nom de la clinique</label><input type="text" class="gm-f1" value="' + escH(p.nom || '') + '">' +
+      '<label class="gm-l2">Nom de la gestionnaire</label><input type="text" class="gm-f2" value="' + escH(p.gestionnaire || '') + '">' +
       '<label>Courriel utilisé pour votre achat dans l\'Académie Gestion Mel</label><input type="email" class="gm-f3" value="' + escH(p.courriel || '') + '">' +
-      '<label>Nombre de postes où les outils seront installés</label><select class="gm-f4" style="width:100%;padding:8px;border:1.5px solid #d0dff0;border-radius:6px;font-size:.9rem">' + opts + '</select>' +
-      '<p style="font-size:.76rem;margin:4px 0 0">Ordinateurs de la réception, bureau, salles, tablette. Les cellulaires des employés qui scannent les codes QR ne comptent pas. Plus de 12 postes? Écrivez à info@gestionmel.com.</p>' +
-      '<label>Nom de cet appareil</label><input type="text" class="gm-f5" placeholder="Ex. : Bureau de la gestionnaire">' +
+      '<div class="gm-postes"><label>Nombre de postes (ordinateurs et tablettes)</label><select class="gm-f4" style="width:100%;padding:8px;border:1.5px solid #d0dff0;border-radius:6px;font-size:.9rem">' + opts + '</select>' +
+      '<p style="font-size:.78rem;margin:4px 0 0;line-height:1.45"><strong>Un poste, c\'est chaque ordinateur et chaque tablette</strong> où les outils seront utilisés : réception, bureau, salles, <strong>sans oublier la tablette</strong> pour les signatures. Les cellulaires des employés qui scannent les codes QR ne comptent pas. Plus de 12 postes? Écrivez à info@gestionmel.com.</p></div>' +
+      '<p class="gm-perso-note" style="display:none;font-size:.78rem;margin:8px 0 0">Licence personnelle : 1 ordinateur et 1 tablette, pour votre usage à vous seulement.</p>' +
+      '<label>Nom de cet appareil</label><input type="text" class="gm-f5" placeholder="Ex. : Bureau de la gestionnaire, Tablette">' +
       '<p class="gm-lm" style="margin:8px 0 0"></p><div class="act"><button type="button" data-a="n">Annuler</button><button type="button" class="p" data-a="o">Activer ma licence</button></div>');
+    b.addEventListener('change', function (e) {
+      if (e.target.name !== 'gmTypeLic') return;
+      var perso = e.target.value === 'perso';
+      b.querySelector('.gm-l1').textContent = perso ? 'Votre nom' : 'Nom de la clinique';
+      b.querySelector('.gm-l2').textContent = perso ? 'Votre emploi ou votre formation (facultatif)' : 'Nom de la gestionnaire';
+      b.querySelector('.gm-postes').style.display = perso ? 'none' : '';
+      b.querySelector('.gm-perso-note').style.display = perso ? '' : 'none';
+    });
     b.addEventListener('click', function (e) {
       var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) return;
       if (a === 'n') return b.remove();
       var v = function (k) { return b.querySelector(k).value.trim(); }, m = b.querySelector('.gm-lm');
-      if (!v('.gm-f1') || !v('.gm-f2') || !v('.gm-f3')) { m.style.color = '#b42318'; m.textContent = 'Remplissez le nom de la clinique, votre nom et votre courriel.'; return; }
+      var perso = (b.querySelector('input[name=gmTypeLic]:checked') || {}).value === 'perso';
+      if (!v('.gm-f1') || (!perso && !v('.gm-f2')) || !v('.gm-f3')) { m.style.color = '#b42318'; m.textContent = perso ? 'Remplissez votre nom et votre courriel.' : 'Remplissez le nom de la clinique, votre nom et votre courriel.'; return; }
       var jt = GM.jeton();
       if (!jt) { jt = GM.appareil() ? (crypto.randomUUID ? crypto.randomUUID() : null) : null; try { if (jt) localStorage.setItem(CLE_JETON, jt); } catch (er) {} }
       m.style.color = '#5a6a80'; m.textContent = 'Envoi...';
-      GM.rpc('licence_demander', { p_owner_token: jt, p_appareil: GM.appareil(), p_nom_appareil: v('.gm-f5') || 'Appareil 1', p_clinique: v('.gm-f1'), p_gestionnaire: v('.gm-f2'), p_courriel: v('.gm-f3'), p_postes: +v('.gm-f4') })
+      GM.rpc('licence_demander', { p_owner_token: jt, p_appareil: GM.appareil(), p_nom_appareil: v('.gm-f5') || 'Appareil 1', p_clinique: (perso ? 'Personnelle : ' : '') + v('.gm-f1'), p_gestionnaire: perso ? (v('.gm-f2') || 'Usage personnel') : v('.gm-f2'), p_courriel: v('.gm-f3'), p_postes: perso ? 2 : +v('.gm-f4') })
         .then(function (r) {
           if (!r || !r.ok) throw r;
           b.querySelector('.gm-prof').innerHTML = '<h3>✅ Licence activée</h3><p>Merci! Vos outils sont prêts. Pour vos autres postes : « 🏥 Ma clinique », section « Mes appareils », « Relier un autre appareil ».</p><div class="act"><button type="button" class="p" data-a="n">Fermer</button></div>';
