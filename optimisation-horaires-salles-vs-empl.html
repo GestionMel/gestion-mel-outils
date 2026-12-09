@@ -74,9 +74,9 @@
 <style id="gm-print-entete">@media print{.doc-header,.doc-header *,.entete,.entete *,.header,.header *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}}</style>
 <style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
 </head>
-<body>
+<body data-gm-barre="📅 Optimisation des horaires">
 <div class="page-header"><div class="brand">Gestion<span>Mel</span></div><div style="font-size:.79rem;opacity:.7;">Administration : Gestion des horaires</div></div>
-<div class="container">
+<div class="container" data-gm-textes>
   <div class="doc-header">
     <div><h1>📅 Optimisation des horaires</h1><p>Planification hebdomadaire · Répartition de la charge · Vue par fauteuil et par rôle</p></div>
     <button class="btn" style="color:white;border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.1);" onclick="window.print()">🖨️ Imprimer</button>
@@ -567,7 +567,7 @@
     <div id="availGrid"></div>
   </div>
 
-  <div class="footer-note">© Gestion Mel | gestionmel.com</div>
+  <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com</div>
 </div>
 
 <script>
@@ -747,4 +747,5 @@ renderStaffList();buildSchedule();
 </script>
 
 
+<script src="gm-outils.js"></script>
 </body></html>

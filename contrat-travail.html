@@ -92,6 +92,8 @@
   .benefits-table tr:nth-child(even) td{background:var(--light);}
   .benefits-table td input[type=text]{border:none;background:transparent;width:100%;font-family:inherit;font-size:.83rem;}
   .benefits-table td input[type=checkbox]{accent-color:var(--green);}
+  .benefits-table textarea.ben-ta{border:none;background:transparent;width:100%;font-family:inherit;font-size:.83rem;resize:none;overflow:hidden;field-sizing:content;min-height:1.5em;line-height:1.4;padding:0;color:inherit;}
+
 
   /* INITIALS FOOTER */
   .initials-footer{text-align:right;border-top:1px solid var(--border);padding-top:8px;margin-top:20px;font-size:.8rem;color:#5a6a80;}
@@ -143,8 +145,11 @@
     .paper-wrap{margin:0;padding:0;max-width:100%;}
     .paper{box-shadow:none;border-radius:0;padding:30px 40px;font-size:.85rem;}
     .ef{border:none;color:var(--text);font-weight:inherit;}
-    .page-break{page-break-before:always;border:none;margin:0;}
-    .article{page-break-inside:avoid;}
+    .page-break{display:none!important;}
+    .initials-footer{margin-top:10px;break-before:avoid;}
+    .article{page-break-inside:auto;}
+    .article-title{break-after:avoid;page-break-after:avoid;}
+    .clause{break-inside:avoid;page-break-inside:avoid;}
     .contract-logo,.party-role,.preambule,.article-title{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   }
   @media(max-width:700px){
@@ -158,7 +163,7 @@
 </style>
 <style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
 </head>
-<body>
+<body data-gm-barre="Contrat de travail" data-gm-rh data-gm-textes>
 
 <!-- TOP BAR -->
 <div class="top-bar">
@@ -646,10 +651,18 @@ function toggleArticle(btn){
 function delClause(btn){ btn.closest('.clause').remove(); renumber(); }
 function delArticle(btn){ btn.closest('.article').remove(); renumber(); }
 
+function taBenef(root){
+  (root||document).querySelectorAll('.benefits-table input[type=text]').forEach(i=>{
+    const t=document.createElement('textarea'); t.rows=1; t.className='ben-ta'; t.placeholder=i.placeholder||''; t.value=i.value||i.getAttribute('value')||''; t.textContent=t.value;
+    i.replaceWith(t); grow(t);
+  });
+}
+function grow(t){ t.style.height='auto'; t.style.height=(t.scrollHeight)+'px'; }
+document.addEventListener('input', e=>{ if(e.target.classList && e.target.classList.contains('ben-ta')) grow(e.target); });
 function addBenefit(btn){
   const tb=btn.closest('.ctext').querySelector('.benefits-table tbody');
   tb.insertAdjacentHTML('beforeend','<tr><td><input type="text" placeholder="Autre avantage..."></td><td style="text-align:center;"><input type="checkbox" checked></td><td><input type="text" placeholder=""></td><td><input type="text" placeholder=""></td></tr>');
-  tb.lastElementChild.querySelector('input').focus(); save();
+  taBenef(tb); const f0=tb.lastElementChild.querySelector('textarea,input'); if(f0) f0.focus(); save();
 }
 // ===== SAUVEGARDE SUR CET ORDINATEUR =====
 let saveTimer=null;
@@ -661,6 +674,7 @@ function save(){
         if(i.type==='checkbox'){ i.checked ? i.setAttribute('checked','') : i.removeAttribute('checked'); }
         else i.setAttribute('value', i.value);
       });
+      document.querySelectorAll('.paper textarea').forEach(t=>{ t.textContent=t.value; });
       const f={};
       document.querySelectorAll('.fields-bar input:not([type=file]), .fields-bar select').forEach(x=>{ if(x.id) f[x.id]=x.value; });
       localStorage.setItem(STORE_KEY, JSON.stringify({paper:document.querySelector('.paper').innerHTML, fields:f}));
@@ -694,6 +708,7 @@ function resetContrat(){
     document.getElementById('f_dateSig').valueAsDate = new Date();
     syncDate('f_dateSig', '.s-datesig');
   }
+  taBenef(document); document.querySelectorAll('.ben-ta').forEach(grow);
   initControls(); renumber();
   ['input','change'].forEach(ev=>document.addEventListener(ev, save));
 })();
@@ -702,4 +717,5 @@ function resetContrat(){
 
 
 <script src="gm-outils.js"></script>
+<div class="footer-note gm-copy" style="text-align:center;font-size:.75rem;color:#8a9ab0;padding:12px;">© Gestion Mel 2026. Tous droits réservés. · gestionmel.com</div>
 </body></html>

@@ -39,16 +39,46 @@
   .footer-note { text-align: center; font-size: 0.75rem; color: #8a9ab0; padding: 12px; }
   @media print { body { background: white; } .page-header, .actions { display: none; } .container { box-shadow: none; margin: 0; } .section, .field, .check-item, .gm-sig, tr { break-inside: avoid; page-break-inside: avoid; } .section-title { break-after: avoid; page-break-after: avoid; } ::placeholder { color: transparent !important; } }
   .other-in{border:none;border-bottom:1px solid var(--border);background:transparent;font-family:inherit;font-size:.88rem;padding:2px 4px;min-width:220px;}
+
+  /* ===== Onglets et autorisation de dépôt direct ===== */
+  .onglets{display:flex;gap:6px;padding:12px 36px 0;background:var(--light);border-bottom:1px solid var(--border);}
+  .onglet{border:1.5px solid var(--border);border-bottom:none;background:#e6eef8;color:#3a4a5c;border-radius:8px 8px 0 0;padding:9px 16px;font-size:.86rem;font-weight:600;cursor:pointer;font-family:inherit;}
+  .onglet.on{background:white;color:var(--blue);border-color:var(--blue);}
+  .onglet-pane{display:none;}.onglet-pane.on{display:block;}
+  .dd .grid3{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:14px;}
+  .dd .field.full{grid-column:1/-1;}
+  .dd input.chiffres{letter-spacing:3px;font-family:'Consolas','Courier New',monospace;font-size:1.05rem;}
+  .dd .hint{font-size:.74rem;color:#6a7a90;}
+  .dd .choix{display:flex;gap:18px;flex-wrap:wrap;}
+  .dd .choix label{display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:500;color:var(--text);cursor:pointer;}
+  .dd .choix input{width:17px;height:17px;accent-color:var(--blue);padding:0;}
+  .dd .cheque{margin-top:16px;border:1.5px solid var(--border);border-radius:10px;padding:14px 16px;background:#fbfdff;}
+  .dd .cheque h4{font-size:.82rem;color:var(--dark);margin-bottom:8px;}
+  .dd .cheque svg{width:100%;height:auto;max-width:620px;display:block;}
+  .dd .tip-box{background:#e8f4fd;border-left:4px solid var(--blue);border-radius:4px;padding:10px 14px;font-size:.83rem;color:#0d3a6e;margin-top:12px;line-height:1.6;}
+  .dd .warn-box{background:#fff8e1;border-left:4px solid #f0c040;border-radius:4px;padding:10px 14px;font-size:.82rem;color:#5a4300;margin-top:12px;line-height:1.6;}
+  .dd p.desc{font-size:.88rem;line-height:1.7;color:#2a3a4a;margin-bottom:12px;}
+  .dd .sigs{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:6px;}
+  .dd .sig-fb{display:none;}
+  @media(max-width:640px){.dd .grid3,.dd .sigs{grid-template-columns:1fr;}.onglets{padding:10px 14px 0;}}
+  @media print{.onglets{display:none!important;}.onglet-pane{display:none!important;}.onglet-pane.on{display:block!important;}
+    .dd .section{padding:9px 24px;}.dd .cheque{break-inside:avoid;padding:6px 10px;}.dd .cheque svg{max-width:400px;}
+    .dd input.chiffres{letter-spacing:3px;}.dd .sec-autorisation{break-inside:avoid;}}
 </style>
 <style id="gm-print-entete">@media print{.doc-header,.doc-header *,.entete,.entete *,.header,.header *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}}</style>
 <style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
 </head>
-<body>
+<body data-gm-barre="Formulaire d'embauche" data-gm-rh>
 <div class="page-header">
   <div class="brand">Gestion<span>Mel</span></div>
   <div>Clinique dentaire : Gestion RH</div>
 </div>
-<div class="container">
+<div class="container" data-gm-textes>
+  <div class="onglets no-print">
+    <button type="button" class="onglet on" data-o="ongEmb">📋 Formulaire d'embauche</button>
+    <button type="button" class="onglet" data-o="ongDD">🏦 Autorisation de dépôt direct</button>
+  </div>
+  <div class="onglet-pane on" id="ongEmb">
   <div class="doc-header">
     <h1>Formulaire d'embauche</h1>
     <p>Informations requises pour l'intégration d'un(e) nouvel(le) employé(e)</p>
@@ -160,12 +190,123 @@
     </div>
   </div>
 
+  </div>
+  <div class="onglet-pane dd" id="ongDD">
+  <div class="doc-header">
+    <h1>Autorisation de dépôt direct de la paie</h1>
+    <p>À remplir par l'employé(e) et à remettre à la gestionnaire avec un spécimen de chèque. Document confidentiel.</p>
+  </div>
+  <div class="section">
+    <div class="section-title">Type de demande</div>
+    <div class="choix">
+      <label><input type="radio" name="typeDemande" value="nouvelle"> Nouvelle inscription</label>
+      <label><input type="radio" name="typeDemande" value="modif"> Changement de compte</label>
+      <label><input type="radio" name="typeDemande" value="annul"> Annulation du dépôt direct</label>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Renseignements sur l'employé(e)</div>
+    <div class="grid">
+      <div class="field"><label for="dd_nom">Nom de famille</label><input type="text" id="dd_nom" placeholder="Nom"></div>
+      <div class="field"><label for="dd_prenom">Prénom</label><input type="text" id="dd_prenom" placeholder="Prénom"></div>
+      <div class="field"><label for="dd_poste">Poste</label><input type="text" id="dd_poste" placeholder="Ex. : Secrétaire dentaire"></div>
+      <div class="field"><label for="dd_noEmp">No d'employé(e) (s'il y a lieu)</label><input type="text" id="dd_noEmp" placeholder="Ex. : EMP-001"></div>
+      <div class="field full"><label for="dd_adresse">Adresse</label><input type="text" id="dd_adresse" placeholder="Numéro, rue, appartement, ville, code postal"></div>
+      <div class="field"><label for="dd_tel">Téléphone</label><input type="tel" id="dd_tel" placeholder="(418) 000-0000"></div>
+      <div class="field"><label for="dd_courriel">Courriel</label><input type="email" id="dd_courriel" placeholder="nom@exemple.com"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Renseignements bancaires</div>
+    <div class="grid">
+      <div class="field"><label for="dd_banque">Institution financière</label><input type="text" id="dd_banque" placeholder="Ex. : Desjardins, Banque Nationale"></div>
+      <div class="field"><label for="dd_succursale">Adresse de la succursale (facultatif)</label><input type="text" id="dd_succursale" placeholder="Adresse de la succursale"></div>
+    </div>
+    <div class="grid3" style="margin-top:14px;">
+      <div class="field"><label for="dd_transit">No de transit (succursale)</label><input type="text" class="chiffres" id="dd_transit" inputmode="numeric" maxlength="5" placeholder="00000"><span class="hint no-print">5 chiffres</span></div>
+      <div class="field"><label for="dd_institution">No d'institution</label><input type="text" class="chiffres" id="dd_institution" inputmode="numeric" maxlength="3" placeholder="000"><span class="hint no-print">3 chiffres (ex. : Desjardins 815)</span></div>
+      <div class="field"><label for="dd_compte">No de compte</label><input type="text" class="chiffres" id="dd_compte" inputmode="numeric" maxlength="12" placeholder="0000000"><span class="hint no-print">7 à 12 chiffres</span></div>
+    </div>
+    <div class="field" style="margin-top:14px;"><label>Type de compte</label>
+      <div class="choix"><label><input type="radio" name="typeCompte" value="cheque"> Compte chèques</label><label><input type="radio" name="typeCompte" value="epargne"> Compte d'épargne</label></div>
+    </div>
+
+    <div class="cheque">
+      <h4>Où trouver ces numéros sur un chèque?</h4>
+      <svg viewBox="0 0 620 210" role="img" aria-label="Exemple de chèque : au bas, le numéro du chèque, le numéro de transit (5 chiffres), le numéro d'institution (3 chiffres) et le numéro de compte">
+        <rect x="2" y="2" width="616" height="150" rx="10" fill="#ffffff" stroke="#b8c6d8" stroke-width="2"/>
+        <text x="24" y="34" font-size="14" font-weight="700" fill="#0d1b2a" font-family="Segoe UI, Arial">Prénom Nom</text>
+        <text x="24" y="52" font-size="11" fill="#5a6a80" font-family="Segoe UI, Arial">123, rue Exemple, Lévis (Québec)</text>
+        <text x="520" y="34" font-size="12" fill="#5a6a80" font-family="Segoe UI, Arial">No 001</text>
+        <line x1="24" y1="84" x2="440" y2="84" stroke="#d0dff0" stroke-width="2"/>
+        <rect x="460" y="66" width="130" height="26" rx="4" fill="none" stroke="#d0dff0" stroke-width="2"/>
+        <line x1="24" y1="112" x2="590" y2="112" stroke="#d0dff0" stroke-width="2"/>
+        <text x="24" y="138" font-size="17" fill="#0d1b2a" font-family="Consolas, Courier New, monospace">00001</text>
+        <rect x="104" y="120" width="78" height="26" rx="4" fill="#e3eefc" stroke="#1a6abf" stroke-width="2"/>
+        <text x="113" y="139" font-size="17" fill="#0d1b2a" font-family="Consolas, Courier New, monospace">12345</text>
+        <rect x="188" y="120" width="52" height="26" rx="4" fill="#fff4d6" stroke="#d4880f" stroke-width="2"/>
+        <text x="196" y="139" font-size="17" fill="#0d1b2a" font-family="Consolas, Courier New, monospace">815</text>
+        <rect x="252" y="120" width="120" height="26" rx="4" fill="#e6f6ec" stroke="#1a9e5a" stroke-width="2"/>
+        <text x="261" y="139" font-size="17" fill="#0d1b2a" font-family="Consolas, Courier New, monospace">1234567</text>
+        <line x1="143" y1="150" x2="143" y2="172" stroke="#1a6abf" stroke-width="2"/>
+        <text x="96" y="190" font-size="12" font-weight="700" fill="#1a6abf" font-family="Segoe UI, Arial">Transit</text>
+        <text x="86" y="205" font-size="11" fill="#5a6a80" font-family="Segoe UI, Arial">5 chiffres</text>
+        <line x1="214" y1="150" x2="214" y2="172" stroke="#d4880f" stroke-width="2"/>
+        <text x="180" y="190" font-size="12" font-weight="700" fill="#b06a00" font-family="Segoe UI, Arial">Institution</text>
+        <text x="185" y="205" font-size="11" fill="#5a6a80" font-family="Segoe UI, Arial">3 chiffres</text>
+        <line x1="312" y1="150" x2="312" y2="172" stroke="#1a9e5a" stroke-width="2"/>
+        <text x="282" y="190" font-size="12" font-weight="700" fill="#1a7a45" font-family="Segoe UI, Arial">Compte</text>
+        <text x="270" y="205" font-size="11" fill="#5a6a80" font-family="Segoe UI, Arial">7 à 12 chiffres</text>
+      </svg>
+      <div class="tip-box">📎 <strong>Joignez un spécimen de chèque</strong> (un chèque avec la mention « ANNULÉ ») <strong>ou le formulaire de dépôt direct de votre institution financière</strong>, disponible dans votre site ou votre application bancaire. Il permet de vérifier les numéros.</div>
+    </div>
+  </div>
+
+  <div class="section sec-autorisation">
+    <div class="section-title">Autorisation</div>
+    <p class="desc">J'autorise <strong class="dd-cli">la clinique</strong> à déposer ma paie, mes remboursements de dépenses et tout autre montant qui m'est dû directement dans le compte indiqué ci-dessus. J'autorise aussi la clinique à corriger, par une écriture au même compte, tout montant déposé par erreur. Cette autorisation demeure en vigueur jusqu'à ce que j'avise la gestionnaire par écrit d'un changement, au moins 10 jours avant la paie visée.</p>
+    <div class="grid">
+      <div class="field"><label for="dd_nomSig">Nom de l'employé(e)</label><input type="text" id="dd_nomSig" placeholder="Prénom et nom"></div>
+      <div class="field"><label for="dd_dateSig">Date</label><input type="date" id="dd_dateSig"></div>
+    </div>
+    <div class="sigs">
+      <div><div class="gm-sig" data-label="Signature de l'employé(e)"></div><div class="sig-fb"></div></div>
+      <div>
+        <div class="grid" style="grid-template-columns:1fr;gap:10px;">
+          <div class="field"><label for="dd_recuPar">Reçu par (gestionnaire)</label><input type="text" id="dd_recuPar" placeholder="Nom"></div>
+          <div class="field"><label for="dd_dateRecu">Date de réception</label><input type="date" id="dd_dateRecu"></div>
+          <div class="field"><label for="dd_premierePaie">En vigueur à compter de la paie du</label><input type="date" id="dd_premierePaie"></div>
+        </div>
+      </div>
+    </div>
+    <div class="warn-box">🔒 <strong>Confidentialité (Loi 25) :</strong> ces renseignements servent uniquement au paiement de la paie. Ils sont conservés de façon sécurisée dans le dossier de l'employé(e), et seules les personnes responsables de la paie y ont accès. Ne pas les transmettre par courriel non sécurisé ni par texto.</div>
+  </div>
+
+  </div>
   <div class="actions">
     <button class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
     <button class="btn btn-primary">💾 Sauvegarder en PDF</button>
   </div>
   <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com | Document confidentiel | usage interne uniquement</div>
 </div>
+<script>
+(function(){
+  document.querySelectorAll('.onglet').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.onglet').forEach(x=>x.classList.toggle('on',x===b));
+    document.querySelectorAll('.onglet-pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.o));
+    window.scrollTo(0,0);
+  }));
+  document.querySelectorAll('#ongDD input.chiffres').forEach(i=>i.addEventListener('input',()=>{ i.value=i.value.replace(/\D/g,''); }));
+  const cli=()=>{ const c=[...document.querySelectorAll('#ongEmb input')].find(i=>{const l=i.closest('.field'); return l && /clinique/i.test((l.querySelector('label')||{}).textContent||'');}); const v=c&&c.value.trim(); document.querySelectorAll('.dd-cli').forEach(s=>s.textContent=v||'la clinique'); };
+  document.addEventListener('input',cli); setTimeout(cli,600);
+  const nom=()=>{ const n=document.getElementById('dd_nomSig'); if(n.dataset.touche) return; n.value=[document.getElementById('dd_prenom').value,document.getElementById('dd_nom').value].filter(Boolean).join(' '); };
+  ['dd_nom','dd_prenom'].forEach(id=>document.getElementById(id).addEventListener('input',nom));
+  document.getElementById('dd_nomSig').addEventListener('input',e=>{ e.target.dataset.touche='1'; });
+  document.querySelector('.btn.btn-primary').addEventListener('click',()=>{ alert('Dans la fenêtre qui va s\'ouvrir, choisissez « Enregistrer au format PDF » comme imprimante, puis cliquez sur Enregistrer.'); window.print(); });
+})();
+</script>
 <script src="gm-outils.js"></script>
 </body>
 </html>

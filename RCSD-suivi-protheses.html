@@ -54,12 +54,12 @@
 <style id="gm-print-entete">@media print{.doc-header,.doc-header *,.entete,.entete *,.header,.header *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}}</style>
 <style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
 </head>
-<body>
+<body data-gm-barre="Formulaire de suivi : Prothèses dentaires">
 <div class="page-header">
   <div class="brand">Gestion<span>Mel</span></div>
   <div>Clinique dentaire : Formulaire RCSD</div>
 </div>
-<div class="container">
+<div class="container" data-gm-textes>
   <div class="doc-header">
     <h1>Formulaire de suivi : Prothèses dentaires</h1>
     <p>Régime canadien de soins dentaires (RCSD) : Historique des soins prothétiques</p>
@@ -148,7 +148,7 @@
     <button class="btn btn-secondary" onclick="loadData()">📂 Charger</button>
     <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimer / PDF</button>
   </div>
-  <div class="footer-note">© Gestion Mel | gestionmel.com | Document confidentiel | usage clinique uniquement</div>
+  <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com | Document confidentiel | usage clinique uniquement</div>
 </div>
 
 <script>
@@ -226,5 +226,6 @@ window.addEventListener('load', () => {
   } catch(e) {}
 });
 </script>
+<script src="gm-outils.js"></script>
 </body>
 </html>

@@ -161,7 +161,7 @@ textarea.open-field{resize:vertical;min-height:44px;}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
 </head>
-<body>
+<body data-gm-sans-profil>
 <div id="gmSyncStatus">⏳ Connexion...</div>
 <div class="phdr">
   <div class="brand">Gestion <span>Mel</span></div>
@@ -1252,4 +1252,6 @@ document.querySelectorAll('.qcmt textarea').forEach(ta=>ta.addEventListener('inp
 document.getElementById('cDate').value=new Date().toISOString().split('T')[0];
 updProg();loadSaved();gmFirstVisitNotice();
 </script>
+<div class="footer-note gm-copy" style="text-align:center;font-size:.75rem;color:#8a9ab0;padding:12px;">© Gestion Mel 2026. Tous droits réservés. · gestionmel.com</div>
+<script src="gm-outils.js"></script>
 </body></html>

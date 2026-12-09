@@ -54,9 +54,9 @@
 </style>
 <style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
 </head>
-<body>
+<body data-gm-barre="Engagement de confidentialité" data-gm-rh>
 <div class="page-header"><div class="brand">Gestion<span>Mel</span></div><div>Clinique dentaire : Ressources humaines</div></div>
-<div class="container">
+<div class="container" data-gm-textes>
   <div class="doc-header"><h1>Engagement de confidentialité</h1><p>Document confidentiel : Versé au dossier de l'employé(e)</p></div>
 
   <div class="section">
@@ -66,9 +66,8 @@
         <div class="partie-label">ENTRE :</div>
         <div>
           <div class="grid">
-            <div class="field"><label>Nom et prénom de l'employé(e)</label><input type="text" placeholder="Prénom et nom"></div>
-            <div class="field" style="grid-column:1/-1;"><label>Adresse</label><textarea class="adr" rows="1" placeholder="Adresse complète (numéro, rue, appartement)"></textarea></div>
-            <div class="field"><label>Ville</label><input type="text" placeholder="Ville, province"></div>
+            <div class="field" style="grid-column:1/-1;"><label>Nom et prénom de l'employé(e)</label><input type="text" data-gm-champ="employe.nomComplet" placeholder="Prénom et nom"></div>
+            <div class="field" style="grid-column:1/-1;"><label>Adresse complète</label><textarea class="adr" rows="1" data-gm-champ="employe.adresse" placeholder="Numéro, rue, appartement, ville, code postal"></textarea></div>
           </div>
         </div>
       </div>
@@ -76,8 +75,8 @@
         <div class="partie-label">ET :</div>
         <div>
           <div class="grid">
-            <div class="field"><label>Nom de la clinique</label><input type="text" placeholder="Clinique Dentaire..."></div>
-            <div class="field" style="grid-column:1/-1;"><label>Adresse de la clinique</label><textarea class="adr" rows="1" placeholder="Adresse complète (numéro, rue, ville, code postal)"></textarea></div>
+            <div class="field" style="grid-column:1/-1;"><label>Nom de la clinique</label><input type="text" data-gm-champ="clinique.nom" placeholder="Clinique Dentaire..."></div>
+            <div class="field" style="grid-column:1/-1;"><label>Adresse complète de la clinique</label><textarea class="adr" rows="1" data-gm-champ="clinique.adresse" placeholder="Numéro, rue, bureau, ville, code postal"></textarea></div>
             <div class="field"><label>Représentant(e) de la clinique</label><input type="text" placeholder="Nom du propriétaire / gestionnaire"></div>
             <div class="field"><label>Titre</label><input type="text" placeholder="Ex : Propriétaire, Gestionnaire RH..."></div>
           </div>
@@ -151,4 +150,5 @@
 <script>
 document.querySelectorAll('textarea.adr').forEach(t=>{const h=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px';};t.addEventListener('input',h);h();});
 </script>
+<script src="gm-outils.js"></script>
 </body></html>

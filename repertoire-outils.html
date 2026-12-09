@@ -74,9 +74,9 @@ ul.outils li a{color:var(--blue);font-weight:600;text-decoration:none;font-size:
 mark{background:#fff3b0;padding:0 1px;border-radius:2px}
 </style><style id="gm-print-entete">@media print{.doc-header,.doc-header *,.entete,.entete *,.header,.header *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}}</style>
 <style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
-</head><body>
+</head><body data-gm-barre="Trouvez l’outil qu’il vous faut">
 <div class="page-header"><div class="brand">Gestion<span>Mel</span></div><div>Répertoire des outils</div></div>
-<div class="container">
+<div class="container" data-gm-textes>
 <div class="doc-header"><small>Outils de gestion pour cliniques dentaires</small><h1>Trouvez l’outil qu’il vous faut</h1>
 <p>Les 123 outils de Gestion Mel, plus l’outil Auto-Diagnostic, en ordre alphabétique. Cliquez sur une image pour voir l’outil en grand. Tapez un mot (par exemple « horaire », « embauche » ou « stérilisation ») ou choisissez une catégorie.</p></div>
 <div class="section">
@@ -127,4 +127,5 @@ document.getElementById('q').addEventListener('input',dessiner);
 document.querySelectorAll('#chips button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#chips button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cat=b.dataset.c;dessiner();}));
 const p=new URLSearchParams(location.search);if(p.get('q'))document.getElementById('q').value=p.get('q');
 dessiner();
-</script></body></html>
+</script><script src="gm-outils.js"></script>
+</body></html>

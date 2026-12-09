@@ -328,7 +328,7 @@ window.gmAcces = (function () {
 </script>
 <style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
 </head>
-<body>
+<body data-gm-rh>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <div class="sync-status ok" id="syncStatus">✅ Connecté</div>
 <div class="page-header"><div class="brand">Gestion<span>Mel</span></div><div>Clinique dentaire : Ressources humaines</div></div>
@@ -390,7 +390,7 @@ window.gmAcces = (function () {
   </div>
 
   <div class="actions"><button class="btn btn-print" onclick="window.print()">🖨️ Imprimer</button></div>
-  <div class="footer-note">© Gestion Mel | gestionmel.com | info@gestionmel.com | 581-849-7425</div>
+  <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com | info@gestionmel.com | 581-849-7425</div>
 </div>
 
 <script>
@@ -515,5 +515,6 @@ async function initPage() {
 }
 initPage();
 </script>
+<script src="gm-outils.js"></script>
 </body>
 </html>

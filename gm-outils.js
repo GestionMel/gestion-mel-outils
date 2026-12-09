@@ -64,8 +64,8 @@
   function propre(el) {
     if (el.hasAttribute('data-gm-valeurs')) figerValeurs(el);
     var c = el.cloneNode(true);
-    c.querySelectorAll('.gm-x,.gm-add,.gm-ctl,.gm-sig-note,.gm-ta-print').forEach(function (n) { n.remove(); });
-    c.querySelectorAll('.gm-ta-imp').forEach(function (n) { n.classList.remove('gm-ta-imp'); });
+    c.querySelectorAll('.gm-x,.gm-add,.gm-ctl,.gm-sig-note,.gm-ta-print,.gm-in-print').forEach(function (n) { n.remove(); });
+    c.querySelectorAll('.gm-ta-imp,.gm-a-copie,.gm-vide,.gm-nobreak').forEach(function (n) { n.classList.remove('gm-ta-imp', 'gm-a-copie', 'gm-vide', 'gm-nobreak'); });
     c.querySelectorAll('.gm-sig').forEach(function (n) { n.innerHTML = ''; });
     c.querySelectorAll('[contenteditable]').forEach(function (n) { n.removeAttribute('contenteditable'); });
     return c.innerHTML;
@@ -197,10 +197,13 @@
 
   function setEdition(on) {
     edition = on;
+    if (on && GM.envelopperTextesLibres) GM.envelopperTextesLibres();
     document.body.classList.toggle('gm-edit', on);
     document.querySelectorAll('.gm-txt').forEach(function (s) { s.contentEditable = on ? 'true' : 'false'; });
     var b = document.getElementById('gmBtnEdit');
     if (b) { b.classList.toggle('on', on); b.textContent = on ? '✅ Terminer les modifications' : '✏️ Modifier le contenu'; }
+    var c = document.getElementById('gmCtaBtn');
+    if (c) { c.classList.toggle('on', on); c.textContent = on ? '✅ Terminer les modifications' : '✏️ Modifier les textes de ce document'; }
   }
   GM.edition = setEdition;
 
@@ -213,6 +216,8 @@
   function dansRacineValeurs(t) { var r = t.closest && t.closest('[data-gm-valeurs]'); return !!r; }
   document.addEventListener('input', function (e) {
     if (e.target.closest && (e.target.closest('.gm-txt') || dansRacineValeurs(e.target))) sauver();
+    var t = e.target.closest && e.target.closest('.gm-txt-libre');
+    if (t && GM.sauverTextes) GM.sauverTextes(t);
   });
   document.addEventListener('change', function (e) { if (dansRacineValeurs(e.target)) sauver(); });
   document.addEventListener('keydown', function (e) {
@@ -243,7 +248,7 @@
 
   GM.reinitialiser = function () {
     if (!confirm('Revenir au contenu d\'origine de cet outil? Vos ajouts et retraits seront effacés sur cet appareil.')) return;
-    try { localStorage.removeItem(CLE); } catch (e) {}
+    try { localStorage.removeItem(CLE); localStorage.removeItem('gm_txt_v1:' + PAGE); } catch (e) {}
     location.reload();
   };
 
@@ -253,9 +258,13 @@
     if (document.getElementById('gmBarre')) return;
     var b = document.createElement('div'); b.id = 'gmBarre'; b.className = 'gm-barre gm-ctl';
     var h = '<span class="gm-info">' + (opts.info || 'Outil Gestion Mel') + '</span>';
-    if (document.querySelector('[data-gm-list]') || opts.edition) {
+    if (document.querySelector('[data-gm-list],[data-gm-textes]') || opts.edition) {
       h += '<button type="button" id="gmBtnEdit">✏️ Modifier le contenu</button>';
       h += '<button type="button" id="gmBtnReset" title="Revenir au contenu d\'origine">↺ Contenu d\'origine</button>';
+    }
+    if (!GM.__sansProfil) {
+      h += '<button type="button" id="gmBtnClinique" title="Informations de la clinique, remplies automatiquement dans tous les outils">🏥 Ma clinique</button>';
+      if (GM.__pageRH) h += '<button type="button" id="gmBtnEmp" title="Employé(e) en cours : ses informations se remplissent dans les documents">👤 Employé(e)</button>';
     }
     h += '<button type="button" id="gmBtnPrint">🖨️ Imprimer</button>';
     h += '<button type="button" id="gmBtnPdf">📄 Enregistrer en PDF</button>';
@@ -265,6 +274,9 @@
     aide.innerHTML = '<strong>Mode modification activé.</strong> Cliquez sur un texte encadré pour le modifier. Utilisez <strong>✕</strong> pour retirer un élément et <strong>+ Ajouter</strong> pour en créer un. Vos changements sont enregistrés automatiquement sur cet appareil. Cliquez sur « Terminer les modifications » avant de remplir ou d\'imprimer.';
     b.parentNode.insertBefore(aide, b.nextSibling);
     var e = document.getElementById('gmBtnEdit'); if (e) e.addEventListener('click', function () { setEdition(!edition); });
+    var bc = document.getElementById('gmBtnClinique'); if (bc) bc.addEventListener('click', function () { GM.panneauProfil('clinique'); });
+    var be = document.getElementById('gmBtnEmp'); if (be) be.addEventListener('click', function () { GM.panneauProfil('employe'); });
+    if (GM.majBoutonEmp) GM.majBoutonEmp();
     var r = document.getElementById('gmBtnReset'); if (r) r.addEventListener('click', GM.reinitialiser);
     document.getElementById('gmBtnPrint').addEventListener('click', function () { setEdition(false); window.print(); });
     document.getElementById('gmBtnPdf').addEventListener('click', function () {
@@ -356,25 +368,276 @@
     });
   };
 
-  /* ---------- Impression des zones de texte : tout le texte, format normal ---------- */
+
+
+
+  /* =====================================================================
+     Impression soignée, textes modifiables partout, profils clinique et employé(e)
+     ===================================================================== */
+  var css2 = '' +
+    '.gm-cta{margin:14px auto;max-width:900px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff8e1;border:2px solid #f0c040;border-radius:10px;padding:12px 16px;font-family:"Segoe UI",Arial,sans-serif}' +
+    '.gm-cta button{border:none;background:#f0c040;color:#0d1b2a;border-radius:8px;padding:10px 18px;font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit}' +
+    '.gm-cta button.on{background:#1a9e5a;color:#fff}.gm-cta span{font-size:.84rem;color:#5a4300;flex:1;min-width:220px;line-height:1.45}' +
+    '.gm-in-print{display:none}' +
+    '.gm-prof-fond{position:fixed;inset:0;background:rgba(13,27,42,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:"Segoe UI",Arial,sans-serif}' +
+    '.gm-prof{background:#fff;border-radius:12px;max-width:520px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.25);max-height:90vh;overflow:auto;color:#1a2535}' +
+    '.gm-prof h3{margin:0 0 6px;font-size:1.05rem;color:#0d1b2a}.gm-prof p{font-size:.84rem;color:#3a4a5c;line-height:1.5;margin:0 0 12px}' +
+    '.gm-prof label{display:block;font-size:.72rem;font-weight:600;color:#5a6a80;text-transform:uppercase;letter-spacing:.4px;margin:10px 0 4px}' +
+    '.gm-prof input{width:100%;box-sizing:border-box;border:1.5px solid #d0dff0;border-radius:6px;padding:8px 10px;font-size:.9rem;font-family:inherit}' +
+    '.gm-prof .act{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}' +
+    '.gm-prof button{border:1.5px solid #1a6abf;background:#fff;color:#1a6abf;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer;font-family:inherit}' +
+    '.gm-prof button.p{background:#1a6abf;color:#fff}.gm-prof button.r{border-color:#e0b4b4;color:#b42318}' +
+    '@media print{' +
+    '.doc-header,.doc-header *,.entete,.entete *,.header,.header *,.page-title,.hero,.hero *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}' +
+    'p,li,dd{orphans:3;widows:3}' +
+    'h1,h2,h3,h4,h5,.section-title,.sig-title,.article-num,.sec-title,.sc-title,.bloc-titre,.cat-title,.check-section h4{break-after:avoid;page-break-after:avoid}' +
+    '.field,.check-item,.check-row,tr,.article,.politique-bloc,.tip-box,.avert-box,.danger-box,.warn-box,.info-box,.note-box,.alert-box,.etape,.step,.kit-item,.chk-item,li,.q-block,.initials-row,.sig-block,.sig-box,.signature-section,.sig-section,.gm-sig,.clause,.gm-nobreak,.parties-box{break-inside:avoid;page-break-inside:avoid}' +
+    '.footer-note{break-before:avoid;page-break-before:avoid}' +
+    'input.gm-a-copie,textarea.gm-a-copie{display:none!important}' +
+    '.gm-in-print{display:inline-block!important;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;vertical-align:bottom;border-bottom:1px solid #777;padding:2px 2px 1px;min-height:1.3em;line-height:1.35;max-width:100%;box-sizing:border-box;color:#1a2535}' +
+    '.gm-in-print.bloc{display:block!important}' +
+    'input[type=date].gm-vide,select.gm-vide{color:transparent!important}' +
+    'input[type=date].gm-vide::-webkit-datetime-edit{color:transparent!important}' +
+    'input[type=date]::-webkit-calendar-picker-indicator{display:none!important}' +
+    'select{-webkit-appearance:none;appearance:none;background-image:none!important}' +
+    '::placeholder{color:transparent!important}' +
+    '}';
+  var st2 = document.createElement('style'); st2.textContent = css2; document.head.appendChild(st2);
+
+  /* ---------- Copies d'impression des champs (tout le texte, sans coupure) ---------- */
+  function estChampTexte(el) {
+    if (el.tagName === 'TEXTAREA') return true;
+    if (el.tagName !== 'INPUT') return false;
+    var t = (el.getAttribute('type') || 'text').toLowerCase();
+    return t === 'text' || t === 'email' || t === 'tel' || t === 'number' || t === 'url' || t === 'search';
+  }
+  function copieDe(el) {
+    if (el.closest('.gm-ctl,.gmd-fond,.gm-prof-fond') || el.type === 'hidden') return;
+    if (el.closest('.doc-header') && el.tagName === 'INPUT') { /* titre de la clinique : on garde le champ */ }
+    var v = el.value || '';
+    var d = el.nextElementSibling;
+    var existe = d && d.classList && d.classList.contains('gm-in-print');
+    if (!v) { if (existe) d.textContent = ''; el.classList.remove('gm-a-copie'); return; }
+    if (!existe) {
+      d = document.createElement('span'); d.className = 'gm-in-print';
+      el.parentNode.insertBefore(d, el.nextSibling);
+    }
+    if (d.textContent !== v) d.textContent = v;
+    var cs = getComputedStyle(el);
+    var bloc = el.tagName === 'TEXTAREA' || cs.display === 'block' || (el.offsetWidth && el.parentNode && el.offsetWidth >= el.parentNode.clientWidth * 0.8);
+    d.classList.toggle('bloc', !!bloc);
+    if (el.offsetWidth) d.style.minWidth = Math.min(el.offsetWidth, 900) + 'px';
+    d.style.fontSize = cs.fontSize; d.style.fontWeight = cs.fontWeight; d.style.textAlign = cs.textAlign;
+    if (el.tagName === 'TEXTAREA') { d.style.border = '1px solid #c9d6e6'; d.style.borderRadius = '6px'; d.style.padding = '6px 8px'; }
+    if (el.closest('.doc-header')) { d.style.color = '#fff'; d.style.borderBottomColor = 'rgba(255,255,255,.6)'; }
+    el.classList.add('gm-a-copie');
+  }
+  function marquerVides() {
+    document.querySelectorAll('input[type=date],input[type=time]').forEach(function (d) { d.classList.toggle('gm-vide', !d.value); });
+    document.querySelectorAll('select').forEach(function (sl) {
+      var o = sl.options[sl.selectedIndex];
+      var vide = !o || !sl.value || /^(\s*[-–]+|choisir|sélectionner|selectionner|\(choisir|— )/i.test(o.text || '');
+      sl.classList.toggle('gm-vide', !!vide);
+    });
+  }
   GM.preparerImpression = function () {
-    document.querySelectorAll('textarea').forEach(function (t) {
-      if (t.closest('.gm-ctl')) return;
-      var d = t.nextElementSibling;
-      if (!(d && d.classList.contains('gm-ta-print'))) { d = document.createElement('div'); d.className = 'gm-ta-print'; t.parentNode.insertBefore(d, t.nextSibling); }
-      d.textContent = t.value;
-      var cs = getComputedStyle(t);
-      d.style.fontSize = cs.fontSize;
-      t.classList.add('gm-ta-imp');
+    document.querySelectorAll('input,textarea').forEach(function (el) { if (estChampTexte(el)) copieDe(el); });
+    marquerVides();
+    // petites sections : gardées entières sur une page
+    document.querySelectorAll('.section,.card,.bloc,.box').forEach(function (sec) {
+      if (sec.offsetHeight && sec.offsetHeight < 380) sec.classList.add('gm-nobreak');
     });
   };
   window.addEventListener('beforeprint', GM.preparerImpression);
+  document.addEventListener('input', function (e) { if (estChampTexte(e.target)) copieDe(e.target); else if (e.target.type === 'date') marquerVides(); }, true);
+  document.addEventListener('change', function (e) { if (e.target.tagName === 'SELECT' || e.target.type === 'date') marquerVides(); }, true);
+  setInterval(function () { if (!document.hidden) GM.preparerImpression(); }, 2500);
+
+  /* ---------- Textes modifiables partout (data-gm-textes) ---------- */
+  var CLE_TXT = 'gm_txt_v1:' + PAGE;
+  function lireTxt() { try { return JSON.parse(localStorage.getItem(CLE_TXT) || '{}'); } catch (e) { return {}; } }
+  function noeudsTexte(racine) {
+    var w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, null), t, l = [];
+    while ((t = w.nextNode())) {
+      if (!t.nodeValue.trim()) continue;
+      var p = t.parentElement;
+      if (!p || p.closest('script,style,button,select,option,textarea,svg,canvas,.gm-ctl,.gm-x,.gm-add,.gm-in-print,.gm-sig,[data-gm-list],.gm-fixe,.gmd-fond')) continue;
+      if (p.closest('.gm-txt')) continue;
+      l.push(t);
+    }
+    return l;
+  }
+  GM.restaurerTextes = function () {
+    var m = lireTxt(); if (!Object.keys(m).length) return;
+    document.querySelectorAll('[data-gm-textes]').forEach(function (r) {
+      noeudsTexte(r).forEach(function (t) {
+        var k = t.nodeValue.trim();
+        if (Object.prototype.hasOwnProperty.call(m, k)) {
+          var debut = t.nodeValue.match(/^\s*/)[0], fin = t.nodeValue.match(/\s*$/)[0];
+          t.nodeValue = debut + m[k] + fin;
+          t.__gmOrig = k;
+        }
+      });
+    });
+  };
+  GM.envelopperTextesLibres = function () {
+    document.querySelectorAll('[data-gm-textes]').forEach(function (r) {
+      noeudsTexte(r).forEach(function (t) {
+        var sp = document.createElement('span'); sp.className = 'gm-txt gm-txt-libre';
+        sp.setAttribute('data-gm-o', t.__gmOrig || t.nodeValue.trim());
+        t.parentNode.insertBefore(sp, t); sp.appendChild(t);
+      });
+    });
+    document.querySelectorAll('.gm-txt').forEach(function (s2) { s2.contentEditable = edition ? 'true' : 'false'; });
+  };
+  var minTxt = null;
+  GM.sauverTextes = function () {
+    clearTimeout(minTxt);
+    minTxt = setTimeout(function () {
+      var m = lireTxt();
+      document.querySelectorAll('.gm-txt-libre').forEach(function (sp) {
+        var o = sp.getAttribute('data-gm-o'), v = sp.textContent.trim();
+        if (v === o) delete m[o]; else m[o] = v;
+      });
+      try { localStorage.setItem(CLE_TXT, JSON.stringify(m)); } catch (e) {}
+    }, 300);
+  };
+
+  /* ---------- Profils : clinique et employé(e) en cours ---------- */
+  var CLE_CLI = 'gm_profil_clinique_v1', CLE_EMP = 'gm_profil_employe_v1';
+  function lireP(c) { try { return JSON.parse(localStorage.getItem(c) || '{}'); } catch (e) { return {}; } }
+  function ecrireP(c, o) { try { localStorage.setItem(c, JSON.stringify(o)); } catch (e) {} }
+  var CHAMPS = {
+    clinique: [['nom', 'Nom de la clinique'], ['adresse', 'Adresse de la clinique'], ['telephone', 'Téléphone de la clinique'], ['courriel', 'Courriel de la clinique'], ['proprietaire', 'Dentiste propriétaire'], ['gestionnaire', 'Gestionnaire']],
+    employe: [['prenom', 'Prénom'], ['nomFamille', 'Nom de famille'], ['poste', 'Poste'], ['adresse', 'Adresse'], ['telephone', 'Téléphone'], ['courriel', 'Courriel'], ['dateEmbauche', "Date d'embauche"]]
+  };
+  function libelle(el) {
+    var t = '';
+    if (el.id) { var l = document.querySelector('label[for="' + el.id + '"]'); if (l) t = l.textContent; }
+    if (!t) { var lb = el.closest('label'); if (lb) t = lb.textContent; }
+    if (!t) { var f = el.closest('.field,.form-group,.champ,.gmd-f'); if (f) { var l2 = f.querySelector('label'); if (l2) t = l2.textContent; } }
+    if (!t) { var p = el.previousElementSibling; if (p && p.tagName === 'LABEL') t = p.textContent; }
+    if (!t) t = el.getAttribute('aria-label') || el.getAttribute('placeholder') || '';
+    return t.replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+  function contexte(el) {
+    var sec = el.closest('.section,.party,.partie,fieldset,.card');
+    var tt = sec ? (sec.querySelector('.section-title,legend,h2,h3,h4') || {}).textContent || '' : '';
+    return tt.toLowerCase();
+  }
+  function cleChamp(el) {
+    if (el.closest('.gm-ctl,.gmd-fond,.gm-prof-fond')) return null;
+    var dc = el.getAttribute('data-gm-champ');
+    if (dc) { var pp = dc.split('.'); if (pp[0] === 'employe' && !GM.__pageRH) return null; return pp; }
+    var id = (el.id || '').toLowerCase();
+    var l = libelle(el), c = contexte(el);
+    if (/signature|date de (la )?signature|^date$|initiales/.test(l)) return null;
+    if (id === 'clinique' || id === 'cnom' || id === 'nomclinique' || /^(nom de (la )?clinique( dentaire)?|clinique|clinique dentaire)$/.test(l)) return ['clinique', 'nom'];
+    if (/adresse (de la )?clinique|adresse de l'employeur/.test(l) || (/^adresse/.test(l) && /clinique|employeur/.test(c))) return ['clinique', 'adresse'];
+    if (/t[ée]l[ée]phone (de la )?clinique/.test(l)) return ['clinique', 'telephone'];
+    if (/courriel (de la )?clinique/.test(l)) return ['clinique', 'courriel'];
+    if (/propri[ée]taire/.test(l)) return ['clinique', 'proprietaire'];
+    if (/^(nom du \(de la\) gestionnaire|nom de la gestionnaire|nom du gestionnaire|gestionnaire|gestionnaire responsable)$/.test(l)) return ['clinique', 'gestionnaire'];
+    var ctxEmp = /employ[ée]|candidat/.test(c) || /employ[ée]/.test(l);
+    if (!ctxEmp || !GM.__pageRH) return null;
+    if (/^pr[ée]nom$/.test(l)) return ['employe', 'prenom'];
+    if (/^nom de famille$|^nom$/.test(l)) return ['employe', 'nomFamille'];
+    if (/^(nom (et pr[ée]nom|complet)|pr[ée]nom et nom)( de l'employ[ée](\(e\))?| du \(de la\) employ[ée]\(e\))?$|^nom de l'employ[ée](\(e\))?$|^nom du \(de la\) employ[ée]\(e\)$|^employ[ée]\(e\)$|^nom complet de l'employ[ée]\(e\)$/.test(l)) return ['employe', 'nomComplet'];
+    if (/^poste/.test(l)) return ['employe', 'poste'];
+    if (/^adresse/.test(l)) return ['employe', 'adresse'];
+    if (/^t[ée]l[ée]phone|^cellulaire/.test(l)) return ['employe', 'telephone'];
+    if (/^courriel/.test(l)) return ['employe', 'courriel'];
+    if (/date d'(embauche|entr[ée]e)/.test(l)) return ['employe', 'dateEmbauche'];
+    return null;
+  }
+  function valeurProfil(k) {
+    var p = k[0] === 'clinique' ? lireP(CLE_CLI) : lireP(CLE_EMP);
+    if (k[1] === 'nomComplet') return [p.prenom, p.nomFamille].filter(Boolean).join(' ');
+    return p[k[1]] || '';
+  }
+  GM.remplirProfils = function (forcer) {
+    if (GM.__sansProfil) return;
+    document.querySelectorAll('input,textarea').forEach(function (el) {
+      if (!estChampTexte(el) && el.type !== 'date') return;
+      var k = cleChamp(el); if (!k) return;
+      if (k[1] === 'dateEmbauche' && el.type !== 'date') return;
+      var v = valeurProfil(k);
+      if (v && (!el.value || forcer)) { el.value = v; copieDe(el); el.dispatchEvent(new Event('gm-rempli')); }
+    });
+  };
+  document.addEventListener('input', function (e) {
+    if (GM.__sansProfil) return;
+    var el = e.target; if (!(estChampTexte(el) || el.type === 'date')) return;
+    var k = cleChamp(el); if (!k) return;
+    var c = k[0] === 'clinique' ? CLE_CLI : CLE_EMP, p = lireP(c), v = el.value.trim();
+    if (k[1] === 'nomComplet') { var parts = v.split(/\s+/); p.prenom = parts.shift() || ''; p.nomFamille = parts.join(' '); }
+    else p[k[1]] = v;
+    ecrireP(c, p); if (GM.majBoutonEmp) GM.majBoutonEmp();
+  });
+  GM.majBoutonEmp = function () {
+    var b = document.getElementById('gmBtnEmp'); if (!b) return;
+    var p = lireP(CLE_EMP), n = [p.prenom, p.nomFamille].filter(Boolean).join(' ');
+    b.textContent = n ? '👤 ' + n : '👤 Employé(e)';
+  };
+  GM.panneauProfil = function (type) {
+    var c = type === 'clinique' ? CLE_CLI : CLE_EMP, p = lireP(c);
+    var f = document.createElement('div'); f.className = 'gm-prof-fond gm-ctl';
+    var titre = type === 'clinique' ? '🏥 Ma clinique' : '👤 Employé(e) en cours';
+    var texte = type === 'clinique'
+      ? 'Ces informations se remplissent automatiquement dans tous les outils (sur cet appareil). Vous pouvez toujours les modifier dans un document en particulier.'
+      : 'Les informations de l\'employé(e) en cours se remplissent automatiquement dans les documents de sa trousse (embauche, politiques, contrat...). Quand vous avez terminé, cliquez sur « Nouvel(le) employé(e) » pour tout remettre à blanc.';
+    f.innerHTML = '<div class="gm-prof"><h3>' + titre + '</h3><p>' + texte + '</p>' + CHAMPS[type].map(function (x) {
+      return '<label>' + x[1] + '</label><input data-k="' + x[0] + '" type="' + (x[0] === 'dateEmbauche' ? 'date' : 'text') + '" value="' + String(p[x[0]] || '').replace(/"/g, '&quot;') + '">';
+    }).join('') + '<div class="act">' + (type === 'employe' ? '<button type="button" class="r" data-a="vider">Nouvel(le) employé(e)</button>' : '') +
+      '<button type="button" data-a="annuler">Annuler</button><button type="button" class="p" data-a="ok">Enregistrer</button></div></div>';
+    document.body.appendChild(f);
+    f.addEventListener('click', function (e) {
+      var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) { if (e.target === f) f.remove(); return; }
+      if (a === 'annuler') return f.remove();
+      if (a === 'vider') {
+        if (!confirm('Remettre à blanc l\'employé(e) en cours? Les documents déjà remplis ne changent pas.')) return;
+        ecrireP(c, {}); f.remove(); GM.majBoutonEmp(); return;
+      }
+      var o = {}; f.querySelectorAll('input[data-k]').forEach(function (i) { if (i.value.trim()) o[i.getAttribute('data-k')] = i.value.trim(); });
+      ecrireP(c, o); f.remove(); GM.majBoutonEmp(); GM.remplirProfils(true);
+    });
+  };
+
+
+  /* ---------- Bouton bien visible pour modifier les textes ---------- */
+  GM.boutonModifier = function () {
+    if (document.getElementById('gmCta') || !document.querySelector('[data-gm-list],[data-gm-textes]')) return;
+    if (document.body.hasAttribute('data-gm-sans-profil')) return;
+    var d = document.createElement('div'); d.id = 'gmCta'; d.className = 'gm-cta gm-ctl';
+    d.innerHTML = '<button type="button" id="gmCtaBtn">✏️ Modifier les textes de ce document</button><span>Adaptez les clauses, les listes et les textes à votre clinique : cliquez sur un texte pour le modifier, <strong>✕</strong> pour retirer, <strong>+ Ajouter</strong> pour créer. Vos changements restent enregistrés sur cet appareil.</span>';
+    var h = document.querySelector('.doc-header');
+    if (h && h.parentNode) h.parentNode.insertBefore(d, h.nextSibling);
+    else { var c = document.querySelector('.container') || document.body; c.insertBefore(d, c.firstChild); }
+    document.getElementById('gmCtaBtn').addEventListener('click', function () { setEdition(!edition); if (edition) d.scrollIntoView({ block: 'nearest' }); });
+  };
+  /* ---------- Adresses : toujours sur toute la largeur ---------- */
+  GM.adressesLarges = function () {
+    document.querySelectorAll('input[type=text],input:not([type]),textarea').forEach(function (el) {
+      if (el.closest('.gm-ctl,.gm-prof-fond,.gmd-fond,table')) return;
+      if (!/adresse/.test(libelle(el))) return;
+      var f = el.closest('.field,.form-group,.champ') || el.parentElement;
+      var g = f && f.parentElement;
+      if (g && getComputedStyle(g).display === 'grid') f.style.gridColumn = '1 / -1';
+      el.style.width = '100%';
+    });
+  };
 
   /* ---------- Démarrage ---------- */
   function demarrer() {
+    GM.__sansProfil = !!document.querySelector('script[src*="supabase"]') || document.body.hasAttribute('data-gm-sans-profil');
+    GM.__pageRH = document.body.hasAttribute('data-gm-rh');
     GM.listes();
+    GM.restaurerTextes();
+    GM.remplirProfils(false);
     document.querySelectorAll('.gm-sig').forEach(GM.signature);
     if (document.body.hasAttribute('data-gm-barre')) GM.barre({ info: document.body.getAttribute('data-gm-barre') || undefined });
+    GM.boutonModifier();
+    GM.adressesLarges();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
 })();
