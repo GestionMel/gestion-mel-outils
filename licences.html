@@ -41,11 +41,12 @@
 <main>
   <!-- Activation en un clic (lien de la notification) -->
   <div class="carte cache" id="zLien">
-    <h2>Nouvelle demande de licence</h2>
+    <h2>Licence d'une clinique</h2>
     <div class="info" id="lienInfo">Chargement...</div>
-    <button class="v gros" id="btnLienActiver">✅ Activer cette licence</button>
+    <button class="v gros cache" id="btnLienActiver">✅ Activer cette licence</button>
+    <button class="r gros cache" id="btnLienSuspendre">⛔ Suspendre (achat introuvable)</button>
     <div class="msg" id="lienMsg"></div>
-    <p class="petit" style="margin-top:12px">Vérifiez d'abord que l'achat est bien dans Thinkific.</p>
+    <p class="petit" style="margin-top:12px">La licence s'active automatiquement. Vérifiez l'achat dans Thinkific (courriel ci-dessus) : si rien n'a été payé, suspendez-la. Vous pourrez la réactiver avec ce même lien.</p>
   </div>
 
   <!-- Connexion -->
@@ -102,19 +103,20 @@ async function lien() {
   $('zLien').classList.remove('cache');
   try {
     const r = await appel('licence_lien_voir', { p_owner_token: q.get('activer'), p_cle: q.get('cle') });
-    if (!r || !r.ok) { $('lienInfo').textContent = 'Ce lien n\'est plus valide (licence déjà activée ou lien expiré). Ouvrez la liste des cliniques ci-dessous.'; $('btnLienActiver').classList.add('cache'); voir('zConnexion'); return; }
-    $('lienInfo').innerHTML = `<strong style="font-size:1.1rem">${esc(r.clinique)}</strong><br>Gestionnaire : ${esc(r.gestionnaire || '')}<br>Courriel : ${esc(r.courriel || '')}<br>Postes demandés : <strong>${r.postes}</strong><br>Demande reçue le ${dt(r.cree_le)}`;
-    if (r.statut !== 'en_attente') { $('btnLienActiver').classList.add('cache'); msg($('lienMsg'), 'Cette licence est déjà : ' + STATUTS[r.statut] + '.', true); }
+    if (!r || !r.ok) { $('lienInfo').textContent = 'Ce lien n\'est pas valide. Ouvrez la liste des cliniques ci-dessous.'; return; }
+    $('lienInfo').innerHTML = `<strong style="font-size:1.1rem">${esc(r.clinique)}</strong> <span class="badge b-${r.statut}">${STATUTS[r.statut]}</span><br>Gestionnaire : ${esc(r.gestionnaire || '')}<br>Courriel d'achat : ${esc(r.courriel || '')}<br>Postes demandés : <strong>${r.postes}</strong><br>Demande reçue le ${dt(r.cree_le)}`;
+    $('btnLienActiver').classList.toggle('cache', r.statut === 'active');
+    $('btnLienSuspendre').classList.toggle('cache', r.statut !== 'active');
   } catch (e) { $('lienInfo').textContent = 'Connexion impossible. Vérifiez votre connexion Internet.'; }
 }
-$('btnLienActiver').onclick = async () => {
-  $('btnLienActiver').disabled = true;
+async function lienAction(fn, txt) {
   try {
-    const r = await appel('licence_lien_activer', { p_owner_token: q.get('activer'), p_cle: q.get('cle') });
-    if (r && r.ok) { $('btnLienActiver').classList.add('cache'); msg($('lienMsg'), '✅ Licence activée! La clinique peut maintenant utiliser ses outils.', true); }
-    else { msg($('lienMsg'), 'Ce lien n\'est plus valide.'); }
-  } catch (e) { $('btnLienActiver').disabled = false; msg($('lienMsg'), 'Connexion impossible. Réessayez.'); }
-};
+    const r = await appel(fn, { p_owner_token: q.get('activer'), p_cle: q.get('cle') });
+    if (r && r.ok) { msg($('lienMsg'), txt, true); lien(); } else msg($('lienMsg'), 'Action impossible avec ce lien.');
+  } catch (e) { msg($('lienMsg'), 'Connexion impossible. Réessayez.'); }
+}
+$('btnLienActiver').onclick = () => lienAction('licence_lien_activer', '✅ Licence activée.');
+$('btnLienSuspendre').onclick = () => { if (confirm('Suspendre cette licence? La clinique ne pourra plus ouvrir ses outils en mode Blocage.')) lienAction('licence_lien_suspendre', 'Licence suspendue.'); };
 
 /* ---------- Connexion ---------- */
 $('btnConnexion').onclick = async () => {

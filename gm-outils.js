@@ -947,14 +947,14 @@
   function formulaireLicence() {
     var p = lireP(CLE_CLI);
     var opts = ''; for (var i = 1; i <= 12; i++) opts += '<option' + (i === 5 ? ' selected' : '') + '>' + i + '</option>';
-    var b = boiteSimple('<h3>Activer ma licence gratuitement</h3><p>À faire une seule fois, sur le premier appareil de la clinique. Gestion Mel vérifie votre achat et active la licence, habituellement dans la journée.</p>' +
+    var b = boiteSimple('<h3>Activer ma licence gratuitement</h3><p>À faire une seule fois, sur le premier appareil de la clinique. Votre licence est activée tout de suite.</p>' +
       '<label>Nom de la clinique</label><input type="text" class="gm-f1" value="' + escH(p.nom || '') + '">' +
       '<label>Nom de la gestionnaire</label><input type="text" class="gm-f2" value="' + escH(p.gestionnaire || '') + '">' +
-      '<label>Courriel</label><input type="email" class="gm-f3" value="' + escH(p.courriel || '') + '">' +
+      '<label>Courriel utilisé pour votre achat dans l\'Académie Gestion Mel</label><input type="email" class="gm-f3" value="' + escH(p.courriel || '') + '">' +
       '<label>Nombre de postes où les outils seront installés</label><select class="gm-f4" style="width:100%;padding:8px;border:1.5px solid #d0dff0;border-radius:6px;font-size:.9rem">' + opts + '</select>' +
       '<p style="font-size:.76rem;margin:4px 0 0">Ordinateurs de la réception, bureau, salles, tablette. Les cellulaires des employés qui scannent les codes QR ne comptent pas. Plus de 12 postes? Écrivez à info@gestionmel.com.</p>' +
       '<label>Nom de cet appareil</label><input type="text" class="gm-f5" placeholder="Ex. : Bureau de la gestionnaire">' +
-      '<p class="gm-lm" style="margin:8px 0 0"></p><div class="act"><button type="button" data-a="n">Annuler</button><button type="button" class="p" data-a="o">Envoyer la demande</button></div>');
+      '<p class="gm-lm" style="margin:8px 0 0"></p><div class="act"><button type="button" data-a="n">Annuler</button><button type="button" class="p" data-a="o">Activer ma licence</button></div>');
     b.addEventListener('click', function (e) {
       var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) return;
       if (a === 'n') return b.remove();
@@ -966,7 +966,7 @@
       GM.rpc('licence_demander', { p_owner_token: jt, p_appareil: GM.appareil(), p_nom_appareil: v('.gm-f5') || 'Appareil 1', p_clinique: v('.gm-f1'), p_gestionnaire: v('.gm-f2'), p_courriel: v('.gm-f3'), p_postes: +v('.gm-f4') })
         .then(function (r) {
           if (!r || !r.ok) throw r;
-          b.querySelector('.gm-prof').innerHTML = '<h3>✅ Demande envoyée</h3><p>Merci! Gestion Mel vérifie votre achat et active votre licence, habituellement dans la journée. Vous pouvez continuer à utiliser vos outils.</p><div class="act"><button type="button" class="p" data-a="n">Fermer</button></div>';
+          b.querySelector('.gm-prof').innerHTML = '<h3>✅ Licence activée</h3><p>Merci! Vos outils sont prêts. Pour vos autres postes : « 🏥 Ma clinique », section « Mes appareils », « Relier un autre appareil ».</p><div class="act"><button type="button" class="p" data-a="n">Fermer</button></div>';
           apresLicence();
         }).catch(function (er) { m.style.color = '#b42318'; m.textContent = er && er.erreur === 'deja' ? 'Votre clinique a déjà une licence : reliez plutôt cet appareil avec un code.' : 'Envoi impossible. Vérifiez votre connexion Internet.'; });
     });
