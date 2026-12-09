@@ -767,7 +767,13 @@
         if (!inp.value) return inp.focus();
         m.style.color = '#5a6a80'; m.textContent = 'Vérification...';
         GM.rpc('fiche_liste', { p_owner_token: jt, p_pin: inp.value }).then(function (r) {
-          if (!r || !r.ok) { m.style.color = '#b42318'; m.textContent = r && r.erreur === 'bloque' ? 'Trop d\'essais. Réessayez dans quelques minutes.' : 'Mot de passe incorrect.'; inp.select(); return; }
+          if (!r || !r.ok) {
+            m.style.color = '#b42318';
+            m.textContent = r && r.erreur === 'bloque' ? 'Trop d\'essais. Réessayez dans ' + (r.minutes || 15) + ' minutes.'
+              : r && r.erreur === 'pas_de_mot_de_passe' ? 'Cet appareil n\'est pas encore relié à votre clinique : votre mot de passe ne peut pas fonctionner ici. Fermez cette fenêtre, ouvrez « 🏥 Ma clinique » et entrez le code de votre appareil principal.'
+              : 'Mot de passe incorrect.';
+            inp.select(); return;
+          }
           pinMemo = inp.value; GM.__fiches = r.fiches || []; f.remove(); ok(pinMemo);
         }).catch(function () { m.style.color = '#b42318'; m.textContent = 'Impossible de vérifier. Vérifiez votre connexion Internet.'; });
       }
@@ -815,12 +821,19 @@
   document.addEventListener('input', function (e) { if (e.isTrusted && e.target.closest && !e.target.closest('.gm-ctl,.gm-prof-fond,.gmd-fond')) GM.__touche = true; }, true);
   /* Relier un appareil */
   function blocAppareils(f) {
-    var jt = GM.jeton();
+    var jt0 = GM.jeton();
+    var tmp = document.createElement('div'); tmp.className = 'gm-sync'; tmp.innerHTML = '<h4>📱 Mes appareils</h4><p>Vérification...</p>';
+    var act0 = f.querySelector('.act'); act0.parentNode.insertBefore(tmp, act0);
+    var pret = function (relie) { tmp.remove(); blocAppareils2(f, relie ? jt0 : null); };
+    if (!jt0) return pret(false);
+    GM.rpc('fiche_etat', { p_owner_token: jt0 }).then(function (r) { pret(!!(r && r.ok && r.configure)); }).catch(function () { pret(true); });
+  }
+  function blocAppareils2(f, jt) {
     var d = document.createElement('div'); d.className = 'gm-sync';
     d.innerHTML = '<h4>📱 Mes appareils</h4>' +
       (jt ? '<p>Cet appareil est relié à votre clinique. « Ma clinique » et vos modèles 📌 sont gardés en ligne et se retrouvent sur tous vos appareils reliés.</p><button type="button" data-s="code">Relier un autre appareil (tablette, ordinateur)</button><div class="gm-code"></div>'
-        : '<p><strong>Cet appareil n\'est pas encore relié à votre clinique.</strong> Sur votre appareil principal, ouvrez « 🏥 Ma clinique » et cliquez sur « Relier un autre appareil » : un code s\'affiche. Entrez-le ici.</p>') +
-      '<details' + (jt ? '' : ' open') + '><summary>' + (jt ? 'Entrer un code reçu d\'un autre appareil' : 'Entrer le code') + '</summary><input type="text" class="gm-code-in" placeholder="Ex. : ABCD-2345" maxlength="12" style="text-transform:uppercase;margin-top:6px"><button type="button" data-s="util" style="margin-top:6px">Relier cet appareil</button><p class="gm-cmsg" style="margin:6px 0 0"></p></details>';
+        : '<p><strong>Cet appareil n\'est pas encore relié à votre clinique.</strong> Sur votre appareil principal (celui où vous avez créé votre mot de passe de gestionnaire), ouvrez « 🏥 Ma clinique » et cliquez sur « Relier un autre appareil » : un code s\'affiche. Entrez-le ci-dessous. <span style="font-size:.78rem">Aucun mot de passe n\'est demandé sur cet appareil-ci pour le relier.</span></p>') +
+      '<details' + (jt ? '' : ' open') + '><summary>' + (jt ? 'Relier cet appareil à une autre clinique (code)' : '🔑 Entrer le code') + '</summary><input type="text" class="gm-code-in" placeholder="Ex. : ABCD-2345" maxlength="12" style="text-transform:uppercase;margin-top:6px"><button type="button" data-s="util" style="margin-top:6px">Relier cet appareil</button><p class="gm-cmsg" style="margin:6px 0 0"></p></details>';
     var act = f.querySelector('.act'); act.parentNode.insertBefore(d, act);
     d.addEventListener('click', function (e) {
       var s = e.target.getAttribute && e.target.getAttribute('data-s'); if (!s) return;
@@ -835,7 +848,7 @@
       if (s === 'util') {
         var v = d.querySelector('.gm-code-in').value, m = d.querySelector('.gm-cmsg');
         if (!v.trim()) return;
-        if (GM.jeton() && !confirm('Cet appareil est déjà relié à une clinique. Le relier plutôt à la clinique de ce code?')) return;
+        if (jt && !confirm('Cet appareil est déjà relié à une clinique. Le relier plutôt à la clinique de ce code?')) return;
         m.style.color = '#5a6a80'; m.textContent = 'Vérification...';
         GM.rpc('appareil_code_utiliser', { p_code: v }).then(function (r) {
           if (!r || !r.ok) { m.style.color = '#b42318'; m.textContent = 'Code invalide ou expiré. Demandez un nouveau code.'; return; }
