@@ -112,6 +112,8 @@
     <button class="btn-lien" id="btnToutes">🔒 Voir toutes les fiches (gestionnaire)</button>
     <button class="btn-lien" id="btnVierge">🖨️ Imprimer une fiche vierge (à remplir à la main)</button>
     <div class="gest-panel" id="gestPanel">
+      <button class="btn-new" id="btnNouvelleGest" style="margin:0 0 10px;">➕ Créer une fiche pour un(e) nouvel(le) employé(e)</button>
+      <div style="font-size:.78rem;color:#5a6a80;margin:-4px 0 12px;line-height:1.5;">Remplissez ce que vous savez déjà (CV, lettre d'offre), puis imprimez : les cases vides s'impriment en blanc pour que l'employé(e) les complète à la main. Plus tard, donnez-lui un code (🔑) pour qu'il ou elle mette sa fiche à jour en ligne.</div>
       <div class="ligne">
         <label for="notifEmail" style="min-width:100%;">📧 Courriel de notification</label>
         <input type="email" id="notifEmail" placeholder="gestionnaire@cliniquexyz.com">
@@ -332,6 +334,18 @@ async function creerNouveau() {
   await ouvrirFiche(token, codeChoisi, null);
 }
 
+async function creerParGest() {
+  if (!(await entrerPin())) return;
+  try {
+    const a = new Uint32Array(2); crypto.getRandomValues(a);
+    const codeTemp = 'g' + a[0].toString(36) + a[1].toString(36);
+    const r = await appel('fiche_creer', { p_owner_token: ownerToken, p_code: codeTemp });
+    if (!r || !r.ok) { alert(messageErreur(r)); return; }
+    await ouvrirFiche(r.record_token, null, pin);
+    setStatus('ok', '✅ Nouvelle fiche créée : remplissez ce que vous savez');
+  } catch (e) { console.error(e); alert('Impossible de créer la fiche pour le moment.'); }
+}
+
 async function voirMaFiche() {
   let token = null, codeSaisi = null;
   const v = await demander({
@@ -528,6 +542,7 @@ function imprimerVierge() {
 }
 function brancher() {
   $('btnVierge').addEventListener('click', imprimerVierge);
+  $('btnNouvelleGest').addEventListener('click', creerParGest);
   $('btnNouvelle').addEventListener('click', creerNouveau);
   $('btnMaFiche').addEventListener('click', voirMaFiche);
   $('btnToutes').addEventListener('click', voirToutesLesFiches);
