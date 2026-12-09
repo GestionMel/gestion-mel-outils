@@ -1,0 +1,633 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Plan d'action en santé et sécurité du travail | Gestion Mel</title>
+<style>:root{--blue:#1a6abf;--dark:#0d1b2a;--accent:#2196f3;--light:#f4f8ff;--border:#d0dff0;--text:#1a2535;--orange:#e67e22;--red:#c0392b;--green:#1a9e5a;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#eef4fb;color:var(--text);}
+.page-header{background:var(--dark);color:white;padding:18px 40px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.page-header .brand{font-size:1.5rem;font-weight:700;}.page-header .brand span{color:var(--accent);}
+.container{max-width:1100px;margin:30px auto;background:white;border-radius:10px;box-shadow:0 4px 24px rgba(26,106,191,.10);overflow:hidden;}
+.doc-header{background:linear-gradient(135deg,var(--dark) 0%,#1a3a5c 100%);color:white;padding:28px 36px;}
+.doc-header h1{font-size:1.4rem;font-weight:700;margin-bottom:4px;}.doc-header p{font-size:.85rem;opacity:.8;}
+.section{padding:20px 36px;border-bottom:1px solid var(--border);}
+.section-title{font-size:.8rem;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.section-title::before{content:'';display:block;width:3px;height:14px;background:var(--accent);border-radius:2px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0;}
+label,.lbl{font-size:.75rem;font-weight:600;color:#5a6a80;text-transform:uppercase;letter-spacing:.5px;}
+input[type=text],input[type=date],input[type=number],select,textarea{border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:16px;font-family:inherit;color:var(--text);background:var(--light);width:100%;}
+textarea{min-height:64px;resize:vertical;line-height:1.45;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);background:white;}
+.info{background:#e8f4fd;border-left:3px solid var(--blue);border-radius:4px;padding:12px 16px;font-size:.88rem;line-height:1.6;color:#0d3a6e;}
+.info ol,.info ul{margin:6px 0 0 20px;}.info li{margin:3px 0;}
+.avert{background:#fff8e1;border-left:3px solid var(--orange);border-radius:4px;padding:12px 16px;font-size:.88rem;line-height:1.6;color:#7a4400;margin-top:12px;}
+.exemples{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.exemples span{background:var(--light);border:1px solid var(--border);border-radius:16px;padding:5px 12px;font-size:.8rem;}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;}
+.stat-card{background:var(--light);border:1.5px solid var(--border);border-radius:8px;padding:14px;text-align:center;}
+.stat-card .num{font-size:2rem;font-weight:700;color:var(--blue);}.stat-card .lbl{font-size:.72rem;color:#888;margin-top:4px;text-transform:none;letter-spacing:0;}
+.incident{border:1.5px solid var(--border);border-radius:10px;margin-bottom:18px;overflow:hidden;}
+.inc-tete{background:var(--light);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);}
+.inc-tete b{font-size:1rem;color:var(--dark);}
+.inc-corps{padding:16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;}
+.inc-corps .large{grid-column:1/-1;}
+.pastille{font-size:.75rem;font-weight:700;border-radius:12px;padding:4px 10px;}
+.p-serieux{background:#fee2e2;color:var(--red);}.p-non{background:#dcfce7;color:var(--green);}.p-eval{background:#fff3cd;color:#8a5a00;}
+.aide{font-size:.78rem;color:#6a7a90;text-transform:none;letter-spacing:0;font-weight:400;line-height:1.45;}
+.bloc-avis{display:none;}.bloc-avis.vu{display:contents;}
+.add-row-btn{background:none;border:2px dashed var(--accent);border-radius:6px;padding:12px;width:100%;color:var(--blue);font-weight:700;cursor:pointer;font-size:.9rem;font-family:inherit;}
+.suppr{background:none;border:1px solid #e3b4ae;color:var(--red);border-radius:6px;padding:6px 12px;font-size:.8rem;cursor:pointer;font-family:inherit;}
+.vide{text-align:center;color:#8a9ab0;font-size:.9rem;padding:18px;}
+.btn{padding:11px 28px;border-radius:7px;font-size:.92rem;font-weight:600;cursor:pointer;border:none;font-family:inherit;}
+.btn-secondary{background:white;color:var(--blue);border:1.5px solid var(--blue);}
+.actions{padding:24px 36px;background:var(--light);display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;}
+.footer-note{text-align:center;font-size:.75rem;color:#8a9ab0;padding:12px;}
+.sync-status{position:fixed;bottom:16px;right:16px;padding:8px 14px;border-radius:20px;font-size:.76rem;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.12);z-index:999;display:flex;align-items:center;gap:6px;}
+.sync-status.ok{background:#f0fdf4;color:var(--green);border:1px solid rgba(26,158,90,.25);}
+.sync-status.saving{background:#fff8f0;color:var(--orange);border:1px solid rgba(230,126,34,.25);}
+.sync-status.err{background:#fef2f2;color:var(--red);border:1px solid rgba(192,57,43,.25);}
+@media(max-width:700px){.section,.actions{padding-left:18px;padding-right:18px;}.doc-header{padding:22px 18px;}.page-header{padding:14px 18px;}}
+@media print{body{background:white;}.page-header,.actions,.add-row-btn,.suppr,.sync-status,.no-print{display:none!important;}.container{box-shadow:none;margin:0;border-radius:0;max-width:none;}.incident{break-inside:avoid;page-break-inside:avoid;}.doc-header,.inc-tete,.pastille{-webkit-print-color-adjust:exact;print-color-adjust:exact;}textarea{min-height:0;resize:none;}.inc-corps{grid-template-columns:repeat(3,minmax(0,1fr));}.inc-corps *{max-width:100%;overflow-wrap:anywhere;}}
+.cat{margin:22px 0 10px;font-size:.95rem;font-weight:700;color:var(--dark);display:flex;align-items:center;gap:8px;}
+.risque{border:1.5px solid var(--border);border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.8fr);gap:10px 12px;}
+.risque.absent{opacity:.55;border-left-color:#c7d2de;}
+.risque.prio-e{border-left-color:var(--red);}.risque.prio-m{border-left-color:var(--orange);}.risque.prio-f{border-left-color:var(--green);}
+.risque .large{grid-column:1/-1;}.risque .demi{grid-column:span 2;}
+.risque .lig{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.mini-x{background:none;border:none;color:#b0b8c4;font-size:1.1rem;cursor:pointer;padding:0 4px;line-height:1;}
+.mini-x:hover{color:var(--red);}
+.tab-wrap{overflow-x:auto;}
+table.tab{width:100%;border-collapse:collapse;font-size:.85rem;min-width:680px;}
+table.tab th{background:var(--dark);color:#fff;padding:9px 8px;font-size:.74rem;text-align:left;font-weight:600;}
+table.tab td{padding:5px 6px;border-bottom:1px solid var(--border);vertical-align:top;}
+table.tab td input,table.tab td select{border:1px solid transparent;background:transparent;padding:6px;font-size:15px;}
+table.tab td input:focus,table.tab td select:focus{border-color:var(--accent);background:#fff;}
+table.tab tr:nth-child(even) td{background:var(--light);}
+.coche{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid var(--border);font-size:.9rem;line-height:1.5;}
+.coche input{width:20px;height:20px;flex:none;margin-top:2px;}
+.niveau{display:inline-block;font-size:.8rem;font-weight:700;border-radius:14px;padding:5px 12px;background:#e8f4fd;color:var(--blue);margin-top:8px;}
+.hier{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px;}
+.hier div{background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:.8rem;line-height:1.4;}
+.hier b{display:block;color:var(--blue);font-size:.82rem;}
+.sig{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;}
+.sig .ligne{border-bottom:1.5px solid var(--text);height:46px;}
+@media(max-width:760px){.risque{grid-template-columns:1fr 1fr;}.risque .demi{grid-column:1/-1;}}
+@media print{.risque{break-inside:avoid;page-break-inside:avoid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.8fr);}.risque *{max-width:100%;overflow-wrap:anywhere;}.mini-x{display:none;}table.tab{min-width:0;}table.tab th{-webkit-print-color-adjust:exact;print-color-adjust:exact;}.risque.absent{display:none;}.sig{break-inside:avoid;}}
+</style><script>
+/* Gestion Mel : acces protege (mot de passe gestionnaire / code secretariat) */
+window.gmAcces = (function () {
+  const DUREE = 8 * 60 * 60 * 1000;
+  const CACHE = 'gm_acces_v1';
+  const ORIGINES = { fiche: "Fiche d'information employé", conge: 'Demande de congé', boite: 'Boîte à suggestions' };
+  const OUBLI = 'Mot de passe oublié? Écrivez à <strong>info@gestionmel.com</strong> en indiquant le nom de votre clinique.';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function css() {
+    if (document.getElementById('gmAccesCss')) return;
+    const s = document.createElement('style');
+    s.id = 'gmAccesCss';
+    s.textContent = `
+      html.gma-ouvert body > *:not(#gmAccesOverlay){visibility:hidden!important;}
+      #gmAccesOverlay{position:fixed;inset:0;z-index:100000;background:#eef4fb;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:40px 16px;font-family:'Segoe UI',Arial,sans-serif;color:#1a2535;}
+      #gmAccesOverlay *{box-sizing:border-box;}
+      .gma-carte{width:100%;max-width:440px;background:#fff;border-radius:12px;box-shadow:0 6px 30px rgba(13,27,42,.12);overflow:hidden;}
+      .gma-tete{background:linear-gradient(135deg,#0d1b2a 0%,#1a3a5c 100%);color:#fff;padding:18px 24px;}
+      .gma-tete .gma-marque{font-size:.78rem;font-weight:700;opacity:.75;letter-spacing:.5px;margin-bottom:6px;}
+      .gma-tete .gma-marque span{color:#2196f3;}
+      .gma-tete h2{font-size:1.1rem;font-weight:700;margin:0;}
+      .gma-corps{padding:20px 24px 22px;}
+      .gma-texte{font-size:.86rem;line-height:1.6;color:#3a4a60;margin:0 0 14px;}
+      .gma-champ{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;}
+      .gma-champ label{font-size:.72rem;font-weight:700;color:#5a6a80;text-transform:uppercase;letter-spacing:.4px;}
+      .gma-champ input{border:1.5px solid #d0dff0;border-radius:7px;padding:10px 12px;font-size:.95rem;font-family:inherit;background:#f4f8ff;color:#1a2535;width:100%;}
+      .gma-champ input:focus{outline:none;border-color:#2196f3;background:#fff;}
+      .gma-btn{display:block;width:100%;padding:11px 16px;border-radius:8px;border:none;background:#1a6abf;color:#fff;font-family:inherit;font-size:.92rem;font-weight:700;cursor:pointer;margin-top:4px;}
+      .gma-btn:hover{background:#155a9e;}
+      .gma-btn:disabled{opacity:.6;cursor:wait;}
+      .gma-btn2{display:block;width:100%;padding:10px 16px;border-radius:8px;border:1.5px solid #1a6abf;background:#fff;color:#1a6abf;font-family:inherit;font-size:.88rem;font-weight:600;cursor:pointer;margin-top:10px;}
+      .gma-lien{background:none;border:none;color:#1a6abf;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;padding:6px 0;margin-top:6px;text-decoration:underline;}
+      .gma-err{display:none;background:#fef2f2;border:1px solid rgba(192,57,43,.25);color:#c0392b;border-radius:7px;padding:9px 12px;font-size:.83rem;margin-bottom:12px;line-height:1.5;}
+      .gma-ok{display:none;background:#f0fdf4;border:1px solid rgba(26,158,90,.25);color:#1a9e5a;border-radius:7px;padding:9px 12px;font-size:.83rem;margin-bottom:12px;line-height:1.5;}
+      .gma-astuce{background:#e8f4fd;border-left:3px solid #1a6abf;border-radius:4px;padding:9px 12px;font-size:.8rem;color:#0d3a6e;margin-bottom:14px;line-height:1.55;}
+      .gma-avert{background:#fff8e1;border-left:3px solid #e67e22;border-radius:4px;padding:9px 12px;font-size:.8rem;color:#7a4400;margin-bottom:14px;line-height:1.55;}
+      .gma-pied{font-size:.74rem;color:#8a9ab0;text-align:center;margin-top:14px;line-height:1.6;}
+      .gma-sep{border:none;border-top:1px solid #d0dff0;margin:18px 0;}
+      .gma-sous{font-size:.78rem;font-weight:700;color:#1a6abf;text-transform:uppercase;letter-spacing:1px;margin:0 0 10px;}
+      #gmAccesBarre{position:fixed;left:16px;bottom:16px;z-index:9990;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #d0dff0;border-radius:22px;padding:5px 6px 5px 12px;box-shadow:0 2px 10px rgba(0,0,0,.12);font-family:'Segoe UI',Arial,sans-serif;font-size:.74rem;font-weight:600;color:#1a6abf;}
+      #gmAccesBarre button{border:1px solid #d0dff0;background:#f4f8ff;color:#1a2535;border-radius:16px;padding:4px 10px;font-family:inherit;font-size:.72rem;font-weight:600;cursor:pointer;}
+      #gmAccesBarre button:hover{border-color:#2196f3;color:#1a6abf;}
+      @media(max-width:600px){#gmAccesBarre>span{display:none;}#gmAccesBarre{padding:4px;left:8px;bottom:12px;}}
+      @media print{#gmAccesBarre,#gmAccesOverlay{display:none!important;}}
+    `;
+    document.head.appendChild(s);
+  }
+
+  function lire() { try { return JSON.parse(sessionStorage.getItem(CACHE) || '{}') || {}; } catch (e) { return {}; } }
+  function ecrire(c) { try { sessionStorage.setItem(CACHE, JSON.stringify(c)); } catch (e) { } }
+  function enCache(owner) { const c = lire()[owner]; return (c && c.exp > Date.now()) ? c : null; }
+  function memoriser(owner, r) {
+    const c = lire(); const prev = (c[owner] && c[owner].exp > Date.now()) ? c[owner] : {};
+    const gest = r.cle_gest || prev.gest || null;
+    c[owner] = { gest, secr: r.cle_secr || prev.secr || null, estGest: !!gest, exp: Date.now() + DUREE };
+    ecrire(c);
+    return c[owner];
+  }
+  function oublier(owner) { const c = lire(); delete c[owner]; ecrire(c); }
+  function fixerOwner(owner) {
+    try { localStorage.setItem('gestionmel_clinique_token', owner); } catch (e) { }
+    const p = new URLSearchParams(location.search); p.set('clinique', owner);
+    history.replaceState({}, '', location.pathname + '?' + p.toString());
+  }
+
+  function ecran(html) {
+    css();
+    let o = document.getElementById('gmAccesOverlay');
+    if (!o) { o = document.createElement('div'); o.id = 'gmAccesOverlay'; document.body.appendChild(o); }
+    o.innerHTML = '<div class="gma-carte">' + html + '</div>';
+    document.documentElement.classList.add('gma-ouvert');
+    o.scrollTop = 0;
+    const premier = o.querySelector('input'); if (premier) setTimeout(() => premier.focus(), 50);
+    return o;
+  }
+  function fermer() {
+    const o = document.getElementById('gmAccesOverlay'); if (o) o.remove();
+    document.documentElement.classList.remove('gma-ouvert');
+  }
+  function tete(titre) {
+    return '<div class="gma-tete"><div class="gma-marque">Gestion<span>Mel</span></div><h2>' + titre + '</h2></div>';
+  }
+  function message(r) {
+    if (!r) return 'Une erreur est survenue. Vérifiez votre connexion et réessayez.';
+    switch (r.erreur) {
+      case 'mot_de_passe': return 'Mot de passe incorrect.' + (r.restants != null && r.restants <= 3 ? ' Il reste ' + r.restants + ' essai(s) avant un blocage de 15 minutes.' : '');
+      case 'code': return 'Code incorrect.' + (r.restants != null && r.restants <= 3 ? ' Il reste ' + r.restants + ' essai(s) avant un blocage de 15 minutes.' : '');
+      case 'bloque': return 'Trop d\'essais. Réessayez dans ' + (r.minutes || 15) + ' minute(s).';
+      case 'mot_de_passe_court': return 'Le mot de passe doit contenir au moins 6 caractères.';
+      case 'code_court': return 'Le code doit contenir au moins 4 caractères.';
+      case 'code_identique': return 'Le code du secrétariat doit être différent du mot de passe gestionnaire.';
+      case 'pas_de_mot_de_passe': return 'Aucun mot de passe gestionnaire n\'est encore créé pour cette clinique.';
+      case 'limite': return 'Limite atteinte. Réessayez un peu plus tard.';
+      default: return 'Une erreur est survenue. Réessayez.';
+    }
+  }
+  async function appel(sb, nom, args) {
+    try { const { data, error } = await sb.rpc(nom, args); if (error) throw error; return data; }
+    catch (e) { console.error(e); return null; }
+  }
+
+  // Formulaire generique : valider(valeurs) retourne {erreur} ou {resultat}
+  function formulaire({ titre, texte, astuce, avert, champs, bouton, alternative, pied, valider }) {
+    return new Promise(resolve => {
+      const html = tete(titre) + '<form class="gma-corps" autocomplete="off">' +
+        (texte ? '<p class="gma-texte">' + texte + '</p>' : '') +
+        (avert ? '<div class="gma-avert">' + avert + '</div>' : '') +
+        (astuce ? '<div class="gma-astuce">' + astuce + '</div>' : '') +
+        '<div class="gma-err"></div>' +
+        champs.map(c => '<div class="gma-champ"><label>' + c.label + '</label><input name="' + c.nom + '" type="' + (c.type || 'password') + '"' +
+          (c.type === 'text' ? ' autocomplete="off"' : ' autocomplete="new-password"') + (c.max ? ' maxlength="' + c.max + '"' : '') + '></div>').join('') +
+        '<button type="submit" class="gma-btn">' + bouton + '</button>' +
+        (alternative ? '<p class="gma-texte" style="margin:16px 0 0;">' + alternative.texte + '</p><button type="button" class="gma-btn2" data-alt="1">' + alternative.bouton + '</button>' : '') +
+        (pied ? '<div class="gma-pied">' + pied + '</div>' : '') +
+        '</form>';
+      const o = ecran(html);
+      const f = o.querySelector('form'), err = o.querySelector('.gma-err'), btn = o.querySelector('.gma-btn');
+      const alt = o.querySelector('[data-alt]');
+      if (alt) alt.onclick = () => resolve({ alt: true });
+      f.onsubmit = async ev => {
+        ev.preventDefault();
+        const v = {}; champs.forEach(c => { v[c.nom] = f.elements[c.nom].value; });
+        err.style.display = 'none'; btn.disabled = true;
+        const r = await valider(v);
+        btn.disabled = false;
+        if (r && r.erreur) { err.textContent = r.erreur; err.style.display = 'block'; const i = f.querySelector('input'); if (i) { i.select(); i.focus(); } return; }
+        resolve(r.resultat);
+      };
+    });
+  }
+
+  function maintenance() {
+    ecran(tete('⏳ Mise à jour en cours') + '<div class="gma-corps"><p class="gma-texte">Cet outil est en cours de mise à jour pour mieux protéger vos données. Revenez dans quelques minutes, puis rafraîchissez la page.</p><div class="gma-pied">Le problème persiste? Écrivez à <strong>info@gestionmel.com</strong>.</div></div>');
+  }
+
+  function formDefinir(sb, owner, niveau) {
+    return formulaire({
+      titre: '🔐 Créez votre mot de passe gestionnaire',
+      texte: 'Cet outil contient des informations confidentielles. Choisissez un mot de passe que vous seule connaîtrez (au moins 6 caractères). Il servira pour tous les outils réservés à la gestion.',
+      avert: '<strong>Réservé à la gestionnaire.</strong> Si vous n\'êtes pas la gestionnaire de la clinique, ne créez pas de mot de passe : demandez-lui d\'ouvrir cet outil une première fois.',
+      astuce: niveau === 'secr' ? 'Vous pourrez ensuite créer un code pour vos secrétaires avec le bouton <strong>🔑 Accès</strong> en bas à gauche.' : '',
+      champs: [{ nom: 'p1', label: 'Nouveau mot de passe' }, { nom: 'p2', label: 'Confirmer le mot de passe' }],
+      bouton: 'Créer le mot de passe et ouvrir',
+      pied: 'Notez-le dans un endroit sûr.',
+      valider: async v => {
+        if (v.p1.length < 6) return { erreur: message({ erreur: 'mot_de_passe_court' }) };
+        if (v.p1 !== v.p2) return { erreur: 'Les deux mots de passe ne sont pas identiques.' };
+        const r = await appel(sb, 'acces_definir', { p_owner_token: owner, p_pin: v.p1 });
+        if (r && r.erreur === 'deja_defini') { location.reload(); return { erreur: 'Un mot de passe existe déjà. Rechargement...' }; }
+        if (!r || !r.ok) return { erreur: message(r) };
+        return { resultat: r };
+      }
+    });
+  }
+
+  function formOuvrir(sb, owner, niveau, etat, opts) {
+    const secr = niveau === 'secr';
+    let astuce = '';
+    if (etat.origine && ORIGINES[etat.origine]) astuce = 'Le mot de passe gestionnaire est le même que celui de l\'outil <strong>' + ORIGINES[etat.origine] + '</strong>.';
+    if (secr && !etat.code_secr) astuce += (astuce ? '<br>' : '') + 'Le code du secrétariat n\'est pas encore créé. La gestionnaire peut le créer avec le bouton <strong>🔑 Accès</strong>, une fois l\'outil ouvert.';
+    return formulaire({
+      titre: secr ? '🔒 Outil réservé au secrétariat' : '🔒 Outil réservé à la gestion',
+      texte: secr ? 'Entrez le code du secrétariat ou le mot de passe de la gestionnaire.' : 'Entrez le mot de passe gestionnaire pour ouvrir cet outil.',
+      astuce,
+      champs: [{ nom: 'p', label: secr ? 'Code ou mot de passe' : 'Mot de passe gestionnaire' }],
+      bouton: 'Ouvrir',
+      alternative: opts.alternative,
+      pied: OUBLI,
+      valider: async v => {
+        if (!v.p) return { erreur: secr ? 'Entrez votre code.' : 'Entrez votre mot de passe.' };
+        const r = await appel(sb, 'acces_ouvrir', { p_owner_token: owner, p_niveau: niveau, p_pin: v.p });
+        if (!r || !r.ok) return { erreur: message(r) };
+        return { resultat: r };
+      }
+    });
+  }
+
+  function barre(sb, owner, niveau) {
+    css();
+    const c = enCache(owner) || {};
+    let b = document.getElementById('gmAccesBarre');
+    if (!b) { b = document.createElement('div'); b.id = 'gmAccesBarre'; document.body.appendChild(b); }
+    b.innerHTML = '<span>' + (c.estGest ? '🔓 Gestion' : '🔓 Secrétariat') + '</span>' +
+      (c.estGest ? '<button type="button" data-a="acces" title="Mot de passe et code du secrétariat">🔑 Accès</button>' : '') +
+      '<button type="button" data-a="lock" title="Fermer la session sur cet appareil">🔒 Verrouiller</button>';
+    b.querySelector('[data-a="lock"]').onclick = () => { oublier(owner); location.reload(); };
+    const a = b.querySelector('[data-a="acces"]'); if (a) a.onclick = () => panneau(sb, owner);
+  }
+
+  async function panneau(sb, owner) {
+    const etat = await appel(sb, 'acces_etat', { p_owner_token: owner }) || {};
+    const o = ecran(tete('🔑 Gérer les accès') + '<div class="gma-corps">' +
+      '<div class="gma-ok" id="gmaOk"></div><div class="gma-err" id="gmaErr"></div>' +
+      '<p class="gma-sous">Code du secrétariat</p>' +
+      '<p class="gma-texte">Les secrétaires entrent ce code pour ouvrir le Balancement de fin de journée, la Liste prioritaire, la Petite caisse et les Comptes à recevoir. Votre mot de passe gestionnaire fonctionne aussi dans ces outils.</p>' +
+      '<div class="gma-astuce" id="gmaEtatCode">' + (etat.code_secr ? '✅ Un code du secrétariat est actif.' : 'Aucun code du secrétariat pour le moment.') + '</div>' +
+      '<div class="gma-champ"><label>Nouveau code du secrétariat (4 caractères et plus)</label><input id="gmaCode" type="text" autocomplete="off" maxlength="30"></div>' +
+      '<div class="gma-champ"><label>Votre mot de passe gestionnaire</label><input id="gmaPinC" type="password" autocomplete="new-password"></div>' +
+      '<button type="button" class="gma-btn" id="gmaBtnCode">Enregistrer le code</button>' +
+      (etat.code_secr ? '<button type="button" class="gma-lien" id="gmaBtnRetirer">Retirer le code du secrétariat</button>' : '') +
+      '<hr class="gma-sep">' +
+      '<p class="gma-sous">Changer le mot de passe gestionnaire</p>' +
+      '<div class="gma-champ"><label>Mot de passe actuel</label><input id="gmaPinA" type="password" autocomplete="new-password"></div>' +
+      '<div class="gma-champ"><label>Nouveau mot de passe (6 caractères et plus)</label><input id="gmaPinN" type="password" autocomplete="new-password"></div>' +
+      '<div class="gma-champ"><label>Confirmer le nouveau mot de passe</label><input id="gmaPinN2" type="password" autocomplete="new-password"></div>' +
+      '<button type="button" class="gma-btn" id="gmaBtnPin">Changer le mot de passe</button>' +
+      '<button type="button" class="gma-btn2" id="gmaFermer">Fermer</button>' +
+      '<div class="gma-pied">Le nouveau mot de passe s\'applique à tous les outils réservés à la gestion.</div>' +
+      '</div>');
+    const okEl = o.querySelector('#gmaOk'), errEl = o.querySelector('#gmaErr');
+    const montrer = (ok, txt) => { okEl.style.display = ok ? 'block' : 'none'; errEl.style.display = ok ? 'none' : 'block'; (ok ? okEl : errEl).textContent = txt; o.scrollTop = 0; };
+    o.querySelector('#gmaFermer').onclick = fermer;
+    const envoyerCode = async code => {
+      const pin = o.querySelector('#gmaPinC').value;
+      if (!pin) return montrer(false, 'Entrez votre mot de passe gestionnaire.');
+      if (code && code.trim().length < 4) return montrer(false, message({ erreur: 'code_court' }));
+      const r = await appel(sb, 'acces_code_secr', { p_owner_token: owner, p_pin: pin, p_code: code });
+      if (!r || !r.ok) return montrer(false, message(r));
+      memoriser(owner, r);
+      o.querySelector('#gmaCode').value = ''; o.querySelector('#gmaPinC').value = '';
+      o.querySelector('#gmaEtatCode').textContent = code ? '✅ Un code du secrétariat est actif.' : 'Aucun code du secrétariat pour le moment.';
+      montrer(true, code ? 'Code du secrétariat enregistré. Transmettez-le à vos secrétaires.' : 'Code du secrétariat retiré.');
+    };
+    o.querySelector('#gmaBtnCode').onclick = () => {
+      const code = o.querySelector('#gmaCode').value.trim();
+      if (!code) return montrer(false, 'Entrez le nouveau code du secrétariat.');
+      envoyerCode(code);
+    };
+    const ret = o.querySelector('#gmaBtnRetirer');
+    if (ret) ret.onclick = () => { if (confirm('Retirer le code? Les secrétaires ne pourront plus ouvrir les outils du secrétariat.')) envoyerCode(''); };
+    o.querySelector('#gmaBtnPin').onclick = async () => {
+      const a = o.querySelector('#gmaPinA').value, n = o.querySelector('#gmaPinN').value, n2 = o.querySelector('#gmaPinN2').value;
+      if (!a) return montrer(false, 'Entrez votre mot de passe actuel.');
+      if (n.length < 6) return montrer(false, message({ erreur: 'mot_de_passe_court' }));
+      if (n !== n2) return montrer(false, 'Les deux nouveaux mots de passe ne sont pas identiques.');
+      const r = await appel(sb, 'acces_changer_pin', { p_owner_token: owner, p_pin: a, p_nouveau: n });
+      if (!r || !r.ok) return montrer(false, r && r.erreur === 'code_identique' ? 'Le nouveau mot de passe doit être différent du code du secrétariat.' : message(r));
+      memoriser(owner, r);
+      ['#gmaPinA', '#gmaPinN', '#gmaPinN2'].forEach(s => { o.querySelector(s).value = ''; });
+      montrer(true, 'Mot de passe gestionnaire modifié.');
+    };
+  }
+
+  // Point d'entree : retourne la cle de l'outil (ou null si "alternative" choisie)
+  async function ouvrir(sb, owner, niveau, opts) {
+    opts = opts || {};
+    let c = enCache(owner);
+    if (c && c[niveau]) { barre(sb, owner, niveau); return c[niveau]; }
+    const etat = await appel(sb, 'acces_etat', { p_owner_token: owner });
+    if (!etat || !etat.ok) { maintenance(); return new Promise(() => { }); }
+    if (etat.owner_token && etat.owner_token !== owner) {
+      owner = etat.owner_token; fixerOwner(owner);
+      c = enCache(owner);
+      if (c && c[niveau]) { barre(sb, owner, niveau); return c[niveau]; }
+    }
+    const r = etat.configure ? await formOuvrir(sb, owner, niveau, etat, opts) : await formDefinir(sb, owner, niveau);
+    if (r && r.alt) { fermer(); return null; }
+    const m = memoriser(owner, r);
+    fermer();
+    barre(sb, owner, niveau);
+    return m[niveau];
+  }
+
+  function cle(owner, niveau) { const c = enCache(owner); return c ? c[niveau] || null : null; }
+
+  return { ouvrir, cle, esc, ecran, fermer, tete, message, appel, formulaire, oublier, maintenance, OUBLI };
+})();
+</script>
+<style id="gm-print-entete">@media print{.doc-header,.doc-header *,.entete,.entete *,.header,.header *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}}</style>
+<style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<div class="sync-status ok" id="syncStatus">✅ Connecté</div>
+<div class="page-header"><div class="brand">Gestion<span>Mel</span></div><div>Clinique dentaire : Santé et sécurité du travail</div></div>
+<div class="container">
+  <div class="doc-header"><h1 id="titreDoc">Plan d'action en santé et sécurité du travail</h1><p>Loi sur la santé et la sécurité du travail (LSST) · À mettre à jour chaque année</p></div>
+
+  <div class="section">
+    <div class="section-title">Informations de l'établissement</div>
+    <div class="grid">
+      <div class="field"><label for="iClinique">Nom de la clinique</label><input type="text" id="iClinique" data-cle="clinique" placeholder="Clinique dentaire ..."></div>
+      <div class="field"><label for="iAdresse">Adresse de l'établissement</label><input type="text" id="iAdresse" data-cle="adresse"></div>
+      <div class="field"><label for="iNb">Nombre de travailleurs dans l'établissement</label><input type="number" min="1" id="iNb" data-cle="nb" placeholder="Ex. : 14"></div>
+      <div class="field"><label for="iResp">Responsable pour l'employeur</label><input type="text" id="iResp" data-cle="responsable" placeholder="Nom et titre"></div>
+      <div class="field"><label for="iAgent" id="lblAgent">Agent(e) de liaison en santé et sécurité</label><input type="text" id="iAgent" data-cle="agent" placeholder="Désigné(e) par les travailleurs"></div>
+      <div class="field"><label for="iDate">Date d'élaboration ou de la dernière mise à jour</label><input type="date" id="iDate" data-cle="dateElab"><span class="aide" id="prochaine"></span></div>
+    </div>
+    <div id="niveau"></div>
+  </div>
+
+  <div class="section no-print">
+    <div class="section-title">Ce que la loi demande</div>
+    <div class="info" id="exigences"></div>
+    <div class="info" style="margin-top:12px">
+      <b>Hiérarchie des mesures de prévention</b> : choisissez d'abord les mesures les plus efficaces, en haut de la liste. Il faut souvent en combiner plusieurs.
+      <div class="hier">
+        <div><b>1. Éliminer</b>Supprimer le risque à la source.</div>
+        <div><b>2. Remplacer</b>Un produit, un matériau ou un équipement moins dangereux.</div>
+        <div><b>3. Contrôles techniques</b>Ventilation, aspiration, protecteurs.</div>
+        <div><b>4. Sensibilisation</b>Affiches, signaux, zones identifiées.</div>
+        <div><b>5. Mesures administratives</b>Méthodes de travail, formation, rotation, supervision.</div>
+        <div><b>6. Protection individuelle</b>Gants, masques, lunettes : toujours avec une autre mesure.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">1. Risques, mesures et priorités</div>
+    <p class="aide" style="margin-bottom:6px">Les risques courants en clinique dentaire sont déjà inscrits, avec des pistes de mesures. Avec l'agent(e) de liaison et l'équipe, indiquez s'ils sont présents chez vous, ajustez les mesures, puis donnez une priorité, un responsable et une échéance. Les risques marqués « Non présent » ne s'impriment pas.</p>
+    <div id="risques"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">2. Surveillance et entretien</div>
+    <p class="aide" style="margin-bottom:10px">Ce qu'on vérifie régulièrement pour s'assurer que les risques restent éliminés ou contrôlés.</p>
+    <div class="tab-wrap"><table class="tab" id="tEntretien"></table></div>
+    <button type="button" class="add-row-btn" style="margin-top:8px" onclick="ajouterLigne('entretien')">+ Ajouter un élément</button>
+  </div>
+
+  <div class="section">
+    <div class="section-title">3. Équipements de protection individuels</div>
+    <div class="tab-wrap"><table class="tab" id="tEpi"></table></div>
+    <button type="button" class="add-row-btn" style="margin-top:8px" onclick="ajouterLigne('epi')">+ Ajouter un équipement</button>
+  </div>
+
+  <div class="section">
+    <div class="section-title">4. Formation et information</div>
+    <div class="tab-wrap"><table class="tab" id="tFormation"></table></div>
+    <button type="button" class="add-row-btn" style="margin-top:8px" onclick="ajouterLigne('formation')">+ Ajouter une formation</button>
+  </div>
+
+  <div class="section" id="secPP">
+    <div class="section-title">5. Éléments du programme de prévention (20 travailleurs ou plus)</div>
+    <div id="ppListe"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Adoption et suivi</div>
+    <div class="grid" style="margin-bottom:16px">
+      <div class="field"><label for="iRemis">Présenté à l'équipe le</label><input type="date" id="iRemis" data-cle="presente"></div>
+      <div class="field"><label for="iNotes">Notes de suivi</label><input type="text" id="iNotes" data-cle="notes"></div>
+    </div>
+    <div class="sig">
+      <div><div class="lbl">Signature de l'employeur</div><div class="ligne"></div><div class="aide">Nom : <span data-rempli="responsable"></span> · Date : ____________</div></div>
+      <div><div class="lbl" id="lblSigAgent">Signature de l'agent(e) de liaison</div><div class="ligne"></div><div class="aide">Nom : <span data-rempli="agent"></span> · Date : ____________</div></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn btn-secondary" onclick="reinitialiserRisques()">↺ Remettre la liste des risques suggérés</button>
+    <button type="button" class="btn btn-secondary" onclick="imprimer()">🖨️ Imprimer ou enregistrer en PDF</button>
+  </div>
+  <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com | Ce plan ne remplace pas les conseils de la CNESST ni un avis juridique.</div>
+</div>
+<script>
+const OUTIL = 'plan_sst';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS = { chimique:'🧪 Risques chimiques', biologique:'🦠 Risques biologiques', physique:'☢️ Risques physiques', ergonomique:'🪑 Risques ergonomiques', psychosocial:'🧠 Risques psychosociaux', securite:'⚠️ Risques pour la sécurité', autre:'➕ Autres risques' };
+const RISQUES = [
+ ['chimique','Produits désinfectants, nettoyants et de stérilisation','Assistantes, hygiénistes, stérilisation','Fiches de données de sécurité accessibles (Registre SIMDUT), étiquettes conformes, gants et lunettes, salle de stérilisation ventilée.'],
+ ['chimique','Mercure de l\'amalgame et ses déchets','Dentistes, assistantes','Séparateur d\'amalgame entretenu, déchets d\'amalgame récupérés dans des contenants fermés, jamais de manipulation à mains nues.'],
+ ['chimique','Produits de dentisterie et de laboratoire (acides de mordançage, monomères, résines)','Dentistes, assistantes','Contenants fermés après usage, gants adaptés, ventilation, formation SIMDUT.'],
+ ['chimique','Protoxyde d\'azote (si la clinique l\'utilise)','Dentistes, assistantes','Système d\'évacuation des gaz, vérification des fuites, masques bien ajustés au patient.'],
+ ['biologique','Exposition au sang et à la salive (piqûres, coupures)','Cliniciens, stérilisation','Contenants pour objets piquants près du point d\'utilisation, aucun recapuchonnage à deux mains, protocole après une exposition affiché, vaccination contre l\'hépatite B offerte.'],
+ ['biologique','Aérosols et éclaboussures (pièces à main, détartreur, jet air-eau)','Cliniciens','Aspiration à haute vélocité, digue, masque et visière ou lunettes, bonne ventilation des salles.'],
+ ['biologique','Infections respiratoires transmissibles','Toute l\'équipe','Hygiène des mains, questionnaire de dépistage des patients, masque en présence de symptômes, consigne claire de rester à la maison quand on est malade.'],
+ ['physique','Rayonnements des radiographies','Dentistes, hygiénistes, assistantes','Appareils inspectés selon les normes, personnel hors de la pièce ou derrière une barrière pendant l\'exposition.'],
+ ['physique','Lumière de la lampe à polymériser et lasers','Dentistes, assistantes, hygiénistes','Lunettes ou écrans filtrants adaptés, pour l\'équipe et le patient.'],
+ ['physique','Bruit (pièces à main, aspiration, compresseur, bain ultrasonique)','Équipe clinique','Entretien des équipements, compresseur isolé du personnel, pauses de récupération.'],
+ ['physique','Brûlures (autoclave, instruments chauds)','Stérilisation','Gants résistants à la chaleur, temps de refroidissement respecté, consignes affichées près de l\'autoclave.'],
+ ['ergonomique','Postures contraignantes prolongées','Dentistes, hygiénistes, assistantes','Chaises ergonomiques bien ajustées, loupes, bon positionnement du patient, micro-pauses, alternance des types de rendez-vous.'],
+ ['ergonomique','Mouvements répétitifs des mains et des poignets','Hygiénistes, dentistes','Instruments à manche large et bien affûtés, alternance des tâches, étirements.'],
+ ['ergonomique','Travail à l\'écran et au téléphone','Secrétariat','Poste ajusté (écran à hauteur des yeux, chaise, clavier), casque d\'écoute, pauses.'],
+ ['ergonomique','Manutention (boîtes de fournitures, bonbonnes, déchets)','Toute l\'équipe','Chariot, charges lourdes rangées à hauteur de taille, aide à deux pour les charges lourdes.'],
+ ['psychosocial','Charge de travail et pression du temps','Toute l\'équipe','Horaire réaliste avec des ouvertures de rattrapage, tâches bien réparties, rencontres d\'équipe régulières.'],
+ ['psychosocial','Incivilité ou agressivité de patients (comptoir, téléphone)','Secrétariat surtout','Politique de tolérance zéro affichée, marche à suivre devant un patient agressif, droit de transférer l\'appel à la gestion, soutien après un événement.'],
+ ['psychosocial','Harcèlement psychologique ou sexuel','Toute l\'équipe','Politique de prévention du harcèlement connue et signée, façon confidentielle de porter plainte, formation.'],
+ ['psychosocial','Manque de reconnaissance ou de soutien, conflits, rôles flous','Toute l\'équipe','Rencontres individuelles, reconnaissance, conflits réglés rapidement, description de poste claire pour chacun.'],
+ ['psychosocial','Violence conjugale, familiale ou à caractère sexuel qui se rend au travail','Toute l\'équipe','Quand l\'employeur le sait ou devrait raisonnablement le savoir, prendre des mesures de protection sur les lieux de travail, dans la confidentialité, et diriger vers des ressources d\'aide.'],
+ ['psychosocial','Travail seul(e) à l\'ouverture ou à la fermeture','Secrétariat, stérilisation','Éviter d\'être seul(e), porte verrouillée hors des heures d\'ouverture, façon convenue de donner des nouvelles.'],
+ ['securite','Chutes et glissades (planchers mouillés, fils, neige à l\'entrée)','Toute l\'équipe','Dégâts ramassés tout de suite, fils rangés, entrée déneigée et déglacée, chaussures fermées antidérapantes.'],
+ ['securite','Coupures pendant le nettoyage des instruments','Stérilisation, assistantes','Cassettes à instruments, bain ultrasonique, gants épais pour le nettoyage.'],
+ ['securite','Incendie et évacuation','Toute l\'équipe','Extincteurs vérifiés, sorties dégagées, plan d\'évacuation affiché, exercice une fois par année.'],
+ ['securite','Urgence médicale d\'un employé ou d\'un patient','Toute l\'équipe','Trousse de premiers secours complète, secouristes formés, numéros d\'urgence affichés, protocole d\'urgence médicale connu de tous.']
+];
+const ENTRETIEN = [
+ ['Autoclave : tests et registre de stérilisation','Selon le protocole de stérilisation'],
+ ['Séparateur d\'amalgame','Selon le fabricant'],
+ ['Compresseur et système d\'aspiration','Selon le fabricant'],
+ ['Appareils de radiographie (inspection)','Selon les normes en vigueur'],
+ ['Extincteurs et sorties de secours','Chaque mois'],
+ ['Trousse de premiers secours','Chaque mois'],
+ ['Douche oculaire ou lave-yeux','Chaque semaine'],
+ ['Tour des lieux (planchers, fils, rangement, entrée)','Chaque mois'],
+ ['Postes de travail et chaises','Chaque année']
+];
+const EPI = [
+ ['Gants d\'examen','Équipe clinique'],
+ ['Gants utilitaires épais (nettoyage des instruments)','Stérilisation, assistantes'],
+ ['Masques de procédure','Équipe clinique'],
+ ['Respirateurs N95 (au besoin)','Équipe clinique'],
+ ['Lunettes de protection ou visière','Équipe clinique'],
+ ['Lunettes filtrantes (lampe à polymériser, laser)','Dentistes, assistantes, hygiénistes'],
+ ['Blouses ou sarraus','Équipe clinique'],
+ ['Gants résistants à la chaleur','Stérilisation']
+];
+const FORMATION = [
+ ['SIMDUT : produits dangereux','Toute l\'équipe clinique'],
+ ['Que faire après une exposition au sang','Toute l\'équipe clinique'],
+ ['Prévention du harcèlement et de la violence','Toute l\'équipe'],
+ ['Gérer un patient agressif ou insatisfait','Secrétariat'],
+ ['Ergonomie au poste de travail','Toute l\'équipe'],
+ ['Premiers secours (secouristes)','Personnes désignées'],
+ ['Évacuation en cas d\'incendie','Toute l\'équipe'],
+ ['Accueil en santé et sécurité des nouveaux employés','Nouveaux employés']
+];
+const PP = [
+ 'Comité de santé et de sécurité formé, avec des réunions au moins une fois par trimestre',
+ 'Représentant(e) en santé et en sécurité désigné(e) et formé(e)',
+ 'Examens de santé avant l\'embauche et en cours d\'emploi, s\'il y a lieu',
+ 'Liste des matières dangereuses et des contaminants à jour (voir le Registre SIMDUT)',
+ 'Service de premiers secours adéquat pour répondre aux urgences',
+ 'Tous les 3 ans : transmettre à la CNESST les priorités d\'action, l\'état d\'avancement des mesures et le suivi des mesures en place'
+];
+
+let D = {};
+let id = 1;
+function risquesDefaut(){ return RISQUES.map(r => ({ id: id++, cat:r[0], risque:r[1], postes:r[2], mesures:r[3], present:'a_verifier', priorite:'', resp:'', echeance:'', statut:'a_faire' })); }
+function defaut(){
+  return { clinique:'', adresse:'', nb:'', responsable:'', agent:'', dateElab:'', presente:'', notes:'',
+    risques: risquesDefaut(),
+    entretien: ENTRETIEN.map(e => ({ id:id++, element:e[0], frequence:e[1], resp:'', derniere:'' })),
+    epi: EPI.map(e => ({ id:id++, epi:e[0], postes:e[1], fourni:'oui', formation:'' })),
+    formation: FORMATION.map(e => ({ id:id++, sujet:e[0], pourqui:e[1], date:'', prochaine:'' })),
+    pp: {} };
+}
+function grand(){ return parseInt(D.nb, 10) >= 20; }
+function majNiveau(){
+  const g = grand(), connu = !!parseInt(D.nb, 10);
+  document.getElementById('titreDoc').textContent = g ? 'Programme de prévention en santé et sécurité du travail' : 'Plan d\'action en santé et sécurité du travail';
+  document.getElementById('lblAgent').textContent = g ? 'Représentant(e) en santé et en sécurité' : 'Agent(e) de liaison en santé et sécurité';
+  document.getElementById('lblSigAgent').textContent = g ? 'Signature du ou de la représentant(e) en santé et en sécurité' : 'Signature de l\'agent(e) de liaison';
+  document.getElementById('niveau').innerHTML = connu ? '<span class="niveau">' + (g ? '20 travailleurs ou plus : programme de prévention' : '19 travailleurs ou moins : plan d\'action') + '</span>' : '';
+  document.getElementById('secPP').style.display = g ? '' : 'none';
+  document.getElementById('exigences').innerHTML = g
+    ? '<b>Établissement de 20 travailleurs ou plus : un programme de prévention.</b> Il contient tout ce qu\'un plan d\'action contient (sections 1 à 4), plus les éléments de la section 5. Un comité de santé et de sécurité et un(e) représentant(e) en santé et en sécurité participent à son élaboration. Il est mis à jour chaque année.'
+    : '<b>Établissement de 19 travailleurs ou moins : un plan d\'action.</b> Il doit prévoir : l\'identification des risques pour la santé (chimiques, biologiques, physiques, ergonomiques et psychosociaux) et pour la sécurité; les mesures et les priorités d\'action pour les éliminer ou les contrôler, avec des échéanciers; la surveillance et l\'entretien; les équipements de protection individuels; la formation et l\'information. Les travailleurs désignent un(e) agent(e) de liaison qui collabore au plan. Il est mis à jour chaque année.';
+  const p = document.getElementById('prochaine');
+  if (D.dateElab) { const d = new Date(D.dateElab + 'T12:00:00'); d.setFullYear(d.getFullYear() + 1); p.textContent = 'Prochaine mise à jour : au plus tard le ' + d.toISOString().slice(0,10) + '.'; } else p.textContent = '';
+  document.querySelectorAll('[data-rempli]').forEach(el => { el.textContent = D[el.dataset.rempli] || '____________________'; });
+}
+function opt(v, liste){ return liste.map(o => '<option value="' + o[0] + '"' + (v === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join(''); }
+function afficherRisques(){
+  const z = document.getElementById('risques');
+  let h = '';
+  Object.keys(CATS).forEach(cat => {
+    const L = D.risques.filter(r => r.cat === cat);
+    if (L.length) {
+      h += '<div class="cat">' + CATS[cat] + '</div>';
+      L.forEach(r => {
+        const pr = r.priorite === 'elevee' ? ' prio-e' : r.priorite === 'moyenne' ? ' prio-m' : r.priorite === 'faible' ? ' prio-f' : '';
+        h += '<div class="risque' + (r.present === 'non' ? ' absent' : '') + pr + '">' +
+          '<div class="field demi"><div class="lig"><label for="r' + r.id + 'risque">Risque</label><button type="button" class="mini-x" title="Retirer ce risque" onclick="retirerRisque(' + r.id + ')">×</button></div><input type="text" id="r' + r.id + 'risque" value="' + esc(r.risque) + '" oninput="majR(' + r.id + ',\'risque\',this.value)"></div>' +
+          '<div class="field"><label for="r' + r.id + 'present">Présent chez nous?</label><select id="r' + r.id + 'present" onchange="majR(' + r.id + ',\'present\',this.value,true)">' + opt(r.present, [['a_verifier','À vérifier'],['oui','Oui'],['non','Non présent']]) + '</select></div>' +
+          '<div class="field"><label for="r' + r.id + 'priorite">Priorité</label><select id="r' + r.id + 'priorite" onchange="majR(' + r.id + ',\'priorite\',this.value,true)">' + opt(r.priorite, [['',' '],['elevee','Élevée'],['moyenne','Moyenne'],['faible','Faible']]) + '</select></div>' +
+          '<div class="field large"><label for="r' + r.id + 'mesures">Mesures de prévention</label><textarea id="r' + r.id + 'mesures" oninput="majR(' + r.id + ',\'mesures\',this.value);taille(this)">' + esc(r.mesures) + '</textarea></div>' +
+          '<div class="field"><label for="r' + r.id + 'postes">Postes exposés</label><input type="text" id="r' + r.id + 'postes" value="' + esc(r.postes) + '" oninput="majR(' + r.id + ',\'postes\',this.value)"></div>' +
+          '<div class="field"><label for="r' + r.id + 'resp">Responsable</label><input type="text" id="r' + r.id + 'resp" value="' + esc(r.resp) + '" oninput="majR(' + r.id + ',\'resp\',this.value)"></div>' +
+          '<div class="field"><label for="r' + r.id + 'echeance">Échéance</label><input type="date" id="r' + r.id + 'echeance" value="' + esc(r.echeance) + '" oninput="majR(' + r.id + ',\'echeance\',this.value)"></div>' +
+          '<div class="field"><label for="r' + r.id + 'statut">Statut</label><select id="r' + r.id + 'statut" onchange="majR(' + r.id + ',\'statut\',this.value)">' + opt(r.statut, [['a_faire','À faire'],['en_cours','En cours'],['fait','Fait']]) + '</select></div>' +
+          '</div>';
+      });
+    }
+  });
+  h += '<button type="button" class="add-row-btn" onclick="ajouterRisque()">+ Ajouter un risque propre à votre clinique</button>';
+  z.innerHTML = h;
+  z.querySelectorAll('textarea').forEach(taille);
+}
+function majR(i, champ, v, rerendre){ const r = D.risques.find(x => x.id === i); if (!r) return; r[champ] = v; if (rerendre) afficherRisques(); planifier(); }
+function retirerRisque(i){ const r = D.risques.find(x => x.id === i); if (!confirm('Retirer « ' + (r ? r.risque : '') + ' » de la liste?')) return; D.risques = D.risques.filter(x => x.id !== i); afficherRisques(); planifier(); }
+function ajouterRisque(){ D.risques.push({ id:id++, cat:'autre', risque:'', postes:'', mesures:'', present:'oui', priorite:'', resp:'', echeance:'', statut:'a_faire' }); afficherRisques(); planifier(); const c = document.querySelectorAll('.risque'); if (c.length) c[c.length - 1].querySelector('input').focus(); }
+function reinitialiserRisques(){
+  if (!confirm('Remettre la liste des risques suggérés? Vos réponses sur les risques (présence, priorités, mesures modifiées) seront remplacées. Les autres sections ne changent pas.')) return;
+  D.risques = risquesDefaut(); afficherRisques(); planifier();
+}
+const TABLES = {
+  entretien: { el:'tEntretien', cols:[['element','Élément à vérifier','text'],['frequence','Fréquence','text'],['resp','Responsable','text'],['derniere','Dernière vérification','date']], vide:()=>({element:'',frequence:'',resp:'',derniere:''}) },
+  epi: { el:'tEpi', cols:[['epi','Équipement','text'],['postes','Postes ou tâches','text'],['fourni','Fourni par l\'employeur','oui_non'],['formation','Formation sur le port donnée le','date']], vide:()=>({epi:'',postes:'',fourni:'oui',formation:''}) },
+  formation: { el:'tFormation', cols:[['sujet','Sujet','text'],['pourqui','Pour qui','text'],['date','Donnée le','date'],['prochaine','Prochaine fois','date']], vide:()=>({sujet:'',pourqui:'',date:'',prochaine:''}) }
+};
+function afficherTable(nom){
+  const T = TABLES[nom], L = D[nom];
+  document.getElementById(T.el).innerHTML = '<thead><tr>' + T.cols.map(c => '<th>' + c[1] + '</th>').join('') + '<th class="no-print"></th></tr></thead><tbody>' +
+    L.map(l => '<tr>' + T.cols.map(c => '<td>' + (c[2] === 'oui_non'
+      ? '<select aria-label="' + c[1] + '" onchange="majT(\'' + nom + '\',' + l.id + ',\'' + c[0] + '\',this.value)">' + opt(l[c[0]], [['oui','Oui'],['non','Non']]) + '</select>'
+      : '<input type="' + c[2] + '" aria-label="' + c[1] + '" value="' + esc(l[c[0]]) + '" oninput="majT(\'' + nom + '\',' + l.id + ',\'' + c[0] + '\',this.value)">') + '</td>').join('') +
+      '<td class="no-print"><button type="button" class="mini-x" title="Retirer" onclick="retirerLigne(\'' + nom + '\',' + l.id + ')">×</button></td></tr>').join('') + '</tbody>';
+}
+function majT(nom, i, champ, v){ const l = D[nom].find(x => x.id === i); if (l) { l[champ] = v; planifier(); } }
+function ajouterLigne(nom){ D[nom].push(Object.assign({ id:id++ }, TABLES[nom].vide())); afficherTable(nom); planifier(); }
+function retirerLigne(nom, i){ D[nom] = D[nom].filter(x => x.id !== i); afficherTable(nom); planifier(); }
+function afficherPP(){
+  document.getElementById('ppListe').innerHTML = PP.map((t, k) => '<label class="coche" style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--text)"><input type="checkbox"' + (D.pp[k] ? ' checked' : '') + ' onchange="D.pp[' + k + ']=this.checked;planifier()"> <span>' + t + '</span></label>').join('');
+}
+function taille(t){ t.style.height = 'auto'; t.style.height = Math.max(54, t.scrollHeight + 2) + 'px'; }
+function imprimer(){ document.querySelectorAll('textarea').forEach(taille); window.print(); }
+function toutAfficher(){
+  document.querySelectorAll('[data-cle]').forEach(el => { el.value = D[el.dataset.cle] || ''; });
+  majNiveau(); afficherRisques(); Object.keys(TABLES).forEach(afficherTable); afficherPP();
+}
+
+// ===================== SAUVEGARDE =====================
+const sb = window.supabase.createClient('https://ghwlhrhigkiuyhfbwnzh.supabase.co', 'sb_publishable_yhHJZkTrKuKawiX1JGOY8g_-V9eite5');
+let cle = null, minuterie = null, chargement = true;
+function jetonClinique(){
+  const p = new URLSearchParams(location.search);
+  let t = p.get('clinique') || localStorage.getItem('gestionmel_clinique_token');
+  if (!t) t = crypto.randomUUID();
+  localStorage.setItem('gestionmel_clinique_token', t);
+  p.set('clinique', t); history.replaceState({}, '', location.pathname + '?' + p.toString());
+  return t;
+}
+function etat(s){
+  const el = document.getElementById('syncStatus'); el.className = 'sync-status ' + s;
+  el.textContent = s === 'ok' ? '✅ Sauvegardé' : s === 'saving' ? '⏳ Sauvegarde...' : '⚠️ Erreur de connexion';
+}
+function planifier(){ if (chargement) return; etat('saving'); clearTimeout(minuterie); minuterie = setTimeout(sauver, 800); }
+async function sauver(){
+  try {
+    const { data, error } = await sb.rpc('registre_ecrire', { p_cle: cle, p_outil: OUTIL, p_donnees: D });
+    if (error || !data || !data.ok) throw error || data;
+    etat('ok');
+  } catch (e) { console.error(e); etat('err'); }
+}
+document.querySelectorAll('[data-cle]').forEach(el => el.addEventListener('input', () => { D[el.dataset.cle] = el.value; majNiveau(); planifier(); }));
+
+async function demarrer(){
+  cle = await gmAcces.ouvrir(sb, jetonClinique(), 'gest');
+  D = defaut();
+  try {
+    const { data, error } = await sb.rpc('registre_lire', { p_cle: cle, p_outil: OUTIL });
+    if (error || !data || !data.ok) throw error || data;
+    if (data.donnees) D = Object.assign(defaut(), data.donnees);
+    etat('ok');
+  } catch (e) { console.error(e); etat('err'); }
+  ['risques','entretien','epi','formation'].forEach(k => { if (!Array.isArray(D[k])) D[k] = defaut()[k]; });
+  D.pp = D.pp || {};
+  id = [].concat(D.risques, D.entretien, D.epi, D.formation).reduce((m, x) => Math.max(m, (x.id || 0) + 1), id);
+  toutAfficher();
+  chargement = false;
+}
+window.addEventListener('resize', () => document.querySelectorAll('textarea').forEach(taille));
+demarrer();
+</script>
+<script src="gm-outils.js"></script>
+</body></html>

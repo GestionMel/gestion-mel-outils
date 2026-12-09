@@ -1,0 +1,510 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Registre des incidents de confidentialité (Loi 25) | Gestion Mel</title>
+<style>:root{--blue:#1a6abf;--dark:#0d1b2a;--accent:#2196f3;--light:#f4f8ff;--border:#d0dff0;--text:#1a2535;--orange:#e67e22;--red:#c0392b;--green:#1a9e5a;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#eef4fb;color:var(--text);}
+.page-header{background:var(--dark);color:white;padding:18px 40px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.page-header .brand{font-size:1.5rem;font-weight:700;}.page-header .brand span{color:var(--accent);}
+.container{max-width:1100px;margin:30px auto;background:white;border-radius:10px;box-shadow:0 4px 24px rgba(26,106,191,.10);overflow:hidden;}
+.doc-header{background:linear-gradient(135deg,var(--dark) 0%,#1a3a5c 100%);color:white;padding:28px 36px;}
+.doc-header h1{font-size:1.4rem;font-weight:700;margin-bottom:4px;}.doc-header p{font-size:.85rem;opacity:.8;}
+.section{padding:20px 36px;border-bottom:1px solid var(--border);}
+.section-title{font-size:.8rem;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.section-title::before{content:'';display:block;width:3px;height:14px;background:var(--accent);border-radius:2px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0;}
+label,.lbl{font-size:.75rem;font-weight:600;color:#5a6a80;text-transform:uppercase;letter-spacing:.5px;}
+input[type=text],input[type=date],input[type=number],select,textarea{border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:16px;font-family:inherit;color:var(--text);background:var(--light);width:100%;}
+textarea{min-height:64px;resize:vertical;line-height:1.45;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);background:white;}
+.info{background:#e8f4fd;border-left:3px solid var(--blue);border-radius:4px;padding:12px 16px;font-size:.88rem;line-height:1.6;color:#0d3a6e;}
+.info ol,.info ul{margin:6px 0 0 20px;}.info li{margin:3px 0;}
+.avert{background:#fff8e1;border-left:3px solid var(--orange);border-radius:4px;padding:12px 16px;font-size:.88rem;line-height:1.6;color:#7a4400;margin-top:12px;}
+.exemples{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.exemples span{background:var(--light);border:1px solid var(--border);border-radius:16px;padding:5px 12px;font-size:.8rem;}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;}
+.stat-card{background:var(--light);border:1.5px solid var(--border);border-radius:8px;padding:14px;text-align:center;}
+.stat-card .num{font-size:2rem;font-weight:700;color:var(--blue);}.stat-card .lbl{font-size:.72rem;color:#888;margin-top:4px;text-transform:none;letter-spacing:0;}
+.incident{border:1.5px solid var(--border);border-radius:10px;margin-bottom:18px;overflow:hidden;}
+.inc-tete{background:var(--light);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);}
+.inc-tete b{font-size:1rem;color:var(--dark);}
+.inc-corps{padding:16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;}
+.inc-corps .large{grid-column:1/-1;}
+.pastille{font-size:.75rem;font-weight:700;border-radius:12px;padding:4px 10px;}
+.p-serieux{background:#fee2e2;color:var(--red);}.p-non{background:#dcfce7;color:var(--green);}.p-eval{background:#fff3cd;color:#8a5a00;}
+.aide{font-size:.78rem;color:#6a7a90;text-transform:none;letter-spacing:0;font-weight:400;line-height:1.45;}
+.bloc-avis{display:none;}.bloc-avis.vu{display:contents;}
+.add-row-btn{background:none;border:2px dashed var(--accent);border-radius:6px;padding:12px;width:100%;color:var(--blue);font-weight:700;cursor:pointer;font-size:.9rem;font-family:inherit;}
+.suppr{background:none;border:1px solid #e3b4ae;color:var(--red);border-radius:6px;padding:6px 12px;font-size:.8rem;cursor:pointer;font-family:inherit;}
+.vide{text-align:center;color:#8a9ab0;font-size:.9rem;padding:18px;}
+.btn{padding:11px 28px;border-radius:7px;font-size:.92rem;font-weight:600;cursor:pointer;border:none;font-family:inherit;}
+.btn-secondary{background:white;color:var(--blue);border:1.5px solid var(--blue);}
+.actions{padding:24px 36px;background:var(--light);display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;}
+.footer-note{text-align:center;font-size:.75rem;color:#8a9ab0;padding:12px;}
+.sync-status{position:fixed;bottom:16px;right:16px;padding:8px 14px;border-radius:20px;font-size:.76rem;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.12);z-index:999;display:flex;align-items:center;gap:6px;}
+.sync-status.ok{background:#f0fdf4;color:var(--green);border:1px solid rgba(26,158,90,.25);}
+.sync-status.saving{background:#fff8f0;color:var(--orange);border:1px solid rgba(230,126,34,.25);}
+.sync-status.err{background:#fef2f2;color:var(--red);border:1px solid rgba(192,57,43,.25);}
+@media(max-width:700px){.section,.actions{padding-left:18px;padding-right:18px;}.doc-header{padding:22px 18px;}.page-header{padding:14px 18px;}}
+@media print{body{background:white;}.page-header,.actions,.add-row-btn,.suppr,.sync-status,.no-print{display:none!important;}.container{box-shadow:none;margin:0;border-radius:0;max-width:none;}.incident{break-inside:avoid;page-break-inside:avoid;}.doc-header,.inc-tete,.pastille{-webkit-print-color-adjust:exact;print-color-adjust:exact;}textarea{min-height:0;resize:none;}.inc-corps{grid-template-columns:repeat(3,minmax(0,1fr));}.inc-corps *{max-width:100%;overflow-wrap:anywhere;}}
+</style><script>
+/* Gestion Mel : acces protege (mot de passe gestionnaire / code secretariat) */
+window.gmAcces = (function () {
+  const DUREE = 8 * 60 * 60 * 1000;
+  const CACHE = 'gm_acces_v1';
+  const ORIGINES = { fiche: "Fiche d'information employé", conge: 'Demande de congé', boite: 'Boîte à suggestions' };
+  const OUBLI = 'Mot de passe oublié? Écrivez à <strong>info@gestionmel.com</strong> en indiquant le nom de votre clinique.';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function css() {
+    if (document.getElementById('gmAccesCss')) return;
+    const s = document.createElement('style');
+    s.id = 'gmAccesCss';
+    s.textContent = `
+      html.gma-ouvert body > *:not(#gmAccesOverlay){visibility:hidden!important;}
+      #gmAccesOverlay{position:fixed;inset:0;z-index:100000;background:#eef4fb;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:40px 16px;font-family:'Segoe UI',Arial,sans-serif;color:#1a2535;}
+      #gmAccesOverlay *{box-sizing:border-box;}
+      .gma-carte{width:100%;max-width:440px;background:#fff;border-radius:12px;box-shadow:0 6px 30px rgba(13,27,42,.12);overflow:hidden;}
+      .gma-tete{background:linear-gradient(135deg,#0d1b2a 0%,#1a3a5c 100%);color:#fff;padding:18px 24px;}
+      .gma-tete .gma-marque{font-size:.78rem;font-weight:700;opacity:.75;letter-spacing:.5px;margin-bottom:6px;}
+      .gma-tete .gma-marque span{color:#2196f3;}
+      .gma-tete h2{font-size:1.1rem;font-weight:700;margin:0;}
+      .gma-corps{padding:20px 24px 22px;}
+      .gma-texte{font-size:.86rem;line-height:1.6;color:#3a4a60;margin:0 0 14px;}
+      .gma-champ{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;}
+      .gma-champ label{font-size:.72rem;font-weight:700;color:#5a6a80;text-transform:uppercase;letter-spacing:.4px;}
+      .gma-champ input{border:1.5px solid #d0dff0;border-radius:7px;padding:10px 12px;font-size:.95rem;font-family:inherit;background:#f4f8ff;color:#1a2535;width:100%;}
+      .gma-champ input:focus{outline:none;border-color:#2196f3;background:#fff;}
+      .gma-btn{display:block;width:100%;padding:11px 16px;border-radius:8px;border:none;background:#1a6abf;color:#fff;font-family:inherit;font-size:.92rem;font-weight:700;cursor:pointer;margin-top:4px;}
+      .gma-btn:hover{background:#155a9e;}
+      .gma-btn:disabled{opacity:.6;cursor:wait;}
+      .gma-btn2{display:block;width:100%;padding:10px 16px;border-radius:8px;border:1.5px solid #1a6abf;background:#fff;color:#1a6abf;font-family:inherit;font-size:.88rem;font-weight:600;cursor:pointer;margin-top:10px;}
+      .gma-lien{background:none;border:none;color:#1a6abf;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;padding:6px 0;margin-top:6px;text-decoration:underline;}
+      .gma-err{display:none;background:#fef2f2;border:1px solid rgba(192,57,43,.25);color:#c0392b;border-radius:7px;padding:9px 12px;font-size:.83rem;margin-bottom:12px;line-height:1.5;}
+      .gma-ok{display:none;background:#f0fdf4;border:1px solid rgba(26,158,90,.25);color:#1a9e5a;border-radius:7px;padding:9px 12px;font-size:.83rem;margin-bottom:12px;line-height:1.5;}
+      .gma-astuce{background:#e8f4fd;border-left:3px solid #1a6abf;border-radius:4px;padding:9px 12px;font-size:.8rem;color:#0d3a6e;margin-bottom:14px;line-height:1.55;}
+      .gma-avert{background:#fff8e1;border-left:3px solid #e67e22;border-radius:4px;padding:9px 12px;font-size:.8rem;color:#7a4400;margin-bottom:14px;line-height:1.55;}
+      .gma-pied{font-size:.74rem;color:#8a9ab0;text-align:center;margin-top:14px;line-height:1.6;}
+      .gma-sep{border:none;border-top:1px solid #d0dff0;margin:18px 0;}
+      .gma-sous{font-size:.78rem;font-weight:700;color:#1a6abf;text-transform:uppercase;letter-spacing:1px;margin:0 0 10px;}
+      #gmAccesBarre{position:fixed;left:16px;bottom:16px;z-index:9990;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #d0dff0;border-radius:22px;padding:5px 6px 5px 12px;box-shadow:0 2px 10px rgba(0,0,0,.12);font-family:'Segoe UI',Arial,sans-serif;font-size:.74rem;font-weight:600;color:#1a6abf;}
+      #gmAccesBarre button{border:1px solid #d0dff0;background:#f4f8ff;color:#1a2535;border-radius:16px;padding:4px 10px;font-family:inherit;font-size:.72rem;font-weight:600;cursor:pointer;}
+      #gmAccesBarre button:hover{border-color:#2196f3;color:#1a6abf;}
+      @media(max-width:600px){#gmAccesBarre>span{display:none;}#gmAccesBarre{padding:4px;left:8px;bottom:12px;}}
+      @media print{#gmAccesBarre,#gmAccesOverlay{display:none!important;}}
+    `;
+    document.head.appendChild(s);
+  }
+
+  function lire() { try { return JSON.parse(sessionStorage.getItem(CACHE) || '{}') || {}; } catch (e) { return {}; } }
+  function ecrire(c) { try { sessionStorage.setItem(CACHE, JSON.stringify(c)); } catch (e) { } }
+  function enCache(owner) { const c = lire()[owner]; return (c && c.exp > Date.now()) ? c : null; }
+  function memoriser(owner, r) {
+    const c = lire(); const prev = (c[owner] && c[owner].exp > Date.now()) ? c[owner] : {};
+    const gest = r.cle_gest || prev.gest || null;
+    c[owner] = { gest, secr: r.cle_secr || prev.secr || null, estGest: !!gest, exp: Date.now() + DUREE };
+    ecrire(c);
+    return c[owner];
+  }
+  function oublier(owner) { const c = lire(); delete c[owner]; ecrire(c); }
+  function fixerOwner(owner) {
+    try { localStorage.setItem('gestionmel_clinique_token', owner); } catch (e) { }
+    const p = new URLSearchParams(location.search); p.set('clinique', owner);
+    history.replaceState({}, '', location.pathname + '?' + p.toString());
+  }
+
+  function ecran(html) {
+    css();
+    let o = document.getElementById('gmAccesOverlay');
+    if (!o) { o = document.createElement('div'); o.id = 'gmAccesOverlay'; document.body.appendChild(o); }
+    o.innerHTML = '<div class="gma-carte">' + html + '</div>';
+    document.documentElement.classList.add('gma-ouvert');
+    o.scrollTop = 0;
+    const premier = o.querySelector('input'); if (premier) setTimeout(() => premier.focus(), 50);
+    return o;
+  }
+  function fermer() {
+    const o = document.getElementById('gmAccesOverlay'); if (o) o.remove();
+    document.documentElement.classList.remove('gma-ouvert');
+  }
+  function tete(titre) {
+    return '<div class="gma-tete"><div class="gma-marque">Gestion<span>Mel</span></div><h2>' + titre + '</h2></div>';
+  }
+  function message(r) {
+    if (!r) return 'Une erreur est survenue. Vérifiez votre connexion et réessayez.';
+    switch (r.erreur) {
+      case 'mot_de_passe': return 'Mot de passe incorrect.' + (r.restants != null && r.restants <= 3 ? ' Il reste ' + r.restants + ' essai(s) avant un blocage de 15 minutes.' : '');
+      case 'code': return 'Code incorrect.' + (r.restants != null && r.restants <= 3 ? ' Il reste ' + r.restants + ' essai(s) avant un blocage de 15 minutes.' : '');
+      case 'bloque': return 'Trop d\'essais. Réessayez dans ' + (r.minutes || 15) + ' minute(s).';
+      case 'mot_de_passe_court': return 'Le mot de passe doit contenir au moins 6 caractères.';
+      case 'code_court': return 'Le code doit contenir au moins 4 caractères.';
+      case 'code_identique': return 'Le code du secrétariat doit être différent du mot de passe gestionnaire.';
+      case 'pas_de_mot_de_passe': return 'Aucun mot de passe gestionnaire n\'est encore créé pour cette clinique.';
+      case 'limite': return 'Limite atteinte. Réessayez un peu plus tard.';
+      default: return 'Une erreur est survenue. Réessayez.';
+    }
+  }
+  async function appel(sb, nom, args) {
+    try { const { data, error } = await sb.rpc(nom, args); if (error) throw error; return data; }
+    catch (e) { console.error(e); return null; }
+  }
+
+  // Formulaire generique : valider(valeurs) retourne {erreur} ou {resultat}
+  function formulaire({ titre, texte, astuce, avert, champs, bouton, alternative, pied, valider }) {
+    return new Promise(resolve => {
+      const html = tete(titre) + '<form class="gma-corps" autocomplete="off">' +
+        (texte ? '<p class="gma-texte">' + texte + '</p>' : '') +
+        (avert ? '<div class="gma-avert">' + avert + '</div>' : '') +
+        (astuce ? '<div class="gma-astuce">' + astuce + '</div>' : '') +
+        '<div class="gma-err"></div>' +
+        champs.map(c => '<div class="gma-champ"><label>' + c.label + '</label><input name="' + c.nom + '" type="' + (c.type || 'password') + '"' +
+          (c.type === 'text' ? ' autocomplete="off"' : ' autocomplete="new-password"') + (c.max ? ' maxlength="' + c.max + '"' : '') + '></div>').join('') +
+        '<button type="submit" class="gma-btn">' + bouton + '</button>' +
+        (alternative ? '<p class="gma-texte" style="margin:16px 0 0;">' + alternative.texte + '</p><button type="button" class="gma-btn2" data-alt="1">' + alternative.bouton + '</button>' : '') +
+        (pied ? '<div class="gma-pied">' + pied + '</div>' : '') +
+        '</form>';
+      const o = ecran(html);
+      const f = o.querySelector('form'), err = o.querySelector('.gma-err'), btn = o.querySelector('.gma-btn');
+      const alt = o.querySelector('[data-alt]');
+      if (alt) alt.onclick = () => resolve({ alt: true });
+      f.onsubmit = async ev => {
+        ev.preventDefault();
+        const v = {}; champs.forEach(c => { v[c.nom] = f.elements[c.nom].value; });
+        err.style.display = 'none'; btn.disabled = true;
+        const r = await valider(v);
+        btn.disabled = false;
+        if (r && r.erreur) { err.textContent = r.erreur; err.style.display = 'block'; const i = f.querySelector('input'); if (i) { i.select(); i.focus(); } return; }
+        resolve(r.resultat);
+      };
+    });
+  }
+
+  function maintenance() {
+    ecran(tete('⏳ Mise à jour en cours') + '<div class="gma-corps"><p class="gma-texte">Cet outil est en cours de mise à jour pour mieux protéger vos données. Revenez dans quelques minutes, puis rafraîchissez la page.</p><div class="gma-pied">Le problème persiste? Écrivez à <strong>info@gestionmel.com</strong>.</div></div>');
+  }
+
+  function formDefinir(sb, owner, niveau) {
+    return formulaire({
+      titre: '🔐 Créez votre mot de passe gestionnaire',
+      texte: 'Cet outil contient des informations confidentielles. Choisissez un mot de passe que vous seule connaîtrez (au moins 6 caractères). Il servira pour tous les outils réservés à la gestion.',
+      avert: '<strong>Réservé à la gestionnaire.</strong> Si vous n\'êtes pas la gestionnaire de la clinique, ne créez pas de mot de passe : demandez-lui d\'ouvrir cet outil une première fois.',
+      astuce: niveau === 'secr' ? 'Vous pourrez ensuite créer un code pour vos secrétaires avec le bouton <strong>🔑 Accès</strong> en bas à gauche.' : '',
+      champs: [{ nom: 'p1', label: 'Nouveau mot de passe' }, { nom: 'p2', label: 'Confirmer le mot de passe' }],
+      bouton: 'Créer le mot de passe et ouvrir',
+      pied: 'Notez-le dans un endroit sûr.',
+      valider: async v => {
+        if (v.p1.length < 6) return { erreur: message({ erreur: 'mot_de_passe_court' }) };
+        if (v.p1 !== v.p2) return { erreur: 'Les deux mots de passe ne sont pas identiques.' };
+        const r = await appel(sb, 'acces_definir', { p_owner_token: owner, p_pin: v.p1 });
+        if (r && r.erreur === 'deja_defini') { location.reload(); return { erreur: 'Un mot de passe existe déjà. Rechargement...' }; }
+        if (!r || !r.ok) return { erreur: message(r) };
+        return { resultat: r };
+      }
+    });
+  }
+
+  function formOuvrir(sb, owner, niveau, etat, opts) {
+    const secr = niveau === 'secr';
+    let astuce = '';
+    if (etat.origine && ORIGINES[etat.origine]) astuce = 'Le mot de passe gestionnaire est le même que celui de l\'outil <strong>' + ORIGINES[etat.origine] + '</strong>.';
+    if (secr && !etat.code_secr) astuce += (astuce ? '<br>' : '') + 'Le code du secrétariat n\'est pas encore créé. La gestionnaire peut le créer avec le bouton <strong>🔑 Accès</strong>, une fois l\'outil ouvert.';
+    return formulaire({
+      titre: secr ? '🔒 Outil réservé au secrétariat' : '🔒 Outil réservé à la gestion',
+      texte: secr ? 'Entrez le code du secrétariat ou le mot de passe de la gestionnaire.' : 'Entrez le mot de passe gestionnaire pour ouvrir cet outil.',
+      astuce,
+      champs: [{ nom: 'p', label: secr ? 'Code ou mot de passe' : 'Mot de passe gestionnaire' }],
+      bouton: 'Ouvrir',
+      alternative: opts.alternative,
+      pied: OUBLI,
+      valider: async v => {
+        if (!v.p) return { erreur: secr ? 'Entrez votre code.' : 'Entrez votre mot de passe.' };
+        const r = await appel(sb, 'acces_ouvrir', { p_owner_token: owner, p_niveau: niveau, p_pin: v.p });
+        if (!r || !r.ok) return { erreur: message(r) };
+        return { resultat: r };
+      }
+    });
+  }
+
+  function barre(sb, owner, niveau) {
+    css();
+    const c = enCache(owner) || {};
+    let b = document.getElementById('gmAccesBarre');
+    if (!b) { b = document.createElement('div'); b.id = 'gmAccesBarre'; document.body.appendChild(b); }
+    b.innerHTML = '<span>' + (c.estGest ? '🔓 Gestion' : '🔓 Secrétariat') + '</span>' +
+      (c.estGest ? '<button type="button" data-a="acces" title="Mot de passe et code du secrétariat">🔑 Accès</button>' : '') +
+      '<button type="button" data-a="lock" title="Fermer la session sur cet appareil">🔒 Verrouiller</button>';
+    b.querySelector('[data-a="lock"]').onclick = () => { oublier(owner); location.reload(); };
+    const a = b.querySelector('[data-a="acces"]'); if (a) a.onclick = () => panneau(sb, owner);
+  }
+
+  async function panneau(sb, owner) {
+    const etat = await appel(sb, 'acces_etat', { p_owner_token: owner }) || {};
+    const o = ecran(tete('🔑 Gérer les accès') + '<div class="gma-corps">' +
+      '<div class="gma-ok" id="gmaOk"></div><div class="gma-err" id="gmaErr"></div>' +
+      '<p class="gma-sous">Code du secrétariat</p>' +
+      '<p class="gma-texte">Les secrétaires entrent ce code pour ouvrir le Balancement de fin de journée, la Liste prioritaire, la Petite caisse et les Comptes à recevoir. Votre mot de passe gestionnaire fonctionne aussi dans ces outils.</p>' +
+      '<div class="gma-astuce" id="gmaEtatCode">' + (etat.code_secr ? '✅ Un code du secrétariat est actif.' : 'Aucun code du secrétariat pour le moment.') + '</div>' +
+      '<div class="gma-champ"><label>Nouveau code du secrétariat (4 caractères et plus)</label><input id="gmaCode" type="text" autocomplete="off" maxlength="30"></div>' +
+      '<div class="gma-champ"><label>Votre mot de passe gestionnaire</label><input id="gmaPinC" type="password" autocomplete="new-password"></div>' +
+      '<button type="button" class="gma-btn" id="gmaBtnCode">Enregistrer le code</button>' +
+      (etat.code_secr ? '<button type="button" class="gma-lien" id="gmaBtnRetirer">Retirer le code du secrétariat</button>' : '') +
+      '<hr class="gma-sep">' +
+      '<p class="gma-sous">Changer le mot de passe gestionnaire</p>' +
+      '<div class="gma-champ"><label>Mot de passe actuel</label><input id="gmaPinA" type="password" autocomplete="new-password"></div>' +
+      '<div class="gma-champ"><label>Nouveau mot de passe (6 caractères et plus)</label><input id="gmaPinN" type="password" autocomplete="new-password"></div>' +
+      '<div class="gma-champ"><label>Confirmer le nouveau mot de passe</label><input id="gmaPinN2" type="password" autocomplete="new-password"></div>' +
+      '<button type="button" class="gma-btn" id="gmaBtnPin">Changer le mot de passe</button>' +
+      '<button type="button" class="gma-btn2" id="gmaFermer">Fermer</button>' +
+      '<div class="gma-pied">Le nouveau mot de passe s\'applique à tous les outils réservés à la gestion.</div>' +
+      '</div>');
+    const okEl = o.querySelector('#gmaOk'), errEl = o.querySelector('#gmaErr');
+    const montrer = (ok, txt) => { okEl.style.display = ok ? 'block' : 'none'; errEl.style.display = ok ? 'none' : 'block'; (ok ? okEl : errEl).textContent = txt; o.scrollTop = 0; };
+    o.querySelector('#gmaFermer').onclick = fermer;
+    const envoyerCode = async code => {
+      const pin = o.querySelector('#gmaPinC').value;
+      if (!pin) return montrer(false, 'Entrez votre mot de passe gestionnaire.');
+      if (code && code.trim().length < 4) return montrer(false, message({ erreur: 'code_court' }));
+      const r = await appel(sb, 'acces_code_secr', { p_owner_token: owner, p_pin: pin, p_code: code });
+      if (!r || !r.ok) return montrer(false, message(r));
+      memoriser(owner, r);
+      o.querySelector('#gmaCode').value = ''; o.querySelector('#gmaPinC').value = '';
+      o.querySelector('#gmaEtatCode').textContent = code ? '✅ Un code du secrétariat est actif.' : 'Aucun code du secrétariat pour le moment.';
+      montrer(true, code ? 'Code du secrétariat enregistré. Transmettez-le à vos secrétaires.' : 'Code du secrétariat retiré.');
+    };
+    o.querySelector('#gmaBtnCode').onclick = () => {
+      const code = o.querySelector('#gmaCode').value.trim();
+      if (!code) return montrer(false, 'Entrez le nouveau code du secrétariat.');
+      envoyerCode(code);
+    };
+    const ret = o.querySelector('#gmaBtnRetirer');
+    if (ret) ret.onclick = () => { if (confirm('Retirer le code? Les secrétaires ne pourront plus ouvrir les outils du secrétariat.')) envoyerCode(''); };
+    o.querySelector('#gmaBtnPin').onclick = async () => {
+      const a = o.querySelector('#gmaPinA').value, n = o.querySelector('#gmaPinN').value, n2 = o.querySelector('#gmaPinN2').value;
+      if (!a) return montrer(false, 'Entrez votre mot de passe actuel.');
+      if (n.length < 6) return montrer(false, message({ erreur: 'mot_de_passe_court' }));
+      if (n !== n2) return montrer(false, 'Les deux nouveaux mots de passe ne sont pas identiques.');
+      const r = await appel(sb, 'acces_changer_pin', { p_owner_token: owner, p_pin: a, p_nouveau: n });
+      if (!r || !r.ok) return montrer(false, r && r.erreur === 'code_identique' ? 'Le nouveau mot de passe doit être différent du code du secrétariat.' : message(r));
+      memoriser(owner, r);
+      ['#gmaPinA', '#gmaPinN', '#gmaPinN2'].forEach(s => { o.querySelector(s).value = ''; });
+      montrer(true, 'Mot de passe gestionnaire modifié.');
+    };
+  }
+
+  // Point d'entree : retourne la cle de l'outil (ou null si "alternative" choisie)
+  async function ouvrir(sb, owner, niveau, opts) {
+    opts = opts || {};
+    let c = enCache(owner);
+    if (c && c[niveau]) { barre(sb, owner, niveau); return c[niveau]; }
+    const etat = await appel(sb, 'acces_etat', { p_owner_token: owner });
+    if (!etat || !etat.ok) { maintenance(); return new Promise(() => { }); }
+    if (etat.owner_token && etat.owner_token !== owner) {
+      owner = etat.owner_token; fixerOwner(owner);
+      c = enCache(owner);
+      if (c && c[niveau]) { barre(sb, owner, niveau); return c[niveau]; }
+    }
+    const r = etat.configure ? await formOuvrir(sb, owner, niveau, etat, opts) : await formDefinir(sb, owner, niveau);
+    if (r && r.alt) { fermer(); return null; }
+    const m = memoriser(owner, r);
+    fermer();
+    barre(sb, owner, niveau);
+    return m[niveau];
+  }
+
+  function cle(owner, niveau) { const c = enCache(owner); return c ? c[niveau] || null : null; }
+
+  return { ouvrir, cle, esc, ecran, fermer, tete, message, appel, formulaire, oublier, maintenance, OUBLI };
+})();
+</script>
+<style id="gm-print-entete">@media print{.doc-header,.doc-header *,.entete,.entete *,.header,.header *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}}</style>
+<style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<div class="sync-status ok" id="syncStatus">✅ Connecté</div>
+<div class="page-header"><div class="brand">Gestion<span>Mel</span></div><div>Clinique dentaire : Protection des renseignements personnels</div></div>
+<div class="container">
+  <div class="doc-header"><h1>Registre des incidents de confidentialité</h1><p>Loi 25 : Loi sur la protection des renseignements personnels dans le secteur privé · Document confidentiel, réservé à la gestion</p></div>
+
+  <div class="section">
+    <div class="section-title">Informations de la clinique</div>
+    <div class="grid">
+      <div class="field"><label for="rClinique">Nom de la clinique</label><input type="text" id="rClinique" data-cle="clinique" placeholder="Clinique dentaire ..."></div>
+      <div class="field"><label for="rResp">Personne responsable de la protection des renseignements personnels</label><input type="text" id="rResp" data-cle="responsable" placeholder="Nom et titre"></div>
+      <div class="field"><label for="rCoord">Coordonnées de la personne responsable</label><input type="text" id="rCoord" data-cle="coordonnees" placeholder="Téléphone ou courriel"></div>
+    </div>
+    <p class="aide" style="margin-top:10px">Par défaut, la personne responsable est celle qui a la plus haute autorité dans l'entreprise, souvent le ou la dentiste propriétaire. Cette fonction peut être déléguée par écrit.</p>
+  </div>
+
+  <div class="section no-print">
+    <div class="section-title">Quoi faire quand un incident survient</div>
+    <div class="info">
+      Un incident de confidentialité, c'est tout accès, utilisation ou communication non autorisés d'un renseignement personnel, sa perte, ou toute autre atteinte à sa protection.
+      <ol>
+        <li><b>Réduire le risque tout de suite</b> : récupérer le document, changer un mot de passe, fermer un accès, demander à la personne qui l'a reçu par erreur de le détruire.</li>
+        <li><b>Évaluer le risque de préjudice sérieux</b> : la sensibilité des renseignements, les conséquences appréhendées de leur utilisation et la probabilité qu'ils soient utilisés à des fins préjudiciables.</li>
+        <li><b>Si le risque est sérieux</b> : aviser avec diligence la Commission d'accès à l'information (formulaire sur le site de la CAI) et les personnes concernées.</li>
+        <li><b>Inscrire l'incident dans ce registre</b>, que le risque soit sérieux ou non.</li>
+      </ol>
+      Exemples en clinique dentaire :
+      <div class="exemples"><span>Courriel ou rapport envoyé au mauvais patient</span><span>Radiographie remise à la mauvaise personne</span><span>Ordinateur, tablette ou clé USB perdus ou volés</span><span>Ancien employé qui a encore accès au logiciel</span><span>Dossier consulté par curiosité</span><span>Courriel d'hameçonnage ou rançongiciel</span><span>Papiers jetés sans être déchiquetés</span><span>Questionnaire médical oublié au comptoir</span></div>
+    </div>
+    <div class="avert">Chaque incident se conserve au moins <b>5 ans</b> après la date ou la période où la clinique en a pris connaissance. La Commission d'accès à l'information peut demander une copie du registre. N'y inscrivez pas de détails de santé : décrivez le <b>type</b> de renseignements touchés (ex. : « questionnaire médical de 1 patient »).</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Tableau de bord</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="num" id="sTotal">0</div><div class="lbl">Incidents inscrits</div></div>
+      <div class="stat-card"><div class="num" id="sSerieux" style="color:var(--red)">0</div><div class="lbl">Avec risque de préjudice sérieux</div></div>
+      <div class="stat-card"><div class="num" id="sEval" style="color:var(--orange)">0</div><div class="lbl">Évaluation à faire</div></div>
+      <div class="stat-card"><div class="num" id="sAvisManquant" style="color:var(--red)">0</div><div class="lbl">Avis à la CAI à transmettre</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Incidents inscrits</div>
+    <div id="liste"></div>
+    <button type="button" class="add-row-btn" onclick="ajouter()">+ Inscrire un incident</button>
+  </div>
+
+  <div class="actions"><button type="button" class="btn btn-secondary" onclick="imprimer()">🖨️ Imprimer ou enregistrer en PDF</button></div>
+  <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com | Registre réservé à la gestion | Ce registre ne remplace pas un avis juridique.</div>
+</div>
+<script>
+const OUTIL = 'incidents_confidentialite';
+let D = { clinique:'', responsable:'', coordonnees:'', incidents:[] };
+let prochainId = 1;
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function nouvelIncident(){
+  return { id: prochainId++, inscritLe: new Date().toISOString().slice(0,10), inscritPar:'',
+    dateIncident:'', dateConnaissance:'', renseignements:'', circonstances:'', nbPersonnes:'',
+    risque:'a_evaluer', elementsRisque:'', dateAvisCAI:'', dateAvisPersonnes:'', avisPublic:'non', motifAvisPublic:'',
+    mesures:'' };
+}
+function ajouter(){ D.incidents.unshift(nouvelIncident()); afficher(); planifier();
+  const premier = document.querySelector('.incident textarea, .incident input'); if (premier) premier.focus(); }
+function supprimer(id){
+  const i = D.incidents.find(x => x.id === id);
+  if (!confirm('Supprimer l\'incident ' + (i && i.dateIncident ? 'du ' + i.dateIncident : 'sélectionné') + '? Un incident inscrit doit être conservé 5 ans. Supprimez seulement une inscription faite par erreur.')) return;
+  D.incidents = D.incidents.filter(x => x.id !== id); afficher(); planifier();
+}
+function maj(id, champ, val){
+  const i = D.incidents.find(x => x.id === id); if (!i) return;
+  i[champ] = val;
+  if (champ === 'risque' || champ === 'avisPublic') afficher(); else stats();
+  planifier();
+}
+function conservation(i){
+  if (!i.dateConnaissance) return '';
+  const d = new Date(i.dateConnaissance + 'T12:00:00'); if (isNaN(d)) return '';
+  d.setFullYear(d.getFullYear() + 5); return d.toISOString().slice(0,10);
+}
+function pastille(r){
+  if (r === 'oui') return '<span class="pastille p-serieux">Risque de préjudice sérieux</span>';
+  if (r === 'non') return '<span class="pastille p-non">Pas de risque sérieux</span>';
+  return '<span class="pastille p-eval">Évaluation à faire</span>';
+}
+function champ(i, cle, etiquette, type, aide, large){
+  const v = esc(i[cle]);
+  const id = 'f' + i.id + cle;
+  let ctl;
+  if (type === 'textarea') ctl = '<textarea id="' + id + '" oninput="maj(' + i.id + ',\'' + cle + '\',this.value);taille(this)">' + v + '</textarea>';
+  else ctl = '<input type="' + type + '" id="' + id + '" value="' + v + '" oninput="maj(' + i.id + ',\'' + cle + '\',this.value)">';
+  return '<div class="field' + (large ? ' large' : '') + '"><label for="' + id + '">' + etiquette + '</label>' + ctl + (aide ? '<span class="aide">' + aide + '</span>' : '') + '</div>';
+}
+function afficher(){
+  const liste = document.getElementById('liste');
+  if (!D.incidents.length) { liste.innerHTML = '<div class="vide">Aucun incident inscrit pour le moment.</div>'; stats(); return; }
+  const n = D.incidents.length;
+  liste.innerHTML = D.incidents.map((i, k) => {
+    const serieux = i.risque === 'oui';
+    const cons = conservation(i);
+    return '<div class="incident">' +
+      '<div class="inc-tete"><b>Incident n° ' + (n - k) + (i.dateIncident ? ' · ' + esc(i.dateIncident) : '') + '</b>' + pastille(i.risque) +
+      '<button type="button" class="suppr" onclick="supprimer(' + i.id + ')">Supprimer</button></div>' +
+      '<div class="inc-corps">' +
+        champ(i, 'dateIncident', 'Date ou période de l\'incident', 'text', 'Une approximation si la date exacte est inconnue.') +
+        champ(i, 'dateConnaissance', 'Date où la clinique s\'en est aperçue', 'date', cons ? 'À conserver au moins jusqu\'au ' + cons + '.' : 'Sert à calculer la durée de conservation (5 ans).') +
+        champ(i, 'nbPersonnes', 'Nombre de personnes concernées', 'text', 'Une approximation si le nombre exact est inconnu.') +
+        champ(i, 'renseignements', 'Renseignements personnels touchés', 'textarea', 'Le type de renseignements (ex. : coordonnées, questionnaire médical, numéro d\'assurance). S\'il est impossible de les décrire, expliquez pourquoi.', true) +
+        champ(i, 'circonstances', 'Brève description des circonstances', 'textarea', 'Ce qui s\'est passé, sans nommer les patients.', true) +
+        '<div class="field"><label for="f' + i.id + 'risque">Risque de préjudice sérieux?</label><select id="f' + i.id + 'risque" onchange="maj(' + i.id + ',\'risque\',this.value)">' +
+          '<option value="a_evaluer"' + (i.risque === 'a_evaluer' ? ' selected' : '') + '>Évaluation à faire</option>' +
+          '<option value="oui"' + (serieux ? ' selected' : '') + '>Oui, risque sérieux</option>' +
+          '<option value="non"' + (i.risque === 'non' ? ' selected' : '') + '>Non, pas de risque sérieux</option></select></div>' +
+        champ(i, 'elementsRisque', 'Éléments qui ont mené à cette conclusion', 'textarea', 'Sensibilité des renseignements, conséquences appréhendées, probabilité d\'une utilisation préjudiciable.', true) +
+        '<div class="bloc-avis' + (serieux ? ' vu' : '') + '">' +
+          champ(i, 'dateAvisCAI', 'Date de l\'avis à la Commission d\'accès à l\'information', 'date', 'Obligatoire quand le risque est sérieux, avec diligence.') +
+          champ(i, 'dateAvisPersonnes', 'Date de l\'avis aux personnes concernées', 'date', '') +
+          '<div class="field"><label for="f' + i.id + 'avisPublic">Avis public?</label><select id="f' + i.id + 'avisPublic" onchange="maj(' + i.id + ',\'avisPublic\',this.value)">' +
+            '<option value="non"' + (i.avisPublic !== 'oui' ? ' selected' : '') + '>Non</option><option value="oui"' + (i.avisPublic === 'oui' ? ' selected' : '') + '>Oui</option></select>' +
+            '<span class="aide">Seulement dans certains cas, par exemple si on ne peut pas joindre les personnes concernées.</span></div>' +
+          (i.avisPublic === 'oui' ? champ(i, 'motifAvisPublic', 'Raison de l\'avis public', 'text', '') : '') +
+        '</div>' +
+        champ(i, 'mesures', 'Mesures prises pour réduire le risque de préjudice', 'textarea', 'Ce qui a été fait, par qui et quand (ex. : document récupéré, accès fermé, mot de passe changé, équipe rappelée à l\'ordre).', true) +
+        champ(i, 'inscritPar', 'Inscrit par', 'text', '') +
+        champ(i, 'inscritLe', 'Inscrit le', 'date', '') +
+      '</div></div>';
+  }).join('');
+  liste.querySelectorAll('textarea').forEach(taille);
+  stats();
+}
+function taille(t){ t.style.height = 'auto'; t.style.height = Math.max(64, t.scrollHeight + 2) + 'px'; }
+function stats(){
+  const I = D.incidents;
+  document.getElementById('sTotal').textContent = I.length;
+  document.getElementById('sSerieux').textContent = I.filter(i => i.risque === 'oui').length;
+  document.getElementById('sEval').textContent = I.filter(i => i.risque === 'a_evaluer').length;
+  document.getElementById('sAvisManquant').textContent = I.filter(i => i.risque === 'oui' && !i.dateAvisCAI).length;
+}
+function imprimer(){ document.querySelectorAll('textarea').forEach(taille); window.print(); }
+
+// ===================== SAUVEGARDE =====================
+const sb = window.supabase.createClient('https://ghwlhrhigkiuyhfbwnzh.supabase.co', 'sb_publishable_yhHJZkTrKuKawiX1JGOY8g_-V9eite5');
+let cle = null, minuterie = null, chargement = true;
+
+function jetonClinique(){
+  const p = new URLSearchParams(location.search);
+  let t = p.get('clinique') || localStorage.getItem('gestionmel_clinique_token');
+  if (!t) t = crypto.randomUUID();
+  localStorage.setItem('gestionmel_clinique_token', t);
+  p.set('clinique', t); history.replaceState({}, '', location.pathname + '?' + p.toString());
+  return t;
+}
+function etat(s){
+  const el = document.getElementById('syncStatus'); el.className = 'sync-status ' + s;
+  el.textContent = s === 'ok' ? '✅ Sauvegardé' : s === 'saving' ? '⏳ Sauvegarde...' : '⚠️ Erreur de connexion';
+}
+function planifier(){ if (chargement) return; etat('saving'); clearTimeout(minuterie); minuterie = setTimeout(sauver, 800); }
+async function sauver(){
+  try {
+    const { data, error } = await sb.rpc('registre_ecrire', { p_cle: cle, p_outil: OUTIL, p_donnees: D });
+    if (error || !data || !data.ok) throw error || data;
+    etat('ok');
+  } catch (e) { console.error(e); etat('err'); }
+}
+document.querySelectorAll('[data-cle]').forEach(el => el.addEventListener('input', () => { D[el.dataset.cle] = el.value; planifier(); }));
+
+async function demarrer(){
+  cle = await gmAcces.ouvrir(sb, jetonClinique(), 'gest');
+  try {
+    const { data, error } = await sb.rpc('registre_lire', { p_cle: cle, p_outil: OUTIL });
+    if (error || !data || !data.ok) throw error || data;
+    if (data.donnees) D = Object.assign(D, data.donnees);
+    etat('ok');
+  } catch (e) { console.error(e); etat('err'); }
+  D.incidents = Array.isArray(D.incidents) ? D.incidents : [];
+  prochainId = D.incidents.reduce((m, i) => Math.max(m, (i.id || 0) + 1), 1);
+  document.querySelectorAll('[data-cle]').forEach(el => { el.value = D[el.dataset.cle] || ''; });
+  afficher();
+  chargement = false;
+}
+window.addEventListener('resize', () => document.querySelectorAll('textarea').forEach(taille));
+demarrer();
+</script>
+<script src="gm-outils.js"></script>
+</body></html>
