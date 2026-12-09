@@ -272,6 +272,7 @@
     }
     if (!GM.__sansProfil) {
       h += '<button type="button" id="gmBtnClinique" title="Informations de la clinique, remplies automatiquement dans tous les outils">🏥 Ma clinique</button>';
+      if (GM.__parEmploye) h += '<button type="button" id="gmBtnModele" title="Enregistrer ce document comme modèle de base de votre clinique">📌 Modèle</button>';
       if (GM.__pageRH) h += '<button type="button" id="gmBtnEmp" title="Employé(e) en cours : ses informations se remplissent dans les documents">👤 Employé(e)</button>';
     }
     h += '<button type="button" id="gmBtnPrint">🖨️ Imprimer</button>';
@@ -279,10 +280,11 @@
     b.innerHTML = h;
     document.body.insertBefore(b, document.body.firstChild);
     var aide = document.createElement('div'); aide.className = 'gm-aide-edit';
-    aide.innerHTML = '<strong>Mode modification activé.</strong> Cliquez sur un texte encadré pour le modifier. Utilisez <strong>✕</strong> pour retirer un élément et <strong>+ Ajouter</strong> pour en créer un. Vos changements sont enregistrés automatiquement sur cet appareil. Cliquez sur « Terminer les modifications » avant de remplir ou d\'imprimer.';
+    aide.innerHTML = '<strong>Mode modification activé.</strong> Cliquez sur le crayon <strong>✏️</strong> au bout d\'un paragraphe pour le modifier, le retirer ou en ajouter un en dessous. Vous pouvez aussi cliquer directement dans un texte encadré. Vos changements sont enregistrés automatiquement sur cet appareil. Cliquez sur « Terminer les modifications » avant de remplir ou d\'imprimer.';
     b.parentNode.insertBefore(aide, b.nextSibling);
     var e = document.getElementById('gmBtnEdit'); if (e) e.addEventListener('click', function () { setEdition(!edition); });
     var bc = document.getElementById('gmBtnClinique'); if (bc) bc.addEventListener('click', function () { GM.panneauProfil('clinique'); });
+    var bm = document.getElementById('gmBtnModele'); if (bm) bm.addEventListener('click', GM.panneauModele);
     var be = document.getElementById('gmBtnEmp'); if (be) be.addEventListener('click', function () { GM.panneauProfil('employe'); });
     if (GM.majBoutonEmp) GM.majBoutonEmp();
     var r = document.getElementById('gmBtnReset'); if (r) r.addEventListener('click', GM.reinitialiser);
@@ -540,17 +542,18 @@
     var id = (el.id || '').toLowerCase();
     var l = libelle(el), c = contexte(el);
     if (/signature|date de (la )?signature|^date$|initiales/.test(l)) return null;
-    if (id === 'clinique' || id === 'cnom' || id === 'nomclinique' || /^(nom de (la )?clinique( dentaire)?|clinique|clinique dentaire)$/.test(l)) return ['clinique', 'nom'];
+    if (/^(f_)?(clinique|cnom|nomclinique|nom_clinique)$/.test(id) || /^(nom de (la )?clinique( dentaire)?|clinique|clinique dentaire)$/.test(l)) return ['clinique', 'nom'];
     if (/adresse (de la )?clinique|adresse de l'employeur/.test(l) || (/^adresse/.test(l) && /clinique|employeur/.test(c))) return ['clinique', 'adresse'];
     if (/t[ée]l[ée]phone (de la )?clinique/.test(l)) return ['clinique', 'telephone'];
     if (/courriel (de la )?clinique/.test(l)) return ['clinique', 'courriel'];
-    if (/propri[ée]taire/.test(l)) return ['clinique', 'proprietaire'];
+    if (/propri[ée]taire|^repr[ée]sentant\(e\) de l'employeur$/.test(l)) return ['clinique', 'proprietaire'];
     if (/^(nom du \(de la\) gestionnaire|nom de la gestionnaire|nom du gestionnaire|gestionnaire|gestionnaire responsable)$/.test(l)) return ['clinique', 'gestionnaire'];
-    var ctxEmp = /employ[ée]|candidat/.test(c) || /employ[ée]/.test(l);
+    var ctxEmp = /employ[ée]|candidat/.test(c) || /employ[ée]|candidat/.test(l);
     if (!ctxEmp || !GM.__pageRH) return null;
     if (/^pr[ée]nom$/.test(l)) return ['employe', 'prenom'];
     if (/^nom de famille$|^nom$/.test(l)) return ['employe', 'nomFamille'];
     if (/^(nom (et pr[ée]nom|complet)|pr[ée]nom et nom)( de l'employ[ée](\(e\))?| du \(de la\) employ[ée]\(e\))?$|^nom de l'employ[ée](\(e\))?$|^nom du \(de la\) employ[ée]\(e\)$|^employ[ée]\(e\)$|^nom complet de l'employ[ée]\(e\)$/.test(l)) return ['employe', 'nomComplet'];
+    if (/^(pr[ée]nom et nom|nom et pr[ée]nom|nom complet)\b/.test(l)) return ['employe', 'nomComplet'];
     if (/^poste/.test(l)) return ['employe', 'poste'];
     if (/^adresse/.test(l)) return ['employe', 'adresse'];
     if (/^t[ée]l[ée]phone|^cellulaire/.test(l)) return ['employe', 'telephone'];
@@ -574,7 +577,7 @@
     });
   };
   document.addEventListener('input', function (e) {
-    if (GM.__sansProfil) return;
+    if (GM.__sansProfil || GM.__application) return;
     var el = e.target; if (!(estChampTexte(el) || el.type === 'date')) return;
     var k = cleChamp(el); if (!k) return;
     var c = k[0] === 'clinique' ? CLE_CLI : CLE_EMP, p = lireP(c), v = el.value.trim();
@@ -593,7 +596,7 @@
     var titre = type === 'clinique' ? '🏥 Ma clinique' : '👤 Employé(e) en cours';
     var texte = type === 'clinique'
       ? 'Ces informations se remplissent automatiquement dans tous les outils (sur cet appareil). Vous pouvez toujours les modifier dans un document en particulier.'
-      : 'Les informations de l\'employé(e) en cours se remplissent automatiquement dans les documents de sa trousse (embauche, politiques, contrat...). Quand vous avez terminé, cliquez sur « Nouvel(le) employé(e) » pour tout remettre à blanc.';
+      : 'Les informations de l\'employé(e) en cours se remplissent automatiquement dans les documents de sa trousse (embauche, politiques, contrat...). Quand vous avez terminé, cliquez sur « Nouvel(le) employé(e) » : chaque document de la trousse revient au modèle de votre clinique (📌).';
     f.innerHTML = '<div class="gm-prof"><h3>' + titre + '</h3><p>' + texte + '</p>' + CHAMPS[type].map(function (x) {
       return '<label>' + x[1] + '</label><input data-k="' + x[0] + '" type="' + (x[0] === 'dateEmbauche' ? 'date' : 'text') + '" value="' + String(p[x[0]] || '').replace(/"/g, '&quot;') + '">';
     }).join('') + '<div class="act">' + (type === 'employe' ? '<button type="button" class="r" data-a="vider">Nouvel(le) employé(e)</button>' : '') +
@@ -603,14 +606,106 @@
       var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) { if (e.target === f) f.remove(); return; }
       if (a === 'annuler') return f.remove();
       if (a === 'vider') {
-        if (!confirm('Remettre à blanc l\'employé(e) en cours? Les documents déjà remplis ne changent pas.')) return;
-        ecrireP(c, {}); f.remove(); GM.majBoutonEmp(); return;
+        if (!confirm('Passer à un(e) nouvel(le) employé(e)? Les documents de sa trousse reviendront au modèle de votre clinique (📌), ou à blanc s\'il n\'y a pas de modèle. Pensez à enregistrer les documents signés dans le dossier de l\'employé(e) actuel(le) avant.')) return;
+        ecrireP(c, {}); f.remove(); GM.majBoutonEmp(); GM.nouvelEmploye(); return;
       }
       var o = {}; f.querySelectorAll('input[data-k]').forEach(function (i) { if (i.value.trim()) o[i.getAttribute('data-k')] = i.value.trim(); });
       ecrireP(c, o); f.remove(); GM.majBoutonEmp(); GM.remplirProfils(true);
     });
   };
 
+
+  /* ---------- Modèle de la clinique 📌 et documents par employé(e) ---------- */
+  var CLE_MOD = 'gm_modele_v1:' + PAGE, CLE_VAL = 'gm_val_v1:' + PAGE, CLE_GEN = 'gm_emp_gen_v1', CLE_PGEN = 'gm_gen_page_v1:' + PAGE;
+  function lireJ(c) { try { return JSON.parse(localStorage.getItem(c) || 'null'); } catch (e) { return null; } }
+  function ecrireJ(c, o) { try { if (o === null) localStorage.removeItem(c); else localStorage.setItem(c, JSON.stringify(o)); } catch (e) {} }
+  function generation() { try { return localStorage.getItem(CLE_GEN) || '0'; } catch (e) { return '0'; } }
+  function champsDoc() {
+    return Array.prototype.filter.call(document.querySelectorAll('input,textarea,select'), function (el) {
+      if (el.closest('.gm-ctl,.gm-prof-fond,.gmd-fond,[data-gm-valeurs],.gm-crayon-menu,.modal-fond')) return false;
+      return !/^(file|password|hidden|button|submit|reset)$/i.test(el.type || '');
+    });
+  }
+  function cleCh(el, i) { return el.id ? '#' + el.id : (el.name && !/^(radio|checkbox)$/.test(el.type) ? 'n:' + el.name : 'i:' + i); }
+  function estEmploye(el) { var k = cleChamp(el); return !!(k && k[0] === 'employe'); }
+  function lireValeurs(sansEmploye) {
+    var o = {};
+    champsDoc().forEach(function (el, i) {
+      if (sansEmploye && estEmploye(el)) return;
+      o[cleCh(el, i)] = /^(radio|checkbox)$/.test(el.type) ? !!el.checked : el.value;
+    });
+    return o;
+  }
+  function poser(el, v) {
+    if (/^(radio|checkbox)$/.test(el.type)) { if (el.checked === !!v) return; el.checked = !!v; }
+    else { if (el.value === v) return; el.value = v; }
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function appliquerValeurs(o, viderAbsents) {
+    GM.__application = true;
+    try {
+      champsDoc().forEach(function (el, i) {
+        var k = cleCh(el, i);
+        if (Object.prototype.hasOwnProperty.call(o, k)) poser(el, o[k]);
+        else if (viderAbsents && el.tagName !== 'SELECT') poser(el, /^(radio|checkbox)$/.test(el.type) ? false : '');
+      });
+      document.querySelectorAll('.gm-sig .gm-sig-eff').forEach(function (b) { if (viderAbsents) b.click(); });
+    } finally { GM.__application = false; }
+    if (GM.preparerImpression) GM.preparerImpression();
+  }
+  var pagePropre = false, minVal = null;
+  function memoriserPage() {
+    ecrireJ(CLE_PGEN, generation());
+    if (pagePropre) return;
+    clearTimeout(minVal);
+    minVal = setTimeout(function () { ecrireJ(CLE_VAL, { gen: generation(), v: lireValeurs(false) }); }, 400);
+  }
+  GM.remettreAuModele = function () {
+    var m = lireJ(CLE_MOD);
+    appliquerValeurs(m ? m.v : {}, true);
+    GM.remplirProfils(true);
+    memoriserPage();
+  };
+  GM.demarrerParEmploye = function () {
+    if (!GM.__parEmploye) return;
+    pagePropre = Array.prototype.some.call(document.scripts, function (s) { return !s.src && /localStorage\.setItem/.test(s.textContent); });
+    var gen = generation(), sv = lireJ(CLE_VAL), m = lireJ(CLE_MOD), pg = lireJ(CLE_PGEN);
+    if (pagePropre) {
+      if (pg !== null && pg !== gen) GM.remettreAuModele();
+    } else if (sv && sv.gen === gen) {
+      appliquerValeurs(sv.v, false); GM.remplirProfils(false);
+    } else if (sv || m) {
+      GM.remettreAuModele();
+    }
+    ecrireJ(CLE_PGEN, gen);
+    document.addEventListener('input', function (e) { if (!GM.__application && e.target.closest && !e.target.closest('.gm-ctl,.gm-prof-fond,.gmd-fond')) memoriserPage(); });
+    document.addEventListener('change', function (e) { if (!GM.__application && e.target.closest && !e.target.closest('.gm-ctl,.gm-prof-fond,.gmd-fond')) memoriserPage(); });
+  };
+  GM.nouvelEmploye = function () {
+    try { localStorage.setItem(CLE_GEN, String(Date.now())); } catch (e) {}
+    if (GM.__parEmploye) GM.remettreAuModele();
+  };
+  GM.panneauModele = function () {
+    var m = lireJ(CLE_MOD);
+    var f = document.createElement('div'); f.className = 'gm-prof-fond gm-ctl';
+    f.innerHTML = '<div class="gm-prof"><h3>📌 Modèle de ma clinique</h3>' +
+      '<p>Remplissez ce document avec ce qui est <strong>pareil pour tous vos employés</strong> (horaires, vacances, avantages, probation...), puis enregistrez-le comme modèle. ' +
+      'Chaque fois que vous cliquerez sur « Nouvel(le) employé(e) » (👤), ce document reviendra à ce modèle, avec les informations du nouvel employé remplies automatiquement. ' +
+      'Les informations propres à l\'employé(e) (nom, adresse, etc.) ne sont jamais gardées dans le modèle.</p>' +
+      '<p style="margin-top:8px"><strong>' + (m ? '✅ Modèle enregistré le ' + new Date(m.date).toLocaleDateString('fr-CA') : 'Aucun modèle enregistré pour ce document.') + '</strong><br><span style="font-size:.78rem">Le modèle est gardé sur cet appareil.</span></p>' +
+      '<div class="act" style="flex-wrap:wrap">' +
+      (m ? '<button type="button" class="r" data-a="suppr">Supprimer le modèle</button><button type="button" data-a="revenir">↩️ Revenir au modèle</button>' : '') +
+      '<button type="button" data-a="annuler">Fermer</button><button type="button" class="p" data-a="ok">📌 Enregistrer ce document comme modèle</button></div></div>';
+    document.body.appendChild(f);
+    f.addEventListener('click', function (e) {
+      var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) { if (e.target === f) f.remove(); return; }
+      if (a === 'annuler') return f.remove();
+      if (a === 'ok') { ecrireJ(CLE_MOD, { date: Date.now(), v: lireValeurs(true) }); f.remove(); alert('📌 Modèle enregistré. Ce document reviendra à ce modèle pour chaque nouvel(le) employé(e).'); return; }
+      if (a === 'revenir') { if (!confirm('Remplacer le contenu actuel par le modèle de votre clinique?')) return; f.remove(); GM.remettreAuModele(); return; }
+      if (a === 'suppr') { if (!confirm('Supprimer le modèle de ce document? Le contenu actuel ne change pas.')) return; ecrireJ(CLE_MOD, null); f.remove(); }
+    });
+  };
 
   /* ---------- Crayon ✏️ à chaque paragraphe (mode modification) ---------- */
   var CLE_BLK = 'gm_blk_v1:' + PAGE;
@@ -801,6 +896,7 @@
   function demarrer() {
     GM.__sansProfil = !!document.querySelector('script[src*="supabase"]') || document.body.hasAttribute('data-gm-sans-profil');
     GM.__pageRH = document.body.hasAttribute('data-gm-rh');
+    GM.__parEmploye = document.body.hasAttribute('data-gm-par-employe') && !GM.__sansProfil;
     GM.listes();
     GM.restaurerTextes();
     GM.restaurerBlocs();
@@ -809,6 +905,7 @@
     if (document.body.hasAttribute('data-gm-barre')) GM.barre({ info: document.body.getAttribute('data-gm-barre') || undefined });
     GM.boutonModifier();
     GM.adressesLarges();
+    if (GM.__parEmploye) { if (document.readyState === 'complete') setTimeout(GM.demarrerParEmploye, 60); else window.addEventListener('load', function () { setTimeout(GM.demarrerParEmploye, 60); }); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
 })();
