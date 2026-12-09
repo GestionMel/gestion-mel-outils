@@ -209,6 +209,12 @@
     </div>
   </div>
 
+  <div class="section no-print" id="secDocs">
+    <div class="section-title">📁 Documents de l'employé(e)</div>
+    <div style="font-size:.82rem;color:#5a6a80;margin:-6px 0 12px;line-height:1.5;">Contrats, lettre d'offre, code de conduite, avertissements et autres documents signés. Ils restent ici, dans le portail, protégés par le mot de passe de la gestionnaire.</div>
+    <div id="docsZone"></div>
+  </div>
+
   <div class="actions">
     <button class="btn" style="background:var(--green);color:white;" id="btnAviser">📤 Aviser la gestionnaire de cette mise à jour</button>
     <button class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer / Sauvegarder en PDF</button>
@@ -443,6 +449,7 @@ async function ouvrirFiche(token, codeEmploye, pinGest) {
     $('selectorScreen').style.display = 'none';
     $('mainContainer').style.display = 'block';
     window.scrollTo(0, 0);
+    if (window.GM && GM.dossier) GM.dossier.section($('docsZone'), { recordToken: token, code: codeEmploye, pin: pinGest });
     setStatus('ok', '✅ Fiche ouverte');
   } catch (e) { console.error(e); setStatus('err'); }
   isLoading = false;
@@ -478,6 +485,7 @@ function retourListe() {
   if (saveTimer) { clearTimeout(saveTimer); doSave(); }
   recordToken = null; code = null; estGest = false;
   FIELD_IDS.forEach(id => $(id).value = '');
+  $('docsZone').innerHTML = '';
   $('mainContainer').style.display = 'none';
   $('syncStatus').className = 'sync-status';
   $('selectorScreen').style.display = 'block';
@@ -544,5 +552,6 @@ async function initPage() {
 initPage();
 </script>
 <script src="gm-outils.js"></script>
+<script src="gm-dossier.js"></script>
 </body>
 </html>
