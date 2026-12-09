@@ -1,0 +1,276 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Liste de montage des salles | Gestion Mel</title>
+<style>:root{--blue:#1a6abf;--dark:#0d1b2a;--accent:#2196f3;--light:#f4f8ff;--border:#d0dff0;--text:#1a2535;--orange:#e67e22;--red:#c0392b;--green:#1a9e5a;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#eef4fb;color:var(--text);}
+.page-header{background:var(--dark);color:white;padding:18px 40px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.page-header .brand{font-size:1.5rem;font-weight:700;}.page-header .brand span{color:var(--accent);}
+.container{max-width:1100px;margin:30px auto;background:white;border-radius:10px;box-shadow:0 4px 24px rgba(26,106,191,.10);overflow:hidden;}
+.doc-header{background:linear-gradient(135deg,var(--dark) 0%,#1a3a5c 100%);color:white;padding:28px 36px;}
+.doc-header h1{font-size:1.4rem;font-weight:700;margin-bottom:4px;}.doc-header p{font-size:.85rem;opacity:.8;}
+.section{padding:20px 36px;border-bottom:1px solid var(--border);}
+.section-title{font-size:.8rem;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.section-title::before{content:'';display:block;width:3px;height:14px;background:var(--accent);border-radius:2px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0;}
+label,.lbl{font-size:.75rem;font-weight:600;color:#5a6a80;text-transform:uppercase;letter-spacing:.5px;}
+input[type=text],input[type=date],input[type=number],select,textarea{border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;font-size:16px;font-family:inherit;color:var(--text);background:var(--light);width:100%;}
+textarea{min-height:64px;resize:vertical;line-height:1.45;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);background:white;}
+.info{background:#e8f4fd;border-left:3px solid var(--blue);border-radius:4px;padding:12px 16px;font-size:.88rem;line-height:1.6;color:#0d3a6e;}
+.info ol,.info ul{margin:6px 0 0 20px;}.info li{margin:3px 0;}
+.avert{background:#fff8e1;border-left:3px solid var(--orange);border-radius:4px;padding:12px 16px;font-size:.88rem;line-height:1.6;color:#7a4400;margin-top:12px;}
+.exemples{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.exemples span{background:var(--light);border:1px solid var(--border);border-radius:16px;padding:5px 12px;font-size:.8rem;}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;}
+.stat-card{background:var(--light);border:1.5px solid var(--border);border-radius:8px;padding:14px;text-align:center;}
+.stat-card .num{font-size:2rem;font-weight:700;color:var(--blue);}.stat-card .lbl{font-size:.72rem;color:#888;margin-top:4px;text-transform:none;letter-spacing:0;}
+.incident{border:1.5px solid var(--border);border-radius:10px;margin-bottom:18px;overflow:hidden;}
+.inc-tete{background:var(--light);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);}
+.inc-tete b{font-size:1rem;color:var(--dark);}
+.inc-corps{padding:16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;}
+.inc-corps .large{grid-column:1/-1;}
+.pastille{font-size:.75rem;font-weight:700;border-radius:12px;padding:4px 10px;}
+.p-serieux{background:#fee2e2;color:var(--red);}.p-non{background:#dcfce7;color:var(--green);}.p-eval{background:#fff3cd;color:#8a5a00;}
+.aide{font-size:.78rem;color:#6a7a90;text-transform:none;letter-spacing:0;font-weight:400;line-height:1.45;}
+.bloc-avis{display:none;}.bloc-avis.vu{display:contents;}
+.add-row-btn{background:none;border:2px dashed var(--accent);border-radius:6px;padding:12px;width:100%;color:var(--blue);font-weight:700;cursor:pointer;font-size:.9rem;font-family:inherit;}
+.suppr{background:none;border:1px solid #e3b4ae;color:var(--red);border-radius:6px;padding:6px 12px;font-size:.8rem;cursor:pointer;font-family:inherit;}
+.vide{text-align:center;color:#8a9ab0;font-size:.9rem;padding:18px;}
+.btn{padding:11px 28px;border-radius:7px;font-size:.92rem;font-weight:600;cursor:pointer;border:none;font-family:inherit;}
+.btn-secondary{background:white;color:var(--blue);border:1.5px solid var(--blue);}
+.actions{padding:24px 36px;background:var(--light);display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;}
+.footer-note{text-align:center;font-size:.75rem;color:#8a9ab0;padding:12px;}
+.sync-status{position:fixed;bottom:16px;right:16px;padding:8px 14px;border-radius:20px;font-size:.76rem;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.12);z-index:999;display:flex;align-items:center;gap:6px;}
+.sync-status.ok{background:#f0fdf4;color:var(--green);border:1px solid rgba(26,158,90,.25);}
+.sync-status.saving{background:#fff8f0;color:var(--orange);border:1px solid rgba(230,126,34,.25);}
+.sync-status.err{background:#fef2f2;color:var(--red);border:1px solid rgba(192,57,43,.25);}
+@media(max-width:700px){.section,.actions{padding-left:18px;padding-right:18px;}.doc-header{padding:22px 18px;}.page-header{padding:14px 18px;}}
+@media print{body{background:white;}.page-header,.actions,.add-row-btn,.suppr,.sync-status,.no-print{display:none!important;}.container{box-shadow:none;margin:0;border-radius:0;max-width:none;}.incident{break-inside:avoid;page-break-inside:avoid;}.doc-header,.inc-tete,.pastille{-webkit-print-color-adjust:exact;print-color-adjust:exact;}textarea{min-height:0;resize:none;}.inc-corps{grid-template-columns:repeat(3,minmax(0,1fr));}.inc-corps *{max-width:100%;overflow-wrap:anywhere;}}
+.onglets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.onglet{border:1.5px solid var(--border);background:var(--light);color:var(--text);border-radius:20px;padding:8px 14px;font-family:inherit;font-size:.9rem;cursor:pointer;min-height:40px;}
+.onglet small{background:#fff;border-radius:10px;padding:1px 7px;margin-left:4px;color:#5a6a80;}
+.onglet.actif{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;}
+.salle{display:none;border:1.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px;}
+.salle.vue{display:block;}
+.salle-tete{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:12px;}
+.titre-impr{display:none;}
+.pied-impr{display:none;}
+.tab-wrap{overflow-x:auto;}
+table.tab{width:100%;border-collapse:collapse;font-size:.9rem;min-width:560px;table-layout:fixed;}
+table.tab td input{width:100%;min-width:0;}
+table.tab th{background:var(--dark);color:#fff;padding:9px 8px;font-size:.74rem;text-align:left;font-weight:600;}
+table.tab td{padding:4px 6px;border-bottom:1px solid var(--border);vertical-align:middle;}
+table.tab td input{border:1px solid transparent;background:transparent;padding:7px 6px;}
+table.tab td input:focus{border-color:var(--accent);background:#fff;}
+table.tab tr:nth-child(even) td{background:var(--light);}
+.c-ok{width:34px;text-align:center;}.c-qte{width:150px;}.c-place{width:170px;}.c-act{width:96px;white-space:nowrap;}
+.case{display:inline-block;width:16px;height:16px;border:1.5px solid #8a9ab0;border-radius:3px;}
+.mini-x{background:none;border:none;color:#8a9ab0;font-size:1.05rem;cursor:pointer;padding:4px 6px;line-height:1;}
+.mini-x:hover{color:var(--blue);}.mini-x[disabled]{opacity:.25;cursor:default;}
+.outils-salle{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;}
+.outils-salle select{width:auto;flex:1 1 220px;}
+.btn-petit{background:#fff;border:1.5px solid var(--blue);color:var(--blue);border-radius:6px;padding:8px 12px;font-family:inherit;font-size:.85rem;cursor:pointer;}
+.ajout-salle{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
+.ajout-salle select{width:auto;flex:0 1 280px;}
+@media(max-width:700px){.salle-tete{grid-template-columns:1fr;}}
+@media print{
+ .salle{display:none!important;border:none;padding:0;margin:0;}
+ .salle.a-imprimer{display:block!important;break-after:page;page-break-after:always;}
+ .salle.a-imprimer:last-of-type{break-after:auto;page-break-after:auto;}
+ .salle-tete{display:none;}
+ .titre-impr{display:block;font-size:1.2rem;margin:0 0 10px;color:var(--dark);}
+ .titre-impr span{font-size:.85rem;font-weight:400;color:#5a6a80;}
+ .pied-impr{display:block;margin-top:18px;font-size:.9rem;}
+ table.tab{min-width:0;table-layout:fixed;}
+ .c-act{display:none!important;}
+ .c-ok{width:6%;}.c-qte{width:22%;}.c-place{width:26%;}
+ table.tab td input{width:100%!important;max-width:100%!important;}
+ table.tab th{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+ table.tab td{padding:6px;}
+ body.impr-une .section:not(:has(.salle)),body.impr-une .doc-header{display:none!important;}
+ body.impr-une .section .section-title{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="sync-status ok" id="syncStatus">💾 Enregistré sur cet appareil</div>
+<div class="page-header"><div class="brand">Gestion<span>Mel</span></div><div>Clinique dentaire : Salles de traitement</div></div>
+<div class="container">
+  <div class="doc-header"><h1>Liste de montage des salles</h1><p>Le matériel standard de chaque salle, pour que toutes les salles soient montées de la même façon</p></div>
+
+  <div class="section">
+    <div class="section-title">Informations de la clinique</div>
+    <div class="grid">
+      <div class="field"><label for="mClinique">Nom de la clinique</label><input type="text" id="mClinique" data-cle="clinique" placeholder="Clinique dentaire ..."></div>
+      <div class="field"><label for="mResp">Responsable de la liste</label><input type="text" id="mResp" data-cle="responsable" placeholder="Nom"></div>
+      <div class="field"><label for="mMaj">Dernière révision</label><input type="date" id="mMaj" data-cle="revision"></div>
+    </div>
+  </div>
+
+  <div class="section no-print">
+    <div class="section-title">Comment ça fonctionne</div>
+    <div class="info">
+      <ol>
+        <li>Ajoutez vos salles (Salle 1, Salle 2, Hygiène 1...) en partant d'un modèle suggéré ou d'une liste vide.</li>
+        <li>Ajustez les items à votre façon : retirez ce que vous n'utilisez pas, ajoutez le reste, indiquez la quantité et l'emplacement (tiroir, comptoir, armoire).</li>
+        <li>Une salle est bien montée? Copiez sa liste dans les autres salles du même type.</li>
+        <li>Imprimez une feuille par salle, à garder dans la salle ou à cocher lors du montage.</li>
+      </ol>
+      Les modèles suggérés sont un point de départ : chaque clinique travaille différemment.
+    </div>
+    <div class="avert" id="msgEnLigne">Vos changements sont enregistrés sur cet appareil. Pour que tous les postes de la clinique voient la même liste, cliquez sur <b>☁️ Enregistrer pour toute la clinique</b> (mot de passe de la gestionnaire).</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Salles</div>
+    <div class="onglets no-print" id="onglets"></div>
+    <div id="salles"></div>
+    <div class="ajout-salle no-print">
+      <select id="modeleNouvelle" aria-label="Modèle de départ pour la nouvelle salle">
+        <option value="dentisterie">Modèle : dentisterie générale</option>
+        <option value="hygiene">Modèle : hygiène</option>
+        <option value="chirurgie">Modèle : chirurgie et implantologie</option>
+        <option value="vide">Liste vide</option>
+      </select>
+      <button type="button" class="add-row-btn" style="flex:1" onclick="ajouterSalle()">+ Ajouter une salle</button>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn btn-secondary" onclick="enregistrerEnLigne()">☁️ Enregistrer pour toute la clinique</button>
+    <button type="button" class="btn btn-secondary" onclick="imprimer('toutes')">🖨️ Imprimer toutes les salles</button>
+  </div>
+  <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com | Liste de montage des salles</div>
+</div>
+<script>
+const CLE_LOCALE = 'gm_montage_salles_v1', CLE_EN_LIGNE = 'montage_salles';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TYPES = { dentisterie:'Dentisterie générale', hygiene:'Hygiène', chirurgie:'Chirurgie et implantologie', vide:'Autre' };
+const BASE = ['Gants d\'examen (chaque grandeur utilisée)','Masques de procédure','Lunettes de protection pour le patient','Bavettes et chaînettes','Gobelets','Embouts d\'aspiration haute vélocité','Embouts de pompe à salive','Embouts air-eau','Gazes 2 x 2','Cotons roulés','Housses de protection (fauteuil, lampe, poignées, clavier)','Lingettes ou produit désinfectant','Sacs à déchets'];
+const MODELES = {
+  dentisterie: BASE.concat(['Digues, cadre et perforateur','Crampons et pince à crampons','Anesthésiques (cartouches) et aiguilles','Anesthésique topique','Seringue à anesthésie','Microbrosses (applicateurs)','Mordançage, adhésif et composites','Matrices et coins','Papier à articuler et porte-papier','Lampe à polymériser et ses housses','Fraises (bloc ou cassette stérilisée)','Contenant pour objets piquants ou tranchants']),
+  hygiene: BASE.concat(['Pâte prophylactique','Cupules et brosses à prophylaxie','Fil dentaire','Vernis fluoré','Révélateur de plaque','Anesthésique topique','Pointes de détartreur ultrasonique','Cassette d\'instruments d\'hygiène','Capteurs radiographiques et leurs housses','Tablier de plomb et collet thyroïdien','Brosses à dents et soie à remettre au patient','Contenant pour objets piquants ou tranchants']),
+  chirurgie: BASE.concat(['Champs et blouses stériles','Gants stériles (chaque grandeur utilisée)','Anesthésiques (cartouches) et aiguilles','Lames de bistouri','Sutures (types utilisés)','Solution saline stérile','Compresses stériles','Matériel de greffe (selon le protocole)','Moteur chirurgical et tubulure d\'irrigation','Instruments chirurgicaux (cassette stérilisée)','Glace et consignes postopératoires à remettre','Contenant pour objets piquants ou tranchants']),
+  vide: []
+};
+let D = { clinique:'', responsable:'', revision:'', salles:[], maj:'' };
+let id = 1, active = null;
+
+function nouvelItem(nom){ return { id:id++, nom:nom || '', qte:'', place:'' }; }
+function nouvelleSalle(type, nom){ return { id:id++, nom:nom, type:type, items:(MODELES[type] || []).map(n => nouvelItem(n)), notes:'' }; }
+function salle(i){ return D.salles.find(s => s.id === i); }
+
+function ajouterSalle(){
+  const type = document.getElementById('modeleNouvelle').value;
+  const n = D.salles.length + 1;
+  const s = nouvelleSalle(type, (type === 'hygiene' ? 'Hygiène ' : 'Salle ') + n);
+  D.salles.push(s); active = s.id; afficher(); sauverLocal();
+  const t = document.querySelector('.salle.vue input.nom-salle'); if (t) { t.focus(); t.select(); }
+}
+function dupliquer(i){
+  const s = salle(i); if (!s) return;
+  const c = JSON.parse(JSON.stringify(s)); c.id = id++; c.nom = s.nom + ' (copie)'; c.items.forEach(it => it.id = id++);
+  D.salles.splice(D.salles.indexOf(s) + 1, 0, c); active = c.id; afficher(); sauverLocal();
+}
+function copierDe(i, source){
+  const s = salle(i), src = salle(parseInt(source, 10)); if (!s || !src) return;
+  if (!confirm('Remplacer la liste de « ' + s.nom + ' » par celle de « ' + src.nom + ' »?')) { afficher(); return; }
+  s.items = src.items.map(it => Object.assign({}, it, { id:id++ })); afficher(); sauverLocal();
+}
+function supprimerSalle(i){
+  const s = salle(i); if (!s || !confirm('Supprimer la salle « ' + s.nom + ' » et sa liste?')) return;
+  D.salles = D.salles.filter(x => x !== s); active = D.salles.length ? D.salles[0].id : null; afficher(); sauverLocal();
+}
+function majSalle(i, champ, v){ const s = salle(i); if (s) { s[champ] = v; if (champ === 'nom') afficherOnglets(); sauverLocal(); } }
+function majItem(i, j, champ, v){ const s = salle(i); const it = s && s.items.find(x => x.id === j); if (it) { it[champ] = v; sauverLocal(); } }
+function ajouterItem(i){ const s = salle(i); s.items.push(nouvelItem('')); afficher(); sauverLocal(); const l = document.querySelectorAll('.salle.vue tbody tr'); if (l.length) l[l.length - 1].querySelector('input').focus(); }
+function retirerItem(i, j){ const s = salle(i); s.items = s.items.filter(x => x.id !== j); afficher(); sauverLocal(); }
+function deplacer(i, j, d){ const s = salle(i); const k = s.items.findIndex(x => x.id === j); const n = k + d; if (n < 0 || n >= s.items.length) return; const t = s.items[k]; s.items[k] = s.items[n]; s.items[n] = t; afficher(); sauverLocal(); }
+function choisir(i){ active = i; afficher(); }
+
+function afficherOnglets(){
+  document.getElementById('onglets').innerHTML = D.salles.map(s => '<button type="button" class="onglet' + (s.id === active ? ' actif' : '') + '" onclick="choisir(' + s.id + ')">' + esc(s.nom || 'Sans nom') + ' <small>' + s.items.length + '</small></button>').join('');
+}
+function afficher(){
+  if (active === null && D.salles.length) active = D.salles[0].id;
+  afficherOnglets();
+  const z = document.getElementById('salles');
+  if (!D.salles.length) { z.innerHTML = '<div class="vide">Aucune salle pour le moment. Choisissez un modèle de départ, puis cliquez sur « + Ajouter une salle ».</div>'; return; }
+  z.innerHTML = D.salles.map(s => {
+    const autres = D.salles.filter(x => x !== s);
+    return '<div class="salle' + (s.id === active ? ' vue' : '') + '">' +
+      '<div class="salle-tete"><div class="field"><label for="n' + s.id + '">Nom de la salle</label><input type="text" class="nom-salle" id="n' + s.id + '" value="' + esc(s.nom) + '" oninput="majSalle(' + s.id + ',\'nom\',this.value)"></div>' +
+      '<div class="field"><label for="t' + s.id + '">Type</label><select id="t' + s.id + '" onchange="majSalle(' + s.id + ',\'type\',this.value)">' + Object.keys(TYPES).map(k => '<option value="' + k + '"' + (s.type === k ? ' selected' : '') + '>' + TYPES[k] + '</option>').join('') + '</select></div></div>' +
+      '<h2 class="titre-impr">' + esc(s.nom) + ' <span>' + esc(TYPES[s.type] || '') + (D.clinique ? ' · ' + esc(D.clinique) : '') + '</span></h2>' +
+      '<div class="tab-wrap"><table class="tab"><thead><tr><th class="c-ok">✓</th><th>Item</th><th class="c-qte">Quantité</th><th class="c-place">Emplacement</th><th class="no-print c-act"></th></tr></thead><tbody>' +
+      s.items.map((it, k) => '<tr><td class="c-ok"><span class="case"></span></td>' +
+        '<td><input type="text" aria-label="Item" value="' + esc(it.nom) + '" oninput="majItem(' + s.id + ',' + it.id + ',\'nom\',this.value)" placeholder="Nom de l\'item"></td>' +
+        '<td class="c-qte"><input type="text" aria-label="Quantité" value="' + esc(it.qte) + '" oninput="majItem(' + s.id + ',' + it.id + ',\'qte\',this.value)" placeholder="Ex. : 2 boîtes"></td>' +
+        '<td class="c-place"><input type="text" aria-label="Emplacement" value="' + esc(it.place) + '" oninput="majItem(' + s.id + ',' + it.id + ',\'place\',this.value)" placeholder="Ex. : tiroir 1"></td>' +
+        '<td class="no-print c-act"><button type="button" class="mini-x" title="Monter" onclick="deplacer(' + s.id + ',' + it.id + ',-1)"' + (k ? '' : ' disabled') + '>↑</button><button type="button" class="mini-x" title="Descendre" onclick="deplacer(' + s.id + ',' + it.id + ',1)"' + (k < s.items.length - 1 ? '' : ' disabled') + '>↓</button><button type="button" class="mini-x" title="Retirer cet item" onclick="retirerItem(' + s.id + ',' + it.id + ')">×</button></td></tr>').join('') +
+      '</tbody></table></div>' +
+      '<button type="button" class="add-row-btn no-print" style="margin-top:8px" onclick="ajouterItem(' + s.id + ')">+ Ajouter un item</button>' +
+      '<div class="field" style="margin-top:12px"><label for="no' + s.id + '">Notes pour cette salle</label><input type="text" id="no' + s.id + '" value="' + esc(s.notes) + '" oninput="majSalle(' + s.id + ',\'notes\',this.value)" placeholder="Ex. : vérifier les dates de péremption chaque lundi"></div>' +
+      '<div class="pied-impr">Montée par : ____________________ &nbsp; Date : ____________</div>' +
+      '<div class="outils-salle no-print">' +
+        (autres.length ? '<select aria-label="Copier la liste d\'une autre salle" onchange="if(this.value)copierDe(' + s.id + ',this.value)"><option value="">Copier la liste d\'une autre salle...</option>' + autres.map(a => '<option value="' + a.id + '">' + esc(a.nom) + '</option>').join('') + '</select>' : '') +
+        '<button type="button" class="btn-petit" onclick="dupliquer(' + s.id + ')">Dupliquer cette salle</button>' +
+        '<button type="button" class="btn-petit" onclick="imprimer(' + s.id + ')">🖨️ Imprimer cette salle</button>' +
+        '<button type="button" class="suppr" onclick="supprimerSalle(' + s.id + ')">Supprimer la salle</button>' +
+      '</div></div>';
+  }).join('');
+}
+function imprimer(quoi){
+  document.body.classList.toggle('impr-une', quoi !== 'toutes');
+  document.querySelectorAll('.salle').forEach((el, k) => el.classList.toggle('a-imprimer', quoi === 'toutes' || D.salles[k].id === quoi));
+  window.print();
+}
+window.addEventListener('afterprint', () => document.body.classList.remove('impr-une'));
+
+// ===================== SAUVEGARDE =====================
+function etat(txt, cls){ const el = document.getElementById('syncStatus'); el.className = 'sync-status ' + (cls || 'ok'); el.textContent = txt; }
+let minuterie = null;
+function sauverLocal(){
+  D.maj = new Date().toISOString();
+  clearTimeout(minuterie);
+  minuterie = setTimeout(() => { try { localStorage.setItem(CLE_LOCALE, JSON.stringify(D)); etat('💾 Enregistré sur cet appareil'); } catch (e) { etat('⚠️ Enregistrement impossible', 'err'); } }, 400);
+  etat('⏳ Enregistrement...', 'saving');
+}
+function jetonClinique(){
+  const p = new URLSearchParams(location.search);
+  let t = p.get('clinique') || localStorage.getItem('gestionmel_clinique_token');
+  if (t) { localStorage.setItem('gestionmel_clinique_token', t); p.set('clinique', t); history.replaceState({}, '', location.pathname + '?' + p.toString()); }
+  return t;
+}
+async function enregistrerEnLigne(){
+  if (!window.GM || !GM.pousser) { alert('Connexion impossible pour le moment. Vos changements restent enregistrés sur cet appareil.'); return; }
+  localStorage.setItem(CLE_LOCALE, JSON.stringify(D));
+  etat('⏳ Envoi en ligne...', 'saving');
+  const ok = await GM.pousser(CLE_EN_LIGNE, D, 'la liste de montage des salles');
+  etat(ok ? '☁️ Enregistré pour toute la clinique' : '💾 Enregistré sur cet appareil', 'ok');
+}
+async function chargerEnLigne(){
+  if (!window.GM || !GM.rpc || !GM.jeton || !GM.jeton()) return;
+  try {
+    const r = await GM.rpc('donnees_lire', { p_owner_token: GM.jeton() });
+    const v = r && r.ok && r.donnees && r.donnees[CLE_EN_LIGNE] && r.donnees[CLE_EN_LIGNE].v;
+    if (v && Array.isArray(v.salles) && (!D.maj || (v.maj || '') > D.maj)) {
+      D = Object.assign(D, v); localStorage.setItem(CLE_LOCALE, JSON.stringify(D)); initialiser(); etat('☁️ Liste de la clinique à jour');
+    }
+  } catch (e) { console.warn(e); }
+}
+function initialiser(){
+  D.salles = Array.isArray(D.salles) ? D.salles : [];
+  id = D.salles.reduce((m, s) => Math.max(m, s.id + 1, ...s.items.map(i => i.id + 1)), 1);
+  if (active !== null && !salle(active)) active = null;
+  document.querySelectorAll('[data-cle]').forEach(el => { el.value = D[el.dataset.cle] || ''; });
+  afficher();
+}
+document.querySelectorAll('[data-cle]').forEach(el => el.addEventListener('input', () => { D[el.dataset.cle] = el.value; sauverLocal(); }));
+try { const l = JSON.parse(localStorage.getItem(CLE_LOCALE) || 'null'); if (l) D = Object.assign(D, l); } catch (e) {}
+jetonClinique();
+initialiser();
+window.addEventListener('load', () => setTimeout(chargerEnLigne, 300));
+</script>
+<script src="gm-outils.js"></script>
+</body></html>
