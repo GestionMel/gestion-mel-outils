@@ -396,6 +396,14 @@
     '.gm-prof input{width:100%;box-sizing:border-box;border:1.5px solid #d0dff0;border-radius:6px;padding:8px 10px;font-size:.9rem;font-family:inherit}' +
     '.gm-sync{border:1.5px solid #d0dff0;border-radius:8px;padding:10px 12px;margin:12px 0 4px;background:#f7faff}.gm-sync h4{margin:0 0 6px;font-size:.92rem;color:#0d1b2a}.gm-sync p{margin:0 0 8px}.gm-sync summary{cursor:pointer;font-size:.84rem;font-weight:600;color:#1a6abf}' +
     '.gm-liste-f{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto}.gm-liste-f button{text-align:left;border:1.5px solid #d0dff0!important;background:#f4f8ff!important;color:#0d1b2a!important}.gm-liste-f button span{color:#5a6a80;font-weight:400}.gm-liste-f button:hover{border-color:#1a6abf!important}' +
+    '.gm-lic-bandeau{position:relative;z-index:60;background:#fff8e1;border-bottom:2px solid #f0c040;font-family:"Segoe UI",Arial,sans-serif}.gm-lic-bandeau .gm-lic-in{max-width:1000px;margin:0 auto;padding:10px 44px 10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}' +
+    '.gm-lic-in p{margin:0;flex:1 1 320px;font-size:.86rem;color:#4a3a00;line-height:1.45}.gm-lic-logo{font-weight:800;color:#0d1b2a;font-size:.9rem}.gm-lic-act{display:flex;gap:8px;flex-wrap:wrap}' +
+    '.gm-lic-act button{border:1.5px solid #1a6abf;background:#fff;color:#1a6abf;border-radius:6px;padding:8px 12px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.84rem}.gm-lic-act button.p{background:#1a6abf;color:#fff}' +
+    '.gm-lic-x{position:absolute;right:10px;top:10px;border:none;background:none;font-size:1rem;cursor:pointer;color:#6b4e00}' +
+    'html.gm-lic-ferme body>*:not(#gmLic):not(.gm-prof-fond){display:none!important}.gm-lic-bloc{position:fixed;inset:0;z-index:9998;background:#eef4fb;display:flex;align-items:center;justify-content:center;padding:20px;font-family:"Segoe UI",Arial,sans-serif}' +
+    '.gm-lic-bloc .gm-lic-in{background:#fff;border-radius:12px;max-width:520px;padding:26px;box-shadow:0 6px 30px rgba(13,27,42,.14);display:flex;flex-direction:column;gap:14px}.gm-lic-bloc .gm-lic-in p{color:#1a2535;font-size:.95rem}.gm-lic-bloc .gm-lic-logo{font-size:1.1rem}' +
+    '.gm-app{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid #e3ebf5}.gm-app span{flex:1;font-size:.86rem}.gm-app small{display:block;color:#8a9ab0;font-size:.72rem}.gm-app button{padding:4px 8px!important;font-size:.76rem!important}' +
+    '@media print{#gmLic{display:none!important}}' +
     '.gm-prof .act{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}' +
     '.gm-prof button{border:1.5px solid #1a6abf;background:#fff;color:#1a6abf;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer;font-family:inherit}' +
     '.gm-prof button.p{background:#1a6abf;color:#fff}.gm-prof button.r{border-color:#e0b4b4;color:#b42318}' +
@@ -831,9 +839,9 @@
   function blocAppareils2(f, jt) {
     var d = document.createElement('div'); d.className = 'gm-sync';
     d.innerHTML = '<h4>📱 Mes appareils</h4>' +
-      (jt ? '<p>Cet appareil est relié à votre clinique. « Ma clinique » et vos modèles 📌 sont gardés en ligne et se retrouvent sur tous vos appareils reliés.</p><button type="button" data-s="code">Relier un autre appareil (tablette, ordinateur)</button><div class="gm-code"></div>'
+      (jt ? '<p>Cet appareil est relié à votre clinique. « Ma clinique » et vos modèles 📌 sont gardés en ligne et se retrouvent sur tous vos appareils reliés.</p><button type="button" data-s="code">Relier un autre appareil (tablette, ordinateur)</button> <button type="button" data-s="liste">Voir mes appareils</button><div class="gm-code"></div><div class="gm-apps"></div>'
         : '<p><strong>Cet appareil n\'est pas encore relié à votre clinique.</strong> Sur votre appareil principal (celui où vous avez créé votre mot de passe de gestionnaire), ouvrez « 🏥 Ma clinique » et cliquez sur « Relier un autre appareil » : un code s\'affiche. Entrez-le ci-dessous. <span style="font-size:.78rem">Aucun mot de passe n\'est demandé sur cet appareil-ci pour le relier.</span></p>') +
-      '<details' + (jt ? '' : ' open') + '><summary>' + (jt ? 'Relier cet appareil à une autre clinique (code)' : '🔑 Entrer le code') + '</summary><input type="text" class="gm-code-in" placeholder="Ex. : ABCD-2345" maxlength="12" style="text-transform:uppercase;margin-top:6px"><button type="button" data-s="util" style="margin-top:6px">Relier cet appareil</button><p class="gm-cmsg" style="margin:6px 0 0"></p></details>';
+      '<details' + (jt ? '' : ' open') + '><summary>' + (jt ? 'Relier cet appareil à une autre clinique (code)' : '🔑 Entrer le code') + '</summary><input type="text" class="gm-code-in" placeholder="Ex. : ABCD-2345" maxlength="12" style="text-transform:uppercase;margin-top:6px"><input type="text" class="gm-code-nom" placeholder="Nom de cet appareil (ex. : Tablette, Salle 3)" style="margin-top:6px"><button type="button" data-s="util" style="margin-top:6px">Relier cet appareil</button><p class="gm-cmsg" style="margin:6px 0 0"></p></details>';
     var act = f.querySelector('.act'); act.parentNode.insertBefore(d, act);
     d.addEventListener('click', function (e) {
       var s = e.target.getAttribute && e.target.getAttribute('data-s'); if (!s) return;
@@ -850,16 +858,139 @@
         if (!v.trim()) return;
         if (jt && !confirm('Cet appareil est déjà relié à une clinique. Le relier plutôt à la clinique de ce code?')) return;
         m.style.color = '#5a6a80'; m.textContent = 'Vérification...';
-        GM.rpc('appareil_code_utiliser', { p_code: v }).then(function (r) {
-          if (!r || !r.ok) { m.style.color = '#b42318'; m.textContent = 'Code invalide ou expiré. Demandez un nouveau code.'; return; }
-          try { localStorage.setItem(CLE_JETON, r.owner_token); localStorage.removeItem(CLE_SYNC); } catch (er) {}
-          pinMemo = null;
+        GM.lierAvecCode(v, (d.querySelector('.gm-code-nom') || {}).value).then(function () {
           m.style.color = '#1a7f45'; m.textContent = '✅ Appareil relié! Les informations de votre clinique arrivent...';
           GM.tirer().then(function () { setTimeout(function () { f.remove(); GM.panneauProfil('clinique'); }, 900); });
-        }).catch(function () { m.style.color = '#b42318'; m.textContent = 'Connexion impossible. Vérifiez votre connexion Internet.'; });
+        }).catch(function (er) { m.style.color = '#b42318'; m.textContent = GM.__msgLien(er); });
       }
+      if (s === 'liste') GM.mesAppareils(d.querySelector('.gm-apps'));
     });
   }
+  /* ---------- Licence par clinique et appareils autorisés ---------- */
+  var CLE_APP = 'gm_appareil_v1';
+  GM.appareil = function () {
+    try {
+      var a = localStorage.getItem(CLE_APP);
+      if (!a || !/^[0-9a-f-]{36}$/i.test(a)) { a = (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return (Math.random() * 16 | 0).toString(16); })); localStorage.setItem(CLE_APP, a); }
+      return a;
+    } catch (e) { return null; }
+  };
+  /* Relier cet appareil avec un code de « Ma clinique » (compte dans les postes de la licence) */
+  GM.lierAvecCode = function (code, nom) {
+    return GM.rpc('appareil_relier', { p_code: code, p_appareil: GM.appareil(), p_nom: nom || '' }).then(function (r) {
+      if (!r || !r.ok) throw r || {};
+      try { localStorage.setItem(CLE_JETON, r.owner_token); localStorage.removeItem(CLE_SYNC); } catch (er) {}
+      pinMemo = null;
+      return r;
+    });
+  };
+  function msgLien(e) {
+    return e && e.erreur === 'limite' ? 'Le nombre maximal d\'appareils de votre licence est atteint (' + e.max + '). Retirez un appareil dans « 🏥 Ma clinique », section « Mes appareils », ou écrivez à info@gestionmel.com.'
+      : e && e.erreur === 'code' ? 'Code invalide ou expiré. Demandez un nouveau code.'
+      : 'Connexion impossible. Vérifiez votre connexion Internet.';
+  }
+  GM.__msgLien = msgLien;
+  function exemptLicence() {
+    if (document.body.hasAttribute('data-gm-sans-licence')) return true;
+    try { var q = new URLSearchParams(location.search); if (q.get('clinique') || q.get('p') === '1') return true; } catch (e) {}  // liens et QR des employés et des patients
+    return /licences\.html$/.test(location.pathname);
+  }
+  var etatLic = null;
+  GM.verifierLicence = function () {
+    if (exemptLicence()) return Promise.resolve();
+    return GM.rpc('licence_etat', { p_owner_token: GM.jeton(), p_appareil: GM.appareil() }).then(function (r) {
+      if (!r || !r.ok) return;
+      etatLic = r;
+      var probleme = r.statut === 'aucune' ? 'aucune' : r.statut === 'suspendue' ? 'suspendue' : r.statut === 'en_attente' ? 'attente' : (!r.appareil_ok ? 'appareil' : null);
+      var old = document.getElementById('gmLic'); if (old) old.remove();
+      if (!probleme) return;
+      afficherLicence(probleme, r, r.mode === 'blocage');
+    }).catch(function (e) { console.warn('Gestion Mel : vérification de licence impossible', e); });
+  };
+  function afficherLicence(pb, r, bloquer) {
+    var txt = {
+      aucune: '<strong>Activez votre licence gratuitement.</strong> Vos outils Gestion Mel sont liés à votre clinique : activez la licence une seule fois, sur le premier appareil de la clinique.',
+      attente: '<strong>Votre demande de licence est envoyée.</strong> Elle sera activée très bientôt par Gestion Mel (habituellement dans la journée).',
+      appareil: '<strong>Cet appareil n\'est pas encore enregistré pour la licence de ' + escH(r.clinique || 'votre clinique') + '</strong> (' + r.nb + ' appareil' + (r.nb > 1 ? 's' : '') + ' sur ' + r.max + '). Sur un appareil déjà relié, ouvrez « 🏥 Ma clinique » et cliquez sur « Relier un autre appareil », puis entrez le code ici.',
+      suspendue: '<strong>La licence de votre clinique est suspendue.</strong> Écrivez à info@gestionmel.com pour la réactiver.'
+    }[pb];
+    var btn = pb === 'aucune' ? '<button type="button" data-l="activer" class="p">Activer ma licence gratuitement</button><button type="button" data-l="code">J\'ai déjà une licence : relier cet appareil</button>'
+      : pb === 'appareil' ? '<button type="button" data-l="code" class="p">🔑 Entrer le code</button>' : '';
+    var d = document.createElement('div'); d.id = 'gmLic'; d.className = 'gm-ctl ' + (bloquer && pb !== 'attente' ? 'gm-lic-bloc' : (bloquer ? 'gm-lic-bloc' : 'gm-lic-bandeau'));
+    d.innerHTML = '<div class="gm-lic-in"><div class="gm-lic-logo">Gestion Mel</div><p>' + txt + '</p><div class="gm-lic-act">' + btn + '</div>' +
+      (bloquer ? '' : '<button type="button" class="gm-lic-x" data-l="fermer" title="Masquer pour l\'instant">✕</button>') + '</div>';
+    document.body.insertBefore(d, document.body.firstChild);
+    if (bloquer) document.documentElement.classList.add('gm-lic-ferme');
+    d.addEventListener('click', function (e) {
+      var a = e.target.getAttribute && e.target.getAttribute('data-l'); if (!a) return;
+      if (a === 'fermer') d.remove();
+      if (a === 'activer') formulaireLicence();
+      if (a === 'code') formulaireCode();
+    });
+  }
+  function apresLicence() { document.documentElement.classList.remove('gm-lic-ferme'); var o = document.getElementById('gmLic'); if (o) o.remove(); GM.verifierLicence(); }
+  function formulaireCode() {
+    var b = boiteSimple('<h3>🔑 Relier cet appareil à votre clinique</h3><p>Sur un appareil déjà relié : « 🏥 Ma clinique », section « Mes appareils », « Relier un autre appareil ». Entrez le code affiché.</p>' +
+      '<label>Code</label><input type="text" class="gm-lc" placeholder="Ex. : ABCD-2345" style="text-transform:uppercase"><label>Nom de cet appareil</label><input type="text" class="gm-ln" placeholder="Ex. : Réception 2, Salle 3, Tablette">' +
+      '<p class="gm-lm" style="margin:8px 0 0"></p><div class="act"><button type="button" data-a="n">Annuler</button><button type="button" class="p" data-a="o">Relier cet appareil</button></div>');
+    b.addEventListener('click', function (e) {
+      var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) return;
+      if (a === 'n') return b.remove();
+      var c = b.querySelector('.gm-lc').value, m = b.querySelector('.gm-lm'); if (!c.trim()) return;
+      m.style.color = '#5a6a80'; m.textContent = 'Vérification...';
+      GM.lierAvecCode(c, b.querySelector('.gm-ln').value).then(function () {
+        m.style.color = '#1a7f45'; m.textContent = '✅ Appareil relié!';
+        GM.tirer(); setTimeout(function () { b.remove(); apresLicence(); }, 900);
+      }).catch(function (er) { m.style.color = '#b42318'; m.textContent = msgLien(er); });
+    });
+  }
+  function formulaireLicence() {
+    var p = lireP(CLE_CLI);
+    var opts = ''; for (var i = 1; i <= 12; i++) opts += '<option' + (i === 5 ? ' selected' : '') + '>' + i + '</option>';
+    var b = boiteSimple('<h3>Activer ma licence gratuitement</h3><p>À faire une seule fois, sur le premier appareil de la clinique. Gestion Mel vérifie votre achat et active la licence, habituellement dans la journée.</p>' +
+      '<label>Nom de la clinique</label><input type="text" class="gm-f1" value="' + escH(p.nom || '') + '">' +
+      '<label>Nom de la gestionnaire</label><input type="text" class="gm-f2" value="' + escH(p.gestionnaire || '') + '">' +
+      '<label>Courriel</label><input type="email" class="gm-f3" value="' + escH(p.courriel || '') + '">' +
+      '<label>Nombre de postes où les outils seront installés</label><select class="gm-f4" style="width:100%;padding:8px;border:1.5px solid #d0dff0;border-radius:6px;font-size:.9rem">' + opts + '</select>' +
+      '<p style="font-size:.76rem;margin:4px 0 0">Ordinateurs de la réception, bureau, salles, tablette. Les cellulaires des employés qui scannent les codes QR ne comptent pas. Plus de 12 postes? Écrivez à info@gestionmel.com.</p>' +
+      '<label>Nom de cet appareil</label><input type="text" class="gm-f5" placeholder="Ex. : Bureau de la gestionnaire">' +
+      '<p class="gm-lm" style="margin:8px 0 0"></p><div class="act"><button type="button" data-a="n">Annuler</button><button type="button" class="p" data-a="o">Envoyer la demande</button></div>');
+    b.addEventListener('click', function (e) {
+      var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) return;
+      if (a === 'n') return b.remove();
+      var v = function (k) { return b.querySelector(k).value.trim(); }, m = b.querySelector('.gm-lm');
+      if (!v('.gm-f1') || !v('.gm-f2') || !v('.gm-f3')) { m.style.color = '#b42318'; m.textContent = 'Remplissez le nom de la clinique, votre nom et votre courriel.'; return; }
+      var jt = GM.jeton();
+      if (!jt) { jt = GM.appareil() ? (crypto.randomUUID ? crypto.randomUUID() : null) : null; try { if (jt) localStorage.setItem(CLE_JETON, jt); } catch (er) {} }
+      m.style.color = '#5a6a80'; m.textContent = 'Envoi...';
+      GM.rpc('licence_demander', { p_owner_token: jt, p_appareil: GM.appareil(), p_nom_appareil: v('.gm-f5') || 'Appareil 1', p_clinique: v('.gm-f1'), p_gestionnaire: v('.gm-f2'), p_courriel: v('.gm-f3'), p_postes: +v('.gm-f4') })
+        .then(function (r) {
+          if (!r || !r.ok) throw r;
+          b.querySelector('.gm-prof').innerHTML = '<h3>✅ Demande envoyée</h3><p>Merci! Gestion Mel vérifie votre achat et active votre licence, habituellement dans la journée. Vous pouvez continuer à utiliser vos outils.</p><div class="act"><button type="button" class="p" data-a="n">Fermer</button></div>';
+          apresLicence();
+        }).catch(function (er) { m.style.color = '#b42318'; m.textContent = er && er.erreur === 'deja' ? 'Votre clinique a déjà une licence : reliez plutôt cet appareil avec un code.' : 'Envoi impossible. Vérifiez votre connexion Internet.'; });
+    });
+  }
+  /* Liste des appareils (dans « Ma clinique ») */
+  GM.mesAppareils = function (zone) {
+    GM.demanderPin('Pour voir et gérer les appareils de votre clinique.').then(function (pin) {
+      return GM.rpc('appareils_liste', { p_owner_token: GM.jeton(), p_pin: pin }).then(function (r) {
+        if (!r || !r.ok) throw r;
+        var moi = GM.appareil(), l = r.appareils || [];
+        zone.innerHTML = '<p style="margin:8px 0 4px"><strong>' + l.length + ' appareil' + (l.length > 1 ? 's' : '') + (r.max ? ' sur ' + r.max : '') + '</strong></p>' +
+          l.map(function (a) {
+            return '<div class="gm-app"><span>' + escH(a.nom) + (a.id === moi ? ' <em>(cet appareil)</em>' : '') + '<small>Vu le ' + new Date(a.vu_le).toLocaleDateString('fr-CA') + '</small></span>' +
+              '<button type="button" data-ren="' + a.id + '">Renommer</button><button type="button" class="r" data-ret="' + a.id + '">Retirer</button></div>';
+          }).join('') + (l.length ? '' : '<p>Aucun appareil enregistré. Les appareils s\'enregistrent avec l\'activation de la licence ou avec un code.</p>');
+        zone.onclick = function (e) {
+          var ren = e.target.getAttribute('data-ren'), ret = e.target.getAttribute('data-ret');
+          if (ren) { var n = prompt('Nouveau nom de cet appareil :'); if (!n) return; GM.rpc('appareil_modifier', { p_owner_token: GM.jeton(), p_pin: pin, p_appareil: ren, p_nom: n, p_retirer: false }).then(function () { GM.mesAppareils(zone); }); }
+          if (ret) { if (!confirm('Retirer cet appareil? Il ne pourra plus ouvrir les outils de la clinique sans un nouveau code.')) return; GM.rpc('appareil_modifier', { p_owner_token: GM.jeton(), p_pin: pin, p_appareil: ret, p_nom: null, p_retirer: true }).then(function () { GM.mesAppareils(zone); }); }
+        };
+      });
+    }).catch(function (e) { if (!(e && e.erreur === 'annule')) zone.innerHTML = '<p style="color:#b42318">Impossible d\'afficher les appareils pour le moment.</p>'; });
+  };
+
   /* Choisir l'employé(e) dans les fiches d'information */
   function choisirFiche(f) {
     if (!GM.jeton()) { alert(messageJeton()); return; }
@@ -1096,6 +1227,7 @@
     GM.boutonModifier();
     GM.adressesLarges();
     if (!GM.__sansProfil) setTimeout(function () { GM.tirer(); }, 300);
+    setTimeout(function () { GM.verifierLicence(); }, 900);
     if (GM.__parEmploye) { if (document.readyState === 'complete') setTimeout(GM.demarrerParEmploye, 60); else window.addEventListener('load', function () { setTimeout(GM.demarrerParEmploye, 60); }); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
