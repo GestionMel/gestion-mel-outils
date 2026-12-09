@@ -272,7 +272,7 @@
     }
     if (!GM.__sansProfil) {
       h += '<button type="button" id="gmBtnClinique" title="Informations de la clinique, remplies automatiquement dans tous les outils">🏥 Ma clinique</button>';
-      if (GM.__parEmploye) h += '<button type="button" id="gmBtnModele" title="Enregistrer ce document comme modèle de base de votre clinique">📌 Modèle</button>';
+      if (GM.__parEmploye && !document.body.hasAttribute('data-gm-sans-modele')) h += '<button type="button" id="gmBtnModele" title="Enregistrer ce document comme modèle de base de votre clinique">📌 Modèle</button>';
       if (GM.__pageRH) h += '<button type="button" id="gmBtnEmp" title="Employé(e) en cours : ses informations se remplissent dans les documents">👤 Employé(e)</button>';
     }
     h += '<button type="button" id="gmBtnPrint">🖨️ Imprimer</button>';
@@ -394,6 +394,8 @@
     '.gm-prof h3{margin:0 0 6px;font-size:1.05rem;color:#0d1b2a}.gm-prof p{font-size:.84rem;color:#3a4a5c;line-height:1.5;margin:0 0 12px}' +
     '.gm-prof label{display:block;font-size:.72rem;font-weight:600;color:#5a6a80;text-transform:uppercase;letter-spacing:.4px;margin:10px 0 4px}' +
     '.gm-prof input{width:100%;box-sizing:border-box;border:1.5px solid #d0dff0;border-radius:6px;padding:8px 10px;font-size:.9rem;font-family:inherit}' +
+    '.gm-sync{border:1.5px solid #d0dff0;border-radius:8px;padding:10px 12px;margin:12px 0 4px;background:#f7faff}.gm-sync h4{margin:0 0 6px;font-size:.92rem;color:#0d1b2a}.gm-sync p{margin:0 0 8px}.gm-sync summary{cursor:pointer;font-size:.84rem;font-weight:600;color:#1a6abf}' +
+    '.gm-liste-f{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto}.gm-liste-f button{text-align:left;border:1.5px solid #d0dff0!important;background:#f4f8ff!important;color:#0d1b2a!important}.gm-liste-f button span{color:#5a6a80;font-weight:400}.gm-liste-f button:hover{border-color:#1a6abf!important}' +
     '.gm-prof .act{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}' +
     '.gm-prof button{border:1.5px solid #1a6abf;background:#fff;color:#1a6abf;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer;font-family:inherit}' +
     '.gm-prof button.p{background:#1a6abf;color:#fff}.gm-prof button.r{border-color:#e0b4b4;color:#b42318}' +
@@ -543,11 +545,13 @@
     var l = libelle(el), c = contexte(el);
     if (/signature|date de (la )?signature|^date$|initiales/.test(l)) return null;
     if (/^(f_)?(clinique|cnom|nomclinique|nom_clinique)$/.test(id) || /^(nom de (la )?clinique( dentaire)?|clinique|clinique dentaire)$/.test(l)) return ['clinique', 'nom'];
-    if (/adresse (de la )?clinique|adresse de l'employeur/.test(l) || (/^adresse/.test(l) && /clinique|employeur/.test(c))) return ['clinique', 'adresse'];
+    if (/adresse (de la )?clinique|adresse de l'employeur/.test(l) || (/^adresse/.test(l) && /clinique|employeur/.test(c) && !/candidat|employ[ée](?!ur)/.test(l))) return ['clinique', 'adresse'];
     if (/t[ée]l[ée]phone (de la )?clinique/.test(l)) return ['clinique', 'telephone'];
     if (/courriel (de la )?clinique/.test(l)) return ['clinique', 'courriel'];
     if (/propri[ée]taire|^repr[ée]sentant\(e\) de l'employeur$/.test(l)) return ['clinique', 'proprietaire'];
     if (/^(nom du \(de la\) gestionnaire|nom de la gestionnaire|nom du gestionnaire|gestionnaire|gestionnaire responsable)$/.test(l)) return ['clinique', 'gestionnaire'];
+    if (GM.__pageRH && (/^(f_)?(poste|titreposte)$/i.test(el.id || '') || /^titre du poste$/.test(l))) return ['employe', 'poste'];
+    if (GM.__pageRH && el.type === 'date' && (/^f_date(emb|entree)$/i.test(el.id || '') || /^date d'(embauche|entr[ée]e en fonction)$/.test(l))) return ['employe', 'dateEmbauche'];
     var ctxEmp = /employ[ée]|candidat/.test(c) || /employ[ée]|candidat/.test(l);
     if (!ctxEmp || !GM.__pageRH) return null;
     if (/^pr[ée]nom$/.test(l)) return ['employe', 'prenom'];
@@ -595,13 +599,14 @@
     var f = document.createElement('div'); f.className = 'gm-prof-fond gm-ctl';
     var titre = type === 'clinique' ? '🏥 Ma clinique' : '👤 Employé(e) en cours';
     var texte = type === 'clinique'
-      ? 'Ces informations se remplissent automatiquement dans tous les outils (sur cet appareil). Vous pouvez toujours les modifier dans un document en particulier.'
+      ? 'Ces informations se remplissent automatiquement dans tous les outils, sur tous vos appareils reliés. Vous pouvez toujours les modifier dans un document en particulier.'
       : 'Les informations de l\'employé(e) en cours se remplissent automatiquement dans les documents de sa trousse (embauche, politiques, contrat...). Quand vous avez terminé, cliquez sur « Nouvel(le) employé(e) » : chaque document de la trousse revient au modèle de votre clinique (📌).';
     f.innerHTML = '<div class="gm-prof"><h3>' + titre + '</h3><p>' + texte + '</p>' + CHAMPS[type].map(function (x) {
       return '<label>' + x[1] + '</label><input data-k="' + x[0] + '" type="' + (x[0] === 'dateEmbauche' ? 'date' : 'text') + '" value="' + String(p[x[0]] || '').replace(/"/g, '&quot;') + '">';
     }).join('') + '<div class="act">' + (type === 'employe' ? '<button type="button" class="r" data-a="vider">Nouvel(le) employé(e)</button>' : '') +
       '<button type="button" data-a="annuler">Annuler</button><button type="button" class="p" data-a="ok">Enregistrer</button></div></div>';
     document.body.appendChild(f);
+    if (GM.__extrasProfil) GM.__extrasProfil(type, f);
     f.addEventListener('click', function (e) {
       var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) { if (e.target === f) f.remove(); return; }
       if (a === 'annuler') return f.remove();
@@ -611,6 +616,7 @@
       }
       var o = {}; f.querySelectorAll('input[data-k]').forEach(function (i) { if (i.value.trim()) o[i.getAttribute('data-k')] = i.value.trim(); });
       ecrireP(c, o); f.remove(); GM.majBoutonEmp(); GM.remplirProfils(true);
+      if (type === 'clinique' && GM.pousser) GM.pousser('clinique', o, 'les informations de votre clinique');
     });
   };
 
@@ -628,10 +634,20 @@
   }
   function cleCh(el, i) { return el.id ? '#' + el.id : (el.name && !/^(radio|checkbox)$/.test(el.type) ? 'n:' + el.name : 'i:' + i); }
   function estEmploye(el) { var k = cleChamp(el); return !!(k && k[0] === 'employe'); }
+  var RX_INDIV = /salaire|taux|r[ée]mun[ée]ration|\$|vacances|heures|horaire de l|poste|date|naissance|assurance sociale|\bnas\b|institution|transit|compte|banc|signature|initiales|urgence|allerg|sant[ée]|m[ée]dical|candidat|employ[ée]|nom|adresse|t[ée]l[ée]phone|cellulaire|courriel|ville|code postal/;
+  function estIndividuel(el) {
+    if (el.type === 'date') return true;
+    var lab = libelle(el), ph = (el.getAttribute('placeholder') || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (ph && lab === ph) lab = '';
+    if (/candidat|employ[ée](?!ur)/.test(lab)) return true;
+    var k = cleChamp(el); if (k) return k[0] === 'employe';
+    var tr = el.closest('tr'); if (tr && tr.cells && tr.cells[0]) lab += ' ' + tr.cells[0].textContent.toLowerCase();
+    return RX_INDIV.test(((el.id || '') + ' ' + (el.name || '') + ' ' + lab).toLowerCase());
+  }
   function lireValeurs(sansEmploye) {
     var o = {};
     champsDoc().forEach(function (el, i) {
-      if (sansEmploye && estEmploye(el)) return;
+      if (sansEmploye && estIndividuel(el)) return;
       o[cleCh(el, i)] = /^(radio|checkbox)$/.test(el.type) ? !!el.checked : el.value;
     });
     return o;
@@ -660,6 +676,17 @@
     if (pagePropre) return;
     clearTimeout(minVal);
     minVal = setTimeout(function () { ecrireJ(CLE_VAL, { gen: generation(), v: lireValeurs(false) }); }, 400);
+  }
+  function completerModele(o) {
+    GM.__application = true;
+    try {
+      champsDoc().forEach(function (el, i) {
+        var k = cleCh(el, i); if (!Object.prototype.hasOwnProperty.call(o, k)) return;
+        if (/^(radio|checkbox)$/.test(el.type)) { if (o[k] && !el.checked) poser(el, true); }
+        else if (!el.value && o[k]) poser(el, o[k]);
+      });
+    } finally { GM.__application = false; }
+    memoriserPage();
   }
   GM.remettreAuModele = function () {
     var m = lireJ(CLE_MOD);
@@ -692,8 +719,8 @@
     f.innerHTML = '<div class="gm-prof"><h3>📌 Modèle de ma clinique</h3>' +
       '<p>Remplissez ce document avec ce qui est <strong>pareil pour tous vos employés</strong> (horaires, vacances, avantages, probation...), puis enregistrez-le comme modèle. ' +
       'Chaque fois que vous cliquerez sur « Nouvel(le) employé(e) » (👤), ce document reviendra à ce modèle, avec les informations du nouvel employé remplies automatiquement. ' +
-      'Les informations propres à l\'employé(e) (nom, adresse, etc.) ne sont jamais gardées dans le modèle.</p>' +
-      '<p style="margin-top:8px"><strong>' + (m ? '✅ Modèle enregistré le ' + new Date(m.date).toLocaleDateString('fr-CA') : 'Aucun modèle enregistré pour ce document.') + '</strong><br><span style="font-size:.78rem">Le modèle est gardé sur cet appareil.</span></p>' +
+      '<strong>Jamais gardés dans le modèle :</strong> le salaire, le taux, les semaines de vacances, les heures, le poste, les dates et tous les renseignements personnels de l\'employé(e). Ils restent à remplir pour chaque personne.</p>' +
+      '<p style="margin-top:8px"><strong>' + (m ? '✅ Modèle enregistré le ' + new Date(m.date).toLocaleDateString('fr-CA') : 'Aucun modèle enregistré pour ce document.') + '</strong><br><span style="font-size:.78rem">Le modèle est gardé en ligne : il se retrouve sur tous les appareils reliés à votre clinique (voir « 🏥 Ma clinique »).</span></p>' +
       '<div class="act" style="flex-wrap:wrap">' +
       (m ? '<button type="button" class="r" data-a="suppr">Supprimer le modèle</button><button type="button" data-a="revenir">↩️ Revenir au modèle</button>' : '') +
       '<button type="button" data-a="annuler">Fermer</button><button type="button" class="p" data-a="ok">📌 Enregistrer ce document comme modèle</button></div></div>';
@@ -701,10 +728,160 @@
     f.addEventListener('click', function (e) {
       var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) { if (e.target === f) f.remove(); return; }
       if (a === 'annuler') return f.remove();
-      if (a === 'ok') { ecrireJ(CLE_MOD, { date: Date.now(), v: lireValeurs(true) }); f.remove(); alert('📌 Modèle enregistré. Ce document reviendra à ce modèle pour chaque nouvel(le) employé(e).'); return; }
+      if (a === 'ok') { var mo = { date: Date.now(), v: lireValeurs(true) }; ecrireJ(CLE_MOD, mo); f.remove(); GM.pousser('modele:' + PAGE, mo, 'ce modèle').then(function (enLigne) { if (enLigne) alert('📌 Modèle enregistré, aussi en ligne pour tous vos appareils. Ce document reviendra à ce modèle pour chaque nouvel(le) employé(e).'); }); return; }
       if (a === 'revenir') { if (!confirm('Remplacer le contenu actuel par le modèle de votre clinique?')) return; f.remove(); GM.remettreAuModele(); return; }
-      if (a === 'suppr') { if (!confirm('Supprimer le modèle de ce document? Le contenu actuel ne change pas.')) return; ecrireJ(CLE_MOD, null); f.remove(); }
+      if (a === 'suppr') { if (!confirm('Supprimer le modèle de ce document? Le contenu actuel ne change pas.')) return; ecrireJ(CLE_MOD, null); f.remove(); GM.pousser('modele:' + PAGE, null, 'la suppression du modèle'); }
     });
+  };
+
+  /* ---------- En ligne : Ma clinique, modèles 📌, appareils reliés, fiches d'employés ---------- */
+  var URL_SB = 'https://ghwlhrhigkiuyhfbwnzh.supabase.co', CLE_SBK = 'sb_publishable_yhHJZkTrKuKawiX1JGOY8g_-V9eite5';
+  var CLE_JETON = 'gestionmel_clinique_token', CLE_SYNC = 'gm_sync_v1', clientSb = null, pinMemo = null;
+  function chargerSb() {
+    return new Promise(function (ok, ko) {
+      if (window.supabase && window.supabase.createClient) return ok();
+      var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+      s.onload = function () { ok(); }; s.onerror = function () { ko(new Error('chargement')); }; document.head.appendChild(s);
+    });
+  }
+  GM.rpc = function (nom, args) {
+    return chargerSb().then(function () {
+      if (!clientSb) clientSb = window.supabase.createClient(URL_SB, CLE_SBK);
+      return clientSb.rpc(nom, args);
+    }).then(function (r) { if (r.error) throw r.error; return r.data; });
+  };
+  GM.jeton = function () { try { var t = localStorage.getItem(CLE_JETON); return t && /^[0-9a-f-]{36}$/i.test(t) ? t : null; } catch (e) { return null; } };
+  function boiteSimple(html) {
+    var f = document.createElement('div'); f.className = 'gm-prof-fond gm-ctl'; f.style.zIndex = '10001';
+    f.innerHTML = '<div class="gm-prof">' + html + '</div>'; document.body.appendChild(f); return f;
+  }
+  function escH(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  /* Mot de passe de la gestionnaire (gardé seulement le temps de la page) */
+  GM.demanderPin = function (texte) {
+    if (pinMemo) return Promise.resolve(pinMemo);
+    var jt = GM.jeton(); if (!jt) return Promise.reject({ erreur: 'jeton' });
+    return new Promise(function (ok, ko) {
+      var f = boiteSimple('<h3>🔐 Mot de passe de la gestionnaire</h3><p>' + (texte || '') + '</p><label>Mot de passe</label><input type="password" class="gm-pin" autocomplete="current-password"><p class="gm-pmsg" style="color:#b42318;margin:8px 0 0"></p><div class="act"><button type="button" data-a="n">Annuler</button><button type="button" class="p" data-a="o">Continuer</button></div>');
+      var inp = f.querySelector('.gm-pin'), m = f.querySelector('.gm-pmsg'); setTimeout(function () { inp.focus(); }, 50);
+      function valider() {
+        if (!inp.value) return inp.focus();
+        m.style.color = '#5a6a80'; m.textContent = 'Vérification...';
+        GM.rpc('fiche_liste', { p_owner_token: jt, p_pin: inp.value }).then(function (r) {
+          if (!r || !r.ok) { m.style.color = '#b42318'; m.textContent = r && r.erreur === 'bloque' ? 'Trop d\'essais. Réessayez dans quelques minutes.' : 'Mot de passe incorrect.'; inp.select(); return; }
+          pinMemo = inp.value; GM.__fiches = r.fiches || []; f.remove(); ok(pinMemo);
+        }).catch(function () { m.style.color = '#b42318'; m.textContent = 'Impossible de vérifier. Vérifiez votre connexion Internet.'; });
+      }
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') valider(); });
+      f.addEventListener('click', function (e) { var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (a === 'n') { f.remove(); ko({ erreur: 'annule' }); } else if (a === 'o') valider(); });
+    });
+  };
+  function syncMeta() { return lireJ(CLE_SYNC) || {}; }
+  function messageJeton() { return 'Cet appareil n\'est pas encore relié à votre clinique. Dans « 🏥 Ma clinique », section « Mes appareils », entrez le code affiché sur votre appareil principal. Si c\'est votre appareil principal, ouvrez une fois l\'outil « Fiche d\'information employé ».'; }
+  /* Envoyer en ligne (avec le mot de passe) */
+  GM.pousser = function (cle, valeur, quoi) {
+    if (!GM.jeton()) { alert('Enregistré sur cet appareil seulement.\n\n' + messageJeton()); return Promise.resolve(false); }
+    return GM.demanderPin('Pour enregistrer ' + (quoi || 'ces informations') + ' en ligne, pour tous les appareils de votre clinique.').then(function (pin) {
+      return GM.rpc('donnees_ecrire', { p_owner_token: GM.jeton(), p_pin: pin, p_cle: cle, p_valeur: valeur });
+    }).then(function (r) {
+      if (!r || !r.ok) throw r;
+      var m = syncMeta(); m[cle] = r.maj || new Date().toISOString(); ecrireJ(CLE_SYNC, m); return true;
+    }).catch(function (e) {
+      if (e && e.erreur === 'annule') { alert('Enregistré sur cet appareil seulement.'); return false; }
+      if (e && e.erreur === 'mot_de_passe') pinMemo = null;
+      alert('Enregistré sur cet appareil, mais pas en ligne (' + (e && e.erreur === 'mot_de_passe' ? 'mot de passe refusé' : 'connexion impossible') + '). Réessayez plus tard.');
+      return false;
+    });
+  };
+  /* Recevoir ce qui a changé en ligne */
+  GM.tirer = function () {
+    var jt = GM.jeton(); if (!jt || GM.__sansProfil) return Promise.resolve();
+    return GM.rpc('donnees_lire', { p_owner_token: jt }).then(function (r) {
+      if (!r || !r.ok) return;
+      var d = r.donnees || {}, m = syncMeta(), chg = false;
+      var cli = d.clinique;
+      if (cli && cli.maj !== m.clinique) { ecrireP(CLE_CLI, cli.v || {}); m.clinique = cli.maj; chg = true; GM.remplirProfils(false); }
+      var mo = d['modele:' + PAGE];
+      if (mo && mo.maj !== m['modele:' + PAGE]) {
+        var avant = lireJ(CLE_MOD); ecrireJ(CLE_MOD, mo.v); m['modele:' + PAGE] = mo.maj; chg = true;
+        if (GM.__parEmploye && !GM.__touche && !avant && mo.v && mo.v.v) {
+          var sv = lireJ(CLE_VAL);
+          if (!pagePropre && (!sv || sv.gen !== generation())) GM.remettreAuModele();
+          else completerModele(mo.v.v);
+        }
+      } else if (!mo && m['modele:' + PAGE]) { ecrireJ(CLE_MOD, null); delete m['modele:' + PAGE]; chg = true; }
+      if (chg) ecrireJ(CLE_SYNC, m);
+    }).catch(function (e) { console.warn('Gestion Mel : synchronisation impossible', e); });
+  };
+  document.addEventListener('input', function (e) { if (e.isTrusted && e.target.closest && !e.target.closest('.gm-ctl,.gm-prof-fond,.gmd-fond')) GM.__touche = true; }, true);
+  /* Relier un appareil */
+  function blocAppareils(f) {
+    var jt = GM.jeton();
+    var d = document.createElement('div'); d.className = 'gm-sync';
+    d.innerHTML = '<h4>📱 Mes appareils</h4>' +
+      (jt ? '<p>Cet appareil est relié à votre clinique. « Ma clinique » et vos modèles 📌 sont gardés en ligne et se retrouvent sur tous vos appareils reliés.</p><button type="button" data-s="code">Relier un autre appareil (tablette, ordinateur)</button><div class="gm-code"></div>'
+        : '<p><strong>Cet appareil n\'est pas encore relié à votre clinique.</strong> Sur votre appareil principal, ouvrez « 🏥 Ma clinique » et cliquez sur « Relier un autre appareil » : un code s\'affiche. Entrez-le ici.</p>') +
+      '<details' + (jt ? '' : ' open') + '><summary>' + (jt ? 'Entrer un code reçu d\'un autre appareil' : 'Entrer le code') + '</summary><input type="text" class="gm-code-in" placeholder="Ex. : ABCD-2345" maxlength="12" style="text-transform:uppercase;margin-top:6px"><button type="button" data-s="util" style="margin-top:6px">Relier cet appareil</button><p class="gm-cmsg" style="margin:6px 0 0"></p></details>';
+    var act = f.querySelector('.act'); act.parentNode.insertBefore(d, act);
+    d.addEventListener('click', function (e) {
+      var s = e.target.getAttribute && e.target.getAttribute('data-s'); if (!s) return;
+      if (s === 'code') {
+        GM.demanderPin('Pour afficher un code qui reliera un autre appareil à votre clinique.').then(function (pin) {
+          return GM.rpc('appareil_code_creer', { p_owner_token: GM.jeton(), p_pin: pin });
+        }).then(function (r) {
+          if (!r || !r.ok) throw r;
+          d.querySelector('.gm-code').innerHTML = '<div style="font-size:1.6rem;font-weight:800;letter-spacing:4px;color:#0d1b2a;margin:10px 0 4px">' + r.code.slice(0, 4) + '-' + r.code.slice(4) + '</div><p>Sur l\'autre appareil, dans votre portail, ouvrez un outil, cliquez sur « 🏥 Ma clinique », puis entrez ce code. Il est valide 15 minutes, une seule fois.</p>';
+        }).catch(function (e2) { if (!(e2 && e2.erreur === 'annule')) alert('Impossible de créer le code pour le moment.'); });
+      }
+      if (s === 'util') {
+        var v = d.querySelector('.gm-code-in').value, m = d.querySelector('.gm-cmsg');
+        if (!v.trim()) return;
+        if (GM.jeton() && !confirm('Cet appareil est déjà relié à une clinique. Le relier plutôt à la clinique de ce code?')) return;
+        m.style.color = '#5a6a80'; m.textContent = 'Vérification...';
+        GM.rpc('appareil_code_utiliser', { p_code: v }).then(function (r) {
+          if (!r || !r.ok) { m.style.color = '#b42318'; m.textContent = 'Code invalide ou expiré. Demandez un nouveau code.'; return; }
+          try { localStorage.setItem(CLE_JETON, r.owner_token); localStorage.removeItem(CLE_SYNC); } catch (er) {}
+          pinMemo = null;
+          m.style.color = '#1a7f45'; m.textContent = '✅ Appareil relié! Les informations de votre clinique arrivent...';
+          GM.tirer().then(function () { setTimeout(function () { f.remove(); GM.panneauProfil('clinique'); }, 900); });
+        }).catch(function () { m.style.color = '#b42318'; m.textContent = 'Connexion impossible. Vérifiez votre connexion Internet.'; });
+      }
+    });
+  }
+  /* Choisir l'employé(e) dans les fiches d'information */
+  function choisirFiche(f) {
+    if (!GM.jeton()) { alert(messageJeton()); return; }
+    GM.demanderPin('Pour afficher la liste de vos employés (fiches d\'information).').then(function (pin) {
+      return (GM.__fiches ? Promise.resolve({ ok: true, fiches: GM.__fiches }) : GM.rpc('fiche_liste', { p_owner_token: GM.jeton(), p_pin: pin })).then(function (r) {
+        if (!r || !r.ok) throw r;
+        var l = r.fiches || [];
+        var b = boiteSimple('<h3>📋 Choisir l\'employé(e)</h3>' + (l.length ? '<p>Ses informations se rempliront dans tous les documents de sa trousse.</p><div class="gm-liste-f">' + l.map(function (x, k) { return '<button type="button" data-k="' + k + '">' + escH(x.nom_complet || '(Nom non précisé)') + (x.poste ? ' <span>· ' + escH(x.poste) + '</span>' : '') + '</button>'; }).join('') + '</div>' : '<p>Aucune fiche pour le moment. Créez-la dans l\'outil « Fiche d\'information employé ».</p>') + '<p class="gm-fmsg" style="margin:8px 0 0"></p><div class="act"><button type="button" data-a="n">Annuler</button></div>');
+        b.addEventListener('click', function (e) {
+          if (e.target.getAttribute && e.target.getAttribute('data-a') === 'n') return b.remove();
+          var bt = e.target.closest && e.target.closest('button[data-k]'); if (!bt) return;
+          var x = l[+bt.getAttribute('data-k')], msg = b.querySelector('.gm-fmsg'); msg.textContent = 'Chargement...';
+          GM.rpc('fiche_lire', { p_record_token: x.record_token, p_code: null, p_pin: pin }).then(function (r2) {
+            if (!r2 || !r2.ok) throw r2;
+            var dd = r2.details || {};
+            var adr = [dd.f_adresse, dd.f_ville, [dd.f_province, dd.f_codePostal].filter(Boolean).join(' ')].filter(function (s2) { return s2 && String(s2).trim(); }).join(', ');
+            var o = { prenom: dd.f_prenom || '', nomFamille: dd.f_nom || '', poste: dd.f_titrePoste || x.poste || '', adresse: adr, telephone: dd.f_telPrincipal || '', courriel: dd.f_courriel || '', dateEmbauche: dd.f_dateEntree || '' };
+            if (!o.prenom && !o.nomFamille && x.nom_complet) { var pp = x.nom_complet.split(/\s+/); o.prenom = pp.shift(); o.nomFamille = pp.join(' '); }
+            Object.keys(o).forEach(function (k) { if (!o[k]) delete o[k]; });
+            b.remove();
+            f.querySelectorAll('input[data-k]').forEach(function (i) { var k = i.getAttribute('data-k'); i.value = o[k] || ''; });
+            var n = f.querySelector('.gm-choisi'); if (n) n.textContent = '✅ ' + [o.prenom, o.nomFamille].filter(Boolean).join(' ') + ' : vérifiez, puis cliquez sur Enregistrer.';
+          }).catch(function () { msg.style.color = '#b42318'; msg.textContent = 'Impossible d\'ouvrir cette fiche pour le moment.'; });
+        });
+      });
+    }).catch(function (e) { if (!(e && e.erreur === 'annule')) alert('Impossible d\'afficher les fiches pour le moment.'); });
+  }
+  GM.__extrasProfil = function (type, f) {
+    if (type === 'clinique') blocAppareils(f);
+    else {
+      var d = document.createElement('div'); d.className = 'gm-sync';
+      d.innerHTML = '<button type="button" class="p" data-s="fiche" style="width:100%">📋 Choisir dans les fiches d\'information</button><p class="gm-choisi" style="margin:6px 0 0;color:#1a7f45;font-weight:600"></p>';
+      var p = f.querySelector('.gm-prof > p'); p.parentNode.insertBefore(d, p.nextSibling);
+      d.querySelector('[data-s=fiche]').addEventListener('click', function () { choisirFiche(f); });
+    }
   };
 
   /* ---------- Crayon ✏️ à chaque paragraphe (mode modification) ---------- */
@@ -905,6 +1082,7 @@
     if (document.body.hasAttribute('data-gm-barre')) GM.barre({ info: document.body.getAttribute('data-gm-barre') || undefined });
     GM.boutonModifier();
     GM.adressesLarges();
+    if (!GM.__sansProfil) setTimeout(function () { GM.tirer(); }, 300);
     if (GM.__parEmploye) { if (document.readyState === 'complete') setTimeout(GM.demarrerParEmploye, 60); else window.addEventListener('load', function () { setTimeout(GM.demarrerParEmploye, 60); }); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();

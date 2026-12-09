@@ -13,7 +13,7 @@
   var MAX = 10 * 1024 * 1024;
   var ATTENDUS = ["Formulaire d'embauche", 'Dépôt direct', "Lettre d'offre", 'Contrat de travail', 'Code de conduite', 'Engagement de confidentialité', 'Politique signée', "Attestation (guide de l'employé)"];
   var TYPES = ['Contrat de travail', "Lettre d'offre", 'Code de conduite', "Formulaire d'embauche", 'Engagement de confidentialité',
-    'Avertissement disciplinaire', 'Évaluation', 'Fin de probation', 'Demande de congé', 'Intégration', 'Plan de développement (PDI)', 'Autorisation (photos)', 'Formation', "Attestation (guide de l'employé)", "Fin d'emploi", 'Dépôt direct', 'Politique signée', 'Autre'];
+    'Avertissement disciplinaire', 'Évaluation', 'Fin de probation', 'Demande de congé', 'Intégration', 'Plan de développement (PDI)', 'Autorisation (photos)', 'Description de poste', 'Lettre RH', "Test d'embauche", 'Vérification des références', 'Plainte', 'Formation', "Attestation (guide de l'employé)", "Fin d'emploi", 'Dépôt direct', 'Politique signée', 'Autre'];
 
   function charger(src, test) {
     return new Promise(function (ok, ko) {

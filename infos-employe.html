@@ -91,6 +91,18 @@
     body.vierge select { appearance: none; -webkit-appearance: none; }
     body.vierge .section { break-inside: avoid; page-break-inside: avoid; }
   }
+
+    #ficheCand { font-family: 'Segoe UI', Arial, sans-serif; color: #1a2535; }
+    #ficheCand .fc-head { background: #0d1b2a; color: #fff; padding: 16px 20px; border-radius: 8px; margin-bottom: 14px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #ficheCand .fc-head h1 { margin: 0; font-size: 20px; } #ficheCand .fc-head p { margin: 4px 0 0; font-size: 12px; opacity: .85; }
+    #ficheCand .fc-sec { border: 1.5px solid #c9d6e6; border-radius: 8px; padding: 10px 14px 6px; margin-bottom: 12px; break-inside: avoid; }
+    #ficheCand .fc-t { font-weight: 700; color: #0d1b2a; text-transform: uppercase; font-size: 12px; letter-spacing: .5px; margin-bottom: 6px; }
+    #ficheCand .fc-g { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+    #ficheCand .fc-f { margin-bottom: 8px; } #ficheCand .fc-f span { display: block; font-size: 11px; color: #4a5f78; }
+    #ficheCand .fc-f i { display: block; border-bottom: 1px solid #555; height: 26px; }
+    #ficheCand .fc-c { font-size: 13px; padding-top: 6px; } #ficheCand .fc-p { font-size: 12.5px; line-height: 1.5; margin: 0 0 8px; }
+    #ficheCand .fc-note { font-size: 11px; color: #4a5f78; } #ficheCand .fc-copy { text-align: center; font-size: 10px; color: #4a5f78; margin-top: 14px; }
+    @media print { body.candidat > *:not(#ficheCand) { display: none !important; } body.candidat #ficheCand { display: block !important; } }
 </style>
 <style id="gm-print-entete">@media print{.doc-header,.doc-header *,.entete,.entete *,.header,.header *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}}</style>
 <style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
@@ -111,6 +123,7 @@
     <button class="btn-lien" id="btnMaFiche">🔍 Retrouver ma fiche</button>
     <button class="btn-lien" id="btnToutes">🔒 Voir toutes les fiches (gestionnaire)</button>
     <button class="btn-lien" id="btnVierge">🖨️ Imprimer une fiche vierge (à remplir à la main)</button>
+    <button class="btn-lien" id="btnCandidat">🖨️ Imprimer la version candidat(e) (pour l'entrevue)</button>
     <div class="gest-panel" id="gestPanel">
       <button class="btn-new" id="btnNouvelleGest" style="margin:0 0 10px;">➕ Créer une fiche pour un(e) nouvel(le) employé(e)</button>
       <div style="font-size:.78rem;color:#5a6a80;margin:-4px 0 12px;line-height:1.5;">Remplissez ce que vous savez déjà (CV, lettre d'offre), puis imprimez : les cases vides s'impriment en blanc pour que l'employé(e) les complète à la main. Plus tard, donnez-lui un code (🔑) pour qu'il ou elle mette sa fiche à jour en ligne.</div>
@@ -224,6 +237,25 @@
   <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. · gestionmel.com | Document confidentiel, usage interne uniquement</div>
 </div>
 
+<div id="ficheCand" style="display:none;">
+  <div class="fc-head"><h1>Fiche de candidature</h1><p>Coordonnées pour le processus d'embauche</p></div>
+  <div class="fc-sec"><div class="fc-t">Coordonnées</div>
+    <div class="fc-g"><div class="fc-f"><span>Prénom</span><i></i></div><div class="fc-f"><span>Nom de famille</span><i></i></div></div>
+    <div class="fc-f"><span>Adresse complète (numéro, rue, appartement, ville, code postal)</span><i></i></div>
+    <div class="fc-g"><div class="fc-f"><span>Téléphone</span><i></i></div><div class="fc-f"><span>Courriel</span><i></i></div></div>
+  </div>
+  <div class="fc-sec"><div class="fc-t">Poste</div>
+    <div class="fc-g"><div class="fc-f"><span>Poste visé</span><i></i></div><div class="fc-f"><span>Date à laquelle vous seriez disponible</span><i></i></div></div>
+    <div class="fc-f"><span>Disponibilités (jours et heures)</span><i></i><i></i></div>
+    <div class="fc-f"><span>Statut souhaité</span><div class="fc-c">☐ Temps plein &nbsp;&nbsp; ☐ Temps partiel &nbsp;&nbsp; ☐ Occasionnel</div></div>
+  </div>
+  <div class="fc-sec"><div class="fc-t">Consentement</div>
+    <p class="fc-p">J'accepte que la clinique conserve ces renseignements pour la durée du processus d'embauche. Si ma candidature n'est pas retenue, ils seront détruits de façon sécuritaire.</p>
+    <div class="fc-g"><div class="fc-f"><span>Signature</span><i></i></div><div class="fc-f"><span>Date</span><i></i></div></div>
+  </div>
+  <p class="fc-note">Les autres renseignements (numéro d'assurance sociale, date de naissance, personne à contacter en cas d'urgence, santé, dépôt direct) seront demandés seulement à l'embauche.</p>
+  <div class="fc-copy">© Gestion Mel 2026. Tous droits réservés.</div>
+</div>
 <div class="modal-fond" id="modalFond">
   <div class="modal" role="dialog" aria-modal="true">
     <h2 id="modalTitre"></h2>
@@ -540,8 +572,15 @@ function imprimerVierge() {
   window.addEventListener('afterprint', fin);
   setTimeout(() => { window.print(); setTimeout(() => { if (document.body.classList.contains('vierge')) fin(); }, 1500); }, 50);
 }
+function imprimerCandidat() {
+  document.body.classList.add('candidat');
+  const fin = () => { document.body.classList.remove('candidat'); window.removeEventListener('afterprint', fin); };
+  window.addEventListener('afterprint', fin);
+  setTimeout(() => { window.print(); setTimeout(() => { if (document.body.classList.contains('candidat')) fin(); }, 1500); }, 50);
+}
 function brancher() {
   $('btnVierge').addEventListener('click', imprimerVierge);
+  $('btnCandidat').addEventListener('click', imprimerCandidat);
   $('btnNouvelleGest').addEventListener('click', creerParGest);
   $('btnNouvelle').addEventListener('click', creerNouveau);
   $('btnMaFiche').addEventListener('click', voirMaFiche);
