@@ -97,7 +97,7 @@ p.desc{font-size:0.88rem;line-height:1.7;margin-bottom:10px;}
   <div class="doc-header">
     <div class="cli"><input type="text" id="clinique" placeholder="Nom de la clinique" aria-label="Nom de la clinique"></div>
     <h1>Entente financière et engagement</h1>
-    <p>Traitement : <strong id="titreTrait">orthodontie</strong> · Entente entre la clinique et le (la) patient(e) pour un traitement spécialisé ou coûteux</p>
+    <p><span id="lblTrait" style="display:none">Traitement : <strong id="titreTrait"></strong> · </span>Entente entre la clinique et le (la) patient(e) pour un traitement spécialisé ou coûteux</p>
   </div>
 
   <div class="section">
@@ -109,6 +109,7 @@ p.desc{font-size:0.88rem;line-height:1.7;margin-bottom:10px;}
       <div class="field"><label class="lbl" for="dateEntente">Date de l'entente</label><input type="date" id="dateEntente"></div>
       <div class="field"><label class="lbl" for="typeTrait">Type de traitement</label>
         <select id="typeTrait">
+          <option value="" selected>Choisir le type de traitement</option>
           <option value="ortho">Orthodontie (broches)</option>
           <option value="aligneurs">Orthodontie par aligneurs (Invisalign ou autre)</option>
           <option value="implant">Implant(s) dentaire(s)</option>
@@ -324,7 +325,7 @@ function majOptions(){
 
 function changerType(init){
   const t = $('typeTrait').value, L = LISTES[t]||LISTES.autre;
-  $('titreTrait').textContent = L.titre;
+  $('titreTrait').textContent = L.titre; if ($('lblTrait')) $('lblTrait').style.display = t ? '' : 'none';
   if (!init){
     remplirListe($('incOui'), L.oui); remplirListe($('incNon'), L.non);
     etapesParDefaut(t);
