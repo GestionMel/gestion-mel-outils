@@ -446,7 +446,7 @@
     var cs = getComputedStyle(el);
     var bloc = el.tagName === 'TEXTAREA' || cs.display === 'block' || (el.offsetWidth && el.parentNode && el.offsetWidth >= el.parentNode.clientWidth * 0.8);
     d.classList.toggle('bloc', !!bloc);
-    if (el.offsetWidth) d.style.minWidth = Math.min(el.offsetWidth, 900) + 'px';
+    if (el.offsetWidth) d.style.minWidth = 'min(' + Math.min(el.offsetWidth, 900) + 'px, 100%)';
     d.style.fontSize = cs.fontSize; d.style.fontWeight = cs.fontWeight; d.style.textAlign = cs.textAlign;
     if (el.tagName === 'TEXTAREA') { d.style.border = '1px solid #c9d6e6'; d.style.borderRadius = '6px'; d.style.padding = '6px 8px'; }
     if (el.closest('.doc-header')) { d.style.color = '#fff'; d.style.borderBottomColor = 'rgba(255,255,255,.6)'; }
