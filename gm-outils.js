@@ -266,15 +266,16 @@
     if (document.getElementById('gmBarre')) return;
     var b = document.createElement('div'); b.id = 'gmBarre'; b.className = 'gm-barre gm-ctl';
     var h = '<span class="gm-info">' + (opts.info || 'Outil Gestion Mel') + '</span>';
+    /* Ma clinique et Employé(e) en premier (suggestion de Dr Battah, 11 décembre 2026) */
+    if (!GM.__sansProfil) {
+      h += '<button type="button" id="gmBtnClinique" title="Informations de la clinique, remplies automatiquement dans tous les outils">🏥 Ma clinique</button>';
+      if (GM.__pageRH) h += '<button type="button" id="gmBtnEmp" title="Employé(e) en cours : ses informations se remplissent dans les documents">👤 Employé(e)</button>';
+    }
     if (document.querySelector('[data-gm-list],[data-gm-textes]') || opts.edition) {
       h += '<button type="button" id="gmBtnEdit">✏️ Modifier le contenu</button>';
       h += '<button type="button" id="gmBtnReset" title="Revenir au contenu d\'origine">↺ Contenu d\'origine</button>';
     }
-    if (!GM.__sansProfil) {
-      h += '<button type="button" id="gmBtnClinique" title="Informations de la clinique, remplies automatiquement dans tous les outils">🏥 Ma clinique</button>';
-      if (GM.__parEmploye && !document.body.hasAttribute('data-gm-sans-modele')) h += '<button type="button" id="gmBtnModele" title="Enregistrer ce document comme modèle de base de votre clinique">📌 Modèle</button>';
-      if (GM.__pageRH) h += '<button type="button" id="gmBtnEmp" title="Employé(e) en cours : ses informations se remplissent dans les documents">👤 Employé(e)</button>';
-    }
+    if (!GM.__sansProfil && GM.__parEmploye && !document.body.hasAttribute('data-gm-sans-modele')) h += '<button type="button" id="gmBtnModele" title="Enregistrer ce document comme modèle de base de votre clinique">📌 Modèle</button>';
     h += '<button type="button" id="gmBtnPrint">🖨️ Imprimer</button>';
     h += '<button type="button" id="gmBtnPdf">📄 Enregistrer en PDF</button>';
     b.innerHTML = h;
