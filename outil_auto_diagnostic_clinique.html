@@ -195,7 +195,7 @@ textarea.open-field{resize:vertical;min-height:44px;}
   <div class="pbar-wrap">
     <div class="plbl"><span>Progression</span><span id="pPct">0%</span></div>
     <div class="pbar"><div class="pfill" id="pFill" style="width:0%"></div></div>
-    <div class="plbl"><span id="pAns">0</span><span>&nbsp;/ <span id="pTot">93</span> répondues</span></div>
+    <div class="plbl"><span id="pAns">0</span><span>&nbsp;/ <span id="pTot">92</span> répondues</span></div>
   </div>
   <div class="sb-btns">
     <button class="sb-btn sb-res" onclick="showRes()">📊 Voir les résultats</button>
@@ -211,11 +211,11 @@ textarea.open-field{resize:vertical;min-height:44px;}
 <div id="welcomePanel" style="display: none;">
   <div class="welcome-hdr">
     <h1>🦷 Diagnostic organisationnel : Clinique dentaire</h1>
-    <p>20 questions factuelles + 93 questions scorées + inventaire documents : 14 sections au total</p>
+    <p>21 questions factuelles + 92 questions scorées + inventaire documents : 14 sections au total</p>
   </div>
   <div class="wgrid">
-    <div class="wcard"><div class="wi">📋</div><div class="wt">Portrait factuel</div><div class="ws">20 questions ouvertes</div></div>
-    <div class="wcard"><div class="wi">📊</div><div class="wt">12 sections scorées</div><div class="ws">93 questions avec options</div></div>
+    <div class="wcard"><div class="wi">📋</div><div class="wt">Portrait factuel</div><div class="ws">21 questions ouvertes</div></div>
+    <div class="wcard"><div class="wi">📊</div><div class="wt">12 sections scorées</div><div class="ws">92 questions avec options</div></div>
     <div class="wcard"><div class="wi">📋</div><div class="wt">Inventaire outils</div><div class="ws">27 documents Oui/Non</div></div>
     <div class="wcard"><div class="wi">💾</div><div class="wt">Sauvegarde</div><div class="ws">Sauvegardes illimitées pour suivre vos progrès</div></div>
   </div>
@@ -265,6 +265,8 @@ textarea.open-field{resize:vertical;min-height:44px;}
 <div class="open-qcard" id="oqc_17"><div class="open-q-text">Y a-t-il une raison principale qui explique la situation actuelle?</div><textarea class="open-field" id="of_17" placeholder="Réponse..." oninput="sv()"></textarea><div class="qcmt"><textarea placeholder="💬 Notes..." oninput="sv()"></textarea></div></div>
 <div class="open-qcard" id="oqc_18"><div class="open-q-text">Songez-vous à prendre votre retraite ou vendre la clinique? Si oui, dans combien d'années?</div><textarea class="open-field" id="of_18" placeholder="Réponse..." oninput="sv()"></textarea><div class="qcmt"><textarea placeholder="💬 Notes..." oninput="sv()"></textarea></div></div>
 <div class="open-qcard" id="oqc_19"><div class="open-q-text">Avez-vous des projets d'expansion ou d'agrandissement de l'équipe?</div><textarea class="open-field" id="of_19" placeholder="Réponse..." oninput="sv()"></textarea><div class="qcmt"><textarea placeholder="💬 Notes..." oninput="sv()"></textarea></div></div>
+<div class="open-sub-title">📈 Volume de la clinique</div>
+<div class="open-qcard" id="oqc_20"><div class="open-q-text">Combien de dossiers actifs avez-vous approximativement?</div><input type="text" class="open-field" id="of_20" placeholder="Réponse..." oninput="sv()"></div>
 
   <div class="nav-acts">
     <div></div>
@@ -467,46 +469,46 @@ textarea.open-field{resize:vertical;min-height:44px;}
 <label class="radio-opt"><input type="radio" name="q_4_11" value="3" onchange="onAns(4,11,3)"><span class="opt-txt">Plus de 2 mois, ou aucune plage de soir offerte</span></label>
 </div><div class="qcmt"><textarea placeholder="💬 Commentaires..." oninput="sv()"></textarea></div></div></div>
 <div class="nav-acts"><button class="btn bsec" onclick="goSec(3)">◀ Précédente</button><button class="btn bsav" onclick="sv();alert(&#39;Sauvegardé !&#39;)">💾 Sauvegarder</button><button class="btn bpri" onclick="goSec(5)">Suivante ▶</button></div></div>
-<div class="spanel" id="sp_5" style="display: none;"><div class="shdr" style="border-left-color:#1e3a5c"><span style="font-size:1.4rem">🗂️</span><div><div class="sname">Gestion des patients et des dossiers</div><div class="scnt">7 questions · Section 6/14</div></div></div><div class="qcard" id="qc_5_0"><div class="qnum">1</div><div class="qbody"><div class="qtxt">Combien de dossiers actifs avez-vous approximativement?</div><div class="rgroup"><label class="radio-opt"><input type="radio" name="q_5_0" value="0" onchange="onAns(5,0,0)"><span class="opt-txt">Plus de 6 000 : très grande clinique multi-dentistes</span></label>
+<div class="spanel" id="sp_5" style="display: none;"><div class="shdr" style="border-left-color:#1e3a5c"><span style="font-size:1.4rem">🗂️</span><div><div class="sname">Gestion des patients et des dossiers</div><div class="scnt">6 questions · Section 6/14</div></div></div><div class="qcard" id="qc_5_0" style="display:none"><div class="qnum">1</div><div class="qbody"><div class="qtxt">Combien de dossiers actifs avez-vous approximativement?</div><div class="rgroup"><label class="radio-opt"><input type="radio" name="q_5_0" value="0" onchange="onAns(5,0,0)"><span class="opt-txt">Plus de 6 000 : très grande clinique multi-dentistes</span></label>
 <label class="radio-opt"><input type="radio" name="q_5_0" value="1" onchange="onAns(5,0,1)"><span class="opt-txt">3 000 à 6 000 : grande clinique à fort volume</span></label>
 <label class="radio-opt"><input type="radio" name="q_5_0" value="2" onchange="onAns(5,0,2)"><span class="opt-txt">1 000 à 3 000 : clinique de volume moyen</span></label>
 <label class="radio-opt"><input type="radio" name="q_5_0" value="3" onchange="onAns(5,0,3)"><span class="opt-txt">Moins de 1 000 : clinique en développement</span></label>
 </div><div class="qcmt"><textarea placeholder="💬 Commentaires..." oninput="sv()"></textarea></div></div></div>
-<div class="qcard" id="qc_5_1"><div class="qnum">2</div><div class="qbody"><div class="qtxt">Combien de nouveaux patients recevez-vous par mois?</div><div class="rgroup"><label class="radio-opt"><input type="radio" name="q_5_1" value="0" onchange="onAns(5,1,0)"><span class="opt-txt">Plus de 25 nouveaux patients : excellente croissance</span></label>
+<div class="qcard" id="qc_5_1"><div class="qnum">1</div><div class="qbody"><div class="qtxt">Combien de nouveaux patients recevez-vous par mois?</div><div class="rgroup"><label class="radio-opt"><input type="radio" name="q_5_1" value="0" onchange="onAns(5,1,0)"><span class="opt-txt">Plus de 25 nouveaux patients : excellente croissance</span></label>
 <label class="radio-opt"><input type="radio" name="q_5_1" value="1" onchange="onAns(5,1,1)"><span class="opt-txt">15 à 25 : croissance stable et saine</span></label>
 <label class="radio-opt"><input type="radio" name="q_5_1" value="2" onchange="onAns(5,1,2)"><span class="opt-txt">5 à 15 : stagnation, efforts de recrutement nécessaires</span></label>
 <label class="radio-opt"><input type="radio" name="q_5_1" value="3" onchange="onAns(5,1,3)"><span class="opt-txt">Moins de 5 : déclin préoccupant</span></label>
 </div><div class="qcmt"><textarea placeholder="💬 Commentaires..." oninput="sv()"></textarea></div></div></div>
-<div class="qcard" id="qc_5_2"><div class="qnum">3</div><div class="qbody"><div class="qtxt">Quel est le taux de fermeture de dossiers patients par année?</div><div class="rgroup"><label class="radio-opt"><input type="radio" name="q_5_2" value="0" onchange="onAns(5,2,0)"><span class="opt-txt">Moins de 5% : excellente rétention</span></label>
+<div class="qcard" id="qc_5_2"><div class="qnum">2</div><div class="qbody"><div class="qtxt">Quel est le taux de fermeture de dossiers patients par année?</div><div class="rgroup"><label class="radio-opt"><input type="radio" name="q_5_2" value="0" onchange="onAns(5,2,0)"><span class="opt-txt">Moins de 5% : excellente rétention</span></label>
 <label class="radio-opt"><input type="radio" name="q_5_2" value="1" onchange="onAns(5,2,1)"><span class="opt-txt">5% à 10% : rétention acceptable</span></label>
 <label class="radio-opt"><input type="radio" name="q_5_2" value="2" onchange="onAns(5,2,2)"><span class="opt-txt">10% à 20% : pertes préoccupantes à analyser</span></label>
 <label class="radio-opt"><input type="radio" name="q_5_2" value="3" onchange="onAns(5,2,3)"><span class="opt-txt">Plus de 20% : problème majeur de fidélisation</span></label>
 </div><div class="qcmt"><textarea placeholder="💬 Commentaires..." oninput="sv()"></textarea></div></div></div>
-<div class="qcard" id="qc_5_3"><div class="qnum">4</div><div class="qbody"><div class="qtxt">Qui présente et explique les plans de traitement aux patients?</div><div class="rgroup"><label class="radio-opt"><input type="radio" name="q_5_3" value="0" onchange="onAns(5,3,0)"><span class="opt-txt">Le dentiste et/ou son assistante ou l'hygiéniste directement</span></label>
-<label class="radio-opt"><input type="radio" name="q_5_3" value="1" onchange="onAns(5,3,1)"><span class="opt-txt">La secrétaire avec les informations remises par le dentiste ou l'hygiéniste</span></label>
-<label class="radio-opt"><input type="radio" name="q_5_3" value="2" onchange="onAns(5,3,2)"><span class="opt-txt">Une coordonnatrice de plans de traitement dédiée</span></label>
-<label class="radio-opt"><input type="radio" name="q_5_3" value="3" onchange="onAns(5,3,3)"><span class="opt-txt">Un peu tout le monde, pas de processus clair</span></label>
+<div class="qcard" id="qc_5_3"><div class="qnum">3</div><div class="qbody"><div class="qtxt">Y a-t-il une personne désignée pour présenter et expliquer les plans de traitement aux patients?</div><div class="rgroup"><label class="radio-opt"><input type="radio" name="q_5_3" value="0" onchange="onAns(5,3,0)"><span class="opt-txt">Oui, une coordonnatrice de plans de traitement dédiée</span></label>
+<label class="radio-opt"><input type="radio" name="q_5_3" value="1" onchange="onAns(5,3,1)"><span class="opt-txt">En salle : l'hygiéniste, le dentiste ou son assistante</span></label>
+<label class="radio-opt"><input type="radio" name="q_5_3" value="2" onchange="onAns(5,3,2)"><span class="opt-txt">La secrétaire, avec les informations remises par la salle</span></label>
+<label class="radio-opt"><input type="radio" name="q_5_3" value="3" onchange="onAns(5,3,3)"><span class="opt-txt">Personne en particulier : n'importe qui, sans processus clair</span></label>
 </div><div class="qcmt"><textarea placeholder="💬 Commentaires..." oninput="sv()"></textarea></div></div></div>
-<div class="qcard" id="qc_5_4"><div class="qnum">5</div><div class="qbody"><div class="qtxt">Le suivi des plans de traitement non débutés est-il fait?</div><div class="rgroup"><label class="radio-opt"><input type="radio" name="q_5_4" value="0" onchange="onAns(5,4,0)"><span class="opt-txt">Oui, suivi systématique par la secrétaire avec relance</span></label>
+<div class="qcard" id="qc_5_4"><div class="qnum">4</div><div class="qbody"><div class="qtxt">Le suivi des plans de traitement non débutés est-il fait?</div><div class="rgroup"><label class="radio-opt"><input type="radio" name="q_5_4" value="0" onchange="onAns(5,4,0)"><span class="opt-txt">Oui, suivi systématique par la secrétaire avec relance</span></label>
 <label class="radio-opt"><input type="radio" name="q_5_4" value="1" onchange="onAns(5,4,1)"><span class="opt-txt">Suivi occasionnel, certains plans tombent dans l'oubli</span></label>
 <label class="radio-opt"><input type="radio" name="q_5_4" value="2" onchange="onAns(5,4,2)"><span class="opt-txt">Peu de suivi, beaucoup de plans perdus</span></label>
 <label class="radio-opt"><input type="radio" name="q_5_4" value="3" onchange="onAns(5,4,3)"><span class="opt-txt">Aucun suivi des plans non débutés</span></label>
 </div><div class="qcmt"><textarea placeholder="💬 Commentaires..." oninput="sv()"></textarea></div></div></div>
-<div class="qcard" id="qc_5_5"><div class="qnum">6</div><div class="qbody"><div class="qtxt">Le suivi des plans envoyés aux assurances est-il rigoureux?</div><div class="rgroup"><label class="radio-opt"><input type="radio" name="q_5_5" value="0" onchange="onAns(5,5,0)"><span class="opt-txt">Oui, suivi hebdomadaire, relance dans les délais</span></label>
+<div class="qcard" id="qc_5_5"><div class="qnum">5</div><div class="qbody"><div class="qtxt">Le suivi des plans envoyés aux assurances est-il rigoureux?</div><div class="rgroup"><label class="radio-opt"><input type="radio" name="q_5_5" value="0" onchange="onAns(5,5,0)"><span class="opt-txt">Oui, suivi hebdomadaire, relance dans les délais</span></label>
 <label class="radio-opt"><input type="radio" name="q_5_5" value="1" onchange="onAns(5,5,1)"><span class="opt-txt">Suivi irrégulier, des délais importants</span></label>
 <label class="radio-opt"><input type="radio" name="q_5_5" value="2" onchange="onAns(5,5,2)"><span class="opt-txt">Peu de suivi, des montants non réclamés</span></label>
 <label class="radio-opt"><input type="radio" name="q_5_5" value="3" onchange="onAns(5,5,3)"><span class="opt-txt">Aucun suivi systématique</span></label>
 </div><div class="qcmt"><textarea placeholder="💬 Commentaires..." oninput="sv()"></textarea></div></div></div>
-<div class="qcard" id="qc_5_6"><div class="qnum">7</div><div class="qbody"><div class="qtxt">La clinique a-t-elle une approche structurée pour les nouveaux patients?</div><div class="rgroup"><label class="radio-opt"><input type="radio" name="q_5_6" value="0" onchange="onAns(5,6,0)"><span class="opt-txt">Oui, protocole d'accueil, questionnaire, présentation complète des services</span></label>
+<div class="qcard" id="qc_5_6"><div class="qnum">6</div><div class="qbody"><div class="qtxt">La clinique a-t-elle une approche structurée pour les nouveaux patients?</div><div class="rgroup"><label class="radio-opt"><input type="radio" name="q_5_6" value="0" onchange="onAns(5,6,0)"><span class="opt-txt">Oui, protocole d'accueil, questionnaire, présentation complète des services</span></label>
 <label class="radio-opt"><input type="radio" name="q_5_6" value="1" onchange="onAns(5,6,1)"><span class="opt-txt">Accueil chaleureux mais peu structuré</span></label>
 <label class="radio-opt"><input type="radio" name="q_5_6" value="2" onchange="onAns(5,6,2)"><span class="opt-txt">Peu de différence avec les patients réguliers</span></label>
 <label class="radio-opt"><input type="radio" name="q_5_6" value="3" onchange="onAns(5,6,3)"><span class="opt-txt">Aucun processus particulier pour les nouveaux</span></label>
 </div><div class="qcmt"><textarea placeholder="💬 Commentaires..." oninput="sv()"></textarea></div></div></div>
 <div class="nav-acts"><button class="btn bsec" onclick="goSec(4)">◀ Précédente</button><button class="btn bsav" onclick="sv();alert(&#39;Sauvegardé !&#39;)">💾 Sauvegarder</button><button class="btn bpri" onclick="goSec(6)">Suivante ▶</button></div></div>
-<div class="spanel" id="sp_6" style="display: none;"><div class="shdr" style="border-left-color:#065f46"><span style="font-size:1.4rem">🔄</span><div><div class="sname">Répartition des tâches et des rôles</div><div class="scnt">6 questions · Section 7/14</div></div></div><div class="qcard" id="qc_6_0"><div class="qnum">1</div><div class="qbody"><div class="qtxt">Qui donne les prochains rendez-vous aux patients sortant des salles d'hygiène?</div><div class="rgroup"><label class="radio-opt"><input type="radio" name="q_6_0" value="0" onchange="onAns(6,0,0)"><span class="opt-txt">L'hygiéniste replanifie elle-même au départ : prébooking systématique</span></label>
-<label class="radio-opt"><input type="radio" name="q_6_0" value="1" onchange="onAns(6,0,1)"><span class="opt-txt">La secrétaire donne les rendez-vous lors de la facturation du patient</span></label>
-<label class="radio-opt"><input type="radio" name="q_6_0" value="2" onchange="onAns(6,0,2)"><span class="opt-txt">C'est variable selon la journée et la personne</span></label>
-<label class="radio-opt"><input type="radio" name="q_6_0" value="3" onchange="onAns(6,0,3)"><span class="opt-txt">Laissé au patient, beaucoup ne reprennent pas rendez-vous</span></label>
+<div class="spanel" id="sp_6" style="display: none;"><div class="shdr" style="border-left-color:#065f46"><span style="font-size:1.4rem">🔄</span><div><div class="sname">Répartition des tâches et des rôles</div><div class="scnt">6 questions · Section 7/14</div></div></div><div class="qcard" id="qc_6_0"><div class="qnum">1</div><div class="qbody"><div class="qtxt">Qui donne les prochains rendez-vous aux patients sortant des salles d'hygiène?</div><div class="rgroup"><label class="radio-opt"><input type="radio" name="q_6_0" value="0" onchange="onAns(6,0,0)"><span class="opt-txt">La secrétaire, au départ du patient : elle connaît l'horaire</span></label>
+<label class="radio-opt"><input type="radio" name="q_6_0" value="1" onchange="onAns(6,0,1)"><span class="opt-txt">L'hygiéniste, dans sa salle</span></label>
+<label class="radio-opt"><input type="radio" name="q_6_0" value="2" onchange="onAns(6,0,2)"><span class="opt-txt">N'importe qui, selon la journée</span></label>
+<label class="radio-opt"><input type="radio" name="q_6_0" value="3" onchange="onAns(6,0,3)"><span class="opt-txt">Personne : le patient quitte sans prochain rendez-vous</span></label>
 </div><div class="qcmt"><textarea placeholder="💬 Commentaires..." oninput="sv()"></textarea></div></div></div>
 <div class="qcard" id="qc_6_1"><div class="qnum">2</div><div class="qbody"><div class="qtxt">Qui donne les rendez-vous aux patients sortant des salles de dentisterie?</div><div class="rgroup"><label class="radio-opt"><input type="radio" name="q_6_1" value="0" onchange="onAns(6,1,0)"><span class="opt-txt">Le dentiste ou son assistante planifie le prochain RDV dans sa salle, sauf si le prochain RDV doit être en hygiène</span></label>
 <label class="radio-opt"><input type="radio" name="q_6_1" value="1" onchange="onAns(6,1,1)"><span class="opt-txt">La secrétaire gère au cas par cas</span></label>
@@ -559,10 +561,10 @@ textarea.open-field{resize:vertical;min-height:44px;}
 <label class="radio-opt"><input type="radio" name="q_7_4" value="2" onchange="onAns(7,4,2)"><span class="opt-txt">Peu accessible, décisions descendantes seulement</span></label>
 <label class="radio-opt"><input type="radio" name="q_7_4" value="3" onchange="onAns(7,4,3)"><span class="opt-txt">Source de tensions, communication problématique</span></label>
 </div><div class="qcmt"><textarea placeholder="💬 Commentaires..." oninput="sv()"></textarea></div></div></div>
-<div class="qcard" id="qc_7_5"><div class="qnum">6</div><div class="qbody"><div class="qtxt">Y a-t-il des réunions de gestion entre le/la dentiste propriétaire et la gestionnaire?</div><div class="rgroup"><label class="radio-opt"><input type="radio" name="q_7_5" value="0" onchange="onAns(7,5,0)"><span class="opt-txt">Oui, tous les jours pour coordonner les opérations</span></label>
-<label class="radio-opt"><input type="radio" name="q_7_5" value="1" onchange="onAns(7,5,1)"><span class="opt-txt">Oui, toutes les semaines de façon structurée</span></label>
-<label class="radio-opt"><input type="radio" name="q_7_5" value="2" onchange="onAns(7,5,2)"><span class="opt-txt">Selon les besoins, de façon ponctuelle</span></label>
-<label class="radio-opt"><input type="radio" name="q_7_5" value="3" onchange="onAns(7,5,3)"><span class="opt-txt">Rarement voire jamais : la gestionnaire a carte blanche</span></label>
+<div class="qcard" id="qc_7_5"><div class="qnum">6</div><div class="qbody"><div class="qtxt">Y a-t-il des réunions de gestion entre le/la dentiste propriétaire et la gestionnaire?</div><div class="rgroup"><label class="radio-opt"><input type="radio" name="q_7_5" value="0" onchange="onAns(7,5,0)"><span class="opt-txt">Oui, tous les jours, pour coordonner les opérations</span></label>
+<label class="radio-opt"><input type="radio" name="q_7_5" value="1" onchange="onAns(7,5,1)"><span class="opt-txt">Oui, toutes les semaines</span></label>
+<label class="radio-opt"><input type="radio" name="q_7_5" value="2" onchange="onAns(7,5,2)"><span class="opt-txt">Environ une fois par mois</span></label>
+<label class="radio-opt"><input type="radio" name="q_7_5" value="3" onchange="onAns(7,5,3)"><span class="opt-txt">À l'occasion seulement, ou jamais</span></label>
 </div><div class="qcmt"><textarea placeholder="💬 Commentaires..." oninput="sv()"></textarea></div></div></div>
 <div class="nav-acts"><button class="btn bsec" onclick="goSec(6)">◀ Précédente</button><button class="btn bsav" onclick="sv();alert(&#39;Sauvegardé !&#39;)">💾 Sauvegarder</button><button class="btn bpri" onclick="goSec(8)">Suivante ▶</button></div></div>
 <div class="spanel" id="sp_8" style="display: none;"><div class="shdr" style="border-left-color:#65a30d"><span style="font-size:1.4rem">🎓</span><div><div class="sname">Formation et Compétences</div><div class="scnt">5 questions · Section 9/14</div></div></div><div class="qcard" id="qc_8_0"><div class="qnum">1</div><div class="qbody"><div class="qtxt">Les secrétaires ont-elles été formées spécifiquement pour leur poste dentaire?</div><div class="rgroup"><label class="radio-opt"><input type="radio" name="q_8_0" value="0" onchange="onAns(8,0,0)"><span class="opt-txt">Oui, formation complète initiale ET continue à jour</span></label>
@@ -900,7 +902,11 @@ function buildRecs(){
 }
 
 const NAMES=["Structure organisationnelle", "Gestion des ressources humaines", "Secrétariat et Administration", "Gestion des rendez-vous et des horaires", "Gestion des patients et des dossiers", "Répartition des tâches et des rôles", "Équipe et Communication", "Formation et Compétences", "Logiciels et Technologie", "Rentabilité et Productivité", "Protocoles Cliniques et Conformité", "Gestion des stocks et de l'inventaire"],ICONS=["🏗️", "👥", "📋", "📅", "🗂️", "🔄", "💬", "🎓", "💻", "💰", "🦷", "📦"],COLORS=["#1a6abf", "#7c3aed", "#0f766e", "#9d174d", "#1e3a5c", "#065f46", "#b45309", "#65a30d", "#1e40af", "#92400e", "#be123c", "#0e7490"],COUNTS=[6, 10, 10, 12, 7, 6, 6, 5, 7, 9, 6, 9],RECS=["Clarification des rôles, création d'organigramme et documentation des procédures", "Implantation d'un programme RH : embauche, intégration, évaluation, discipline, révisions salariales", "Restructuration des procédures administratives, du secrétariat et de la facturation", "Optimisation des horaires, réduction des no-shows et augmentation du taux d'occupation", "Suivi des plans de traitement, fidélisation des patients et protocoles d'accueil", "Clarification et documentation de la répartition des tâches par poste", "Amélioration de la communication interne, des réunions d'équipe et du climat de travail", "Développement d'un plan de formation continue adapté à chaque poste", "Formation sur les logiciels dentaires et optimisation des outils technologiques", "Mise en place de KPIs, réduction des créances et optimisation de la rentabilité", "Mise en conformité des protocoles cliniques et préparation aux normes 2026", "Mise en place d'un système d'inventaire : seuils de commande, montage standard des salles, suivi des dates de péremption, budget et comparaison des fournisseurs"],YN_LABELS=["Code de conduite signé par tous les employés", "Protocole pour les avertissements disciplinaires", "Politique de prévention du harcèlement au travail", "Registre des accidents et incidents de travail", "Politique sur les absences et les retards", "Formulaire d'embauche pour les nouveaux employés", "Checklist d'intégration (onboarding) pour les nouveaux employés", "Formulaire d'évaluation de performance annuelle", "Formulaire d'évaluation mi-annuelle", "Formulaire d'avertissement disciplinaire écrit", "Formulaire de fin d'emploi", "Formulaire de demande de congé", "Fiches et dossiers des employés", "Lettre d'offre d'emploi type", "Entente financière (Traitements dentaires)", "Entente financière et engagement", "Protocole de gestion des comptes à recevoir", "Questionnaire médical", "Politique d'annulation et rendez-vous manqué", "Formulaire de consentement RCSD", "Protocole d'urgence médicale en cabinet", "Checklist de nettoyage des salles de traitement", "Registre de stérilisation autoclave", "Consentements éclairés pour les traitements principaux", "Instructions post-opératoires pour les traitements principaux", "Registre des incidents de confidentialité (Loi 25)", "Plan d'action ou programme de prévention en santé et sécurité du travail"];
-const SMAP={0:100,1:65,2:30,3:0},IDX='gm_d_idx',VER='gm_d_v6';
+const SMAP={0:100,1:65,2:30,3:0},
+  // Questions retirées du pointage (gardées cachées pour ne pas décaler les réponses déjà sauvegardées)
+  RETIREES={'5_0':1},
+  // Pointage propre à certaines questions (au lieu de 100 / 65 / 30 / 0)
+  QSC={'5_3':[100,80,40,10],'6_0':[100,80,10,0],'7_5':[100,80,40,10]},IDX='gm_d_idx',VER='gm_d_v6';
 // ===== Inventaire : forme et provenance quand la réponse est Oui =====
 function gmYnToggle(i){
   const sel=document.querySelector('input[name="yn_'+i+'"]:checked');
@@ -991,7 +997,11 @@ function secScore(sec){
   const NA_REP={'3_6':3,'10_3':3};
   const cnt=COUNTS[sec-1];if(cnt===undefined||!ans[sec])return null;
   let tot=0,n=0;
-  for(let q=0;q<cnt;q++)if(ans[sec][q]!==undefined&&NA_REP[sec+'_'+q]!==ans[sec][q]){tot+=SMAP[ans[sec][q]];n++;}
+  for(let q=0;q<cnt;q++){
+    const k=sec+'_'+q,v=ans[sec][q];
+    if(v===undefined||RETIREES[k]||NA_REP[k]===v)continue;
+    tot+=(QSC[k]?QSC[k][v]:SMAP[v]);n++;
+  }
   return n===0?null:Math.round(tot/n);
 }
 const scCol=s=>s>=75?'#15803d':s>=50?'#d97706':s>=25?'#ea580c':'#dc2626';
@@ -1006,7 +1016,7 @@ function updBadge(sec){
 }
 function updProg(){
   let tot=0,asd=0;
-  COUNTS.forEach((c,i)=>{tot+=c;asd+=ans[i+1]?Object.keys(ans[i+1]).length:0;});
+  COUNTS.forEach((c,i)=>{for(let q=0;q<c;q++){if(RETIREES[(i+1)+'_'+q])continue;tot++;if(ans[i+1]&&ans[i+1][q]!==undefined)asd++;}});
   const pct=tot?Math.round(asd/tot*100):0;
   document.getElementById('pFill').style.width=pct+'%';
   document.getElementById('pPct').textContent=pct+'%';
@@ -1187,7 +1197,7 @@ function buildPortraitSummary(){
   const els=document.querySelectorAll('.open-field');
   const cmts=document.querySelectorAll('#sp_0 .qcmt textarea');
   let html='';let fi=0;
-  [["🏥 Informations générales", [["Nom de la clinique et adresse complète", "text"], ["Depuis combien d'années la clinique est-elle en activité?", "text"], ["Heures d'ouverture (jours et heures par professionnel)", "textarea"], ["Quels types de traitements faites-vous à l'interne?", "textarea"], ["Pour quels types de traitements référez-vous à des spécialistes externes?", "textarea"], ["Logiciel de gestion dentaire utilisé (depuis combien d'années?)", "text"], ["Qui s'occupe de votre parc informatique?", "text"], ["Qui est votre principal fournisseur / représentant dentaire?", "text"], ["Qui s'occupe de la comptabilité (interne ou externe)?", "text"]]], ["👥 Portrait de l'équipe", [["Combien d'employés avez-vous? Listez les postes occupés", "textarea"], ["Nommez chaque employé, son poste, ses années d'expérience dans son domaine ET depuis combien de temps dans votre clinique", "textarea"], ["Quels sont les salaires de chacun des membres de l'équipe?", "textarea"], ["Quels avantages offrez-vous à vos employés?", "textarea"], ["Avez-vous des hygiénistes indépendantes de façon récurrente?", "text"], ["Faites-vous affaires avec des agences de placement?", "text"]]], ["🎯 Besoins et vision", [["Quelle est votre plainte principale en ce moment?", "textarea"], ["Quel est, selon vous, le besoin prioritaire à régler dans votre clinique?", "textarea"], ["Y a-t-il une raison principale qui explique la situation actuelle?", "textarea"], ["Songez-vous à prendre votre retraite ou vendre la clinique? Si oui, dans combien d'années?", "textarea"], ["Avez-vous des projets d'expansion ou d'agrandissement de l'équipe?", "textarea"]]]].forEach(([sub,qs])=>{
+  [["🏥 Informations générales", [["Nom de la clinique et adresse complète", "text"], ["Depuis combien d'années la clinique est-elle en activité?", "text"], ["Heures d'ouverture (jours et heures par professionnel)", "textarea"], ["Quels types de traitements faites-vous à l'interne?", "textarea"], ["Pour quels types de traitements référez-vous à des spécialistes externes?", "textarea"], ["Logiciel de gestion dentaire utilisé (depuis combien d'années?)", "text"], ["Qui s'occupe de votre parc informatique?", "text"], ["Qui est votre principal fournisseur / représentant dentaire?", "text"], ["Qui s'occupe de la comptabilité (interne ou externe)?", "text"]]], ["👥 Portrait de l'équipe", [["Combien d'employés avez-vous? Listez les postes occupés", "textarea"], ["Nommez chaque employé, son poste, ses années d'expérience dans son domaine ET depuis combien de temps dans votre clinique", "textarea"], ["Quels sont les salaires de chacun des membres de l'équipe?", "textarea"], ["Quels avantages offrez-vous à vos employés?", "textarea"], ["Avez-vous des hygiénistes indépendantes de façon récurrente?", "text"], ["Faites-vous affaires avec des agences de placement?", "text"]]], ["🎯 Besoins et vision", [["Quelle est votre plainte principale en ce moment?", "textarea"], ["Quel est, selon vous, le besoin prioritaire à régler dans votre clinique?", "textarea"], ["Y a-t-il une raison principale qui explique la situation actuelle?", "textarea"], ["Songez-vous à prendre votre retraite ou vendre la clinique? Si oui, dans combien d'années?", "textarea"], ["Avez-vous des projets d'expansion ou d'agrandissement de l'équipe?", "textarea"]]], ["📈 Volume de la clinique", [["Combien de dossiers actifs avez-vous approximativement?", "text"]]]].forEach(([sub,qs])=>{
     html+='<div class="ps-sub">'+sub+'</div>';
     qs.forEach(([qt])=>{
       const val=els[fi]?els[fi].value:'';
