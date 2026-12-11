@@ -154,6 +154,7 @@
 </style>
 <style id="gm-print-entete">@media print{.doc-header,.doc-header *,.entete,.entete *,.header,.header *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}}</style>
 <style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
+<style id="gm-paysage">@page{size:letter landscape;margin:8mm}@media print{.container,.cat-body,.cat-section,.tab-pane{overflow:visible!important;max-width:none!important}}</style>
 </head>
 <body>
 
@@ -1260,4 +1261,5 @@ initInventaire();
 
 <div class="footer-note gm-copy" style="text-align:center;font-size:.75rem;color:#8a9ab0;padding:12px;">© Gestion Mel 2026. Tous droits réservés. · gestionmel.com</div>
 <script src="gm-outils.js"></script>
+<script id="gm-ajuster-largeur">(function(){var W=960;function ajuster(){document.body.style.zoom='';var l=Math.max(document.documentElement.scrollWidth,document.body.scrollWidth);document.querySelectorAll('table').forEach(function(t){l=Math.max(l,t.scrollWidth+40)});var z=Math.min(1,W/l);if(z<1)document.body.style.zoom=z.toFixed(3);}window.addEventListener('beforeprint',ajuster);window.addEventListener('afterprint',function(){document.body.style.zoom='';});window.GM_ajusterLargeur=ajuster;})();</script>
 </body></html>
