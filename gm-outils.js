@@ -779,7 +779,7 @@
           if (!r || !r.ok) {
             m.style.color = '#b42318';
             m.textContent = r && r.erreur === 'bloque' ? 'Trop d\'essais. Réessayez dans ' + (r.minutes || 15) + ' minutes.'
-              : r && r.erreur === 'pas_de_mot_de_passe' ? 'Cet appareil n\'est pas encore relié à votre clinique : votre mot de passe ne peut pas fonctionner ici. Fermez cette fenêtre, ouvrez « 🏥 Ma clinique » et entrez le code de votre appareil principal.'
+              : r && r.erreur === 'pas_de_mot_de_passe' ? 'Cet appareil n\'est pas encore relié à votre clinique : votre mot de passe ne peut pas fonctionner ici. Fermez cette fenêtre, ouvrez « 🏥 Ma clinique », section « Mes appareils », et reliez-le avec le courriel de la licence et ce mot de passe.'
               : 'Mot de passe incorrect.';
             inp.select(); return;
           }
@@ -791,7 +791,7 @@
     });
   };
   function syncMeta() { return lireJ(CLE_SYNC) || {}; }
-  function messageJeton() { return 'Cet appareil n\'est pas encore relié à votre clinique. Dans « 🏥 Ma clinique », section « Mes appareils », entrez le code affiché sur votre appareil principal. Si c\'est votre appareil principal, ouvrez une fois l\'outil « Fiche d\'information employé ».'; }
+  function messageJeton() { return 'Cet appareil n\'est pas encore relié à votre clinique. Dans « 🏥 Ma clinique », section « Mes appareils », reliez-le avec le courriel de la licence et le mot de passe de la gestionnaire. Si votre clinique n\'a pas encore de mot de passe, ouvrez une fois l\'outil « Fiche d\'information employé ».'; }
   /* Envoyer en ligne (avec le mot de passe) */
   GM.pousser = function (cle, valeur, quoi) {
     if (!GM.jeton()) { alert('Enregistré sur cet appareil seulement.\n\n' + messageJeton()); return Promise.resolve(false); }
@@ -841,8 +841,8 @@
     var d = document.createElement('div'); d.className = 'gm-sync';
     d.innerHTML = '<h4>📱 Mes appareils</h4>' +
       (jt ? '<p>Cet appareil est relié à votre clinique. « Ma clinique » et vos modèles 📌 sont gardés en ligne et se retrouvent sur tous vos appareils reliés.</p><button type="button" data-s="code">Relier un autre appareil (tablette, ordinateur)</button> <button type="button" data-s="liste">Voir mes appareils</button><div class="gm-code"></div><div class="gm-apps"></div>'
-        : '<p><strong>Cet appareil n\'est pas encore relié à votre clinique.</strong> Sur votre appareil principal (celui où vous avez créé votre mot de passe de gestionnaire), ouvrez « 🏥 Ma clinique » et cliquez sur « Relier un autre appareil » : un code s\'affiche. Entrez-le ci-dessous. <span style="font-size:.78rem">Aucun mot de passe n\'est demandé sur cet appareil-ci pour le relier.</span></p>') +
-      '<details' + (jt ? '' : ' open') + '><summary>' + (jt ? 'Relier cet appareil à une autre clinique (code)' : '🔑 Entrer le code') + '</summary><input type="text" class="gm-code-in" placeholder="Ex. : ABCD-2345" maxlength="12" style="text-transform:uppercase;margin-top:6px"><input type="text" class="gm-code-nom" placeholder="Nom de cet appareil (ex. : Tablette, Salle 3)" style="margin-top:6px"><button type="button" data-s="util" style="margin-top:6px">Relier cet appareil</button><p class="gm-cmsg" style="margin:6px 0 0"></p></details>';
+        : '<p><strong>Cet appareil n\'est pas encore relié à votre clinique.</strong> ' + TXT_SEPARE + '</p>' + blocMdpHtml()) +
+      '<details><summary>' + (jt ? 'Relier cet appareil à une autre clinique (code)' : '🔑 J\'ai plutôt un code') + '</summary>' + (jt ? '' : '<p style="font-size:.8rem;margin:6px 0 0">' + TXT_CODE + '</p>') + '<input type="text" class="gm-code-in" placeholder="Ex. : ABCD-2345" maxlength="12" style="text-transform:uppercase;margin-top:6px"><input type="text" class="gm-code-nom" placeholder="Nom de cet appareil (ex. : Tablette, Salle 3)" style="margin-top:6px"><button type="button" data-s="util" style="margin-top:6px">Relier cet appareil</button><p class="gm-cmsg" style="margin:6px 0 0"></p></details>';
     var act = f.querySelector('.act'); act.parentNode.insertBefore(d, act);
     d.addEventListener('click', function (e) {
       var s = e.target.getAttribute && e.target.getAttribute('data-s'); if (!s) return;
@@ -865,6 +865,28 @@
         }).catch(function (er) { m.style.color = '#b42318'; m.textContent = GM.__msgLien(er); });
       }
       if (s === 'liste') GM.mesAppareils(d.querySelector('.gm-apps'));
+      if (s === 'mdp') validerMdp(d, function () { GM.verifierLicence(); GM.tirer().then(function () { setTimeout(function () { f.remove(); GM.panneauProfil('clinique'); }, 900); }); });
+    });
+  }
+  var TXT_SEPARE = 'Reliez-le une seule fois avec le courriel de votre licence et le mot de passe de la gestionnaire. <span style="font-size:.78rem">C\'est normal aussi sur votre ordinateur habituel si vous ouvrez les outils d\'une autre façon (dans l\'Académie ou directement) : le navigateur garde une mémoire séparée pour chaque façon.</span>';
+  var TXT_CODE = 'Le code ne s\'affiche jamais tout seul : sur un appareil déjà relié, ouvrez « 🏥 Ma clinique », section « Mes appareils », et cliquez sur « Relier un autre appareil ».';
+  function blocMdpHtml() {
+    var p = lireP(CLE_CLI);
+    return '<div class="gm-mdp-rel"><label>Courriel de votre licence (achat dans l\'Académie)</label><input type="email" class="gm-rm-c" autocomplete="username" value="' + escH(p.courriel || '') + '">' +
+      '<label>Mot de passe de la gestionnaire</label><input type="password" class="gm-rm-p" autocomplete="current-password">' +
+      '<label>Nom de cet appareil</label><input type="text" class="gm-rm-n" placeholder="Ex. : Bureau, Réception 2, Tablette">' +
+      '<button type="button" class="p" data-s="mdp" style="margin-top:8px">Relier cet appareil</button><p class="gm-rm-m" style="margin:6px 0 0"></p></div>';
+  }
+  function validerMdp(zone, apres) {
+    var c = zone.querySelector('.gm-rm-c').value.trim(), pw = zone.querySelector('.gm-rm-p').value, m = zone.querySelector('.gm-rm-m');
+    if (!c || !pw) { m.style.color = '#b42318'; m.textContent = 'Entrez le courriel et le mot de passe.'; return; }
+    m.style.color = '#5a6a80'; m.textContent = 'Vérification...';
+    GM.lierAvecMdp(c, pw, zone.querySelector('.gm-rm-n').value).then(function () {
+      m.style.color = '#1a7f45'; m.textContent = '✅ Appareil relié!'; apres();
+    }).catch(function (er) {
+      m.style.color = '#b42318';
+      m.textContent = er && er.erreur === 'introuvable' ? 'Courriel ou mot de passe incorrect. Utilisez le courriel de la licence et le mot de passe de la gestionnaire (celui des fiches d\'employés). Si rien ne fonctionne, écrivez à info@gestionmel.com.'
+        : er && er.erreur === 'bloque' ? 'Trop d\'essais. Réessayez dans ' + (er.minutes || 15) + ' minutes.' : msgLien(er);
     });
   }
   /* ---------- Licence par clinique et appareils autorisés ---------- */
@@ -882,6 +904,15 @@
       if (!r || !r.ok) throw r || {};
       try { localStorage.setItem(CLE_JETON, r.owner_token); localStorage.removeItem(CLE_SYNC); } catch (er) {}
       pinMemo = null;
+      return r;
+    });
+  };
+  /* Relier cet appareil avec le courriel de la licence et le mot de passe de la gestionnaire */
+  GM.lierAvecMdp = function (courriel, pin, nom) {
+    return GM.rpc('appareil_relier_mdp', { p_courriel: courriel, p_pin: pin, p_appareil: GM.appareil(), p_nom: nom || '' }).then(function (r) {
+      if (!r || !r.ok) throw r || {};
+      try { localStorage.setItem(CLE_JETON, r.owner_token); localStorage.removeItem(CLE_SYNC); } catch (er) {}
+      pinMemo = pin;
       return r;
     });
   };
@@ -912,11 +943,11 @@
     var txt = {
       aucune: '<strong>Activez votre licence gratuitement.</strong> Vos outils Gestion Mel sont liés à votre clinique : activez la licence une seule fois, sur le premier appareil de la clinique.',
       attente: '<strong>Votre demande de licence est envoyée.</strong> Elle sera activée très bientôt par Gestion Mel (habituellement dans la journée).',
-      appareil: '<strong>Cet appareil n\'est pas encore enregistré pour la licence de ' + escH(r.clinique || 'votre clinique') + '</strong> (' + r.nb + ' appareil' + (r.nb > 1 ? 's' : '') + ' sur ' + r.max + '). Sur un appareil déjà relié, ouvrez « 🏥 Ma clinique » et cliquez sur « Relier un autre appareil », puis entrez le code ici.',
+      appareil: '<strong>Cet appareil n\'est pas encore enregistré pour la licence de ' + escH(r.clinique || 'votre clinique') + '</strong> (' + r.nb + ' appareil' + (r.nb > 1 ? 's' : '') + ' sur ' + r.max + '). Reliez-le avec le courriel de la licence et le mot de passe de la gestionnaire, ou avec un code.',
       suspendue: '<strong>La licence de votre clinique est suspendue.</strong> Écrivez à info@gestionmel.com pour la réactiver.'
     }[pb];
-    var btn = pb === 'aucune' ? '<button type="button" data-l="activer" class="p">Activer ma licence gratuitement</button><button type="button" data-l="code">J\'ai déjà une licence : relier cet appareil</button>'
-      : pb === 'appareil' ? '<button type="button" data-l="code" class="p">🔑 Entrer le code</button>' : '';
+    var btn = pb === 'aucune' ? '<button type="button" data-l="activer" class="p">Activer ma licence gratuitement</button><button type="button" data-l="mdp">Ma clinique a déjà une licence : relier cet appareil</button>'
+      : pb === 'appareil' ? '<button type="button" data-l="mdp" class="p">🔐 Relier avec le mot de passe</button><button type="button" data-l="code">🔑 J\'ai un code</button>' : '';
     var d = document.createElement('div'); d.id = 'gmLic'; d.className = 'gm-ctl ' + (bloquer && pb !== 'attente' ? 'gm-lic-bloc' : (bloquer ? 'gm-lic-bloc' : 'gm-lic-bandeau'));
     d.innerHTML = '<div class="gm-lic-in"><div class="gm-lic-logo">Gestion Mel</div><p>' + txt + '</p><div class="gm-lic-act">' + btn + '</div>' +
       (bloquer ? '' : '<button type="button" class="gm-lic-x" data-l="fermer" title="Masquer pour l\'instant">✕</button>') + '</div>';
@@ -927,6 +958,16 @@
       if (a === 'fermer') d.remove();
       if (a === 'activer') formulaireLicence();
       if (a === 'code') formulaireCode();
+      if (a === 'mdp') formulaireMdp();
+    });
+  }
+  function formulaireMdp() {
+    var b = boiteSimple('<h3>🔐 Relier cet appareil à votre clinique</h3><p>' + TXT_SEPARE + '</p>' + blocMdpHtml() + '<p style="font-size:.8rem;margin:10px 0 0"><a href="#" data-a="code">J\'ai plutôt un code</a></p><div class="act"><button type="button" data-a="n">Fermer</button></div>');
+    b.addEventListener('click', function (e) {
+      if (e.target.getAttribute && e.target.getAttribute('data-s') === 'mdp') return validerMdp(b, function () { GM.tirer(); setTimeout(function () { b.remove(); apresLicence(); }, 900); });
+      var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) return;
+      if (a === 'n') return b.remove();
+      if (a === 'code') { e.preventDefault(); b.remove(); return formulaireCode(); }
     });
   }
   function apresLicence() { document.documentElement.classList.remove('gm-lic-ferme'); var o = document.getElementById('gmLic'); if (o) o.remove(); GM.verifierLicence(); }
@@ -949,6 +990,7 @@
     var p = lireP(CLE_CLI);
     var opts = ''; for (var i = 1; i <= 12; i++) opts += '<option' + (i === 5 ? ' selected' : '') + '>' + i + '</option>';
     var b = boiteSimple('<h3>Activer ma licence gratuitement</h3><p>À faire une seule fois, sur le premier appareil. Votre licence est activée tout de suite.</p>' +
+      '<p style="background:#fff8e1;border-radius:6px;padding:8px 10px;font-size:.82rem;margin:8px 0">Votre clinique a déjà une licence? Ne remplissez pas ce formulaire : <a href="#" data-a="relier">reliez plutôt cet appareil</a>.</p>' +
       '<label>Type de licence</label><div class="gm-type-lic" style="display:flex;gap:8px;flex-wrap:wrap"><label style="text-transform:none;font-size:.88rem;color:#1a2535;margin:0;display:flex;gap:6px;align-items:center"><input type="radio" name="gmTypeLic" value="clinique" checked style="width:auto"> Clinique dentaire</label><label style="text-transform:none;font-size:.88rem;color:#1a2535;margin:0;display:flex;gap:6px;align-items:center"><input type="radio" name="gmTypeLic" value="perso" style="width:auto"> Personnelle (à la maison)</label></div>' +
       '<label class="gm-l1">Nom de la clinique</label><input type="text" class="gm-f1" value="' + escH(p.nom || '') + '">' +
       '<label class="gm-l2">Nom de la gestionnaire</label><input type="text" class="gm-f2" value="' + escH(p.gestionnaire || '') + '">' +
@@ -969,6 +1011,7 @@
     b.addEventListener('click', function (e) {
       var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) return;
       if (a === 'n') return b.remove();
+      if (a === 'relier') { e.preventDefault(); b.remove(); return formulaireMdp(); }
       var v = function (k) { return b.querySelector(k).value.trim(); }, m = b.querySelector('.gm-lm');
       var perso = (b.querySelector('input[name=gmTypeLic]:checked') || {}).value === 'perso';
       if (!v('.gm-f1') || (!perso && !v('.gm-f2')) || !v('.gm-f3')) { m.style.color = '#b42318'; m.textContent = perso ? 'Remplissez votre nom et votre courriel.' : 'Remplissez le nom de la clinique, votre nom et votre courriel.'; return; }
@@ -980,7 +1023,7 @@
           if (!r || !r.ok) throw r;
           b.querySelector('.gm-prof').innerHTML = '<h3>✅ Licence activée</h3><p>Merci! Vos outils sont prêts. Pour vos autres postes : « 🏥 Ma clinique », section « Mes appareils », « Relier un autre appareil ».</p><div class="act"><button type="button" class="p" data-a="n">Fermer</button></div>';
           apresLicence();
-        }).catch(function (er) { m.style.color = '#b42318'; m.textContent = er && er.erreur === 'deja' ? 'Votre clinique a déjà une licence : reliez plutôt cet appareil avec un code.' : 'Envoi impossible. Vérifiez votre connexion Internet.'; });
+        }).catch(function (er) { m.style.color = '#b42318'; m.textContent = er && er.erreur === 'deja' ? 'Votre clinique a déjà une licence : reliez plutôt cet appareil avec un code.' : er && er.erreur === 'courriel_existe' ? 'Une licence existe déjà avec ce courriel : reliez plutôt cet appareil (lien jaune en haut de ce formulaire).' : 'Envoi impossible. Vérifiez votre connexion Internet.'; });
     });
   }
   /* Liste des appareils (dans « Ma clinique ») */

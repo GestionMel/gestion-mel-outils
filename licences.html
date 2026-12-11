@@ -34,6 +34,8 @@
   .petit { font-size: .8rem; color: #5a6a80; line-height: 1.5; }
   footer { text-align: center; font-size: .74rem; color: #5a6a80; padding: 18px; }
   .cache { display: none; }
+  .ok-mdp { color: var(--vert); font-weight: 700; } .pas-mdp { color: #7a5a00; }
+  .code { font-size: 1.5rem; font-weight: 800; letter-spacing: 4px; color: var(--nav); margin: 8px 0 2px; }
 </style>
 </head>
 <body data-gm-sans-licence>
@@ -80,6 +82,11 @@
     <div class="carte">
       <h2>Cliniques <span class="petit" id="compte"></span></h2>
       <div id="liste"></div>
+    </div>
+    <div class="carte cache" id="zOrph">
+      <h2>Dossiers sans licence</h2>
+      <p class="petit">Ces dossiers ont un mot de passe de gestionnaire et des données (fiches d'employés, Ma clinique), mais aucune licence. C'est arrivé quand une licence a été créée sur un appareil qui n'était pas relié au bon dossier. Rattachez la licence à son dossier : elle garde ses postes, et les données ne bougent pas.</p>
+      <div id="orph"></div>
     </div>
   </div>
 </main>
@@ -150,17 +157,56 @@ function afficher(r) {
       <h3><span>${esc(x.clinique)}</span><span class="badge b-${x.statut}">${STATUTS[x.statut]}</span></h3>
       <div class="info">${esc(x.gestionnaire || '')} · ${esc(x.courriel || '')}<br>Demande : ${dt(x.cree_le)}${x.active_le ? ' · Activée : ' + dt(x.active_le) : ''}<br>Postes demandés : ${x.postes} · Appareils : <strong>${x.appareils.length} sur ${x.max}</strong></div>
       <div class="apps">${x.appareils.map(a => esc(a.nom) + ' (vu le ' + dt(a.vu_le) + ')').join(' · ') || 'Aucun appareil'}</div>
+      <div class="info" style="margin-top:6px">${x.mdp ? '<span class="ok-mdp">🔐 Mot de passe de la gestionnaire créé</span>' : '<span class="pas-mdp">Pas de mot de passe de gestionnaire</span>'} · Données en ligne : <strong>${x.donnees || 0}</strong></div>
       <div class="rang">
         ${x.statut !== 'active' ? '<button class="v" data-s="active">✅ Activer</button>' : ''}
         ${x.statut !== 'suspendue' ? '<button class="r" data-s="suspendue">Suspendre</button>' : ''}
         <span class="petit">Maximum d'appareils</span><input type="number" min="1" max="100" value="${x.max}" class="mx"><button data-s="max">Enregistrer</button>
       </div>
       <label>Note</label><input type="text" class="nt" value="${esc(x.note || '')}" placeholder="Ex. : achat Thinkific du 8 décembre, kit Embauche"><div class="rang"><button data-s="note">Enregistrer la note</button></div>
+      <div class="rang"><button data-s="code">🔑 Code de dépannage (relier un appareil)</button><button class="r" data-s="suppr">🗑️ Supprimer (licence en double)</button></div>
+      <div class="zcode"></div>
     </div>`).join('') : '<p class="petit">Aucune clinique pour le moment.</p>';
+  const o = r.orphelins || [];
+  $('zOrph').classList.toggle('cache', !o.length);
+  $('orph').innerHTML = o.map(x => `<div class="lic" data-t="${x.owner_token}">
+      <h3><span>${esc(x.clinique || 'Dossier sans nom')}</span></h3>
+      <div class="info">${esc(x.courriel || '')}<br><span class="ok-mdp">🔐 Mot de passe de la gestionnaire créé</span> · Données en ligne : <strong>${x.donnees}</strong></div>
+      <label>Rattacher à ce dossier la licence :</label>
+      <select class="src"><option value="">Choisir la licence...</option>${l.map(y => `<option value="${y.owner_token}"${x.courriel && y.courriel && x.courriel.trim().toLowerCase() === y.courriel.trim().toLowerCase() && l.filter(z => (z.courriel || '').trim().toLowerCase() === x.courriel.trim().toLowerCase()).length === 1 ? ' selected' : ''}>${esc(y.clinique)} (${esc(y.courriel || '')}, ${dt(y.cree_le)}, ${y.appareils.length} appareil${y.appareils.length > 1 ? 's' : ''})</option>`).join('')}</select>
+      <div class="rang"><button class="p" data-o="ratt">Rattacher cette licence à ce dossier</button></div>
+    </div>`).join('');
 }
+$('orph').addEventListener('click', async e => {
+  if (e.target.dataset.o !== 'ratt') return;
+  const c = e.target.closest('.lic'), de = c.querySelector('.src').value;
+  if (!de) return alert('Choisissez d\'abord la licence à rattacher.');
+  if (!confirm('Rattacher la licence choisie à ce dossier? Ensuite, chaque appareil se relie avec le courriel de la licence et le mot de passe de la gestionnaire.')) return;
+  e.target.disabled = true;
+  try {
+    const r = await appel('admin_licence_rattacher', { p_pin: mdp, p_de: de, p_vers: c.dataset.t });
+    if (!r || !r.ok) alert(r && r.erreur === 'deja' ? 'Ce dossier a déjà une licence.' : 'Rattachement impossible.');
+    await recharger();
+  } catch (er) { alert('Connexion impossible. Réessayez.'); e.target.disabled = false; }
+});
 $('liste').addEventListener('click', async e => {
   const s = e.target.dataset.s; if (!s) return;
   const c = e.target.closest('.lic'), t = c.dataset.t;
+  if (s === 'code') {
+    e.target.disabled = true;
+    try {
+      const r = await appel('admin_code_creer', { p_pin: mdp, p_owner_token: t });
+      if (!r || !r.ok) throw r;
+      c.querySelector('.zcode').innerHTML = `<div class="code">${r.code.slice(0, 4)}-${r.code.slice(4)}</div><p class="petit">Valide 24 heures, pour un seul appareil. Sur l'appareil à relier : ouvrir un outil, « 🏥 Ma clinique », « J'ai plutôt un code », entrer ce code. Pour un autre appareil, créez un autre code.</p>`;
+    } catch (er) { alert('Impossible de créer le code. Réessayez.'); }
+    e.target.disabled = false; return;
+  }
+  if (s === 'suppr') {
+    if (!confirm('Supprimer définitivement cette licence et sa liste d\'appareils? Les données de la clinique (fiches, documents, Ma clinique) ne sont pas touchées. Cette action ne peut pas être annulée.')) return;
+    e.target.disabled = true;
+    try { await appel('admin_licence_supprimer', { p_pin: mdp, p_owner_token: t }); await recharger(); } catch (er) { alert('Connexion impossible. Réessayez.'); e.target.disabled = false; }
+    return;
+  }
   if (s === 'suspendue' && !confirm('Suspendre cette licence? Si le mode Blocage est activé, la clinique ne pourra plus ouvrir ses outils.')) return;
   const args = { p_pin: mdp, p_owner_token: t, p_statut: null, p_max: null, p_note: null };
   if (s === 'active' || s === 'suspendue') args.p_statut = s;
