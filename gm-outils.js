@@ -835,7 +835,7 @@
     var act0 = f.querySelector('.act'); act0.parentNode.insertBefore(tmp, act0);
     var pret = function (relie) { tmp.remove(); blocAppareils2(f, relie ? jt0 : null); };
     if (!jt0) return pret(false);
-    GM.rpc('fiche_etat', { p_owner_token: jt0 }).then(function (r) { pret(!!(r && r.ok && r.configure)); }).catch(function () { pret(true); });
+    GM.rpc('fiche_etat', { p_owner_token: jt0 }).then(function (r) { if (r && r.ok && !r.configure) { tmp.innerHTML = '<h4>📱 Mes appareils</h4><p><strong>✅ Cet appareil est relié à votre clinique.</strong> Prochaine étape : créez le mot de passe de la gestionnaire dans l\'outil « Fiche d\'information employé ». C\'est ce mot de passe qui servira à relier vos autres appareils.</p>'; return; } pret(!!(r && r.ok && r.configure)); }).catch(function () { pret(true); });
   }
   function blocAppareils2(f, jt) {
     var d = document.createElement('div'); d.className = 'gm-sync';
