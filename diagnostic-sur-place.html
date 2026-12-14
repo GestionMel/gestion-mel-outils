@@ -63,12 +63,13 @@ let mandats=[],cur=null,curTab='dent';
 async function rpc(f,a){const {data,error}=await sb.rpc(f,a);if(error){console.error(f,error);throw error;}return data;}
 function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
 async function charger(sel){mandats=await rpc('sur_place_liste',{p_owner:OWNER})||[];
-  document.getElementById('mlist').innerHTML=mandats.map(m=>'<div class="mi'+(cur&&m.id===cur.id?' on':'')+'" onclick="choisir(\''+m.id+'\')">'+esc(m.nom_clinique||'Sans nom')+'<small>'+new Date(m.created_at).toLocaleDateString('fr-CA')+' · '+m.nb_equipe+' réponse'+(m.nb_equipe>1?'s':'')+' équipe'+(m.ouvert?'':' · fermé')+'</small></div>').join('')||'<div style="font-size:.78rem;color:#7f93a8">Aucun mandat pour l’instant.</div>';
+  document.getElementById('mlist').innerHTML=mandats.map(m=>'<div class="mi'+(cur&&m.id===cur.id?' on':'')+'" onclick="choisirFrais(\''+m.id+'\')">'+esc(m.nom_clinique||'Sans nom')+'<small>'+new Date(m.created_at).toLocaleDateString('fr-CA')+' · '+m.nb_equipe+' réponse'+(m.nb_equipe>1?'s':'')+' équipe'+(m.ouvert?'':' · fermé')+'</small></div>').join('')||'<div style="font-size:.78rem;color:#7f93a8">Aucun mandat pour l’instant.</div>';
   if(sel)choisir(sel);else if(!cur)vide();}
 function vide(){['p_dent','p_gest'].forEach(id=>document.getElementById(id).innerHTML='<div class="empty">Crée ou choisis un mandat dans la colonne de gauche.</div>');
   document.getElementById('eqBox').innerHTML='';document.getElementById('compBox').innerHTML='';document.getElementById('mname').textContent='';}
 async function creer(){const n=document.getElementById('nNom').value.trim();if(!n){alert('Inscris le nom de la clinique.');return;}
   const id=await rpc('sur_place_creer',{p_owner:OWNER,p_nom:n});document.getElementById('nNom').value='';cur=null;await charger(id);}
+async function choisirFrais(id){try{mandats=await rpc('sur_place_liste',{p_owner:OWNER})||mandats;}catch(e){}cur=null;choisir(id);}
 function choisir(id){const m=mandats.find(x=>x.id===id);if(!m)return;const chg=!cur||cur.id!==id;cur=m;
   document.querySelectorAll('.mi').forEach((e,i)=>e.classList.toggle('on',mandats[i]&&mandats[i].id===id));
   document.getElementById('mname').textContent=m.nom_clinique||'';
@@ -126,4 +127,5 @@ async function comparer(){const box=document.getElementById('compBox');if(!cur){
   box.innerHTML=h;}
 charger().catch(()=>{document.getElementById('mlist').innerHTML='<div style="font-size:.78rem;color:#fca5a5">Connexion impossible. Vérifie qu’Internet fonctionne, puis recharge la page.</div>';vide();});
 vide();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)charger().catch(()=>{});});
 </script></body></html>

@@ -1148,7 +1148,7 @@ const gmClient=window.supabase.createClient(GM_SUPABASE_URL,GM_SUPABASE_KEY);
 // Mode « Diagnostic sur place » (outil privé de Mélanie) : ?sp=<mandat>&role=dentiste|gestionnaire[&diag=<jeton>]
 const GM_SP=(()=>{const u=new URL(location.href),m=u.searchParams.get('sp'),r=u.searchParams.get('role');return m&&/^(dentiste|gestionnaire)$/.test(r||'')?{m:m,role:r,diag:u.searchParams.get('diag')}:null;})();
 const GM_CUR_KEY=GM_SP?('gm_current_token_sp_'+GM_SP.m+'_'+GM_SP.role):'gm_current_token'; // pointeur local vers le diagnostic en cours (pas les données elles-mêmes)
-if(GM_SP&&GM_SP.diag&&!localStorage.getItem(GM_CUR_KEY))localStorage.setItem(GM_CUR_KEY,GM_SP.diag);
+if(GM_SP&&GM_SP.diag)localStorage.setItem(GM_CUR_KEY,GM_SP.diag); // le diagnostic relié au mandat a priorité (même diagnostic sur tous les appareils)
 let gmCurrentToken=localStorage.getItem(GM_CUR_KEY)||null;
 function gmSpNotify(){if(GM_SP&&window.parent!==window){try{window.parent.postMessage({gmSurPlace:1,mandat:GM_SP.m,role:GM_SP.role,token:gmCurrentToken},'*');}catch(e){}}}
 let gmSaveTimer=null;
