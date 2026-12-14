@@ -1443,12 +1443,33 @@
     });
   };
 
+  /* ---------- Textes modifiables automatiquement (outils sans data-gm-textes) ---------- */
+  GM.marquerTextesAuto = function () {
+    if (document.querySelector('[data-gm-textes],[data-gm-list]') || document.body.hasAttribute('data-gm-sans-textes') || document.body.hasAttribute('data-gm-sans-profil')) return 0;
+    var racine = document.querySelector('.container') || document.body, n = 0;
+    var EXCL = 'script,style,button,select,textarea,input,canvas,svg,label,th,thead,header,nav,.page-header,.doc-header,.nav-tabs,.tab-btn,.actions,.footer-note,.gm-ctl,.gmd-fond,.gma-fond,.gm-prof-fond,.no-gm-txt,[onclick]';
+    function admissible(e) {
+      if (e.id || e.matches(EXCL) || e.querySelector('[id],input,select,textarea,button,canvas,svg,[onclick]')) return false;
+      return (e.textContent || '').replace(/\s+/g, ' ').trim().length >= 20;
+    }
+    (function visiter(el) {
+      Array.prototype.forEach.call(el.children, function (c) {
+        if (c.matches(EXCL) && !c.matches('header,nav')) return;
+        if (c.matches('header,nav,.page-header,.doc-header,.nav-tabs,.actions,.footer-note')) return;
+        if (admissible(c)) { c.setAttribute('data-gm-textes', ''); n++; }
+        else visiter(c);
+      });
+    })(racine);
+    return n;
+  };
+
   /* ---------- Démarrage ---------- */
   function demarrer() {
     GM.__sansProfil = !!document.querySelector('script[src*="supabase"]') || document.body.hasAttribute('data-gm-sans-profil');
     GM.__pageRH = document.body.hasAttribute('data-gm-rh');
     GM.__parEmploye = document.body.hasAttribute('data-gm-par-employe') && !GM.__sansProfil;
     GM.listes();
+    GM.marquerTextesAuto();
     GM.restaurerTextes();
     GM.restaurerBlocs();
     GM.remplirProfils(false);
