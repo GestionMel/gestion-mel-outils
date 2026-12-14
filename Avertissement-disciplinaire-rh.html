@@ -67,7 +67,7 @@
   @media print { body { background: white; } .page-header, .actions, .niveau-selector, .sync-status, .selector-screen, .btn-retour { display: none; } .container { box-shadow: none; margin: 0; } }
 </style>
 <script>
-/* Gestion Mel : acces protege (mot de passe gestionnaire / code secretariat) */
+/* Gestion Mel : acces protege (mot de passe gestionnaire / mot de passe clinique) */
 window.gmAcces = (function () {
   const DUREE = 8 * 60 * 60 * 1000;
   const CACHE = 'gm_acces_v1';
@@ -155,11 +155,11 @@ window.gmAcces = (function () {
     if (!r) return 'Une erreur est survenue. Vérifiez votre connexion et réessayez.';
     switch (r.erreur) {
       case 'mot_de_passe': return 'Mot de passe incorrect.' + (r.restants != null && r.restants <= 3 ? ' Il reste ' + r.restants + ' essai(s) avant un blocage de 15 minutes.' : '');
-      case 'code': return 'Code incorrect.' + (r.restants != null && r.restants <= 3 ? ' Il reste ' + r.restants + ' essai(s) avant un blocage de 15 minutes.' : '');
+      case 'code': return 'Mot de passe incorrect.' + (r.restants != null && r.restants <= 3 ? ' Il reste ' + r.restants + ' essai(s) avant un blocage de 15 minutes.' : '');
       case 'bloque': return 'Trop d\'essais. Réessayez dans ' + (r.minutes || 15) + ' minute(s).';
       case 'mot_de_passe_court': return 'Le mot de passe doit contenir au moins 6 caractères.';
-      case 'code_court': return 'Le code doit contenir au moins 4 caractères.';
-      case 'code_identique': return 'Le code du secrétariat doit être différent du mot de passe gestionnaire.';
+      case 'code_court': return 'Le mot de passe clinique doit contenir au moins 4 caractères.';
+      case 'code_identique': return 'Le mot de passe clinique doit être différent du mot de passe gestionnaire.';
       case 'pas_de_mot_de_passe': return 'Aucun mot de passe gestionnaire n\'est encore créé pour cette clinique.';
       case 'limite': return 'Limite atteinte. Réessayez un peu plus tard.';
       default: return 'Une erreur est survenue. Réessayez.';
@@ -209,7 +209,7 @@ window.gmAcces = (function () {
       titre: '🔐 Créez votre mot de passe gestionnaire',
       texte: 'Cet outil contient des informations confidentielles. Choisissez un mot de passe que vous seule connaîtrez (au moins 6 caractères). Il servira pour tous les outils réservés à la gestion.',
       avert: '<strong>Réservé à la gestionnaire.</strong> Si vous n\'êtes pas la gestionnaire de la clinique, ne créez pas de mot de passe : demandez-lui d\'ouvrir cet outil une première fois.',
-      astuce: niveau === 'secr' ? 'Vous pourrez ensuite créer un code pour vos secrétaires avec le bouton <strong>🔑 Accès</strong> en bas à gauche.' : '',
+      astuce: niveau === 'secr' ? 'Vous pourrez ensuite créer un mot de passe clinique pour vos secrétaires avec le bouton <strong>🔑 Accès</strong> en bas à gauche.' : '',
       champs: [{ nom: 'p1', label: 'Nouveau mot de passe' }, { nom: 'p2', label: 'Confirmer le mot de passe' }],
       bouton: 'Créer le mot de passe et ouvrir',
       pied: 'Notez-le dans un endroit sûr.',
@@ -228,17 +228,17 @@ window.gmAcces = (function () {
     const secr = niveau === 'secr';
     let astuce = '';
     if (etat.origine && ORIGINES[etat.origine]) astuce = 'Le mot de passe gestionnaire est le même que celui de l\'outil <strong>' + ORIGINES[etat.origine] + '</strong>.';
-    if (secr && !etat.code_secr) astuce += (astuce ? '<br>' : '') + 'Le code du secrétariat n\'est pas encore créé. La gestionnaire peut le créer avec le bouton <strong>🔑 Accès</strong>, une fois l\'outil ouvert.';
+    if (secr && !etat.code_secr) astuce += (astuce ? '<br>' : '') + 'Le mot de passe clinique n\'est pas encore créé. La gestionnaire peut le créer avec le bouton <strong>🔑 Accès</strong>, une fois l\'outil ouvert.';
     return formulaire({
       titre: secr ? '🔒 Outil réservé au secrétariat' : '🔒 Outil réservé à la gestion',
-      texte: secr ? 'Entrez le code du secrétariat ou le mot de passe de la gestionnaire.' : 'Entrez le mot de passe gestionnaire pour ouvrir cet outil.',
+      texte: secr ? 'Entrez le mot de passe clinique ou le mot de passe gestionnaire.' : 'Entrez le mot de passe gestionnaire pour ouvrir cet outil.',
       astuce,
-      champs: [{ nom: 'p', label: secr ? 'Code ou mot de passe' : 'Mot de passe gestionnaire' }],
+      champs: [{ nom: 'p', label: secr ? 'Mot de passe clinique ou gestionnaire' : 'Mot de passe gestionnaire' }],
       bouton: 'Ouvrir',
       alternative: opts.alternative,
       pied: OUBLI,
       valider: async v => {
-        if (!v.p) return { erreur: secr ? 'Entrez votre code.' : 'Entrez votre mot de passe.' };
+        if (!v.p) return { erreur: secr ? 'Entrez votre mot de passe.' : 'Entrez votre mot de passe.' };
         const r = await appel(sb, 'acces_ouvrir', { p_owner_token: owner, p_niveau: niveau, p_pin: v.p });
         if (!r || !r.ok) return { erreur: message(r) };
         return { resultat: r };
@@ -252,7 +252,7 @@ window.gmAcces = (function () {
     let b = document.getElementById('gmAccesBarre');
     if (!b) { b = document.createElement('div'); b.id = 'gmAccesBarre'; document.body.appendChild(b); }
     b.innerHTML = '<span>' + (c.estGest ? '🔓 Gestion' : '🔓 Secrétariat') + '</span>' +
-      (c.estGest ? '<button type="button" data-a="acces" title="Mot de passe et code du secrétariat">🔑 Accès</button>' : '') +
+      (c.estGest ? '<button type="button" data-a="acces" title="Mot de passe gestionnaire et mot de passe clinique">🔑 Accès</button>' : '') +
       '<button type="button" data-a="lock" title="Fermer la session sur cet appareil">🔒 Verrouiller</button>';
     b.querySelector('[data-a="lock"]').onclick = () => { oublier(owner); location.reload(); };
     const a = b.querySelector('[data-a="acces"]'); if (a) a.onclick = () => panneau(sb, owner);
@@ -262,13 +262,13 @@ window.gmAcces = (function () {
     const etat = await appel(sb, 'acces_etat', { p_owner_token: owner }) || {};
     const o = ecran(tete('🔑 Gérer les accès') + '<div class="gma-corps">' +
       '<div class="gma-ok" id="gmaOk"></div><div class="gma-err" id="gmaErr"></div>' +
-      '<p class="gma-sous">Code du secrétariat</p>' +
-      '<p class="gma-texte">Les secrétaires entrent ce code pour ouvrir le Balancement de fin de journée, la Liste prioritaire, la Petite caisse et les Comptes à recevoir. Votre mot de passe gestionnaire fonctionne aussi dans ces outils.</p>' +
-      '<div class="gma-astuce" id="gmaEtatCode">' + (etat.code_secr ? '✅ Un code du secrétariat est actif.' : 'Aucun code du secrétariat pour le moment.') + '</div>' +
-      '<div class="gma-champ"><label>Nouveau code du secrétariat (4 caractères et plus)</label><input id="gmaCode" type="text" autocomplete="off" maxlength="30"></div>' +
+      '<p class="gma-sous">Mot de passe clinique</p>' +
+      '<p class="gma-texte">Les secrétaires entrent ce mot de passe pour ouvrir le Balancement de fin de journée, la Liste prioritaire, la Petite caisse et les Comptes à recevoir. Votre mot de passe gestionnaire fonctionne aussi dans ces outils.</p>' +
+      '<div class="gma-astuce" id="gmaEtatCode">' + (etat.code_secr ? '✅ Un mot de passe clinique est actif.' : 'Aucun mot de passe clinique pour le moment.') + '</div>' +
+      '<div class="gma-champ"><label>Nouveau mot de passe clinique (4 caractères et plus)</label><input id="gmaCode" type="text" autocomplete="off" maxlength="30"></div>' +
       '<div class="gma-champ"><label>Votre mot de passe gestionnaire</label><input id="gmaPinC" type="password" autocomplete="new-password"></div>' +
-      '<button type="button" class="gma-btn" id="gmaBtnCode">Enregistrer le code</button>' +
-      (etat.code_secr ? '<button type="button" class="gma-lien" id="gmaBtnRetirer">Retirer le code du secrétariat</button>' : '') +
+      '<button type="button" class="gma-btn" id="gmaBtnCode">Enregistrer le mot de passe clinique</button>' +
+      (etat.code_secr ? '<button type="button" class="gma-lien" id="gmaBtnRetirer">Retirer le mot de passe clinique</button>' : '') +
       '<hr class="gma-sep">' +
       '<p class="gma-sous">Changer le mot de passe gestionnaire</p>' +
       '<div class="gma-champ"><label>Mot de passe actuel</label><input id="gmaPinA" type="password" autocomplete="new-password"></div>' +
@@ -289,23 +289,23 @@ window.gmAcces = (function () {
       if (!r || !r.ok) return montrer(false, message(r));
       memoriser(owner, r);
       o.querySelector('#gmaCode').value = ''; o.querySelector('#gmaPinC').value = '';
-      o.querySelector('#gmaEtatCode').textContent = code ? '✅ Un code du secrétariat est actif.' : 'Aucun code du secrétariat pour le moment.';
-      montrer(true, code ? 'Code du secrétariat enregistré. Transmettez-le à vos secrétaires.' : 'Code du secrétariat retiré.');
+      o.querySelector('#gmaEtatCode').textContent = code ? '✅ Un mot de passe clinique est actif.' : 'Aucun mot de passe clinique pour le moment.';
+      montrer(true, code ? 'Mot de passe clinique enregistré. Transmettez-le à vos secrétaires.' : 'Mot de passe clinique retiré.');
     };
     o.querySelector('#gmaBtnCode').onclick = () => {
       const code = o.querySelector('#gmaCode').value.trim();
-      if (!code) return montrer(false, 'Entrez le nouveau code du secrétariat.');
+      if (!code) return montrer(false, 'Entrez le nouveau mot de passe clinique.');
       envoyerCode(code);
     };
     const ret = o.querySelector('#gmaBtnRetirer');
-    if (ret) ret.onclick = () => { if (confirm('Retirer le code? Les secrétaires ne pourront plus ouvrir les outils du secrétariat.')) envoyerCode(''); };
+    if (ret) ret.onclick = () => { if (confirm('Retirer le mot de passe clinique? Les secrétaires ne pourront plus ouvrir les outils du secrétariat.')) envoyerCode(''); };
     o.querySelector('#gmaBtnPin').onclick = async () => {
       const a = o.querySelector('#gmaPinA').value, n = o.querySelector('#gmaPinN').value, n2 = o.querySelector('#gmaPinN2').value;
       if (!a) return montrer(false, 'Entrez votre mot de passe actuel.');
       if (n.length < 6) return montrer(false, message({ erreur: 'mot_de_passe_court' }));
       if (n !== n2) return montrer(false, 'Les deux nouveaux mots de passe ne sont pas identiques.');
       const r = await appel(sb, 'acces_changer_pin', { p_owner_token: owner, p_pin: a, p_nouveau: n });
-      if (!r || !r.ok) return montrer(false, r && r.erreur === 'code_identique' ? 'Le nouveau mot de passe doit être différent du code du secrétariat.' : message(r));
+      if (!r || !r.ok) return montrer(false, r && r.erreur === 'code_identique' ? 'Le nouveau mot de passe doit être différent du mot de passe clinique.' : message(r));
       memoriser(owner, r);
       ['#gmaPinA', '#gmaPinN', '#gmaPinN2'].forEach(s => { o.querySelector(s).value = ''; });
       montrer(true, 'Mot de passe gestionnaire modifié.');

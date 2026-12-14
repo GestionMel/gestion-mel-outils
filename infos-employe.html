@@ -118,7 +118,7 @@
 <div class="selector-screen" id="selectorScreen">
   <div class="selector-box">
     <h1>Fiches et dossiers des employés</h1>
-    <p>Employé(e) : créez votre fiche, puis retrouvez-la avec votre nom et votre code personnel. Gestionnaire : consultez toutes les fiches avec votre mot de passe.</p>
+    <p>Employé(e) : créez votre fiche, puis retrouvez-la avec votre nom et votre mot de passe employé. Gestionnaire : consultez toutes les fiches avec votre mot de passe.</p>
     <button class="btn-new" id="btnNouvelle">+ Nouvelle fiche</button>
     <button class="btn-lien" id="btnMaFiche">🔍 Retrouver ma fiche</button>
     <button class="btn-lien" id="btnToutes">🔒 Voir toutes les fiches (gestionnaire)</button>
@@ -126,7 +126,7 @@
     <button class="btn-lien" id="btnCandidat">🖨️ Imprimer la version candidat(e) (pour l'entrevue)</button>
     <div class="gest-panel" id="gestPanel">
       <button class="btn-new" id="btnNouvelleGest" style="margin:0 0 10px;">➕ Créer une fiche pour un(e) nouvel(le) employé(e)</button>
-      <div style="font-size:.78rem;color:#5a6a80;margin:-4px 0 12px;line-height:1.5;">Remplissez ce que vous savez déjà (CV, lettre d'offre), puis imprimez : les cases vides s'impriment en blanc pour que l'employé(e) les complète à la main. Plus tard, donnez-lui un code (🔑) pour qu'il ou elle mette sa fiche à jour en ligne.</div>
+      <div style="font-size:.78rem;color:#5a6a80;margin:-4px 0 12px;line-height:1.5;">Remplissez ce que vous savez déjà (CV, lettre d'offre), puis imprimez : les cases vides s'impriment en blanc pour que l'employé(e) les complète à la main. Plus tard, donnez-lui un mot de passe employé (🔑) pour qu'il ou elle mette sa fiche à jour en ligne.</div>
       <div class="ligne">
         <label for="notifEmail" style="min-width:100%;">📧 Courriel de notification</label>
         <input type="email" id="notifEmail" placeholder="gestionnaire@cliniquexyz.com">
@@ -149,7 +149,7 @@
   </div>
   <div class="bandeau-gest" id="bandeauGest">
     <span>🔓 Mode gestionnaire</span>
-    <button class="btn btn-secondary btn-petit" id="btnCodeEmploye">🔑 Donner un nouveau code à l'employé(e)</button>
+    <button class="btn btn-secondary btn-petit" id="btnCodeEmploye">🔑 Donner un nouveau mot de passe à l'employé(e)</button>
   </div>
 
   <div class="section">
@@ -226,7 +226,7 @@
 
   <div class="section no-print" id="secDocs">
     <div class="section-title">📁 Documents de l'employé(e)</div>
-    <div style="font-size:.82rem;color:#5a6a80;margin:-6px 0 12px;line-height:1.5;">Contrats, lettre d'offre, code de conduite, avertissements et autres documents signés. Ils restent ici, dans le portail, protégés par le mot de passe de la gestionnaire.</div>
+    <div style="font-size:.82rem;color:#5a6a80;margin:-6px 0 12px;line-height:1.5;">Contrats, lettre d'offre, code de conduite, avertissements et autres documents signés. Ils restent ici, dans le portail, protégés par le mot de passe gestionnaire.</div>
     <div id="docsZone"></div>
   </div>
 
@@ -301,13 +301,13 @@ function setStatus(etat, texte) {
 function messageErreur(r) {
   switch (r && r.erreur) {
     case 'mot_de_passe': return 'Mot de passe incorrect.';
-    case 'code': return 'Nom ou code personnel incorrect.';
+    case 'code': return 'Nom ou mot de passe employé incorrect.';
     case 'aucune': return 'Aucune fiche trouvée à ce nom. Utilisez le prénom et le nom exacts inscrits sur la fiche (ex. : Marie Tremblay).';
     case 'bloque': return `Trop d'essais. Réessayez dans ${r.minutes} minute${r.minutes > 1 ? 's' : ''}.`;
     case 'mot_de_passe_court': return 'Le mot de passe doit contenir au moins 4 caractères.';
-    case 'code_court': return 'Le code doit contenir au moins 4 caractères.';
+    case 'code_court': return 'Le mot de passe doit contenir au moins 4 caractères.';
     case 'courriel': return 'Veuillez entrer une adresse courriel valide.';
-    case 'sans_code': return 'Cette fiche n\'a pas de code personnel. Demandez à votre gestionnaire de vous en donner un.';
+    case 'sans_code': return 'Cette fiche n\'a pas de mot de passe employé. Demandez à votre gestionnaire de vous en donner un.';
     case 'limite': return 'Beaucoup de fiches ont été créées dans la dernière heure. Réessayez un peu plus tard.';
     case 'deja_defini': return 'Un mot de passe existe déjà pour cet outil.';
     default: return 'Une erreur est survenue. Vérifiez votre connexion Internet et réessayez.';
@@ -352,13 +352,13 @@ function demander({ titre, texte, champs, bouton = 'OK', valider }) {
 async function creerNouveau() {
   let token = null, codeChoisi = null;
   const v = await demander({
-    titre: '🔑 Choisissez votre code personnel',
-    texte: 'Ce code protège votre fiche : avec votre nom, il vous permettra de la retrouver et de la mettre à jour. Ne le partagez avec personne.',
-    champs: [{ id:'c1', label:'Code personnel', type:'password', placeholder:'4 caractères minimum' }, { id:'c2', label:'Confirmer le code', type:'password' }],
+    titre: '🔑 Choisissez votre mot de passe employé',
+    texte: 'Ce mot de passe protège votre fiche : avec votre nom, il vous permettra de la retrouver et de la mettre à jour. Ne le partagez avec personne.',
+    champs: [{ id:'c1', label:'Mot de passe employé', type:'password', placeholder:'4 caractères minimum' }, { id:'c2', label:'Confirmer le mot de passe', type:'password' }],
     bouton: 'Créer ma fiche',
     valider: async x => {
       if (x.c1.length < 4) return messageErreur({ erreur:'code_court' });
-      if (x.c1 !== x.c2) return 'Les deux codes ne sont pas identiques.';
+      if (x.c1 !== x.c2) return 'Les deux mots de passe ne sont pas identiques.';
       try {
         const r = await appel('fiche_creer', { p_owner_token: ownerToken, p_code: x.c1 });
         if (!r || !r.ok) return messageErreur(r);
@@ -386,8 +386,8 @@ async function voirMaFiche() {
   let token = null, codeSaisi = null;
   const v = await demander({
     titre: '🔍 Retrouver ma fiche',
-    texte: 'Entrez votre prénom et votre nom, tels qu\'inscrits sur votre fiche, et votre code personnel.',
-    champs: [{ id:'nom', label:'Prénom et nom', placeholder:'Ex. : Marie Tremblay' }, { id:'code', label:'Code personnel', type:'password' }],
+    texte: 'Entrez votre prénom et votre nom, tels qu\'inscrits sur votre fiche, et votre mot de passe employé.',
+    champs: [{ id:'nom', label:'Prénom et nom', placeholder:'Ex. : Marie Tremblay' }, { id:'code', label:'Mot de passe employé', type:'password' }],
     bouton: 'Ouvrir ma fiche',
     valider: async x => {
       if (!x.nom.trim() || !x.code) return 'Veuillez remplir les deux champs.';
@@ -423,7 +423,7 @@ async function entrerPin() {
     configure = true; pin = v.p1; return true;
   }
   const v = await demander({
-    titre: '🔐 Mot de passe de la gestionnaire',
+    titre: '🔐 Mot de passe gestionnaire',
     champs: [{ id:'p', label:'Mot de passe', type:'password' }],
     bouton: 'Ouvrir',
     valider: async x => {
@@ -549,9 +549,9 @@ function proposerTransfertEmbauche() {
 
 async function donnerCode() {
   const v = await demander({
-    titre: '🔑 Nouveau code pour l\'employé(e)',
-    texte: 'Communiquez ce code à l\'employé(e) en personne. Il remplace l\'ancien code de cette fiche.',
-    champs: [{ id:'c1', label:'Nouveau code', type:'text', placeholder:'4 caractères minimum' }],
+    titre: '🔑 Nouveau mot de passe pour l\'employé(e)',
+    texte: 'Communiquez ce mot de passe à l\'employé(e) en personne. Il remplace l\'ancien mot de passe de cette fiche.',
+    champs: [{ id:'c1', label:'Nouveau mot de passe', type:'text', placeholder:'4 caractères minimum' }],
     bouton: 'Enregistrer',
     valider: async x => {
       if (x.c1.length < 4) return messageErreur({ erreur:'code_court' });

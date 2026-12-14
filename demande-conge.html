@@ -111,7 +111,7 @@
 <div class="selector-screen" id="selectorScreen">
   <div class="selector-box">
     <h1>Demandes de congé</h1>
-    <p>Employé(e) : créez une nouvelle demande ou retrouvez les vôtres avec votre nom et votre code personnel. Gestionnaire : consultez toutes les demandes avec votre mot de passe.</p>
+    <p>Employé(e) : créez une nouvelle demande ou retrouvez les vôtres avec votre nom et votre mot de passe employé. Gestionnaire : consultez toutes les demandes avec votre mot de passe.</p>
     <button class="btn-new" id="btnNouvelle">+ Nouvelle demande de congé</button>
     <button class="btn-lien" id="btnMesDemandes">🔍 Voir mes demandes</button>
     <button class="btn-lien" id="btnToutes">🔒 Voir toutes les demandes (gestionnaire)</button>
@@ -151,7 +151,7 @@
   <div class="bandeau info" id="bandeauDecidee">🔒 Une décision a été rendue pour cette demande : elle ne peut plus être modifiée. Pour un changement, adressez-vous à votre gestionnaire.</div>
   <div class="bandeau gest" id="bandeauGest">
     <span>🔓 Mode gestionnaire</span>
-    <button class="btn btn-secondary btn-petit" id="btnCodeEmploye">🔑 Donner un nouveau code à l'employé(e)</button>
+    <button class="btn btn-secondary btn-petit" id="btnCodeEmploye">🔑 Donner un nouveau mot de passe à l'employé(e)</button>
   </div>
 
   <div id="zoneEmploye">
@@ -268,14 +268,14 @@ function setStatus(etat, texte) {
 function messageErreur(r) {
   switch (r && r.erreur) {
     case 'mot_de_passe': return 'Mot de passe incorrect.';
-    case 'code': return 'Nom ou code personnel incorrect.';
+    case 'code': return 'Nom ou mot de passe employé incorrect.';
     case 'aucune': return 'Aucune demande trouvée à ce nom. Vérifiez l\'orthographe exacte utilisée lors de la création.';
     case 'bloque': return `Trop d'essais. Réessayez dans ${r.minutes} minute${r.minutes > 1 ? 's' : ''}.`;
     case 'mot_de_passe_court': return 'Le mot de passe doit contenir au moins 4 caractères.';
-    case 'code_court': return 'Le code doit contenir au moins 4 caractères.';
+    case 'code_court': return 'Le mot de passe doit contenir au moins 4 caractères.';
     case 'courriel': return 'Veuillez entrer une adresse courriel valide.';
     case 'decidee': return 'Une décision a été rendue : cette demande ne peut plus être modifiée.';
-    case 'sans_code': return 'Cette demande n\'a pas de code personnel. Demandez à votre gestionnaire de vous en donner un.';
+    case 'sans_code': return 'Cette demande n\'a pas de mot de passe employé. Demandez à votre gestionnaire de vous en donner un.';
     case 'limite': return 'Beaucoup de demandes ont été créées dans la dernière heure. Réessayez un peu plus tard.';
     case 'deja_defini': return 'Un mot de passe existe déjà pour cet outil.';
     default: return 'Une erreur est survenue. Vérifiez votre connexion Internet et réessayez.';
@@ -323,13 +323,13 @@ function afficherErreurModal(texte) { $('modalErreur').textContent = texte; $('m
 async function creerNouveau() {
   let token = null, codeChoisi = null;
   const v = await demander({
-    titre: '🔑 Choisissez votre code personnel',
-    texte: 'Ce code vous permettra de retrouver vos demandes. Utilisez toujours le même code pour toutes vos demandes, et ne le partagez pas.',
-    champs: [{ id:'c1', label:'Code personnel', type:'password', placeholder:'4 caractères minimum' }, { id:'c2', label:'Confirmer le code', type:'password' }],
+    titre: '🔑 Choisissez votre mot de passe employé',
+    texte: 'Ce mot de passe vous permettra de retrouver vos demandes. Utilisez toujours le même mot de passe pour toutes vos demandes, et ne le partagez pas.',
+    champs: [{ id:'c1', label:'Mot de passe employé', type:'password', placeholder:'4 caractères minimum' }, { id:'c2', label:'Confirmer le mot de passe', type:'password' }],
     bouton: 'Créer ma demande',
     valider: async x => {
       if (x.c1.length < 4) return messageErreur({ erreur:'code_court' });
-      if (x.c1 !== x.c2) return 'Les deux codes ne sont pas identiques.';
+      if (x.c1 !== x.c2) return 'Les deux mots de passe ne sont pas identiques.';
       try {
         const r = await appel('conge_creer', { p_owner_token: ownerToken, p_code: x.c1 });
         if (!r || !r.ok) return messageErreur(r);
@@ -346,8 +346,8 @@ async function voirMesDemandes() {
   let resultat = null, codeSaisi = null;
   const v = await demander({
     titre: '🔍 Voir mes demandes',
-    texte: 'Entrez votre nom complet tel qu\'inscrit sur vos demandes, et votre code personnel.',
-    champs: [{ id:'nom', label:'Nom complet', placeholder:'Prénom et nom' }, { id:'code', label:'Code personnel', type:'password' }],
+    texte: 'Entrez votre nom complet tel qu\'inscrit sur vos demandes, et votre mot de passe employé.',
+    champs: [{ id:'nom', label:'Nom complet', placeholder:'Prénom et nom' }, { id:'code', label:'Mot de passe employé', type:'password' }],
     bouton: 'Rechercher',
     valider: async x => {
       if (!x.nom.trim() || !x.code) return 'Veuillez remplir les deux champs.';
@@ -401,7 +401,7 @@ async function entrerPin() {
     configure = true; pin = v.p1; return true;
   }
   const v = await demander({
-    titre: '🔐 Mot de passe de la gestionnaire',
+    titre: '🔐 Mot de passe gestionnaire',
     champs: [{ id:'p', label:'Mot de passe', type:'password' }],
     bouton: 'Ouvrir',
     valider: async x => {
@@ -533,9 +533,9 @@ async function deverrouillerDecision() {
 
 async function donnerCode() {
   const v = await demander({
-    titre: '🔑 Nouveau code pour l\'employé(e)',
-    texte: 'Communiquez ce code à l\'employé(e) en personne. Il remplace l\'ancien code de cette demande.',
-    champs: [{ id:'c1', label:'Nouveau code', type:'text', placeholder:'4 caractères minimum' }],
+    titre: '🔑 Nouveau mot de passe pour l\'employé(e)',
+    texte: 'Communiquez ce mot de passe à l\'employé(e) en personne. Il remplace l\'ancien mot de passe de cette demande.',
+    champs: [{ id:'c1', label:'Nouveau mot de passe', type:'text', placeholder:'4 caractères minimum' }],
     bouton: 'Enregistrer',
     valider: async x => {
       if (x.c1.length < 4) return messageErreur({ erreur:'code_court' });

@@ -157,7 +157,7 @@ function afficher(r) {
       <h3><span>${esc(x.clinique)}</span><span class="badge b-${x.statut}">${STATUTS[x.statut]}</span></h3>
       <div class="info">${esc(x.gestionnaire || '')} · ${esc(x.courriel || '')}<br>Demande : ${dt(x.cree_le)}${x.active_le ? ' · Activée : ' + dt(x.active_le) : ''}<br>Postes demandés : ${x.postes} · Appareils : <strong>${x.appareils.length} sur ${x.max}</strong></div>
       <div class="apps">${x.appareils.map(a => esc(a.nom) + ' (vu le ' + dt(a.vu_le) + ')').join(' · ') || 'Aucun appareil'}</div>
-      <div class="info" style="margin-top:6px">${x.mdp ? '<span class="ok-mdp">🔐 Mot de passe de la gestionnaire créé</span>' : '<span class="pas-mdp">Pas de mot de passe de gestionnaire</span>'} · Données en ligne : <strong>${x.donnees || 0}</strong></div>
+      <div class="info" style="margin-top:6px">${x.mdp ? '<span class="ok-mdp">🔐 Mot de passe gestionnaire créé</span>' : '<span class="pas-mdp">Pas de mot de passe de gestionnaire</span>'} · Données en ligne : <strong>${x.donnees || 0}</strong></div>
       <div class="rang">
         ${x.statut !== 'active' ? '<button class="v" data-s="active">✅ Activer</button>' : ''}
         ${x.statut !== 'suspendue' ? '<button class="r" data-s="suspendue">Suspendre</button>' : ''}
@@ -171,7 +171,7 @@ function afficher(r) {
   $('zOrph').classList.toggle('cache', !o.length);
   $('orph').innerHTML = o.map(x => `<div class="lic" data-t="${x.owner_token}">
       <h3><span>${esc(x.clinique || 'Dossier sans nom')}</span></h3>
-      <div class="info">${esc(x.courriel || '')}<br><span class="ok-mdp">🔐 Mot de passe de la gestionnaire créé</span> · Données en ligne : <strong>${x.donnees}</strong></div>
+      <div class="info">${esc(x.courriel || '')}<br><span class="ok-mdp">🔐 Mot de passe gestionnaire créé</span> · Données en ligne : <strong>${x.donnees}</strong></div>
       <label>Rattacher à ce dossier la licence :</label>
       <select class="src"><option value="">Choisir la licence...</option>${l.map(y => `<option value="${y.owner_token}"${x.courriel && y.courriel && x.courriel.trim().toLowerCase() === y.courriel.trim().toLowerCase() && l.filter(z => (z.courriel || '').trim().toLowerCase() === x.courriel.trim().toLowerCase()).length === 1 ? ' selected' : ''}>${esc(y.clinique)} (${esc(y.courriel || '')}, ${dt(y.cree_le)}, ${y.appareils.length} appareil${y.appareils.length > 1 ? 's' : ''})</option>`).join('')}</select>
       <div class="rang"><button class="p" data-o="ratt">Rattacher cette licence à ce dossier</button></div>
@@ -181,7 +181,7 @@ $('orph').addEventListener('click', async e => {
   if (e.target.dataset.o !== 'ratt') return;
   const c = e.target.closest('.lic'), de = c.querySelector('.src').value;
   if (!de) return alert('Choisissez d\'abord la licence à rattacher.');
-  if (!confirm('Rattacher la licence choisie à ce dossier? Ensuite, chaque appareil se relie avec le courriel de la licence et le mot de passe de la gestionnaire.')) return;
+  if (!confirm('Rattacher la licence choisie à ce dossier? Ensuite, chaque appareil se relie avec le courriel de la licence et le mot de passe gestionnaire.')) return;
   e.target.disabled = true;
   try {
     const r = await appel('admin_licence_rattacher', { p_pin: mdp, p_de: de, p_vers: c.dataset.t });

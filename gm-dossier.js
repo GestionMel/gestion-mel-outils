@@ -167,7 +167,7 @@
         '<div class="gmd-f full"><label>Titre</label><input type="text" class="gmd-titre" placeholder="Ex. : Contrat de travail signé"></div></div>' +
         '<div style="margin-top:12px;"><button type="button" class="gmd-b p gmd-go">⬆️ Déposer dans le dossier</button></div>' +
         '<div class="gmd-pr"><i></i></div><div class="gmd-msg"></div>' +
-        '<div class="gmd-note">Sur une tablette ou un cellulaire, vous pouvez prendre en photo un document signé sur papier. Les documents sont protégés par votre mot de passe ; l\'employé(e) peut les consulter avec son code personnel, sans pouvoir les modifier ni les supprimer.</div></div>';
+        '<div class="gmd-note">Sur une tablette ou un cellulaire, vous pouvez prendre en photo un document signé sur papier. Les documents sont protégés par votre mot de passe ; l\'employé(e) peut les consulter avec son mot de passe employé, sans pouvoir les modifier ni les supprimer.</div></div>';
       var fic = zone.querySelector('.gmd-fic'), titre = zone.querySelector('.gmd-titre'), type = zone.querySelector('.gmd-type');
       type.addEventListener('change', function () { if (!titre.dataset.touche) titre.value = type.value + ' signé'; });
       titre.addEventListener('input', function () { titre.dataset.touche = '1'; });
@@ -224,7 +224,7 @@
     sigs.forEach(function (z) { if (z.estVide && z.estVide()) vides++; });
     var f = boite('<h3>📁 Enregistrer dans le dossier de l\'employé</h3><p>Une copie PDF de ce document, avec les signatures, sera déposée dans le dossier de l\'employé(e), dans la « Fiche d\'information employé ».' +
       (sigs.length && vides ? '<br><strong>⚠️ ' + vides + ' zone' + (vides > 1 ? 's' : '') + ' de signature vide' + (vides > 1 ? 's' : '') + '.</strong>' : '') + '</p>' +
-      '<div class="gmd-f"><label>Mot de passe de la gestionnaire</label><input type="password" class="gmd-pin" autocomplete="current-password"></div>' +
+      '<div class="gmd-f"><label>Mot de passe gestionnaire</label><input type="password" class="gmd-pin" autocomplete="current-password"></div>' +
       '<div class="gmd-msg"></div><div class="gmd-act"><button type="button" class="gmd-b gmd-ann">Annuler</button><button type="button" class="gmd-b p gmd-ok">Continuer</button></div>');
     var pinEl = f.querySelector('.gmd-pin'), msg = f.querySelector('.gmd-msg');
     setTimeout(function () { pinEl.focus(); }, 50);
