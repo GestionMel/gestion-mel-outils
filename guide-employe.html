@@ -348,6 +348,7 @@ Toute augmentation salariale est déterminée à la suite d'une évaluation de r
         </tbody>
       </table>
       <button class="btn-add-row" onclick="addRecoRow()">+ Ajouter une ligne</button>
+      <button class="btn-add-row no-print" id="btnRepriseReco" style="display:none;margin-left:8px;background:#e8f7ef;border-color:#1a7a45;color:#1a7a45" onclick="reprendreReconnaissance()">📥 Reprendre mon Programme de reconnaissance</button>
       <div class="para-hint" style="margin-top:10px;">💡 Suggestion : Texte d'introduction au programme</div>
       <textarea class="suggested" style="margin-top:6px;">La clinique a à cœur le bien-être de son équipe et désire reconnaître la loyauté de ses employés. Un programme de reconnaissance basé sur les années d'ancienneté a été mis en place afin de remercier les membres dévoués de notre équipe pour leurs années de service continus. Des activités à caractère social et de reconnaissance sont également organisées au minimum une fois par année.</textarea>
     </div>
@@ -670,6 +671,22 @@ function addRecoRow() {
   tr.innerHTML = `<td><input type="text" placeholder="Ex : 30 ans"></td><td><input type="text" placeholder="Type de cadeau"></td><td><input type="text" placeholder="Montant ($)"></td>`;
   tbody.appendChild(tr);
 }
+
+// Reprise du Programme de reconnaissance (même appareil)
+function lireReco(){ try { return JSON.parse(localStorage.getItem('gm_reconnaissance_v1') || 'null'); } catch (e) { return null; } }
+function reprendreReconnaissance(){
+  const r = lireReco(); if (!r || !r.anc) return;
+  const tbody = document.getElementById('recoTable');
+  while (tbody.rows.length < r.anc.length) addRecoRow();
+  [...tbody.rows].forEach((tr, i) => {
+    const ins = tr.querySelectorAll('input'); const a = r.anc[i];
+    [a ? a.anciennete : '', a ? a.cadeau : '', a ? a.montant : ''].forEach((v, k) => { if (ins[k]) { ins[k].value = v || ''; ins[k].dispatchEvent(new Event('input', { bubbles: true })); } });
+  });
+  const ta = tbody.closest('.section').querySelector('textarea.suggested');
+  if (ta && r.objectifs) { ta.value = r.objectifs.trim() + (r.activites ? '\n\n' + r.activites.trim() : ''); ta.dispatchEvent(new Event('input', { bubbles: true })); }
+  const b = document.getElementById('btnRepriseReco'); b.textContent = '✅ Programme de reconnaissance repris'; setTimeout(() => { b.textContent = '📥 Reprendre mon Programme de reconnaissance'; }, 2500);
+}
+if (lireReco()) document.getElementById('btnRepriseReco').style.display = 'inline-block';
 
 // Set today's date
 document.getElementById('dateGuide').valueAsDate = new Date();

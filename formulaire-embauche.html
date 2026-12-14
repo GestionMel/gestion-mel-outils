@@ -288,6 +288,7 @@
   <div class="actions">
     <button class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
     <button class="btn btn-primary">💾 Sauvegarder en PDF</button>
+    <button class="btn btn-secondary no-print" id="btnTransfertFiche" type="button">➡️ Transférer dans la fiche de l'employé(e)</button>
   </div>
   <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com | Document confidentiel | usage interne uniquement</div>
 </div>
@@ -305,6 +306,34 @@
   const nom=()=>{ const n=document.getElementById('dd_nomSig'); if(n.dataset.touche) return; n.value=[document.getElementById('dd_prenom').value,document.getElementById('dd_nom').value].filter(Boolean).join(' '); };
   ['dd_nom','dd_prenom'].forEach(id=>document.getElementById(id).addEventListener('input',nom));
   document.getElementById('dd_nomSig').addEventListener('input',e=>{ e.target.dataset.touche='1'; });
+  /* Transfert vers l'outil « Fiches et dossiers des employés » (même appareil) */
+  const CARTE = { "nom de famille":"f_nom", "prénom":"f_prenom", "date de naissance":"f_dateNaissance", "numéro d'assurance sociale":"f_nas",
+    "adresse résidentielle":"f_adresse", "téléphone":"f_telPrincipal", "courriel personnel":"f_courriel", "titre du poste":"f_titrePoste",
+    "date d'embauche":"f_dateEntree", "no. d'employé attribué":"f_noEmploye", "taux horaire / salaire annuel":"f_taux" };
+  document.getElementById('btnTransfertFiche').addEventListener('click',()=>{
+    const d = {};
+    document.querySelectorAll('#ongEmb .field').forEach(f=>{
+      const l=((f.querySelector('label')||{}).textContent||'').trim().toLowerCase(); const id=CARTE[l]; if(!id) return;
+      const i=f.querySelector('input:not([type=radio]):not([type=checkbox]):not(.gm-date-txt)'); if(i && i.value.trim()) d[id]=i.value.trim();
+      if(l==='type de poste'){}
+    });
+    const tp=[...document.querySelectorAll('#ongEmb input[type=radio][name="type"]')].find(r=>r.checked);
+    if(tp) d.typeEmploi = /partiel/i.test(tp.parentNode.textContent) ? 'temps-partiel' : 'temps-plein';
+    const v=id=>(document.getElementById(id)||{}).value||'';
+    if(v('dd_banque')) d.f_institution=v('dd_banque').trim();
+    if(v('dd_transit')) d.f_transit=v('dd_transit');
+    if(v('dd_institution')) d.f_noInstitution=v('dd_institution');
+    if(v('dd_compte')) d.f_compte=v('dd_compte');
+    if(!d.f_prenom && !d.f_nom){ alert('Inscrivez au moins le prénom et le nom de l\'employé(e) avant le transfert.'); return; }
+    try{
+      const F='gm_file_equipe_v1'; let q=[]; try{ q=JSON.parse(localStorage.getItem(F)||'[]'); }catch(x){}
+      q=q.filter(e=>!(e.prenom===(d.f_prenom||'') && e.nom===(d.f_nom||'')));
+      q.push({ ts: Date.now(), prenom: d.f_prenom||'', nom: d.f_nom||'', naissance: d.f_dateNaissance||'', tel: d.f_telPrincipal||'', courriel: d.f_courriel||'', poste: d.f_titrePoste||'' });
+      localStorage.setItem(F, JSON.stringify(q.slice(-30)));
+    }catch(e){}
+    try{ localStorage.setItem('gm_transfert_embauche_v1', JSON.stringify({ ts: Date.now(), d: d })); }catch(e){ alert('Le transfert est impossible sur cet appareil.'); return; }
+    alert('✅ Le formulaire de ' + [d.f_prenom,d.f_nom].filter(Boolean).join(' ') + ' est prêt à être transféré.\n\nOuvrez maintenant l\'outil « Fiches et dossiers des employés » sur cet appareil, puis créez ou ouvrez la fiche de l\'employé(e) : un bouton vous proposera de la remplir avec ce formulaire.\n\nSur cet appareil, le Calendrier d\'anniversaires et la Liste téléphonique vous proposeront aussi de l\'ajouter.');
+  });
   document.querySelector('.btn.btn-primary').addEventListener('click',()=>{ alert('Dans la fenêtre qui va s\'ouvrir, choisissez « Enregistrer au format PDF » comme imprimante, puis cliquez sur Enregistrer.'); window.print(); });
 })();
 </script>

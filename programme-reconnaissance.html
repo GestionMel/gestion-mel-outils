@@ -472,6 +472,11 @@ async function doSave() {
     if (error) throw error;
     setStatus('ok');
   } catch (e) { console.error(e); setStatus('err'); }
+  partagerAvecGuide();
+}
+function partagerAvecGuide(){
+  try { localStorage.setItem('gm_reconnaissance_v1', JSON.stringify({ ts: Date.now(), anc: ancRows.map(r=>({anciennete:r.anciennete, cadeau:r.cadeau, montant:r.montant})),
+    objectifs: document.getElementById('f_objectifs').value, activites: document.getElementById('f_activitesTexte').value })); } catch (e) {}
 }
 async function initPage() {
   ownerToken = await gmAcces.ouvrir(sb, getOwnerToken(), 'gest');
@@ -512,6 +517,7 @@ async function initPage() {
   if (!document.getElementById('f_date').value) document.getElementById('f_date').valueAsDate = new Date();
   renderAncFull();
   renderActivites();
+  partagerAvecGuide();
 }
 initPage();
 </script>

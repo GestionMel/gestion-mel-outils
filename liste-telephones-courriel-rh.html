@@ -257,6 +257,15 @@ async function load() {
     setStatus('ok');
   } catch (e) { console.error(e); setStatus('err'); }
   isLoading = false;
+  setTimeout(proposerNouveaux, 50);
+}
+function proposerNouveaux(){
+  if(!window.GM||!GM.fileEquipe){ if((proposerNouveaux.n=(proposerNouveaux.n||0)+1)<15) setTimeout(proposerNouveaux,400); return; }
+  GM.fileEquipe('tel', document.querySelector('.container'), e=>{
+    if(contacts.some(c=>c.prenom===e.prenom&&c.nom===e.nom)) return true;
+    contacts.push({id:Date.now(),prenom:e.prenom||'',nom:e.nom||'',role:e.poste||'',cat:/hygi|assist|dentiste/i.test(e.poste||'')?'Équipe clinique':(/secr|gestion|adjoint|r[ée]ception|coord/i.test(e.poste||'')?'Administration':'Équipe clinique'),tel:'',poste:'',cell:e.tel||'',fax:'',email:e.courriel||'',email2:'',adresse:'',web:'',notes:''});
+    save(); if(typeof renderAll==='function') renderAll(); return true;
+  });
 }
 
 // ═══ RENDER ═══════════════════════════════════════════════════════════════════

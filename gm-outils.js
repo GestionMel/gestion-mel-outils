@@ -1472,3 +1472,36 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
 })();
+
+/* ===== File d'attente des nouveaux employés (formulaire d'embauche → anniversaires, liste téléphonique) =====
+   GM.fileEquipe(outil, conteneur, ajouter) : affiche un bandeau proposant d'ajouter les nouveaux employés.
+   outil = 'anniv' ou 'tel' ; ajouter(employe) doit retourner true si l'ajout a été fait. */
+(function(){
+  if (!window.GM) return;
+  var F = 'gm_file_equipe_v1';
+  function lire(){ try { return JSON.parse(localStorage.getItem(F) || '[]').filter(function(e){ return Date.now() - (e.ts||0) < 90*864e5; }); } catch(e){ return []; } }
+  function ecrire(q){ try { localStorage.setItem(F, JSON.stringify(q)); } catch(e){} }
+  GM.fileEquipe = function(outil, conteneur, ajouter){
+    var q = lire().filter(function(e){ return !e['fait_'+outil]; });
+    var vieux = document.getElementById('gmFileEquipe'); if (vieux) vieux.remove();
+    if (!q.length || !conteneur) return;
+    var b = document.createElement('div'); b.id = 'gmFileEquipe'; b.className = 'no-print';
+    b.style.cssText = 'background:#e8f7ef;border:1.5px solid #1a7a45;border-radius:10px;padding:12px 16px;margin:0 0 16px;font-size:.9rem;color:#1f2937';
+    var t = document.createElement('div'); t.style.marginBottom = '8px';
+    t.textContent = '📥 ' + (q.length === 1 ? 'Un nouvel employé vient' : q.length + ' nouveaux employés viennent') + ' du formulaire d’embauche. Voulez-vous l’ajouter ici?';
+    b.appendChild(t);
+    q.forEach(function(e){
+      var l = document.createElement('div'); l.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0';
+      var n = document.createElement('strong'); n.textContent = [e.prenom, e.nom].filter(Boolean).join(' ') + (e.poste ? ' (' + e.poste + ')' : ''); n.style.flex = '1';
+      var oui = document.createElement('button'); oui.type = 'button'; oui.textContent = 'Ajouter';
+      oui.style.cssText = 'background:#1a7a45;color:#fff;border:none;border-radius:6px;padding:6px 14px;cursor:pointer;font-weight:600';
+      var non = document.createElement('button'); non.type = 'button'; non.textContent = 'Ignorer';
+      non.style.cssText = 'background:#fff;color:#374151;border:1px solid #cbd5e1;border-radius:6px;padding:6px 12px;cursor:pointer';
+      function marquer(){ var all = lire(); all.forEach(function(x){ if (x.ts === e.ts && x.prenom === e.prenom && x.nom === e.nom) x['fait_'+outil] = 1; }); ecrire(all); GM.fileEquipe(outil, conteneur, ajouter); }
+      oui.onclick = function(){ if (ajouter(e) !== false) marquer(); };
+      non.onclick = marquer;
+      l.appendChild(n); l.appendChild(oui); l.appendChild(non); b.appendChild(l);
+    });
+    conteneur.insertBefore(b, conteneur.firstChild);
+  };
+})();

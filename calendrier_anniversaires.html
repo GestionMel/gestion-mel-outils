@@ -93,6 +93,18 @@ async function initPage() {
   } catch (e) { console.error(e); setStatus('err'); }
   isLoading = false;
   rendreMois();
+  proposerNouveaux();
+}
+function proposerNouveaux(){
+  if(!window.GM||!GM.fileEquipe){ if((proposerNouveaux.n=(proposerNouveaux.n||0)+1)<15) setTimeout(proposerNouveaux,400); return; }
+  GM.fileEquipe('anniv', document.querySelector('.container'), e=>{
+    const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(e.naissance||'');
+    if(!m){ alert('La date de naissance de '+(e.prenom||'cet employé')+' n\'a pas été inscrite dans le formulaire d\'embauche. Ajoutez-la avec le bouton + du mois.'); return false; }
+    const mo=parseInt(m[2],10)-1, j=parseInt(m[3],10), n=[e.prenom,e.nom].filter(Boolean).join(' ');
+    if(!donnees[mo])donnees[mo]=[];
+    if(!donnees[mo].some(p=>p.n===n&&p.j===j)) donnees[mo].push({n,j});
+    scheduleSave(); rendreMois(); return true;
+  });
 }
 function rendreMois(){
   const g=document.getElementById('grille');g.innerHTML='';

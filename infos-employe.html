@@ -501,8 +501,50 @@ async function ouvrirFiche(token, codeEmploye, pinGest) {
     window.scrollTo(0, 0);
     if (window.GM && GM.dossier) GM.dossier.section($('docsZone'), { recordToken: token, code: codeEmploye, pin: pinGest });
     setStatus('ok', '✅ Fiche ouverte');
+    proposerTransfertEmbauche();
   } catch (e) { console.error(e); setStatus('err'); }
   isLoading = false;
+}
+
+// ===================== TRANSFERT DU FORMULAIRE D'EMBAUCHE =====================
+const CLE_TRANSFERT = 'gm_transfert_embauche_v1';
+function lireTransfert() {
+  try {
+    const t = JSON.parse(localStorage.getItem(CLE_TRANSFERT) || 'null');
+    if (!t || !t.d) return null;
+    if (Date.now() - (t.ts || 0) > 14 * 864e5) { localStorage.removeItem(CLE_TRANSFERT); return null; }
+    return t;
+  } catch (e) { return null; }
+}
+function proposerTransfertEmbauche() {
+  const ancien = document.getElementById('bandeauTransfert'); if (ancien) ancien.remove();
+  const t = lireTransfert(); if (!t || !estGest) return;
+  const nom = [t.d.f_prenom, t.d.f_nom].filter(Boolean).join(' ');
+  const b = document.createElement('div');
+  b.id = 'bandeauTransfert'; b.className = 'no-print';
+  b.style.cssText = 'background:#e8f7ef;border:1.5px solid #1a7a45;border-radius:10px;padding:12px 16px;margin:0 0 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.9rem';
+  b.innerHTML = '<span style="flex:1;min-width:220px">📥 Le formulaire d\'embauche de <strong></strong> est prêt. Voulez-vous remplir cette fiche avec ses informations? Les cases déjà remplies ne seront pas modifiées.</span>' +
+    '<button type="button" class="btn btn-primary" data-a="oui">Remplir cette fiche</button><button type="button" class="btn btn-secondary" data-a="non">Effacer le transfert</button>';
+  b.querySelector('strong').textContent = nom || '(sans nom)';
+  const zone = document.getElementById('mainContainer'); zone.insertBefore(b, zone.firstChild);
+  b.addEventListener('click', e => {
+    const a = e.target.getAttribute('data-a'); if (!a) return;
+    if (a === 'oui') {
+      let n = 0;
+      Object.keys(t.d).forEach(id => {
+        if (id === 'typeEmploi') {
+          if (!document.querySelector('input[name="type-emploi"]:checked')) { document.querySelectorAll('input[name="type-emploi"]').forEach(x => x.checked = x.value === t.d.typeEmploi); n++; }
+          return;
+        }
+        const el = $(id); if (!el || (el.value && !(id === 'f_province'))) return;
+        el.value = t.d[id]; n++;
+      });
+      scheduleSave();
+      setStatus('ok', '✅ ' + n + ' information(s) transférée(s) du formulaire d\'embauche');
+    }
+    try { localStorage.removeItem(CLE_TRANSFERT); } catch (x) {}
+    b.remove();
+  });
 }
 
 async function donnerCode() {
