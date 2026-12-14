@@ -1361,6 +1361,12 @@
     GM.restaurerTextes();
     GM.restaurerBlocs();
     GM.remplirProfils(false);
+    /* Remettre le texte du document à jour avec les cases déjà remplies (ex. : contrat enregistré avant) */
+    document.querySelectorAll('input[oninput*="sync"],select[onchange*="sync"],input[onchange*="sync"]').forEach(function (el) {
+      if (!el.value) return;
+      var avant = GM.__application; GM.__application = true;
+      try { if (el.oninput) el.oninput(); if (el.onchange) el.onchange(); } catch (e) {} finally { GM.__application = avant; }
+    });
     GM.preparerSignatures();
     document.querySelectorAll('.gm-sig').forEach(GM.signature);
     GM.surveillerSignatures();
