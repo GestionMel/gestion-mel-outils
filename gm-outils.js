@@ -586,7 +586,12 @@
       var k = cleChamp(el); if (!k) return;
       if (k[1] === 'dateEmbauche' && el.type !== 'date') return;
       var v = valeurProfil(k);
-      if (v && (!el.value || forcer)) { el.value = v; copieDe(el); el.dispatchEvent(new Event('gm-rempli')); }
+      if (v && (!el.value || forcer) && el.value !== v) {
+ el.value = v; copieDe(el); el.dispatchEvent(new Event('gm-rempli'));
+ /* Prévenir l'outil (ex. : le texte du contrat suit ses champs avec oninput) */
+ var avant = GM.__application; GM.__application = true;
+ try { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } finally { GM.__application = avant; }
+ }
     });
   };
   document.addEventListener('input', function (e) {
