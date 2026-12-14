@@ -1099,7 +1099,7 @@
   GM.__msgLien = msgLien;
   function exemptLicence() {
     if (document.body.hasAttribute('data-gm-sans-licence')) return true;
-    try { var q = new URLSearchParams(location.search); if (q.get('clinique') || q.get('p') === '1') return true; } catch (e) {}  // liens et QR des employés et des patients
+    try { var q = new URLSearchParams(location.search); if ((q.get('clinique') && !window.gmAcces) || q.get('p') === '1') return true; } catch (e) {}  // liens et QR des employés et des patients (les outils protégés par 🔑 Accès ajoutent ?clinique= eux-mêmes : ils restent vérifiés)
     return /licences\.html$/.test(location.pathname);
   }
   var etatLic = null;
@@ -1128,12 +1128,39 @@
       (bloquer ? '' : '<button type="button" class="gm-lic-x" data-l="fermer" title="Masquer pour l\'instant">✕</button>') + '</div>';
     document.body.insertBefore(d, document.body.firstChild);
     if (bloquer) document.documentElement.classList.add('gm-lic-ferme');
+    if (pb === 'aucune' || pb === 'appareil') commencerIci(pb);
     d.addEventListener('click', function (e) {
       var a = e.target.getAttribute && e.target.getAttribute('data-l'); if (!a) return;
       if (a === 'fermer') d.remove();
       if (a === 'activer') formulaireLicence();
       if (a === 'code') formulaireCode();
       if (a === 'mdp') formulaireMdp();
+    });
+  }
+  /* Fenêtre « Commencez ici » : s'ouvre une fois par session sur un appareil pas encore relié */
+  function commencerIci(pb) {
+    try { if (sessionStorage.getItem('gm_commencer_ici')) return; sessionStorage.setItem('gm_commencer_ici', '1'); } catch (e) {}
+    if (document.getElementById('gmCommencer')) return;
+    var b = boiteSimple('<h3 style="margin-top:0">👋 Commencez ici : reliez cet appareil à votre clinique</h3>' +
+      '<p>Avant d\'utiliser les outils sur cet appareil, reliez-le à votre clinique. <strong>Ça prend 10 secondes, une seule fois par appareil</strong>, et ensuite tous vos outils fonctionnent ici.</p>' +
+      '<ol style="margin:8px 0 12px 20px;padding:0;line-height:1.6">' +
+      '<li>Cliquez sur <strong>« 🔐 Relier avec le mot de passe »</strong>.</li>' +
+      '<li>Entrez le <strong>courriel de la licence</strong> de la clinique et le <strong>mot de passe gestionnaire</strong>.</li>' +
+      '<li>Donnez un nom à l\'appareil (ex. : Réception 2, Tablette), puis cliquez sur Relier.</li></ol>' +
+      '<p style="font-size:.82rem;color:#5a6a80;margin:0 0 6px">Vous n\'avez pas le mot de passe gestionnaire? Demandez un <strong>code</strong> à votre gestionnaire : sur un appareil déjà relié, « 🏥 Ma clinique », « Mes appareils », « Relier un autre appareil ».</p>' +
+      (pb === 'aucune' ? '<p style="font-size:.82rem;color:#5a6a80;margin:0 0 6px">Première utilisation des outils dans votre clinique? Choisissez plutôt « Activer la licence de ma clinique ».</p>' : '') +
+      '<div class="act" style="flex-wrap:wrap">' +
+      '<button type="button" data-c="plus">Plus tard</button>' +
+      (pb === 'aucune' ? '<button type="button" data-c="activer">Activer la licence de ma clinique</button>' : '') +
+      '<button type="button" data-c="code">🔑 J\'ai un code</button>' +
+      '<button type="button" class="p" data-c="mdp">🔐 Relier avec le mot de passe</button></div>');
+    b.id = 'gmCommencer'; b.style.zIndex = '10002';
+    b.addEventListener('click', function (e) {
+      var a = e.target.getAttribute && e.target.getAttribute('data-c'); if (!a) return;
+      b.remove();
+      if (a === 'mdp') formulaireMdp();
+      if (a === 'code') formulaireCode();
+      if (a === 'activer') formulaireLicence();
     });
   }
   function formulaireMdp() {
