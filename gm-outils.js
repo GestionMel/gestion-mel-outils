@@ -48,6 +48,8 @@
     '.gm-sig .gm-sig-lbl{position:absolute;left:16px;bottom:8px;font-size:.72rem;color:#8a9ab0;pointer-events:none}' +
     '.gm-sig .gm-sig-eff{position:absolute;right:8px;top:8px;border:1px solid #d0dff0;background:#f4f8ff;color:#1a6abf;border-radius:5px;padding:3px 9px;font-size:.74rem;cursor:pointer}' +
     '.gm-sig-note{font-size:.74rem;color:#8a9ab0;margin-top:4px}' +
+    '.gm-sig-hote{border:none!important;padding-top:0!important}' +
+    'input.gm-initiales{width:90px;border:none;border-bottom:1.5px solid #0d1b2a;font:inherit;font-weight:700;text-align:center;padding:2px 4px;background:transparent}' +
     '.gm-ta-print{display:none;white-space:pre-wrap;word-wrap:break-word;border:1px solid #c9d6e6;border-radius:6px;padding:8px 10px;line-height:1.6;min-height:60px;font-family:inherit;color:#1a2535;background:#fff}' +
     '@media print{textarea.gm-ta-imp{display:none!important}.gm-ta-print{display:block!important;break-inside:auto}' +
     '.gm-ctl,.gm-x,.gm-add,.gm-barre,.gm-aide-edit,.gm-sig-eff,.gm-sig-note,.no-print,.gm-crayon,.gm-crayon-menu,.gm-blk-retire{display:none!important}.gm-blk-ajout{outline:none!important;background:none!important}' +
@@ -250,6 +252,7 @@
     document.querySelectorAll('[data-gm-list]').forEach(function (c) { c.removeAttribute('data-gm-ok'); });
     document.querySelectorAll('[data-gm-list]').forEach(initListe);
     document.querySelectorAll('[data-gm-list]').forEach(renumeroter);
+    GM.preparerSignatures();
     document.querySelectorAll('.gm-sig').forEach(function (z) { GM.signature(z); });
     document.dispatchEvent(new CustomEvent('gm:pret'));
   };
@@ -295,6 +298,82 @@
       alert('Pour enregistrer en PDF : dans la fenêtre qui va s\'ouvrir, choisissez « Enregistrer au format PDF » (ou « Microsoft Print to PDF ») comme imprimante, puis cliquez sur Enregistrer.');
       window.print();
     });
+  };
+
+
+  /* ---------- Repérer les signatures et les initiales à écrire ----------
+     Toute case « Signature ... » devient une zone de signature à l'écran (la case texte reste cachée).
+     « Initiales : ____ » écrit en texte devient une petite case où l'on peut taper ses initiales. */
+  GM.preparerSignatures = function () {
+    var NON = /date|nom|ville|lieu|titre|fonction|poste|courriel|t[ée]l[ée]phone|permis/i;
+    var EXCLU = '.gm-sig,.gm-ctl,.gm-barre,.no-print,.gmd-fond,script,style,textarea,select,option,button,label';
+    function propre(t) {
+      return String(t || '').replace(/\((signature\s+)?manuscrite[^)]*\)/ig, '').replace(/:?\s*(signature\s+)?manuscrite.*$/i, '')
+        .replace(/_+/g, '').replace(/\s+/g, ' ').replace(/\s*:\s*$/, '').trim();
+    }
+    function zone(lbl) { var z = document.createElement('div'); z.className = 'gm-sig'; z.setAttribute('data-label', lbl || 'Signature'); return z; }
+    function titreProche(n) {
+      var b = n.closest('.sfield,.sig-field,.sig-f,.sig-col,.sig-box,.field,.champ') || n.parentElement;
+      for (var k = 0; k < 3 && b; k++) {
+        var l = b.querySelector('label,.sig-name,.lbl');
+        if (l && !/signature/i.test(l.textContent)) return propre(l.textContent);
+        if (l) return propre(l.textContent);
+        b = b.parentElement;
+      }
+      return '';
+    }
+    /* 1. Cases texte « Signature ... » */
+    document.querySelectorAll('input').forEach(function (i) {
+      var t = (i.getAttribute('type') || 'text').toLowerCase();
+      if (t !== 'text' || i.closest(EXCLU)) return;
+      var suiv = i.nextElementSibling;
+      if (suiv && suiv.classList.contains('gm-sig')) return;
+      var boite = i.closest('.field,.champ,.ff,.sfield,.sig-field,.sig-f,.form-group,.fg,td,li') || i.parentElement;
+      var lab = boite ? boite.querySelector('label') : null;
+      if (lab && boite.querySelectorAll('input[type=text],input:not([type])').length > 1 && lab.htmlFor !== i.id) lab = null;
+      var texte = lab ? lab.textContent : '', ph = i.getAttribute('placeholder') || '', lbl;
+      if (/nom/i.test(ph)) return;
+      if (/signature/i.test(texte)) { if (NON.test(propre(texte))) return; lbl = propre(texte); }
+      else if (/signature/i.test(ph)) { lbl = 'Signature' + (texte ? ' : ' + propre(texte) : ''); }
+      else return;
+      i.style.display = 'none';
+      i.parentNode.insertBefore(zone(lbl), i.nextSibling);
+    });
+    /* 2. Lignes écrites « Signature ______ » */
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n, liste = [];
+    while ((n = w.nextNode())) if (/signature\s*:?\s*_{4,}/i.test(n.nodeValue) && !n.parentElement.closest(EXCLU)) liste.push(n);
+    liste.forEach(function (n) {
+      var m = n.nodeValue.match(/signature\s*:?\s*_{4,}/i);
+      var apres = n.splitText(m.index); apres.nodeValue = apres.nodeValue.slice(m[0].length).replace(/^\s+/, ' ');
+      var t = titreProche(n.parentElement);
+      apres.parentNode.insertBefore(zone(/signature/i.test(t) ? t : 'Signature' + (t ? ' : ' + t : '')), apres);
+      if (n.parentElement && /sig-line|sig-box/.test(n.parentElement.className)) n.parentElement.classList.add('gm-sig-hote');
+    });
+    /* 3. Cadres vides « Signature » (ex. : une boîte avec seulement le mot Signature, ou un titre suivi d'une ligne) */
+    document.querySelectorAll('.sig-bloc').forEach(function (d) {
+      if (d.querySelector('.gm-sig,input') || !/^\s*signature\s*$/i.test(d.textContent)) return;
+      var t = titreProche(d); d.innerHTML = ''; d.appendChild(zone(/signature/i.test(t) ? t : 'Signature' + (t ? ' : ' + t : ''))); d.classList.add('gm-sig-hote');
+    });
+    document.querySelectorAll('.lbl + .ligne').forEach(function (d) {
+      var l = d.previousElementSibling;
+      if (d.querySelector('.gm-sig') || !/signature/i.test(l.textContent)) return;
+      d.appendChild(zone(propre(l.textContent))); d.classList.add('gm-sig-hote');
+    });
+    /* 4. Initiales écrites en texte (ex. : « Initiales : ________ ») */
+    document.querySelectorAll('.initials-footer,.initiales-footer').forEach(function (d) {
+      if (d.querySelector('input') || !/initiales/i.test(d.textContent)) return;
+      d.innerHTML = 'Initiales : <input type="text" class="gm-initiales" maxlength="8" placeholder="____" aria-label="Initiales">';
+    });
+  };
+  /* Outils qui ajoutent du contenu après le chargement (ex. : gabarits de lettres) */
+  GM.surveillerSignatures = function () {
+    if (GM.__obsSig || !window.MutationObserver) return;
+    var minuterie = null;
+    GM.__obsSig = new MutationObserver(function () {
+      clearTimeout(minuterie);
+      minuterie = setTimeout(function () { GM.preparerSignatures(); document.querySelectorAll('.gm-sig').forEach(GM.signature); }, 200);
+    });
+    GM.__obsSig.observe(document.body, { childList: true, subtree: true });
   };
 
   /* ---------- Signature ---------- */
@@ -1282,7 +1361,9 @@
     GM.restaurerTextes();
     GM.restaurerBlocs();
     GM.remplirProfils(false);
+    GM.preparerSignatures();
     document.querySelectorAll('.gm-sig').forEach(GM.signature);
+    GM.surveillerSignatures();
     if (document.body.hasAttribute('data-gm-barre')) GM.barre({ info: document.body.getAttribute('data-gm-barre') || undefined });
     GM.boutonModifier();
     GM.adressesLarges();
