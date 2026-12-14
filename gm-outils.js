@@ -301,6 +301,93 @@
   };
 
 
+
+  /* ---------- Saisie plus facile : téléphones et dates de naissance ---------- */
+  function estChampTel(el) {
+    if (!el || el.tagName !== 'INPUT' || /^(date|number|email|checkbox|radio|hidden|password)$/i.test(el.type || '')) return false;
+    if ((el.type || '').toLowerCase() === 'tel') return true;
+    var t = ((el.id || '') + ' ' + (el.name || '') + ' ' + (el.getAttribute('placeholder') || '') + ' ' + libelle(el)).toLowerCase();
+    return /t[ée]l[ée]phone|\btel\b|\btél\b|cellulaire|\bcell\b|fax|t[ée]l[ée]copieur/.test(t) && !/poste|ext/.test(libelle(el));
+  }
+  GM.formaterTel = function (v) {
+    var m = String(v).match(/^\s*([+]?[\d\s().-]*)(.*)$/), tete = m[1], reste = m[2];
+    var d = tete.replace(/\D/g, ''); if (!d) return v;
+    var un = '';
+    if (d.length > 10 && d[0] === '1') { un = '1-'; d = d.slice(1); }
+    var f = d.length <= 3 ? d : d.length <= 6 ? d.slice(0, 3) + '-' + d.slice(3) : d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6, 10);
+    var plus = d.length > 10 ? ' ' + d.slice(10) : '';
+    return un + f + plus + (reste ? (/^\s/.test(reste) ? '' : ' ') + reste.replace(/^\s+/, '') : '');
+  };
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (GM.__application || !estChampTel(el) || e.inputType === 'deleteContentBackward') return;
+    var v = el.value, nv = GM.formaterTel(v);
+    if (nv !== v) { el.value = nv; try { el.setSelectionRange(nv.length, nv.length); } catch (x) {} }
+  }, true);
+  document.addEventListener('blur', function (e) {
+    var el = e.target; if (!estChampTel(el)) return;
+    var nv = GM.formaterTel(el.value); if (nv !== el.value) { el.value = nv; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
+  }, true);
+
+  /* Date de naissance : on l'écrit au clavier JJ/MM/AAAA (le calendrier oblige à reculer de plusieurs années) */
+  var DESC_VAL = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  function versTexte(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
+  GM.preparerDatesNaissance = function () {
+    document.querySelectorAll('input[type=date]').forEach(function (d) {
+      if (d.__gmNaiss || d.closest('.gmd-fond')) return;
+      var t = ((d.id || '') + ' ' + (d.name || '') + ' ' + libelle(d)).toLowerCase();
+      if (!/naissance|n[ée]\(e\) le|birth/.test(t)) return;
+      d.__gmNaiss = true;
+      var x = document.createElement('input');
+      x.type = 'text'; x.className = 'gm-date-txt ' + (d.className || ''); x.setAttribute('inputmode', 'numeric');
+      x.placeholder = 'JJ/MM/AAAA'; x.maxLength = 10; x.setAttribute('aria-label', libelle(d) || 'Date de naissance');
+      x.style.cssText = d.style.cssText;
+      if (d.id) { var lab = document.querySelector('label[for="' + d.id + '"]'); if (lab) lab.htmlFor = d.id + '_txt'; x.id = d.id + '_txt'; }
+      x.value = versTexte(DESC_VAL.get.call(d));
+      d.style.display = 'none';
+      d.parentNode.insertBefore(x, d);
+      Object.defineProperty(d, 'value', { configurable: true,
+        get: function () { return DESC_VAL.get.call(d); },
+        set: function (v) { DESC_VAL.set.call(d, v); if (document.activeElement !== x) x.value = versTexte(DESC_VAL.get.call(d)); } });
+      x.addEventListener('input', function (e) {
+        var c = x.value.replace(/\D/g, '').slice(0, 8);
+        var f = c.length <= 2 ? c : c.length <= 4 ? c.slice(0, 2) + '/' + c.slice(2) : c.slice(0, 2) + '/' + c.slice(2, 4) + '/' + c.slice(4);
+        if (e.inputType !== 'deleteContentBackward') x.value = f;
+        var iso = '';
+        if (c.length === 8) {
+          var j = +c.slice(0, 2), m = +c.slice(2, 4), a = +c.slice(4);
+          var dt = new Date(a, m - 1, j);
+          if (dt.getFullYear() === a && dt.getMonth() === m - 1 && dt.getDate() === j && a > 1900) iso = c.slice(4) + '-' + c.slice(2, 4) + '-' + c.slice(0, 2);
+        }
+        x.style.borderColor = c.length === 8 && !iso ? '#c0392b' : '';
+        if (c.length === 8 && !iso) return;
+        if (c.length !== 8 && c.length !== 0) return;
+        DESC_VAL.set.call(d, iso);
+        d.dispatchEvent(new Event('input', { bubbles: true }));
+        d.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      x.addEventListener('blur', function () { x.value = versTexte(DESC_VAL.get.call(d)) || (x.value.replace(/\D/g, '').length ? x.value : ''); });
+    });
+  };
+
+  /* ---------- Courriel de notification proposé depuis « Ma clinique » ---------- */
+  var NOTIF_CLINIQUE = /alerte-dernier-item|opinion-satisfaction/;
+  GM.proposerCourrielNotif = function () {
+    var p = lireP(CLE_CLI);
+    document.querySelectorAll('#notifEmail,#cfgEmail,#prmEmail').forEach(function (i) {
+      if (!i.__gmEcoute) { i.__gmEcoute = true; i.addEventListener('input', function (e) { if (e.isTrusted) i.__gmTouche = true; }); }
+      if (i.value || i.__gmTouche || i.offsetParent === null || document.activeElement === i) return;
+      var v = NOTIF_CLINIQUE.test(PAGE) ? (p.courriel || p.courrielGestion) : (p.courrielGestion || '');
+      if (!v) return;
+      i.value = v;
+      if (i.dataset.gmPropose) return; i.dataset.gmPropose = '1';
+      var n = document.createElement('div'); n.className = 'gm-notif-propose';
+      n.textContent = 'Adresse proposée à partir de « Ma clinique » (' + (NOTIF_CLINIQUE.test(PAGE) ? 'courriel de la clinique' : 'courriel de la gestionnaire') + ') : cliquez sur Enregistrer pour la confirmer.';
+      n.style.cssText = 'font-size:.74rem;color:#0b6e4f;margin-top:4px;width:100%';
+      var ligne = i.closest('.ligne') || i.parentNode; ligne.parentNode.insertBefore(n, ligne.nextSibling);
+    });
+  };
+
   /* ---------- Repérer les signatures et les initiales à écrire ----------
      Toute case « Signature ... » devient une zone de signature à l'écran (la case texte reste cachée).
      « Initiales : ____ » écrit en texte devient une petite case où l'on peut taper ses initiales. */
@@ -608,8 +695,8 @@
   function lireP(c) { try { return JSON.parse(localStorage.getItem(c) || '{}'); } catch (e) { return {}; } }
   function ecrireP(c, o) { try { localStorage.setItem(c, JSON.stringify(o)); } catch (e) {} }
   var CHAMPS = {
-    clinique: [['nom', 'Nom de la clinique'], ['adresse', 'Adresse de la clinique'], ['telephone', 'Téléphone de la clinique'], ['courriel', 'Courriel de la clinique'], ['proprietaire', 'Dentiste propriétaire'], ['gestionnaire', 'Gestionnaire']],
-    employe: [['prenom', 'Prénom'], ['nomFamille', 'Nom de famille'], ['poste', 'Poste'], ['adresse', 'Adresse'], ['telephone', 'Téléphone'], ['courriel', 'Courriel'], ['dateEmbauche', "Date d'embauche"]]
+    clinique: [['nom', 'Nom de la clinique'], ['adresse', 'Adresse de la clinique'], ['telephone', 'Téléphone de la clinique'], ['courriel', 'Courriel de la clinique'], ['proprietaire', 'Dentiste propriétaire'], ['gestionnaire', 'Gestionnaire'], ['courrielGestion', 'Courriel de la gestionnaire (confidentiel : outils des employés)']],
+    employe: [['prenom', 'Prénom'], ['nomFamille', 'Nom de famille'], ['poste', 'Poste'], ['adresse', 'Adresse'], ['telephone', 'Téléphone'], ['courriel', 'Courriel'], ['dateNaissance', 'Date de naissance'], ['dateEmbauche', "Date d'embauche"]]
   };
   function libelle(el) {
     var t = '';
@@ -638,8 +725,12 @@
     if (/courriel (de la )?clinique/.test(l)) return ['clinique', 'courriel'];
     if (/propri[ée]taire|^repr[ée]sentant\(e\) de l'employeur$/.test(l)) return ['clinique', 'proprietaire'];
     if (/^(nom du \(de la\) gestionnaire|nom de la gestionnaire|nom du gestionnaire|gestionnaire|gestionnaire responsable)$/.test(l)) return ['clinique', 'gestionnaire'];
+    if (/^courriel (de la |du )?gestionnaire/.test(l)) return ['clinique', 'courrielGestion'];
+    if (/^nom du \(de la\) responsable \/ gestionnaire$|^responsable pour l'employeur$/.test(l)) return ['clinique', 'gestionnaire'];
+    if (GM.__pageRH && /^(responsable|responsable de l'int[ée]gration|responsable du suivi|responsable rh.*)$/.test(l) && el.type !== 'date') return ['clinique', 'gestionnaire'];
     if (GM.__pageRH && (/^(f_)?(poste|titreposte)$/i.test(el.id || '') || /^titre du poste$/.test(l))) return ['employe', 'poste'];
     if (GM.__pageRH && el.type === 'date' && (/^f_date(emb|entree)$/i.test(el.id || '') || /^date d'(embauche|entr[ée]e en fonction)$/.test(l))) return ['employe', 'dateEmbauche'];
+    if (GM.__pageRH && el.type === 'date' && (/naissance/i.test(el.id || '') || /^date de naissance$/.test(l))) return ['employe', 'dateNaissance'];
     var ctxEmp = /employ[ée]|candidat/.test(c) || /employ[ée]|candidat/.test(l);
     if (!ctxEmp || !GM.__pageRH) return null;
     if (/^pr[ée]nom$/.test(l)) return ['employe', 'prenom'];
@@ -695,7 +786,7 @@
       ? 'Ces informations se remplissent automatiquement dans tous les outils, sur tous vos appareils reliés. Vous pouvez toujours les modifier dans un document en particulier.'
       : 'Les informations de l\'employé(e) en cours se remplissent automatiquement dans les documents de sa trousse (embauche, politiques, contrat...). Quand vous avez terminé, cliquez sur « Nouvel(le) employé(e) » : chaque document de la trousse revient au modèle de votre clinique (📌).';
     f.innerHTML = '<div class="gm-prof"><h3>' + titre + '</h3><p>' + texte + '</p>' + CHAMPS[type].map(function (x) {
-      return '<label>' + x[1] + '</label><input data-k="' + x[0] + '" type="' + (x[0] === 'dateEmbauche' ? 'date' : 'text') + '" value="' + String(p[x[0]] || '').replace(/"/g, '&quot;') + '">';
+      return '<label>' + x[1] + '</label><input data-k="' + x[0] + '" type="' + (/^date/.test(x[0]) ? 'date' : (/^telephone$/.test(x[0]) ? 'tel' : (/^courriel/.test(x[0]) ? 'email' : 'text'))) + '" value="' + String(p[x[0]] || '').replace(/"/g, '&quot;') + '">';
     }).join('') + '<div class="act">' + (type === 'employe' ? '<button type="button" class="r" data-a="vider">Nouvel(le) employé(e)</button>' : '') +
       '<button type="button" data-a="annuler">Annuler</button><button type="button" class="p" data-a="ok">Enregistrer</button></div></div>';
     document.body.appendChild(f);
@@ -721,7 +812,7 @@
   function generation() { try { return localStorage.getItem(CLE_GEN) || '0'; } catch (e) { return '0'; } }
   function champsDoc() {
     return Array.prototype.filter.call(document.querySelectorAll('input,textarea,select'), function (el) {
-      if (el.closest('.gm-ctl,.gm-prof-fond,.gmd-fond,[data-gm-valeurs],.gm-crayon-menu,.modal-fond')) return false;
+      if (el.closest('.gm-ctl,.gm-prof-fond,.gmd-fond,[data-gm-valeurs],.gm-crayon-menu,.modal-fond') || el.classList.contains('gm-initiales') || el.classList.contains('gm-date-txt')) return false;
       return !/^(file|password|hidden|button|submit|reset)$/i.test(el.type || '');
     });
   }
@@ -1370,6 +1461,8 @@
     GM.preparerSignatures();
     document.querySelectorAll('.gm-sig').forEach(GM.signature);
     GM.surveillerSignatures();
+    GM.preparerDatesNaissance();
+    setInterval(function () { try { GM.preparerDatesNaissance(); GM.proposerCourrielNotif(); } catch (e) {} }, 1500);
     if (document.body.hasAttribute('data-gm-barre')) GM.barre({ info: document.body.getAttribute('data-gm-barre') || undefined });
     GM.boutonModifier();
     GM.adressesLarges();
