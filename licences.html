@@ -164,7 +164,7 @@ function afficher(r) {
         <span class="petit">Maximum d'appareils</span><input type="number" min="1" max="100" value="${x.max}" class="mx"><button data-s="max">Enregistrer</button>
       </div>
       <label>Note</label><input type="text" class="nt" value="${esc(x.note || '')}" placeholder="Ex. : achat Thinkific du 8 décembre, kit Embauche"><div class="rang"><button data-s="note">Enregistrer la note</button></div>
-      <div class="rang"><button data-s="code">🔑 Code de dépannage (relier un appareil)</button><button class="r" data-s="suppr">🗑️ Supprimer (licence en double)</button></div>
+      <div class="rang"><button data-s="code">🔑 Code de dépannage (relier un appareil)</button><button data-s="mdp">🔐 Réinitialiser le mot de passe gestionnaire</button><button class="r" data-s="suppr">🗑️ Supprimer (licence en double)</button></div>
       <div class="zcode"></div>
     </div>`).join('') : '<p class="petit">Aucune clinique pour le moment.</p>';
   const o = r.orphelins || [];
@@ -199,6 +199,21 @@ $('liste').addEventListener('click', async e => {
       if (!r || !r.ok) throw r;
       c.querySelector('.zcode').innerHTML = `<div class="code">${r.code.slice(0, 4)}-${r.code.slice(4)}</div><p class="petit">Valide 24 heures, pour un seul appareil. Sur l'appareil à relier : ouvrir un outil, « 🏥 Ma clinique », « J'ai plutôt un code », entrer ce code. Pour un autre appareil, créez un autre code.</p>`;
     } catch (er) { alert('Impossible de créer le code. Réessayez.'); }
+    e.target.disabled = false; return;
+  }
+  if (s === 'mdp') {
+    const nom = c.querySelector('h3 span').textContent;
+    if (!confirm('Réinitialiser le mot de passe gestionnaire de « ' + nom + ' »?\n\nAvant de continuer, vérifiez que la demande vient bien de la clinique : courriel reçu de l\'adresse de la licence, et confirmation par téléphone au numéro de la clinique.\n\nLes fiches, les dossiers des employés et les données ne sont pas touchés.')) return;
+    const n1 = prompt('Mot de passe temporaire (6 caractères et plus). Vous le donnerez à la gestionnaire par téléphone, et elle le changera ensuite avec le bouton 🔑 Accès.');
+    if (n1 === null) return;
+    if (n1.length < 6) return alert('Le mot de passe doit contenir au moins 6 caractères.');
+    e.target.disabled = true;
+    try {
+      const r = await appel('admin_mdp_reinit', { p_pin: mdp, p_owner_token: t, p_nouveau: n1 });
+      if (!r || !r.ok) throw r;
+      alert('✅ Mot de passe gestionnaire réinitialisé pour « ' + nom + ' ».\n\nIl remplace l\'ancien dans tous les outils. Donnez-le à la gestionnaire par téléphone, jamais par courriel, et demandez-lui de le changer avec le bouton 🔑 Accès.');
+      await recharger();
+    } catch (er) { alert(er && er.erreur === 'admin' ? 'Votre mot de passe d\'administratrice a été refusé. Rechargez la page.' : 'Réinitialisation impossible. Avez-vous exécuté le SQL « admin_mdp_reinit » dans Supabase?'); }
     e.target.disabled = false; return;
   }
   if (s === 'suppr') {
