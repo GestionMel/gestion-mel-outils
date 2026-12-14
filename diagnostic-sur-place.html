@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnostic sur place | Gestion Mel</title><meta name="robots" content="noindex">
+<style>
+:root{--bl:#1a6abf;--dk:#0d1b2a;--lt:#f4f8ff;--br:#d0dff0;--tx:#1a2535}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:'Segoe UI',Arial,sans-serif;background:#eef4fb;color:var(--tx);display:flex}
+.side{width:250px;flex-shrink:0;background:var(--dk);color:#c9d6e5;display:flex;flex-direction:column;padding:14px 12px;gap:10px;overflow:auto}
+.logo{font-weight:800;color:#8ec5ff;font-size:.85rem;letter-spacing:.5px}.side h2{font-size:1rem;color:#fff;margin:0}
+.side .new input{width:100%;font:inherit;font-size:.82rem;padding:7px 9px;border-radius:6px;border:1px solid #33475e;background:#13263b;color:#fff}
+.sbtn{font:inherit;font-size:.8rem;font-weight:600;padding:7px 10px;border-radius:6px;border:none;background:var(--bl);color:#fff;cursor:pointer;width:100%;margin-top:6px}
+.sbtn.ghost{background:transparent;border:1px solid #33475e;color:#c9d6e5}
+.mlist{display:flex;flex-direction:column;gap:4px}.mi{padding:8px 10px;border-radius:6px;cursor:pointer;font-size:.82rem;border-left:3px solid transparent}
+.mi:hover{background:#13263b}.mi.on{background:#13263b;border-left-color:#2196f3;color:#fff}.mi small{display:block;color:#7f93a8;font-size:.7rem}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.tabs{display:flex;gap:4px;padding:10px 14px 0;background:#fff;border-bottom:1.5px solid var(--br);align-items:flex-end}
+.tab{font:inherit;font-size:.85rem;font-weight:600;padding:9px 16px;border:1.5px solid transparent;border-bottom:none;border-radius:8px 8px 0 0;background:none;color:#475569;cursor:pointer}
+.tab.on{background:#eef4fb;border-color:var(--br);color:var(--bl);margin-bottom:-1.5px}
+.mname{margin-left:auto;font-weight:700;font-size:.9rem;padding:0 6px 9px}
+.pane{flex:1;display:none;min-height:0}.pane.on{display:block}
+.pane iframe{width:100%;height:100%;border:none}
+.pad{padding:18px 22px;overflow:auto;height:100%}
+.card{background:#fff;border:1.5px solid var(--br);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:1rem}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+#qr{background:#fff;padding:10px;border:1px solid #e5e7eb;border-radius:8px;display:inline-block}
+.url{font-size:.78rem;word-break:break-all;background:var(--lt);padding:6px 9px;border-radius:6px;margin:8px 0}
+.b2{font:inherit;font-size:.8rem;font-weight:600;padding:7px 12px;border-radius:6px;border:1.5px solid var(--br);background:#fff;color:var(--bl);cursor:pointer;margin:3px 4px 3px 0}
+.b2.pri{background:var(--bl);color:#fff;border-color:var(--bl)}
+.big{font-size:2rem;font-weight:800;color:var(--bl)}
+.info{font-size:.82rem;color:#475569}
+table{border-collapse:collapse;width:100%;font-size:.8rem}th,td{border-bottom:1px solid #e5edf6;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--lt);color:var(--bl);font-size:.74rem}td.n{text-align:center;font-weight:700;white-space:nowrap}
+tr.gap td{background:#fff7ed}.tag{display:inline-block;font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:9px;background:#fed7aa;color:#9a3412}
+.empty{padding:40px;text-align:center;color:#64748b}
+.poster{display:none}
+@media print{body{display:block;background:#fff}.side,.tabs,.noprint{display:none!important}.pane{display:none!important}
+ body.p-poster .poster{display:block!important;text-align:center;padding-top:40px}body.p-poster .main{display:none}
+ body.p-comp #p_comp{display:block!important}body.p-comp .pad{height:auto;overflow:visible}.card{break-inside:avoid}}
+</style></head><body>
+<aside class="side noprint">
+  <div class="logo">GESTION MEL</div><h2>Diagnostic sur place</h2>
+  <div class="new"><input id="nNom" placeholder="Nom de la clinique"><button class="sbtn" onclick="creer()">＋ Nouveau mandat</button></div>
+  <div class="mlist" id="mlist"></div>
+  <div style="margin-top:auto"><button class="sbtn ghost" onclick="lienAcces()">🔑 Ouvrir sur un autre appareil</button>
+  <p style="font-size:.68rem;color:#7f93a8;margin:8px 0 0">Outil privé de Mélanie. © Gestion Mel 2026. Tous droits réservés.</p></div>
+</aside>
+<div class="main">
+  <div class="tabs noprint"><button class="tab on" data-t="dent" onclick="tab('dent')">🦷 Dentiste</button><button class="tab" data-t="gest" onclick="tab('gest')">📋 Gestionnaire</button><button class="tab" data-t="eq" onclick="tab('eq')">👥 Équipe</button><button class="tab" data-t="comp" onclick="tab('comp')">⚖️ Comparaison</button><span class="mname" id="mname"></span></div>
+  <div class="pane on" id="p_dent"></div><div class="pane" id="p_gest"></div>
+  <div class="pane" id="p_eq"><div class="pad" id="eqBox"></div></div>
+  <div class="pane" id="p_comp"><div class="pad" id="compBox"></div></div>
+</div>
+<div class="poster" id="poster"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const D={"NAMES": ["Structure organisationnelle", "Gestion des ressources humaines", "Secrétariat et Administration", "Gestion des rendez-vous et des horaires", "Gestion des patients et des dossiers", "Répartition des tâches et des rôles", "Équipe et Communication", "Formation et Compétences", "Logiciels et Technologie", "Rentabilité et Productivité", "Protocoles Cliniques et Conformité", "Gestion des stocks et de l'inventaire"], "ICONS": ["🏗️", "👥", "📋", "📅", "🗂️", "🔄", "💬", "🎓", "💻", "💰", "🦷", "📦"], "COUNTS": [7, 11, 11, 13, 8, 7, 7, 5, 7, 9, 6, 9], "QSC": {"5_3": [100, 80, 40, 10], "6_0": [100, 80, 10, 0], "7_5": [100, 80, 40, 10], "10_3": [100, 65, 10, 0]}, "SMAP": {"0": 100, "1": 65, "2": 30, "3": 0}, "RETIREES": {"5_0": 1, "1_0": 1, "5_6": 1}, "TEAM": ["1_1", "1_3", "1_4", "1_6", "2_1", "2_2", "2_4", "3_0", "3_1", "3_2", "3_10", "4_4", "4_7", "6_2", "6_5", "6_6", "7_0", "7_1", "7_2", "7_3", "7_4", "7_6", "8_4", "9_0", "11_0", "11_4", "12_4", "12_5"], "TEAMSEC": {"1": 1, "2": 1, "3": 1, "4": 1, "6": 1, "7": 1, "8": 1, "9": 1, "11": 1, "12": 1}, "TEAMQ": [{"k": "1_1", "q": "Les rôles et responsabilités de chaque employé sont-ils définis par écrit?", "i": "🏗️"}, {"k": "1_3", "q": "Les processus et procédures sont-ils documentés?", "i": "🏗️"}, {"k": "1_4", "q": "La vision et les objectifs sont-ils communiqués à l'équipe?", "i": "🏗️"}, {"k": "1_6", "q": "Y a-t-il une personne responsable (personne clé) dans chaque département (secrétariat, assistantes, hygiène, stérilisation)?", "i": "🏗️"}, {"k": "2_1", "q": "Y a-t-il un processus d'intégration pour les nouveaux employés?", "i": "👥"}, {"k": "2_2", "q": "Les évaluations de performance sont-elles faites régulièrement?", "i": "👥"}, {"k": "2_4", "q": "Avez-vous des politiques RH écrites (absences, retards, comportements)?", "i": "👥"}, {"k": "3_0", "q": "L'accueil téléphonique est-il professionnel et standardisé?", "i": "📋"}, {"k": "3_1", "q": "Comment procédez-vous aux confirmations de rendez-vous?", "i": "📋"}, {"k": "3_2", "q": "Faites-vous du prébooking (prochain RDV donné au départ du patient)?", "i": "📋"}, {"k": "3_10", "q": "Comment procédez-vous à l'accueil de vos patients?", "i": "📋"}, {"k": "4_4", "q": "Y a-t-il des plages horaires dédiées aux urgences?", "i": "📅"}, {"k": "4_7", "q": "Les heures supplémentaires sont-elles contrôlées?", "i": "📅"}, {"k": "6_2", "q": "Qui s'occupe de l'inventaire et de la gestion des stocks?", "i": "🔄"}, {"k": "6_5", "q": "Y a-t-il un document de référence où chaque employé peut trouver les normes et procédures de son poste?", "i": "🔄"}, {"k": "6_6", "q": "Pour les tâches connexes ou communes (stérilisation, laboratoire, déballage des commandes, etc.), la responsabilité de chaque tâche est-elle attribuée à une personne?", "i": "🔄"}, {"k": "7_0", "q": "Des réunions d'équipe régulières sont-elles tenues?", "i": "💬"}, {"k": "7_1", "q": "L'ambiance et le climat de travail sont-ils positifs?", "i": "💬"}, {"k": "7_2", "q": "Les conflits interpersonnels sont-ils gérés rapidement?", "i": "💬"}, {"k": "7_3", "q": "La communication entre les départements (clinique et admin) est-elle fluide?", "i": "💬"}, {"k": "7_4", "q": "Le ou la dentiste est-il/elle accessible et impliqué(e) avec l'équipe?", "i": "💬"}, {"k": "7_6", "q": "De quelle façon les employés peuvent-ils faire part de leur point de vue ou donner leurs commentaires?", "i": "💬"}, {"k": "8_4", "q": "Les employés connaissent-ils les protocoles cliniques et administratifs?", "i": "🎓"}, {"k": "9_0", "q": "L'équipe utilise-t-elle le logiciel dentaire à son plein potentiel?", "i": "💻"}, {"k": "11_0", "q": "Les protocoles de stérilisation sont-ils conformes aux normes en vigueur?", "i": "🦷"}, {"k": "11_4", "q": "Y a-t-il un protocole d'urgence médicale connu de toute l'équipe?", "i": "🦷"}, {"k": "12_4", "q": "Les salles sont-elles montées de la même façon, avec le même matériel?", "i": "📦"}, {"k": "12_5", "q": "Le rangement des fournitures est-il organisé et identifié?", "i": "📦"}], "nq": 28};
+const sb=window.supabase.createClient('https://ghwlhrhigkiuyhfbwnzh.supabase.co','sb_publishable_yhHJZkTrKuKawiX1JGOY8g_-V9eite5');
+const BASE=location.href.replace(/[^\/]*$/,'');
+let OWNER=(()=>{const u=new URL(location.href),a=u.searchParams.get('acces');let o=a||localStorage.getItem('gm_sp_owner');
+  if(!o){o=crypto.randomUUID();}localStorage.setItem('gm_sp_owner',o);if(a){u.searchParams.delete('acces');history.replaceState({},'',u.toString());}return o;})();
+let mandats=[],cur=null,curTab='dent';
+async function rpc(f,a){const {data,error}=await sb.rpc(f,a);if(error){console.error(f,error);throw error;}return data;}
+function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+async function charger(sel){mandats=await rpc('sur_place_liste',{p_owner:OWNER})||[];
+  document.getElementById('mlist').innerHTML=mandats.map(m=>'<div class="mi'+(cur&&m.id===cur.id?' on':'')+'" onclick="choisir(\''+m.id+'\')">'+esc(m.nom_clinique||'Sans nom')+'<small>'+new Date(m.created_at).toLocaleDateString('fr-CA')+' · '+m.nb_equipe+' réponse'+(m.nb_equipe>1?'s':'')+' équipe'+(m.ouvert?'':' · fermé')+'</small></div>').join('')||'<div style="font-size:.78rem;color:#7f93a8">Aucun mandat pour l’instant.</div>';
+  if(sel)choisir(sel);else if(!cur)vide();}
+function vide(){['p_dent','p_gest'].forEach(id=>document.getElementById(id).innerHTML='<div class="empty">Crée ou choisis un mandat dans la colonne de gauche.</div>');
+  document.getElementById('eqBox').innerHTML='';document.getElementById('compBox').innerHTML='';document.getElementById('mname').textContent='';}
+async function creer(){const n=document.getElementById('nNom').value.trim();if(!n){alert('Inscris le nom de la clinique.');return;}
+  const id=await rpc('sur_place_creer',{p_owner:OWNER,p_nom:n});document.getElementById('nNom').value='';cur=null;await charger(id);}
+function choisir(id){const m=mandats.find(x=>x.id===id);if(!m)return;const chg=!cur||cur.id!==id;cur=m;
+  document.querySelectorAll('.mi').forEach((e,i)=>e.classList.toggle('on',mandats[i]&&mandats[i].id===id));
+  document.getElementById('mname').textContent=m.nom_clinique||'';
+  if(chg){['dent','gest'].forEach(r=>{const role=r==='dent'?'dentiste':'gestionnaire',tok=r==='dent'?m.token_dentiste:m.token_gestionnaire;
+    document.getElementById('p_'+r).innerHTML='<iframe src="outil_auto_diagnostic_clinique.html?sp='+m.id+'&role='+role+(tok?'&diag='+tok:'')+'"></iframe>';});}
+  if(curTab==='eq')equipe();if(curTab==='comp')comparer();}
+function tab(t){curTab=t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p_'+t));
+  if(cur&&t==='eq')equipe();if(cur&&t==='comp')comparer();}
+window.addEventListener('message',async e=>{const d=e.data;if(!d||!d.gmSurPlace||!cur||d.mandat!==cur.id||!d.token)return;
+  const k=d.role==='dentiste'?'token_dentiste':'token_gestionnaire';if(cur[k]===d.token)return;
+  try{await rpc('sur_place_lier',{p_owner:OWNER,p_id:cur.id,p_role:d.role,p_token:d.token});cur[k]=d.token;}catch(x){}});
+function lienEq(){return BASE+'diagnostic-equipe.html?m='+cur.id;}
+async function equipe(){const box=document.getElementById('eqBox');if(!cur){box.innerHTML='';return;}
+  let r={n:0,noms:[],rencontres:[]};try{r=await rpc('equipe_resultats',{p_owner:OWNER,p_mandat:cur.id})||r;}catch(e){}
+  charger().catch(()=>{});
+  box.innerHTML='<div class="card"><h3>Code QR à présenter à l’équipe</h3><div class="row"><div id="qr"></div><div style="flex:1;min-width:260px">'+
+    '<p class="info" style="margin-top:0">Les employés scannent le code avec leur cellulaire. '+D.nq+' questions, environ 5 minutes. Anonyme ou avec leur prénom.</p>'+
+    '<div class="url">'+esc(lienEq())+'</div><button class="b2" onclick="navigator.clipboard.writeText(lienEq())">📋 Copier le lien</button><button class="b2" onclick="affiche()">🖨️ Imprimer l’affiche</button>'+
+    '<button class="b2" onclick="ouvrir('+(!cur.ouvert)+')">'+(cur.ouvert?'🔒 Fermer le questionnaire':'🔓 Rouvrir le questionnaire')+'</button>'+
+    '<p class="info">État : <b>'+(cur.ouvert?'ouvert':'fermé')+'</b></p></div></div></div>'+
+    '<div class="card"><h3>Réponses reçues</h3><div class="big">'+r.n+'</div><p class="info">'+(r.n<3?'Les résultats s’affichent dans l’onglet Comparaison à partir de 3 répondants, pour protéger la confidentialité.':'Les résultats regroupés sont dans l’onglet Comparaison.')+'</p>'+
+    '<button class="b2" onclick="equipe()">🔄 Actualiser</button>'+
+    (r.noms.length?'<p class="info"><b>Ont répondu avec leur prénom :</b> '+r.noms.map(esc).join(', ')+'</p>':'')+
+    (r.rencontres.length?'<p class="info"><b>Souhaitent te rencontrer en privé :</b> '+r.rencontres.map(esc).join(', ')+'</p>':'<p class="info">Aucune demande de rencontre pour l’instant.</p>')+
+    '<hr style="border:none;border-top:1px solid #e5edf6;margin:14px 0"><button class="b2" style="color:#b91c1c" onclick="supprimer()">Supprimer ce mandat</button></div>';
+  new QRCode(document.getElementById('qr'),{text:lienEq(),width:200,height:200,correctLevel:QRCode.CorrectLevel.M});}
+async function ouvrir(v){await rpc('sur_place_modifier',{p_owner:OWNER,p_id:cur.id,p_nom:null,p_ouvert:v});cur.ouvert=v;await charger();equipe();}
+async function supprimer(){if(!confirm('Supprimer définitivement le mandat « '+(cur.nom_clinique||'')+' » et toutes les réponses de son équipe?\nLes diagnostics du dentiste et de la gestionnaire restent dans « Mes diagnostics ».\nCette action est irréversible.'))return;
+  await rpc('sur_place_supprimer',{p_owner:OWNER,p_id:cur.id});cur=null;await charger();}
+function affiche(){const p=document.getElementById('poster');p.innerHTML='<div style="font-family:Segoe UI,Arial;font-weight:800;color:#1a6abf;letter-spacing:1px">GESTION MEL</div><h1 style="font-family:Segoe UI,Arial;font-size:30px;margin:14px 0 6px">Votre avis compte!</h1><p style="font-family:Segoe UI,Arial;font-size:18px;margin:0 0 26px">'+esc(cur.nom_clinique||'')+'<br>Questionnaire confidentiel de l’équipe, environ 5 minutes</p><div id="qrP" style="display:inline-block"></div><p style="font-family:Segoe UI,Arial;font-size:15px;margin-top:22px">Scannez le code avec l’appareil photo de votre cellulaire.</p><p style="font-family:Segoe UI,Arial;font-size:11px;color:#888;margin-top:60px">© Gestion Mel 2026. Tous droits réservés.</p>';
+  new QRCode(document.getElementById('qrP'),{text:lienEq(),width:340,height:340,correctLevel:QRCode.CorrectLevel.M});
+  document.body.classList.add('p-poster');setTimeout(()=>{print();document.body.classList.remove('p-poster');},300);}
+function lienAcces(){const l=BASE+'diagnostic-sur-place.html?acces='+OWNER;navigator.clipboard.writeText(l).then(()=>alert('Lien d’accès copié.\n\nOuvre-le sur ton autre appareil pour retrouver tes mandats. Garde-le pour toi seule : il donne accès aux résultats.'),()=>prompt('Copie ce lien :',l));}
+function pts(k,v){v=+v;if(v===4||(k==='3_6'&&v===3))return null;return D.QSC[k]?D.QSC[k][v]:D.SMAP[v];}
+function col(s){return s==null?'#94a3b8':s>=75?'#15803d':s>=50?'#d97706':s>=25?'#ea580c':'#dc2626';}
+function cell(s){return '<td class="n" style="color:'+col(s)+'">'+(s==null?'–':s+'%')+'</td>';}
+async function getDiag(t){if(!t)return null;try{const r=await rpc('get_diagnostic',{p_token:t});return r&&r[0];}catch(e){return null;}}
+async function comparer(){const box=document.getElementById('compBox');if(!cur){box.innerHTML='';return;}box.innerHTML='<p class="info">Chargement...</p>';
+  const [dd,dg,eq]=await Promise.all([getDiag(cur.token_dentiste),getDiag(cur.token_gestionnaire),rpc('equipe_resultats',{p_owner:OWNER,p_mandat:cur.id}).catch(()=>null)]);
+  const ad=(dd&&dd.ans)||{},ag=(dg&&dg.ans)||{},dist=eq&&eq.distrib;
+  const pq=(a,k)=>{const [s,q]=k.split('_');const v=a[s]&&a[s][q];return v===undefined?null:pts(k,v);};
+  const eqAvg=k=>{if(!dist||!dist[k])return null;let t=0,n=0;Object.entries(dist[k]).forEach(([v,c])=>{const p=pts(k,v);if(p!=null){t+=p*c;n+=c;}});return n?Math.round(t/n):null;};
+  const secAvg=(f,sec)=>{let t=0,n=0;for(let q=0;q<D.COUNTS[sec-1];q++){const k=sec+'_'+q;if(D.RETIREES[k])continue;const p=f(k);if(p!=null){t+=p;n++;}}return n?Math.round(t/n):null;};
+  let h='<div class="card noprint"><button class="b2 pri" onclick="document.body.classList.add(\'p-comp\');setTimeout(()=>{print();document.body.classList.remove(\'p-comp\')},200)">🖨️ Imprimer la comparaison</button><span class="info"> '+(eq?eq.n:0)+' réponse(s) de l’équipe'+(eq&&eq.n<3?' : moyennes affichées à partir de 3':'')+'</span></div>';
+  h+='<div class="card"><h3>'+esc(cur.nom_clinique||'')+' : scores par section</h3><table><tr><th>Section</th><th style="text-align:center">Dentiste</th><th style="text-align:center">Gestionnaire</th><th style="text-align:center">Équipe*</th></tr>';
+  D.NAMES.forEach((nm,i)=>{const sec=i+1;h+='<tr><td>'+D.ICONS[i]+' '+esc(nm)+'</td>'+cell(secAvg(k=>pq(ad,k),sec))+cell(secAvg(k=>pq(ag,k),sec))+cell(D.TEAMSEC[sec]?secAvg(k=>D.TEAM.indexOf(k)>=0?eqAvg(k):null,sec):null)+'</tr>';});
+  h+='</table><p class="info">* L’équipe répond seulement à '+D.nq+' questions : son score de section est calculé sur ces questions.</p></div>';
+  h+='<div class="card"><h3>Question par question : où les perceptions diffèrent</h3><table><tr><th>Question</th><th style="text-align:center">Dentiste</th><th style="text-align:center">Gestionnaire</th><th style="text-align:center">Équipe</th><th></th></tr>';
+  D.TEAMQ.forEach(x=>{const a=pq(ad,x.k),b=pq(ag,x.k),c=eqAvg(x.k);const v=[a,b,c].filter(z=>z!=null);const ec=v.length>1?Math.max(...v)-Math.min(...v):0;
+    h+='<tr'+(ec>=35?' class="gap"':'')+'><td>'+x.i+' '+esc(x.q)+'</td>'+cell(a)+cell(b)+cell(c)+'<td>'+(ec>=35?'<span class="tag">Écart de '+ec+' pts</span>':'')+'</td></tr>';});
+  h+='</table></div>';
+  if(eq&&eq.suggestions&&eq.suggestions.length)h+='<div class="card"><h3>Idées de l’équipe</h3>'+eq.suggestions.map(s=>'<p class="info" style="border-left:3px solid #d0dff0;padding-left:10px">'+esc(s)+'</p>').join('')+'</div>';
+  h+='<p class="info" style="text-align:center">© Gestion Mel 2026. Tous droits réservés.</p>';
+  box.innerHTML=h;}
+charger().catch(()=>{document.getElementById('mlist').innerHTML='<div style="font-size:.78rem;color:#fca5a5">Connexion impossible. Vérifie qu’Internet fonctionne, puis recharge la page.</div>';vide();});
+vide();
+</script></body></html>
