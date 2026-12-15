@@ -329,11 +329,34 @@ window.gmAcces = (function () {
 <div class="container">
   <div class="doc-header"><h1>📨 Documents patients à distance</h1><p>Le patient remplit et signe ses documents avant son rendez-vous • Vous les transférez à son dossier • Effacement automatique</p></div>
   <div class="corps">
-    <div class="onglets no-print"><button class="on" data-o="liste">📥 Documents reçus <span id="nbRecus"></span></button><button data-o="config">⚙️ Lien et configuration</button></div>
+    <div class="ligne no-print cache" id="zoneRetour" style="margin-bottom:12px"><button class="btn s" id="btnRetourOutil">← Retour à l'outil</button><span id="filtreInfo" style="font-size:.86rem;color:#5a6a80"></span></div>
+    <div class="onglets no-print"><button class="on" data-o="liste">📥 Documents reçus <span id="nbRecus"></span></button><button data-o="envoyer">📨 Envoyer à un patient</button><button data-o="config">⚙️ Liens et configuration</button></div>
 
     <div id="zoneListe">
       <div class="astuce">Ouvrez un document, enregistrez-le en PDF (ou imprimez-le) dans le dossier du patient de votre logiciel dentaire, puis cliquez sur <strong>« Marquer comme transféré »</strong>. Il s'effacera automatiquement 30 jours plus tard. Un document jamais transféré s'efface après 90 jours.</div>
       <div id="liste"><div class="vide">Chargement...</div></div>
+    </div>
+
+    <div id="zoneEnvoyer" class="cache">
+      <div class="astuce">Envoyez à un patient un lien personnel pour remplir et signer ses documents avant son rendez-vous. Le lien est valide 14 jours et ne sert qu'une seule fois. Les réponses arrivent dans « Documents reçus ».</div>
+      <div class="carte">
+        <div class="ligne" style="align-items:flex-start;gap:16px">
+          <div class="champ" style="flex:1;min-width:220px"><label for="envNom">Nom du patient</label><input type="text" id="envNom" placeholder="Prénom et nom"></div>
+          <div class="champ" style="flex:1;min-width:220px"><label for="envCourriel">Courriel du patient</label><input type="email" id="envCourriel" placeholder="Ex. : marie@exemple.ca"></div>
+        </div>
+        <div class="champ"><label>Documents à remplir</label>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
+            <label style="display:flex;gap:8px;align-items:center;text-transform:none;font-weight:400;letter-spacing:0;color:var(--text);font-size:.9rem"><input type="radio" name="envForm" value="questionnaire" checked> Questionnaire médical (nouveau patient)</label>
+            <label style="display:flex;gap:8px;align-items:center;text-transform:none;font-weight:400;letter-spacing:0;color:var(--text);font-size:.9rem"><input type="radio" name="envForm" value="maj"> Mise à jour du dossier (patient actuel)</label>
+            <label style="display:flex;gap:8px;align-items:center;text-transform:none;font-weight:400;letter-spacing:0;color:var(--text);font-size:.9rem"><input type="radio" name="envForm" value=""> Aucun de ces 2 formulaires</label>
+            <label style="display:flex;gap:8px;align-items:center;text-transform:none;font-weight:400;letter-spacing:0;color:var(--text);font-size:.9rem"><input type="checkbox" id="envLoi25" checked> Consentement Loi 25 (protection des renseignements personnels)</label>
+          </div>
+        </div>
+        <div class="ligne"><button class="btn" id="btnEnvoyer">📨 Envoyer par courriel</button><button class="btn s" id="btnLienPerso">🔗 Créer un lien à copier (texto)</button><span id="envMsg" style="font-size:.86rem"></span></div>
+        <div id="envResultat" class="cache" style="margin-top:12px"><div class="ligne"><div class="lien-box" id="envLien"></div><button class="btn s" id="btnCopierEnv">📋 Copier</button></div></div>
+      </div>
+      <div class="sec-title">Envois des 30 derniers jours</div>
+      <div id="envois"><div class="vide">Chargement...</div></div>
     </div>
 
     <div id="zoneConfig" class="cache">
@@ -344,6 +367,17 @@ window.gmAcces = (function () {
         <div class="ligne"><div class="lien-box" id="texteConf" style="font-family:inherit;font-size:.86rem"></div><button class="btn s" id="btnCopierTexte">📋 Copier le texte</button></div>
         <div class="astuce">Dans votre logiciel dentaire, ajoutez ce texte au modèle du courriel de confirmation de rendez-vous. Chaque patient recevra le lien avec sa confirmation. Vous pouvez aussi l'envoyer vous-même par courriel ou par texto, ou afficher le code QR à la réception.</div>
         <div class="ligne" style="align-items:flex-start"><div id="qr" style="min-width:160px;min-height:160px"></div><div><button class="btn s" id="btnQr">⬇️ Télécharger le code QR</button><p style="font-size:.8rem;color:#5a6a80;margin-top:8px;max-width:360px">Le patient balaie le code avec son cellulaire pour remplir ses documents, par exemple dans la salle d'attente.</p></div></div>
+      </div>
+      <div class="sec-title">Liens pour vos modèles de confirmation de rendez-vous</div>
+      <div class="carte">
+        <p style="font-size:.86rem;color:#3a4a60;margin-bottom:10px">Dans votre logiciel dentaire, vous pouvez créer plusieurs modèles de courriel de confirmation (ex. : « Confirmation + questionnaire médical »). Cochez les documents voulus, copiez le lien, puis collez-le dans le modèle. Le patient n'aura que ces documents à remplir.</p>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;margin-bottom:10px">
+          <label><input type="radio" name="genForm" value="questionnaire" checked> Questionnaire médical</label>
+          <label><input type="radio" name="genForm" value="maj"> Mise à jour</label>
+          <label><input type="radio" name="genForm" value=""> Aucun formulaire</label>
+          <label><input type="checkbox" id="genLoi25" checked> Consentement Loi 25</label>
+        </div>
+        <div class="ligne"><div class="lien-box" id="genLien"></div><button class="btn s" id="btnCopierGen">📋 Copier ce lien</button></div>
       </div>
       <div class="sec-title">Configuration (gestionnaire)</div>
       <div class="carte">
@@ -384,12 +418,33 @@ function profilClinique() { try { return JSON.parse(localStorage.getItem('gm_pro
 
 document.querySelectorAll('.onglets button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.onglets button').forEach(x => x.classList.toggle('on', x === b));
-  $('zoneListe').classList.toggle('cache', b.dataset.o !== 'liste');
-  $('zoneConfig').classList.toggle('cache', b.dataset.o !== 'config');
-  $('vue').classList.add('cache');
+  montrerZone(b.dataset.o);
 });
+function montrerZone(o) {
+  document.querySelectorAll('.onglets button').forEach(x => x.classList.toggle('on', x.dataset.o === o));
+  $('zoneListe').classList.toggle('cache', o !== 'liste');
+  $('zoneEnvoyer').classList.toggle('cache', o !== 'envoyer');
+  $('zoneConfig').classList.toggle('cache', o !== 'config');
+  $('vue').classList.add('cache');
+  if (o === 'envoyer') chargerEnvois();
+}
+const NOMS_DOCS = { questionnaire: 'Questionnaire médical', maj: 'Mise à jour', loi25: 'Loi 25' };
+const ORDRE = ['questionnaire', 'maj', 'loi25'];
+const nomsDocs = d => ORDRE.filter(x => (d || []).includes(x)).map(x => NOMS_DOCS[x]).join(' + ');
+function docsDe(nomRadio, idCase) { const f = (document.querySelector('input[name=' + nomRadio + ']:checked') || {}).value; const d = []; if (f) d.push(f); if ($(idCase).checked) d.push('loi25'); return d; }
+const PARAMS = new URLSearchParams(location.search);
+const FILTRE = ORDRE.includes(PARAMS.get('type')) ? PARAMS.get('type') : null;
+const PRESELECT = ORDRE.includes(PARAMS.get('envoyer')) ? PARAMS.get('envoyer') : null;
+if (FILTRE || PRESELECT) { $('zoneRetour').classList.remove('cache'); if (FILTRE) $('filtreInfo').textContent = 'Affichage : ' + NOMS_DOCS[FILTRE] + ' seulement.'; }
+$('btnRetourOutil').onclick = () => history.back();
 
+function lienGen() { const d = docsDe('genForm', 'genLoi25'); return lienPatient() + (d.length ? '&d=' + d.join(',') : ''); }
+function majGen() { $('genLien').textContent = lienGen(); }
+document.querySelectorAll('input[name=genForm]').forEach(r => r.onchange = majGen);
+$('genLoi25').onchange = majGen;
+$('btnCopierGen').onclick = e => copier(lienGen(), e.target);
 function afficherConfig() {
+  majGen();
   const p = profilClinique();
   $('lienTxt').textContent = lienPatient();
   $('texteConf').textContent = 'Pour gagner du temps à votre arrivée, remplissez vos documents en ligne avant votre rendez-vous (environ 5 minutes) : ' + lienPatient();
@@ -419,17 +474,53 @@ $('btnNouveauLien').onclick = async () => {
   catch (e) { alert('Impossible de changer le lien.'); }
 };
 
+function lienPerso(j) { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'documents-patient.html?e=' + j; }
+async function envoyer(parCourriel) {
+  const d = docsDe('envForm', 'envLoi25'), nom = $('envNom').value.trim(), c = $('envCourriel').value.trim();
+  const msg = (t, ok) => { $('envMsg').style.color = ok ? 'var(--green)' : 'var(--red)'; $('envMsg').textContent = t; };
+  if (!d.length) return msg('Cochez au moins un document.');
+  if (!nom) return msg('Inscrivez le nom du patient.');
+  if (parCourriel && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)) return msg('Inscrivez un courriel valide.');
+  ['btnEnvoyer', 'btnLienPerso'].forEach(id => $(id).disabled = true);
+  try {
+    const r = await rpc('dp_envoyer', { p_cle: cle, p_nom: nom, p_courriel: parCourriel ? c : null, p_docs: d });
+    if (!r || !r.ok) throw r;
+    $('envLien').textContent = lienPerso(r.jeton); $('envResultat').classList.remove('cache');
+    msg(parCourriel ? '✅ Courriel envoyé à ' + c + '. Le lien ci-dessous est le même, au besoin.' : '✅ Lien créé : copiez-le et envoyez-le par texto.', true);
+    if (parCourriel) $('envCourriel').value = '';
+    chargerEnvois();
+  } catch (e) {
+    msg(e && e.erreur === 'courriel' ? 'Courriel invalide.' : e && e.erreur === 'trop_envois' ? 'Limite d\'envois atteinte pour aujourd\'hui.' : e && e.erreur === 'docs_choix' ? 'Choisissez le questionnaire OU la mise à jour, pas les 2.' : 'Envoi impossible. Vérifiez votre connexion.');
+  }
+  ['btnEnvoyer', 'btnLienPerso'].forEach(id => $(id).disabled = false);
+}
+$('btnEnvoyer').onclick = () => envoyer(true);
+$('btnLienPerso').onclick = () => envoyer(false);
+$('btnCopierEnv').onclick = e => copier($('envLien').textContent, e.target);
+async function chargerEnvois() {
+  let l = [];
+  try { const r = await rpc('dp_envois', { p_cle: cle }); if (!r || !r.ok) throw r; l = r.envois || []; } catch (e) { $('envois').innerHTML = '<div class="vide">⚠️ Connexion impossible.</div>'; return; }
+  if (!l.length) { $('envois').innerHTML = '<div class="vide">Aucun envoi pour le moment.</div>'; return; }
+  const maint = Date.now();
+  $('envois').innerHTML = '<table class="liste"><thead><tr><th>Envoyé le</th><th>Patient</th><th>Courriel</th><th>Documents</th><th>Statut</th><th></th></tr></thead><tbody>' +
+    l.map(x => { const exp = new Date(x.expire_le).getTime() < maint; return '<tr><td>' + dth(x.cree_le) + '</td><td><strong>' + esc(x.nom || '') + '</strong></td><td>' + esc(x.courriel || 'Lien à copier') + '</td><td>' + esc(nomsDocs(x.docs)) + '</td><td>' +
+      (x.rempli_le ? '<span class="pastille p-transfere">Rempli le ' + dth(x.rempli_le) + '</span>' : exp ? '<span class="pastille" style="background:#f1f1f1;color:#777">Expiré</span>' : '<span class="pastille p-recu">En attente (jusqu\'au ' + dt(x.expire_le) + ')</span>') +
+      '</td><td>' + (!x.rempli_le && !exp ? '<button class="btn r" data-annuler="' + x.id + '" title="Annuler ce lien">✕</button>' : '') + '</td></tr>'; }).join('') + '</tbody></table>';
+}
+$('envois').addEventListener('click', async e => { const id = e.target.getAttribute('data-annuler'); if (!id || !confirm('Annuler ce lien? Le patient ne pourra plus s\'en servir.')) return; try { await rpc('dp_envoi_annuler', { p_cle: cle, p_id: id }); chargerEnvois(); } catch (er) { alert('Connexion impossible.'); } });
+
 async function chargerListe() {
   try {
     const r = await rpc('dp_liste', { p_cle: cle });
     if (!r || !r.ok) throw r;
     docs = r.docs || [];
   } catch (e) { $('liste').innerHTML = '<div class="vide">⚠️ Connexion impossible. Rechargez la page.</div>'; return; }
+  if (FILTRE) docs = docs.filter(d => (d.docs || []).includes(FILTRE) || (!(d.docs || []).length && ((FILTRE === 'questionnaire' && d.type === 'nouveau') || (FILTRE === 'maj' && d.type === 'actuel') || FILTRE === 'loi25')));
   const att = docs.filter(d => d.statut !== 'transfere').length;
   $('nbRecus').textContent = att ? '(' + att + ' à transférer)' : '';
   if (!docs.length) { $('liste').innerHTML = '<div class="vide">Aucun document reçu pour le moment.<br>Dans l\'onglet « Lien et configuration », copiez votre lien pour l\'ajouter à vos confirmations de rendez-vous.</div>'; return; }
   $('liste').innerHTML = '<table class="liste"><thead><tr><th>Reçu le</th><th>Patient</th><th>Né(e) le</th><th>Document</th><th>Statut</th><th class="no-print"></th></tr></thead><tbody>' +
-    docs.map(d => '<tr><td>' + dth(d.recu_le) + '</td><td><strong>' + esc(d.nom) + '</strong></td><td>' + esc(d.naissance || '') + '</td><td>' + (d.type === 'nouveau' ? 'Questionnaire médical' : 'Mise à jour') + ' + Loi 25</td>' +
+    docs.map(d => '<tr><td>' + dth(d.recu_le) + '</td><td><strong>' + esc(d.nom) + '</strong></td><td>' + esc(d.naissance || '') + '</td><td>' + esc((d.docs && d.docs.length) ? nomsDocs(d.docs) : (d.type === 'nouveau' ? 'Questionnaire médical' : 'Mise à jour') + ' + Loi 25') + '</td>' +
       '<td>' + (d.statut === 'transfere' ? '<span class="pastille p-transfere">Transféré</span><div style="font-size:.72rem;color:#8a9ab0">Effacé le ' + dt(d.expire_le) + '</div>' : '<span class="pastille p-recu">À transférer</span>') + '</td>' +
       '<td class="no-print"><button class="btn s" data-voir="' + d.id + '">Ouvrir</button></td></tr>').join('') + '</tbody></table>';
 }
@@ -440,7 +531,7 @@ async function ouvrir(id) {
   try { d = await rpc('dp_lire', { p_cle: cle, p_id: id }); if (!d || !d.ok) throw d; } catch (e) { return alert('Impossible d\'ouvrir ce document.'); }
   const x = d.documents || {};
   const ligne = l => { const oui = l.r === 'Oui'; return '<div class="q"><div class="l">' + esc(l.q) + '</div><div class="r' + (oui ? ' oui' : '') + '">' + esc(l.r) + '</div></div>'; };
-  $('zoneListe').classList.add('cache'); $('zoneConfig').classList.add('cache');
+  $('zoneListe').classList.add('cache'); $('zoneConfig').classList.add('cache'); $('zoneEnvoyer').classList.add('cache');
   $('vue').classList.remove('cache');
   $('vue').innerHTML = '<div class="ligne no-print" style="margin-bottom:14px"><button class="btn s" id="vRetour">← Retour à la liste</button><button class="btn" id="vPdf">📄 Enregistrer en PDF / Imprimer</button>' +
     (d.statut === 'transfere' ? '<button class="btn s" id="vTrans">↩️ Remettre « À transférer »</button>' : '<button class="btn v" id="vTrans">✅ Marquer comme transféré</button>') +
@@ -459,13 +550,13 @@ async function ouvrir(id) {
         prec.map(t => '<div style="margin-top:4px">' + esc(t) + '</div>').join('') + '</div>';
     })() +
     (x.sections || []).map(s => '<h3>' + esc(s.titre) + '</h3>' + (s.lignes.length ? s.lignes.map(ligne).join('') : '<div class="q"><div class="l">Aucune réponse</div></div>')).join('') +
-    '<h3>Protection des renseignements personnels (Loi 25)</h3><div class="q"><div class="l">' + esc((x.loi25 && x.loi25.texte) || '') + '</div><div class="r">' + (x.loi25 && x.loi25.accord ? '✅ Accepté' : 'Non') + '</div></div>' +
+    (x.loi25 ? '<h3>Protection des renseignements personnels (Loi 25)</h3><div class="q"><div class="l">' + esc(x.loi25.texte || '') + '</div><div class="r">' + (x.loi25.accord ? '✅ Accepté' : 'Non') + '</div></div>' : '') +
     '<h3>Déclaration et signature</h3><p style="font-size:.86rem;margin:6px 0">' + esc(x.declaration || '') + '</p>' +
     '<div class="sig"><div style="font-size:.86rem">Signé par : <strong>' + esc(x.signature && x.signature.nom) + '</strong>, le ' + esc(x.signature && x.signature.date) + '</div>' +
     (x.signature && /^data:image\/(png|jpeg);base64,/.test(x.signature.image || '') ? '<img alt="Signature" src="' + x.signature.image + '">' : '') + '</div>' +
     '<p style="font-size:.7rem;color:#8a9ab0;margin-top:18px">Document rempli et signé en ligne par le patient, transmis par l\'outil Documents patients à distance de Gestion Mel. © Gestion Mel 2026. Tous droits réservés.</p></div>';
   scrollTo(0, 0);
-  $('vRetour').onclick = () => { $('vue').classList.add('cache'); $('zoneListe').classList.remove('cache'); document.querySelectorAll('.onglets button').forEach(x => x.classList.toggle('on', x.dataset.o === 'liste')); chargerListe(); };
+  $('vRetour').onclick = () => { montrerZone('liste'); chargerListe(); };
   $('vPdf').onclick = () => { const t = document.title; document.title = (d.nom || 'Patient') + ' - ' + (x.titre || 'Documents') + ' - ' + (d.recu_le || '').slice(0, 10); window.print(); setTimeout(() => document.title = t, 1000); };
   $('vTrans').onclick = async () => { try { await rpc('dp_transferer', { p_cle: cle, p_id: d.id, p_transfere: d.statut !== 'transfere' }); $('vRetour').click(); } catch (e) { alert('Connexion impossible.'); } };
   $('vSuppr').onclick = async () => { if (!confirm('Supprimer définitivement les documents de ' + d.nom + '? Assurez-vous qu\'ils sont déjà dans le dossier du patient. Cette action ne peut pas être annulée.')) return; try { await rpc('dp_supprimer', { p_cle: cle, p_id: d.id }); $('vRetour').click(); } catch (e) { alert('Connexion impossible.'); } };
@@ -480,6 +571,11 @@ async function ouvrir(id) {
   if (cg) { try { const c2 = await rpc('dp_config', { p_cle: cg }); if (c2 && c2.ok && c2.gest) { cle = cg; cfg = c2; } } catch (e) {} }
   afficherConfig();
   chargerListe();
+  if (PRESELECT) {
+    if (PRESELECT === 'loi25') { document.querySelector('input[name=envForm][value=""]').checked = true; $('envLoi25').checked = true; }
+    else document.querySelector('input[name=envForm][value="' + PRESELECT + '"]').checked = true;
+    montrerZone('envoyer'); setTimeout(() => $('envNom').focus(), 100);
+  }
   setInterval(() => { if (!document.hidden && $('vue').classList.contains('cache')) chargerListe(); }, 60000);
 })();
 </script>

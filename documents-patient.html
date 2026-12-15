@@ -64,7 +64,11 @@
 (function () {
   const sb = window.supabase.createClient('https://ghwlhrhigkiuyhfbwnzh.supabase.co', 'sb_publishable_yhHJZkTrKuKawiX1JGOY8g_-V9eite5');
   const app = document.getElementById('app');
-  const lien = new URLSearchParams(location.search).get('l');
+  const params = new URLSearchParams(location.search);
+  const lien = params.get('e') || params.get('l');
+  const VALIDES = ['questionnaire', 'maj', 'loi25'];
+  const NOMS_DOCS = { questionnaire: 'Questionnaire médical', maj: 'Mise à jour de votre dossier', loi25: 'Consentement Loi 25 (protection de vos renseignements)' };
+  let docsFixes = null, personnel = false;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let clinique = 'la clinique';
 
@@ -141,7 +145,13 @@
   const etat = { etape: 0, type: '', id: {}, rep: {}, loi25: false, parent: '', signature: null };
   let sections = [];
 
-  function etapes(n) { let h = '<div class="etapes">'; for (let i = 0; i < 4; i++) h += '<span' + (i <= n ? ' class="fait"' : '') + '></span>'; return h + '</div>'; }
+  // Parcours : identification, formulaire (questionnaire ou mise à jour), Loi 25, signature
+  function docsChoisis() { return docsFixes || [etat.type === 'actuel' ? 'maj' : 'questionnaire', 'loi25']; }
+  function aFormulaire() { const d = docsChoisis(); return d.includes('questionnaire') || d.includes('maj'); }
+  function aLoi25() { return docsChoisis().includes('loi25'); }
+  function parcours() { return ['id'].concat(aFormulaire() ? ['form'] : [], aLoi25() ? ['loi25'] : [], ['sig']); }
+  function etapes(cle) { const p = parcours(), n = p.indexOf(cle); let h = '<div class="etapes">'; p.forEach((x, i) => { h += '<span' + (i <= n ? ' class="fait"' : '') + '></span>'; }); return h + '</div>'; }
+  function aller(depuis, sens) { const p = parcours(), i = p.indexOf(depuis) + sens, c = p[i]; ({ id: ecran0, form: ecran1, loi25: ecran2, sig: ecran3 })[c](); }
   function champHtml(c) {
     const v = etat.rep[c.id] || '';
     const lab = '<label for="f_' + c.id + '" class="' + (c.req ? 'req' : '') + '">' + esc(c.label) + '</label>';
@@ -162,31 +172,32 @@
 
   // Étape 0 : accueil et identification
   function ecran0() {
-    app.innerHTML = etapes(0) + '<h1>Bonjour!</h1><p class="aide">' + esc(clinique) + ' vous demande de remplir vos documents avant votre rendez-vous. Ça prend environ 5 à 10 minutes. Vous les signerez à l\'écran, avec le doigt ou la souris.</p>' +
+    app.innerHTML = etapes('id') + '<h1>Bonjour!</h1><p class="aide">' + esc(clinique) + ' vous demande de remplir vos documents avant votre rendez-vous. Ça prend environ 5 à 10 minutes. Vous les signerez à l\'écran, avec le doigt ou la souris.</p>' +
       '<div class="note">🔒 Vos réponses sont transmises de façon sécurisée à ' + esc(clinique) + ' seulement. Elles sont hébergées au Canada, puis effacées du système de transmission 30 jours après leur ajout à votre dossier.</div>' +
+      (docsFixes ? '<h2>Documents à remplir</h2><ul style="margin:0 0 12px 22px">' + VALIDES.filter(d => docsFixes.includes(d)).map(d => '<li>' + esc(NOMS_DOCS[d]) + '</li>').join('') + '</ul><h2>Le patient</h2>' :
       '<h2>Qui remplit ce formulaire?</h2><div class="champ"><div class="lbl req">Votre situation</div><div class="choix">' +
       '<label><input type="radio" name="type" value="nouveau"' + (etat.type === 'nouveau' ? ' checked' : '') + '> C\'est ma première visite</label>' +
-      '<label><input type="radio" name="type" value="actuel"' + (etat.type === 'actuel' ? ' checked' : '') + '> Je suis déjà patient(e)</label></div></div>' +
+      '<label><input type="radio" name="type" value="actuel"' + (etat.type === 'actuel' ? ' checked' : '') + '> Je suis déjà patient(e)</label></div></div>') +
       '<p class="aide">Pour un enfant, inscrivez les renseignements de l\'enfant. Le parent ou le tuteur signera à la fin.</p>' +
       '<div class="grille"><div class="champ"><label for="f_prenom" class="req">Prénom du patient</label><input type="text" id="f_prenom" value="' + esc(etat.id.prenom || '') + '" autocomplete="given-name"></div>' +
       '<div class="champ"><label for="f_nom" class="req">Nom de famille du patient</label><input type="text" id="f_nom" value="' + esc(etat.id.nom || '') + '" autocomplete="family-name"></div>' +
       '<div class="champ"><label for="f_naiss" class="req">Date de naissance du patient</label><input type="date" id="f_naiss" value="' + esc(etat.id.naissance || '') + '" max="' + new Date().toISOString().slice(0, 10) + '"></div></div>' +
       '<div class="err"></div><div class="btns"><button class="btn btn-p" id="suiv">Commencer</button></div>';
     document.getElementById('suiv').onclick = () => {
-      const t = app.querySelector('input[name=type]:checked');
+      const t = docsFixes ? { value: docsFixes.includes('questionnaire') ? 'nouveau' : docsFixes.includes('maj') ? 'actuel' : 'loi25' } : app.querySelector('input[name=type]:checked');
       etat.id = { prenom: document.getElementById('f_prenom').value.trim(), nom: document.getElementById('f_nom').value.trim(), naissance: document.getElementById('f_naiss').value };
       if (!t) return erreur('Indiquez s\'il s\'agit de votre première visite.');
       if (!etat.id.prenom || !etat.id.nom || !etat.id.naissance) return erreur('Inscrivez le prénom, le nom et la date de naissance du patient.');
       if (t.value !== etat.type) { etat.rep = {}; }
-      etat.type = t.value; sections = etat.type === 'nouveau' ? sectionsNouveau() : sectionsActuel();
-      ecran1();
+      etat.type = t.value; sections = etat.type === 'nouveau' ? sectionsNouveau() : etat.type === 'actuel' ? sectionsActuel() : [];
+      aller('id', 1);
     };
   }
 
   // Étape 1 : questionnaire médical ou mise à jour
   function ecran1() {
     etat.etape = 1;
-    let h = etapes(1) + '<h1>' + (etat.type === 'nouveau' ? 'Questionnaire médical' : 'Mise à jour de votre dossier') + '</h1>' +
+    let h = etapes('form') + '<h1>' + (etat.type === 'nouveau' ? 'Questionnaire médical' : 'Mise à jour de votre dossier') + '</h1>' +
       '<p class="aide">Les champs marqués d\'un <span style="color:var(--rouge)">*</span> sont obligatoires.</p>';
     sections.forEach(s => {
       h += '<h2>' + esc(s.titre) + '</h2>' + (s.aide ? '<p class="aide">' + esc(s.aide) + '</p>' : '');
@@ -198,40 +209,40 @@
     });
     h += '<div class="err"></div><div class="btns"><button class="btn btn-s" id="prec">Retour</button><button class="btn btn-p" id="suiv">Continuer</button></div>';
     app.innerHTML = h; scrollTo(0, 0);
-    document.getElementById('prec').onclick = () => { lireChamps(); ecran0(); };
+    document.getElementById('prec').onclick = () => { lireChamps(); aller('form', -1); };
     document.getElementById('suiv').onclick = () => {
       lireChamps();
       app.querySelectorAll('.on.manque').forEach(x => x.classList.remove('manque'));
       const manque = [];
       sections.forEach(s => s.champs.forEach(c => { if (c.req && !etat.rep[c.id]) { manque.push(c); const q = app.querySelector('.on[data-q="' + c.id + '"]'); if (q) q.classList.add('manque'); } }));
       if (manque.length) return erreur('Il manque ' + manque.length + ' réponse' + (manque.length > 1 ? 's' : '') + ' obligatoire' + (manque.length > 1 ? 's' : '') + ', dont : « ' + esc(manque[0].label) + ' ».');
-      ecran2();
+      aller('form', 1);
     };
   }
 
   // Étape 2 : consentement Loi 25
   function ecran2() {
-    app.innerHTML = etapes(2) + '<h1>Protection de vos renseignements personnels</h1>' +
+    app.innerHTML = etapes('loi25') + '<h1>Protection de vos renseignements personnels</h1>' +
       '<div class="avis"><p><strong>' + esc(clinique) + '</strong> recueille les renseignements nécessaires pour vous offrir des soins dentaires sécuritaires, au moyen du questionnaire que vous venez de remplir.</p>' +
       '<p>Vos renseignements sont conservés dans votre dossier dentaire, sur des supports dont l\'accès est protégé. La clinique ne les communique pas à des tiers, sauf si c\'est nécessaire à vos soins, par exemple à un laboratoire dentaire ou à votre compagnie d\'assurance pour la réclamation de vos traitements.</p>' +
-      '<p>Ce formulaire en ligne est fourni par Gestion Mel, un fournisseur de la clinique. Vos réponses sont hébergées au Canada, accessibles seulement à la clinique, puis effacées du système de transmission 30 jours après leur ajout à votre dossier.</p>' +
+      '<p>Ce formulaire en ligne est fourni par Gestion Mel, un fournisseur de la clinique. Vos réponses sont hébergées au Canada, accessibles seulement à la clinique, puis effacées du système de transmission 30 jours après leur ajout à votre dossier.' + (personnel ? ' Votre adresse courriel a servi à vous envoyer ce lien par un service d\'envoi de courriels situé aux États-Unis.' : '') + '</p>' +
       '<p>Vous pouvez en tout temps demander à consulter, corriger ou retirer vos renseignements, ou retirer votre consentement, en écrivant à la personne responsable de la protection des renseignements personnels de la clinique. Le retrait de votre consentement pourrait toutefois empêcher la clinique de vous offrir des soins adéquats.</p>' +
       '<p>Votre dossier dentaire est conservé 5 ans après la dernière inscription, puis détruit de façon confidentielle.</p></div>' +
       '<div class="champ"><div class="choix"><label style="align-items:flex-start"><input type="checkbox" id="f_loi25"' + (etat.loi25 ? ' checked' : '') + ' style="margin-top:3px"> <span>J\'ai lu et compris cet avis, et je consens à ce que ' + esc(clinique) + ' utilise mes renseignements personnels pour me fournir des soins dentaires.</span></label></div></div>' +
       '<div class="err"></div><div class="btns"><button class="btn btn-s" id="prec">Retour</button><button class="btn btn-p" id="suiv">Continuer</button></div>';
     scrollTo(0, 0);
-    document.getElementById('prec').onclick = () => { etat.loi25 = document.getElementById('f_loi25').checked; ecran1(); };
+    document.getElementById('prec').onclick = () => { etat.loi25 = document.getElementById('f_loi25').checked; aller('loi25', -1); };
     document.getElementById('suiv').onclick = () => {
       etat.loi25 = document.getElementById('f_loi25').checked;
       if (!etat.loi25) return erreur('Cochez la case pour confirmer que vous avez lu l\'avis et que vous y consentez. Sans ce consentement, remplissez plutôt vos documents à la clinique.');
-      ecran3();
+      aller('loi25', 1);
     };
   }
 
   // Étape 3 : déclaration et signature
   function ecran3() {
     const mineur = !!etat.rep.tuteur;
-    app.innerHTML = etapes(3) + '<h1>Votre signature</h1>' +
+    app.innerHTML = etapes('sig') + '<h1>Votre signature</h1>' +
       '<div class="avis"><p>Je déclare avoir répondu au meilleur de ma connaissance et je m\'engage à aviser la clinique de tout changement de mon état de santé.</p></div>' +
       '<div class="champ"><label for="f_signom" class="req">Nom de la personne qui signe</label><input type="text" id="f_signom" value="' + esc(etat.parent || (mineur ? etat.rep.tuteur : etat.id.prenom + ' ' + etat.id.nom)) + '"></div>' +
       '<div class="champ"><div class="lbl req">Signez dans le cadre, avec le doigt ou la souris</div><canvas class="sig" id="sig"></canvas>' +
@@ -246,7 +257,7 @@
     cv.addEventListener('pointermove', e => { if (!trace) return; const [x, y] = pt(e); ctx.lineTo(x, y); ctx.stroke(); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => cv.addEventListener(t, () => { trace = false; }));
     document.getElementById('effacer').onclick = () => { ctx.clearRect(0, 0, cv.width, cv.height); vide = true; };
-    document.getElementById('prec').onclick = () => { etat.parent = document.getElementById('f_signom').value.trim(); ecran2(); };
+    document.getElementById('prec').onclick = () => { etat.parent = document.getElementById('f_signom').value.trim(); aller('sig', -1); };
     document.getElementById('envoyer').onclick = async () => {
       const signom = document.getElementById('f_signom').value.trim();
       if (!signom) return erreur('Inscrivez le nom de la personne qui signe.');
@@ -257,22 +268,23 @@
       const docs = {
         version: 1, type: etat.type, envoye_le: new Date().toISOString(),
         identite: { prenom: etat.id.prenom, nom: etat.id.nom, naissance: etat.id.naissance },
-        titre: etat.type === 'nouveau' ? 'Questionnaire médical' : 'Mise à jour du dossier',
+        titre: VALIDES.filter(d => docsChoisis().includes(d)).map(d => ({ questionnaire: 'Questionnaire médical', maj: 'Mise à jour du dossier', loi25: 'Consentement Loi 25' })[d]).join(' + '),
+        docs: docsChoisis(),
         sections: sections.map(s => ({ titre: s.titre, lignes: s.champs.map(c => ({ q: c.label, r: etat.rep[c.id] || '' })).filter(l => l.r) })),
-        loi25: { accord: true, texte: 'Avis de protection des renseignements personnels lu et accepté (version décembre 2026).' },
+        loi25: aLoi25() ? { accord: !!etat.loi25, texte: 'Avis de protection des renseignements personnels lu et accepté (version décembre 2026).' } : null,
         declaration: 'Je déclare avoir répondu au meilleur de ma connaissance et je m\'engage à aviser la clinique de tout changement de mon état de santé.',
         signature: { nom: signom, date: new Date().toLocaleDateString('en-CA'), image: t.toDataURL('image/jpeg', 0.7) }
       };
       const b = document.getElementById('envoyer'); b.disabled = true; b.textContent = 'Envoi en cours...'; erreur('');
       try {
-        const { data, error } = await sb.rpc('dp_soumettre', { p_lien: lien, p_type: etat.type, p_nom: etat.id.prenom + ' ' + etat.id.nom, p_naissance: etat.id.naissance, p_documents: docs });
+        const { data, error } = await sb.rpc('dp_soumettre', { p_lien: lien, p_type: etat.type, p_nom: etat.id.prenom + ' ' + etat.id.nom, p_naissance: etat.id.naissance, p_documents: docs, p_docs: docsChoisis() });
         if (error) throw error;
         if (!data || !data.ok) throw data;
         fini();
       } catch (e) {
         console.error(e);
         b.disabled = false; b.textContent = 'Envoyer mes documents';
-        erreur(e && e.erreur === 'lien' ? 'Ce lien n\'est plus actif. Communiquez avec la clinique.' : e && e.erreur === 'trop_envois' ? 'Trop d\'envois en peu de temps. Réessayez dans une heure.' : 'L\'envoi n\'a pas fonctionné. Vérifiez votre connexion Internet et réessayez. Vos réponses sont toujours là.');
+        erreur(e && e.erreur === 'deja_rempli' ? 'Ces documents ont déjà été envoyés avec ce lien. Merci!' : e && e.erreur === 'expire' ? 'Ce lien est expiré. Demandez un nouveau lien à la clinique.' : e && e.erreur === 'lien' ? 'Ce lien n\'est plus actif. Communiquez avec la clinique.' : e && e.erreur === 'trop_envois' ? 'Trop d\'envois en peu de temps. Réessayez dans une heure.' : 'L\'envoi n\'a pas fonctionné. Vérifiez votre connexion Internet et réessayez. Vos réponses sont toujours là.');
       }
     };
   }
@@ -288,7 +300,17 @@
     try {
       const { data, error } = await sb.rpc('dp_lien_info', { p_lien: lien });
       if (error) throw error;
-      if (!data || !data.ok) { app.innerHTML = '<h1>Lien inactif</h1><p class="aide">Ce lien n\'est plus actif. Communiquez avec votre clinique dentaire pour remplir vos documents.</p>'; return; }
+      if (data && data.clinique) { document.getElementById('nomCli').textContent = data.clinique; }
+      if (!data || !data.ok) {
+        const m = data && data.erreur === 'deja_rempli' ? ['Déjà envoyé', 'Vos documents ont déjà été envoyés avec ce lien. Merci! Vous n\'avez rien d\'autre à faire.'] :
+          data && data.erreur === 'expire' ? ['Lien expiré', 'Ce lien personnel est expiré. Communiquez avec votre clinique dentaire pour en recevoir un nouveau.'] :
+          ['Lien inactif', 'Ce lien n\'est plus actif. Communiquez avec votre clinique dentaire pour remplir vos documents.'];
+        app.innerHTML = '<h1>' + m[0] + '</h1><p class="aide">' + m[1] + '</p>'; return;
+      }
+      personnel = !!data.personnel;
+      if (data.docs && data.docs.length) docsFixes = VALIDES.filter(d => data.docs.includes(d));
+      else if (params.get('d')) { const d = params.get('d').split(',').filter(x => VALIDES.includes(x)); if (d.includes('questionnaire') && d.includes('maj')) d.splice(d.indexOf('maj'), 1); if (d.length) docsFixes = d; }
+      if (data.nom) { const p = String(data.nom).trim().split(/\s+/); etat.id.prenom = p.shift() || ''; etat.id.nom = p.join(' '); }
       if (data.clinique) { clinique = data.clinique; document.getElementById('nomCli').textContent = data.clinique; document.title = 'Vos documents : ' + data.clinique; }
       window.onbeforeunload = () => (etat.etape ? true : undefined);
       ecran0();
