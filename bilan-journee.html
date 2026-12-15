@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<!-- saved from url=(0055)file:///C:/Users/info/Downloads/protocole-no-shows.html -->
+<html lang="fr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bilan de la journée | Gestion Mel</title>
+<style>
+  :root{--blue:#1a6abf;--dark:#0d1b2a;--accent:#2196f3;--light:#f4f8ff;--border:#d0dff0;--text:#1a2535;--green:#1a9e5a;--orange:#e67e22;--red:#c0392b;--purple:#8e44ad;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#eef4fb;color:var(--text);}
+  .page-header{background:var(--dark);color:white;padding:15px 32px;display:flex;align-items:center;justify-content:space-between;}
+  .brand{font-size:1.35rem;font-weight:700;} .brand span{color:var(--accent);}
+  .container{max-width:960px;margin:22px auto;background:white;border-radius:10px;box-shadow:0 4px 24px rgba(26,106,191,.10);overflow:hidden;}
+  .doc-header{background:linear-gradient(135deg,var(--dark) 0%,#1a3a5c 100%);color:white;padding:20px 32px;}
+  .doc-header h1{font-size:1.3rem;font-weight:700;margin-bottom:4px;}
+  .doc-header p{font-size:.82rem;opacity:.7;}
+  .nav-tabs{display:flex;background:#f0f5fb;border-bottom:2px solid var(--border);overflow-x:auto;}
+  .tab-btn{padding:11px 18px;background:none;border:none;border-bottom:3px solid transparent;color:#5a6a80;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .2s;margin-bottom:-2px;}
+  .tab-btn:hover{color:var(--blue);background:#e8f0fb;}
+  .tab-btn.active{color:var(--blue);border-bottom-color:var(--accent);background:white;}
+  .tab-pane{display:none;padding:22px 32px;}
+  .tab-pane.active{display:block;}
+  .sec-title{font-size:.78rem;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+  .sec-title::before{content:'';display:block;width:3px;height:13px;background:var(--accent);border-radius:2px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .ff{display:flex;flex-direction:column;gap:3px;}
+  .ff label{font-size:.71rem;font-weight:700;color:#5a6a80;text-transform:uppercase;letter-spacing:.4px;}
+  .ff input,.ff select{border:1.5px solid var(--border);border-radius:6px;padding:7px 10px;font-size:.86rem;font-family:inherit;color:var(--text);background:var(--light);}
+  .ff input:focus,.ff select:focus{outline:none;border-color:var(--accent);background:white;}
+
+  /* STEPS */
+  .step-list{display:flex;flex-direction:column;gap:0;}
+  .step{display:flex;gap:14px;position:relative;padding-bottom:16px;}
+  .step:last-child{padding-bottom:0;}
+  .step-line{position:absolute;left:19px;top:38px;bottom:0;width:2px;background:var(--border);}
+  .step:last-child .step-line{display:none;}
+  .step-num{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;color:white;flex-shrink:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .step-body{flex:1;background:white;border:1.5px solid var(--border);border-radius:8px;padding:12px 16px;}
+  .step-title{font-size:.88rem;font-weight:700;color:var(--dark);margin-bottom:6px;}
+  .step-desc{font-size:.83rem;color:#4a5a6a;line-height:1.65;}
+  .step-time{font-size:.72rem;color:#8a9ab0;margin-top:5px;font-style:italic;}
+
+  /* SCRIPTS */
+  .script-card{background:#f8fbff;border:1.5px solid var(--border);border-left:4px solid var(--blue);border-radius:8px;padding:14px 16px;margin-bottom:14px;}
+  .sc-title{font-size:.78rem;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+  .sc-text{font-size:.86rem;line-height:1.8;color:var(--text);font-style:italic;}
+  .sc-text .placeholder{color:var(--blue);font-weight:700;font-style:normal;}
+
+  /* FRAIS CONFIG */
+  .frais-card{background:var(--light);border:1.5px solid var(--border);border-radius:9px;padding:16px 18px;margin-bottom:16px;}
+  .fc-title{font-size:.8rem;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;}
+
+  /* SUIVI */
+  .suivi-table{width:100%;border-collapse:collapse;font-size:.8rem;}
+  .suivi-table th{background:var(--dark);color:white;padding:8px 10px;text-align:left;font-size:.72rem;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .suivi-table td{border-bottom:1px solid var(--border);padding:7px 9px;vertical-align:middle;}
+  .suivi-table tr:last-child td{border-bottom:none;}
+  .suivi-table tr:nth-child(even) td{background:var(--light);}
+  .suivi-table input,.suivi-table select{border:1.5px solid var(--border);border-radius:5px;padding:4px 7px;font-size:.78rem;font-family:inherit;width:100%;background:white;}
+  .suivi-table input:focus,.suivi-table select:focus{outline:none;border-color:var(--accent);}
+  .badge{display:inline-block;padding:2px 9px;border-radius:8px;font-size:.71rem;font-weight:700;}
+  .b-noshow{background:#fef2f2;color:var(--red);}
+  .b-annul{background:#fff8e1;color:var(--orange);}
+  .b-tardif{background:#f3e8ff;color:var(--purple);}
+  .btn-add{display:flex;align-items:center;gap:5px;padding:6px 12px;background:var(--light);border:1.5px dashed var(--accent);border-radius:6px;color:var(--blue);font-size:.76rem;font-weight:600;cursor:pointer;font-family:inherit;margin-top:8px;width:fit-content;}
+  .btn-del{width:22px;height:22px;border-radius:5px;border:1px solid #e0e0e0;background:white;color:var(--red);cursor:pointer;font-size:.75rem;display:flex;align-items:center;justify-content:center;font-family:inherit;}
+  .stats-row{display:flex;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--light);border-radius:8px;margin-top:12px;}
+  .stat-chip{display:flex;align-items:center;gap:6px;font-size:.8rem;}
+  .stat-num{font-weight:700;font-size:.92rem;}
+  .actions{padding:14px 32px;background:var(--light);display:flex;justify-content:flex-end;border-top:1px solid var(--border);}
+  .btn-print{padding:8px 18px;border-radius:7px;border:1.5px solid var(--border);background:white;font-family:inherit;font-size:.83rem;font-weight:600;cursor:pointer;color:#5a6a80;}
+  .footer-note{text-align:center;font-size:.74rem;color:#8a9ab0;padding:10px;}
+  .periode-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:.8rem;}
+  .periode-bar select{border:1.5px solid var(--border);border-radius:6px;padding:5px 9px;font-family:inherit;font-size:.8rem;background:white;}
+  .periode-info{color:#8a9ab0;font-size:.74rem;}
+  .table-scroll{overflow-x:auto;}
+  .recid{display:inline-block;margin-top:3px;border-radius:8px;padding:1px 7px;font-size:.68rem;font-weight:700;white-space:nowrap;}
+  .recid-2{background:#fff5eb;color:#e67e22;}
+  .recid-3{background:#fef2f2;color:#c0392b;}
+  .btn-x{width:26px;height:26px;border-radius:6px;border:1.5px solid #e0e0e0;background:white;color:#c0392b;cursor:pointer;font-family:inherit;}
+  .btn-x:hover{background:#fef2f2;border-color:#c0392b;}
+  @media print{.no-print{display:none!important;}}
+  @media print{body{background:white;}.page-header,.nav-tabs,.actions,.btn-add,.btn-del{display:none!important;}.tab-pane{display:block!important;}.container{box-shadow:none;margin:0;border-radius:0;}.step-num{-webkit-print-color-adjust:exact;print-color-adjust:exact;}input,select{border:none!important;background:transparent!important;}}
+</style>
+<script>
+/* Gestion Mel : acces protege (mot de passe gestionnaire / mot de passe clinique) */
+window.gmAcces = (function () {
+  const DUREE = 8 * 60 * 60 * 1000;
+  const CACHE = 'gm_acces_v1';
+  const ORIGINES = { fiche: "Fiche et dossier de l'employé(e)", conge: 'Demande de congé', boite: 'Boîte à suggestions' };
+  const OUBLI = 'Mot de passe oublié? Écrivez à <strong>info@gestionmel.com</strong> en indiquant le nom de votre clinique.';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function css() {
+    if (document.getElementById('gmAccesCss')) return;
+    const s = document.createElement('style');
+    s.id = 'gmAccesCss';
+    s.textContent = `
+      html.gma-ouvert body > *:not(#gmAccesOverlay){visibility:hidden!important;}
+      #gmAccesOverlay{position:fixed;inset:0;z-index:100000;background:#eef4fb;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:40px 16px;font-family:'Segoe UI',Arial,sans-serif;color:#1a2535;}
+      #gmAccesOverlay *{box-sizing:border-box;}
+      .gma-carte{width:100%;max-width:440px;background:#fff;border-radius:12px;box-shadow:0 6px 30px rgba(13,27,42,.12);overflow:hidden;}
+      .gma-tete{background:linear-gradient(135deg,#0d1b2a 0%,#1a3a5c 100%);color:#fff;padding:18px 24px;}
+      .gma-tete .gma-marque{font-size:.78rem;font-weight:700;opacity:.75;letter-spacing:.5px;margin-bottom:6px;}
+      .gma-tete .gma-marque span{color:#2196f3;}
+      .gma-tete h2{font-size:1.1rem;font-weight:700;margin:0;}
+      .gma-corps{padding:20px 24px 22px;}
+      .gma-texte{font-size:.86rem;line-height:1.6;color:#3a4a60;margin:0 0 14px;}
+      .gma-champ{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;}
+      .gma-champ label{font-size:.72rem;font-weight:700;color:#5a6a80;text-transform:uppercase;letter-spacing:.4px;}
+      .gma-champ input{border:1.5px solid #d0dff0;border-radius:7px;padding:10px 12px;font-size:.95rem;font-family:inherit;background:#f4f8ff;color:#1a2535;width:100%;}
+      .gma-champ input:focus{outline:none;border-color:#2196f3;background:#fff;}
+      .gma-btn{display:block;width:100%;padding:11px 16px;border-radius:8px;border:none;background:#1a6abf;color:#fff;font-family:inherit;font-size:.92rem;font-weight:700;cursor:pointer;margin-top:4px;}
+      .gma-btn:hover{background:#155a9e;}
+      .gma-btn:disabled{opacity:.6;cursor:wait;}
+      .gma-btn2{display:block;width:100%;padding:10px 16px;border-radius:8px;border:1.5px solid #1a6abf;background:#fff;color:#1a6abf;font-family:inherit;font-size:.88rem;font-weight:600;cursor:pointer;margin-top:10px;}
+      .gma-lien{background:none;border:none;color:#1a6abf;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;padding:6px 0;margin-top:6px;text-decoration:underline;}
+      .gma-err{display:none;background:#fef2f2;border:1px solid rgba(192,57,43,.25);color:#c0392b;border-radius:7px;padding:9px 12px;font-size:.83rem;margin-bottom:12px;line-height:1.5;}
+      .gma-ok{display:none;background:#f0fdf4;border:1px solid rgba(26,158,90,.25);color:#1a9e5a;border-radius:7px;padding:9px 12px;font-size:.83rem;margin-bottom:12px;line-height:1.5;}
+      .gma-astuce{background:#e8f4fd;border-left:3px solid #1a6abf;border-radius:4px;padding:9px 12px;font-size:.8rem;color:#0d3a6e;margin-bottom:14px;line-height:1.55;}
+      .gma-avert{background:#fff8e1;border-left:3px solid #e67e22;border-radius:4px;padding:9px 12px;font-size:.8rem;color:#7a4400;margin-bottom:14px;line-height:1.55;}
+      .gma-pied{font-size:.74rem;color:#8a9ab0;text-align:center;margin-top:14px;line-height:1.6;}
+      .gma-sep{border:none;border-top:1px solid #d0dff0;margin:18px 0;}
+      .gma-sous{font-size:.78rem;font-weight:700;color:#1a6abf;text-transform:uppercase;letter-spacing:1px;margin:0 0 10px;}
+      #gmAccesBarre{position:fixed;left:16px;bottom:16px;z-index:9990;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #d0dff0;border-radius:22px;padding:5px 6px 5px 12px;box-shadow:0 2px 10px rgba(0,0,0,.12);font-family:'Segoe UI',Arial,sans-serif;font-size:.74rem;font-weight:600;color:#1a6abf;}
+      #gmAccesBarre button{border:1px solid #d0dff0;background:#f4f8ff;color:#1a2535;border-radius:16px;padding:4px 10px;font-family:inherit;font-size:.72rem;font-weight:600;cursor:pointer;}
+      #gmAccesBarre button:hover{border-color:#2196f3;color:#1a6abf;}
+      @media(max-width:600px){#gmAccesBarre>span{display:none;}#gmAccesBarre{padding:4px;left:8px;bottom:12px;}}
+      @media print{#gmAccesBarre,#gmAccesOverlay{display:none!important;}}
+    `;
+    document.head.appendChild(s);
+  }
+
+  function lire() { try { return JSON.parse(sessionStorage.getItem(CACHE) || '{}') || {}; } catch (e) { return {}; } }
+  function ecrire(c) { try { sessionStorage.setItem(CACHE, JSON.stringify(c)); } catch (e) { } }
+  function enCache(owner) { const c = lire()[owner]; return (c && c.exp > Date.now()) ? c : null; }
+  function memoriser(owner, r) {
+    const c = lire(); const prev = (c[owner] && c[owner].exp > Date.now()) ? c[owner] : {};
+    const gest = r.cle_gest || prev.gest || null;
+    c[owner] = { gest, secr: r.cle_secr || prev.secr || null, estGest: !!gest, exp: Date.now() + DUREE };
+    ecrire(c);
+    return c[owner];
+  }
+  function oublier(owner) { const c = lire(); delete c[owner]; ecrire(c); }
+  function fixerOwner(owner) {
+    try { localStorage.setItem('gestionmel_clinique_token', owner); } catch (e) { }
+    const p = new URLSearchParams(location.search); p.set('clinique', owner);
+    history.replaceState({}, '', location.pathname + '?' + p.toString());
+  }
+
+  function ecran(html) {
+    css();
+    let o = document.getElementById('gmAccesOverlay');
+    if (!o) { o = document.createElement('div'); o.id = 'gmAccesOverlay'; document.body.appendChild(o); }
+    o.innerHTML = '<div class="gma-carte">' + html + '</div>';
+    document.documentElement.classList.add('gma-ouvert');
+    o.scrollTop = 0;
+    const premier = o.querySelector('input'); if (premier) setTimeout(() => premier.focus(), 50);
+    return o;
+  }
+  function fermer() {
+    const o = document.getElementById('gmAccesOverlay'); if (o) o.remove();
+    document.documentElement.classList.remove('gma-ouvert');
+  }
+  function tete(titre) {
+    return '<div class="gma-tete"><div class="gma-marque">Gestion<span>Mel</span></div><h2>' + titre + '</h2></div>';
+  }
+  function message(r) {
+    if (!r) return 'Une erreur est survenue. Vérifiez votre connexion et réessayez.';
+    switch (r.erreur) {
+      case 'mot_de_passe': return 'Mot de passe incorrect.' + (r.restants != null && r.restants <= 3 ? ' Il reste ' + r.restants + ' essai(s) avant un blocage de 15 minutes.' : '');
+      case 'code': return 'Mot de passe incorrect.' + (r.restants != null && r.restants <= 3 ? ' Il reste ' + r.restants + ' essai(s) avant un blocage de 15 minutes.' : '');
+      case 'bloque': return 'Trop d\'essais. Réessayez dans ' + (r.minutes || 15) + ' minute(s).';
+      case 'mot_de_passe_court': return 'Le mot de passe doit contenir au moins 6 caractères.';
+      case 'code_court': return 'Le mot de passe clinique doit contenir au moins 4 caractères.';
+      case 'code_identique': return 'Le mot de passe clinique doit être différent du mot de passe gestionnaire.';
+      case 'pas_de_mot_de_passe': return 'Aucun mot de passe gestionnaire n\'est encore créé pour cette clinique.';
+      case 'limite': return 'Limite atteinte. Réessayez un peu plus tard.';
+      default: return 'Une erreur est survenue. Réessayez.';
+    }
+  }
+  async function appel(sb, nom, args) {
+    try { const { data, error } = await sb.rpc(nom, args); if (error) throw error; return data; }
+    catch (e) { console.error(e); return null; }
+  }
+
+  // Formulaire generique : valider(valeurs) retourne {erreur} ou {resultat}
+  function formulaire({ titre, texte, astuce, avert, champs, bouton, alternative, pied, valider }) {
+    return new Promise(resolve => {
+      const html = tete(titre) + '<form class="gma-corps" autocomplete="off">' +
+        (texte ? '<p class="gma-texte">' + texte + '</p>' : '') +
+        (avert ? '<div class="gma-avert">' + avert + '</div>' : '') +
+        (astuce ? '<div class="gma-astuce">' + astuce + '</div>' : '') +
+        '<div class="gma-err"></div>' +
+        champs.map(c => '<div class="gma-champ"><label>' + c.label + '</label><input name="' + c.nom + '" type="' + (c.type || 'password') + '"' +
+          (c.type === 'text' ? ' autocomplete="off"' : ' autocomplete="new-password"') + (c.max ? ' maxlength="' + c.max + '"' : '') + '></div>').join('') +
+        '<button type="submit" class="gma-btn">' + bouton + '</button>' +
+        (alternative ? '<p class="gma-texte" style="margin:16px 0 0;">' + alternative.texte + '</p><button type="button" class="gma-btn2" data-alt="1">' + alternative.bouton + '</button>' : '') +
+        (pied ? '<div class="gma-pied">' + pied + '</div>' : '') +
+        '</form>';
+      const o = ecran(html);
+      const f = o.querySelector('form'), err = o.querySelector('.gma-err'), btn = o.querySelector('.gma-btn');
+      const alt = o.querySelector('[data-alt]');
+      if (alt) alt.onclick = () => resolve({ alt: true });
+      f.onsubmit = async ev => {
+        ev.preventDefault();
+        const v = {}; champs.forEach(c => { v[c.nom] = f.elements[c.nom].value; });
+        err.style.display = 'none'; btn.disabled = true;
+        const r = await valider(v);
+        btn.disabled = false;
+        if (r && r.erreur) { err.textContent = r.erreur; err.style.display = 'block'; const i = f.querySelector('input'); if (i) { i.select(); i.focus(); } return; }
+        resolve(r.resultat);
+      };
+    });
+  }
+
+  function maintenance() {
+    ecran(tete('⏳ Mise à jour en cours') + '<div class="gma-corps"><p class="gma-texte">Cet outil est en cours de mise à jour pour mieux protéger vos données. Revenez dans quelques minutes, puis rafraîchissez la page.</p><div class="gma-pied">Le problème persiste? Écrivez à <strong>info@gestionmel.com</strong>.</div></div>');
+  }
+
+  function formDefinir(sb, owner, niveau) {
+    return formulaire({
+      titre: '🔐 Créez votre mot de passe gestionnaire',
+      texte: 'Cet outil contient des informations confidentielles. Choisissez un mot de passe que vous seule connaîtrez (au moins 6 caractères). Il servira pour tous les outils réservés à la gestion.',
+      avert: '<strong>Réservé à la gestionnaire.</strong> Si vous n\'êtes pas la gestionnaire de la clinique, ne créez pas de mot de passe : demandez-lui d\'ouvrir cet outil une première fois.',
+      astuce: niveau === 'secr' ? 'Vous pourrez ensuite créer un mot de passe clinique pour vos secrétaires avec le bouton <strong>🔑 Accès</strong> en bas à gauche.' : '',
+      champs: [{ nom: 'p1', label: 'Nouveau mot de passe' }, { nom: 'p2', label: 'Confirmer le mot de passe' }],
+      bouton: 'Créer le mot de passe et ouvrir',
+      pied: 'Notez-le dans un endroit sûr.',
+      valider: async v => {
+        if (v.p1.length < 6) return { erreur: message({ erreur: 'mot_de_passe_court' }) };
+        if (v.p1 !== v.p2) return { erreur: 'Les deux mots de passe ne sont pas identiques.' };
+        const r = await appel(sb, 'acces_definir', { p_owner_token: owner, p_pin: v.p1 });
+        if (r && r.erreur === 'deja_defini') { location.reload(); return { erreur: 'Un mot de passe existe déjà. Rechargement...' }; }
+        if (!r || !r.ok) return { erreur: message(r) };
+        return { resultat: r };
+      }
+    });
+  }
+
+  function formOuvrir(sb, owner, niveau, etat, opts) {
+    const secr = niveau === 'secr';
+    let astuce = '';
+    if (etat.origine && ORIGINES[etat.origine]) astuce = 'Le mot de passe gestionnaire est le même que celui de l\'outil <strong>' + ORIGINES[etat.origine] + '</strong>.';
+    if (secr && !etat.code_secr) astuce += (astuce ? '<br>' : '') + 'Le mot de passe clinique n\'est pas encore créé. La gestionnaire peut le créer avec le bouton <strong>🔑 Accès</strong>, une fois l\'outil ouvert.';
+    return formulaire({
+      titre: secr ? '🔒 Outil réservé au secrétariat' : '🔒 Outil réservé à la gestion',
+      texte: secr ? 'Entrez le mot de passe clinique ou le mot de passe gestionnaire.' : 'Entrez le mot de passe gestionnaire pour ouvrir cet outil.',
+      astuce,
+      champs: [{ nom: 'p', label: secr ? 'Mot de passe clinique ou gestionnaire' : 'Mot de passe gestionnaire' }],
+      bouton: 'Ouvrir',
+      alternative: opts.alternative,
+      pied: OUBLI,
+      valider: async v => {
+        if (!v.p) return { erreur: secr ? 'Entrez votre mot de passe.' : 'Entrez votre mot de passe.' };
+        const r = await appel(sb, 'acces_ouvrir', { p_owner_token: owner, p_niveau: niveau, p_pin: v.p });
+        if (!r || !r.ok) return { erreur: message(r) };
+        return { resultat: r };
+      }
+    });
+  }
+
+  function barre(sb, owner, niveau) {
+    css();
+    const c = enCache(owner) || {};
+    let b = document.getElementById('gmAccesBarre');
+    if (!b) { b = document.createElement('div'); b.id = 'gmAccesBarre'; document.body.appendChild(b); }
+    b.innerHTML = '<span>' + (c.estGest ? '🔓 Gestion' : '🔓 Secrétariat') + '</span>' +
+      (c.estGest ? '<button type="button" data-a="acces" title="Mot de passe gestionnaire et mot de passe clinique">🔑 Accès</button>' : '') +
+      '<button type="button" data-a="lock" title="Fermer la session sur cet appareil">🔒 Verrouiller</button>';
+    b.querySelector('[data-a="lock"]').onclick = () => { oublier(owner); location.reload(); };
+    const a = b.querySelector('[data-a="acces"]'); if (a) a.onclick = () => panneau(sb, owner);
+  }
+
+  async function panneau(sb, owner) {
+    const etat = await appel(sb, 'acces_etat', { p_owner_token: owner }) || {};
+    const o = ecran(tete('🔑 Gérer les accès') + '<div class="gma-corps">' +
+      '<div class="gma-ok" id="gmaOk"></div><div class="gma-err" id="gmaErr"></div>' +
+      '<p class="gma-sous">Mot de passe clinique</p>' +
+      '<p class="gma-texte">Les secrétaires entrent ce mot de passe pour ouvrir le Balancement de fin de journée, la Liste prioritaire, la Petite caisse et les Comptes à recevoir. Votre mot de passe gestionnaire fonctionne aussi dans ces outils.</p>' +
+      '<div class="gma-astuce" id="gmaEtatCode">' + (etat.code_secr ? '✅ Un mot de passe clinique est actif.' : 'Aucun mot de passe clinique pour le moment.') + '</div>' +
+      '<div class="gma-champ"><label>Nouveau mot de passe clinique (4 caractères et plus)</label><input id="gmaCode" type="text" autocomplete="off" maxlength="30"></div>' +
+      '<div class="gma-champ"><label>Votre mot de passe gestionnaire</label><input id="gmaPinC" type="password" autocomplete="new-password"></div>' +
+      '<button type="button" class="gma-btn" id="gmaBtnCode">Enregistrer le mot de passe clinique</button>' +
+      (etat.code_secr ? '<button type="button" class="gma-lien" id="gmaBtnRetirer">Retirer le mot de passe clinique</button>' : '') +
+      '<hr class="gma-sep">' +
+      '<p class="gma-sous">Changer le mot de passe gestionnaire</p>' +
+      '<div class="gma-champ"><label>Mot de passe actuel</label><input id="gmaPinA" type="password" autocomplete="new-password"></div>' +
+      '<div class="gma-champ"><label>Nouveau mot de passe (6 caractères et plus)</label><input id="gmaPinN" type="password" autocomplete="new-password"></div>' +
+      '<div class="gma-champ"><label>Confirmer le nouveau mot de passe</label><input id="gmaPinN2" type="password" autocomplete="new-password"></div>' +
+      '<button type="button" class="gma-btn" id="gmaBtnPin">Changer le mot de passe</button>' +
+      '<button type="button" class="gma-btn2" id="gmaFermer">Fermer</button>' +
+      '<div class="gma-pied">Le nouveau mot de passe s\'applique à tous les outils réservés à la gestion.</div>' +
+      '</div>');
+    const okEl = o.querySelector('#gmaOk'), errEl = o.querySelector('#gmaErr');
+    const montrer = (ok, txt) => { okEl.style.display = ok ? 'block' : 'none'; errEl.style.display = ok ? 'none' : 'block'; (ok ? okEl : errEl).textContent = txt; o.scrollTop = 0; };
+    o.querySelector('#gmaFermer').onclick = fermer;
+    const envoyerCode = async code => {
+      const pin = o.querySelector('#gmaPinC').value;
+      if (!pin) return montrer(false, 'Entrez votre mot de passe gestionnaire.');
+      if (code && code.trim().length < 4) return montrer(false, message({ erreur: 'code_court' }));
+      const r = await appel(sb, 'acces_code_secr', { p_owner_token: owner, p_pin: pin, p_code: code });
+      if (!r || !r.ok) return montrer(false, message(r));
+      memoriser(owner, r);
+      o.querySelector('#gmaCode').value = ''; o.querySelector('#gmaPinC').value = '';
+      o.querySelector('#gmaEtatCode').textContent = code ? '✅ Un mot de passe clinique est actif.' : 'Aucun mot de passe clinique pour le moment.';
+      montrer(true, code ? 'Mot de passe clinique enregistré. Transmettez-le à vos secrétaires.' : 'Mot de passe clinique retiré.');
+    };
+    o.querySelector('#gmaBtnCode').onclick = () => {
+      const code = o.querySelector('#gmaCode').value.trim();
+      if (!code) return montrer(false, 'Entrez le nouveau mot de passe clinique.');
+      envoyerCode(code);
+    };
+    const ret = o.querySelector('#gmaBtnRetirer');
+    if (ret) ret.onclick = () => { if (confirm('Retirer le mot de passe clinique? Les secrétaires ne pourront plus ouvrir les outils du secrétariat.')) envoyerCode(''); };
+    o.querySelector('#gmaBtnPin').onclick = async () => {
+      const a = o.querySelector('#gmaPinA').value, n = o.querySelector('#gmaPinN').value, n2 = o.querySelector('#gmaPinN2').value;
+      if (!a) return montrer(false, 'Entrez votre mot de passe actuel.');
+      if (n.length < 6) return montrer(false, message({ erreur: 'mot_de_passe_court' }));
+      if (n !== n2) return montrer(false, 'Les deux nouveaux mots de passe ne sont pas identiques.');
+      const r = await appel(sb, 'acces_changer_pin', { p_owner_token: owner, p_pin: a, p_nouveau: n });
+      if (!r || !r.ok) return montrer(false, r && r.erreur === 'code_identique' ? 'Le nouveau mot de passe doit être différent du mot de passe clinique.' : message(r));
+      memoriser(owner, r);
+      ['#gmaPinA', '#gmaPinN', '#gmaPinN2'].forEach(s => { o.querySelector(s).value = ''; });
+      montrer(true, 'Mot de passe gestionnaire modifié.');
+    };
+  }
+
+  // Point d'entree : retourne la cle de l'outil (ou null si "alternative" choisie)
+  async function ouvrir(sb, owner, niveau, opts) {
+    opts = opts || {};
+    let c = enCache(owner);
+    if (c && c[niveau]) { barre(sb, owner, niveau); return c[niveau]; }
+    const etat = await appel(sb, 'acces_etat', { p_owner_token: owner });
+    if (!etat || !etat.ok) { maintenance(); return new Promise(() => { }); }
+    if (etat.owner_token && etat.owner_token !== owner) {
+      owner = etat.owner_token; fixerOwner(owner);
+      c = enCache(owner);
+      if (c && c[niveau]) { barre(sb, owner, niveau); return c[niveau]; }
+    }
+    const r = etat.configure ? await formOuvrir(sb, owner, niveau, etat, opts) : await formDefinir(sb, owner, niveau);
+    if (r && r.alt) { fermer(); return null; }
+    const m = memoriser(owner, r);
+    fermer();
+    barre(sb, owner, niveau);
+    return m[niveau];
+  }
+
+  function cle(owner, niveau) { const c = enCache(owner); return c ? c[niveau] || null : null; }
+
+  return { ouvrir, cle, esc, ecran, fermer, tete, message, appel, formulaire, oublier, maintenance, OUBLI };
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  #gmStockEtat{position:fixed;top:12px;right:14px;z-index:9000;padding:7px 14px;border-radius:20px;font:700 12.5px 'Segoe UI',Arial,sans-serif;display:none;box-shadow:0 2px 10px rgba(0,0,0,.08);}
+  #gmStockEtat.on{display:block;}
+  #gmStockEtat.attente{background:#f4f8ff;color:#5a6a80;border:1.5px solid #d0dff0;}
+  #gmStockEtat.ok{background:#f0fdf4;color:#1a9e5a;border:1.5px solid rgba(26,158,90,.3);}
+  #gmStockEtat.err{background:#fef2f2;color:#c0392b;border:1.5px solid rgba(192,57,43,.3);}
+  #gmStockVoile{position:fixed;inset:0;background:#eef4fb;z-index:8000;display:flex;align-items:center;justify-content:center;font:600 15px 'Segoe UI',Arial,sans-serif;color:#5a6a80;}
+  @media print{#gmStockEtat,#gmStockVoile{display:none!important;}}
+</style>
+<script>
+/* Gestion Mel : sauvegarde automatique des outils de gestion (Supabase) */
+window.gmStock = (function () {
+  const URL_SB = 'https://ghwlhrhigkiuyhfbwnzh.supabase.co';
+  const CLE_SB = 'sb_publishable_yhHJZkTrKuKawiX1JGOY8g_-V9eite5';
+  let sb = null, cle = null, outil = null, version = 0, obtenir = null;
+  let minuterie = null, chaine = Promise.resolve(), pret = false, bloque = false;
+
+  function etat(type, texte) {
+    let el = document.getElementById('gmStockEtat');
+    if (!el) { el = document.createElement('div'); el.id = 'gmStockEtat'; document.body.appendChild(el); }
+    el.className = 'on ' + type; el.textContent = texte;
+    clearTimeout(el._t);
+    if (type === 'ok') el._t = setTimeout(() => el.classList.remove('on'), 2500);
+  }
+  function voile(afficher) {
+    let v = document.getElementById('gmStockVoile');
+    if (afficher && !v) { v = document.createElement('div'); v.id = 'gmStockVoile'; v.textContent = '⏳ Chargement de vos données...'; document.body.appendChild(v); }
+    if (!afficher && v) v.remove();
+  }
+  function jetonClinique() {
+    const p = new URLSearchParams(location.search);
+    let t = p.get('clinique');
+    try { if (!t) t = localStorage.getItem('gestionmel_clinique_token'); } catch (e) {}
+    if (!t || !/^[0-9a-f-]{36}$/i.test(t)) t = crypto.randomUUID();
+    try { localStorage.setItem('gestionmel_clinique_token', t); } catch (e) {}
+    p.set('clinique', t);
+    history.replaceState({}, '', location.pathname + '?' + p.toString() + location.hash);
+    return t;
+  }
+
+  // Ouvre l'outil : mot de passe gestionnaire, puis lecture des données.
+  // Retourne les données sauvegardées (ou null la première fois).
+  async function ouvrir(nomOutil, fonctionObtenir, niveau) {
+    outil = nomOutil; obtenir = fonctionObtenir;
+    sb = window.supabase.createClient(URL_SB, CLE_SB);
+    voile(true);
+    cle = await gmAcces.ouvrir(sb, jetonClinique(), niveau || 'gest');
+    for (let essai = 0; ; essai++) {
+      try {
+        const { data, error } = await sb.rpc('outil_get', { p_owner_token: cle, p_outil: outil });
+        if (error || !data || !data.ok) throw error || new Error('lecture');
+        version = data.version || 0;
+        pret = true; voile(false);
+        window.addEventListener('beforeunload', ev => { if (minuterie) { sauver(); ev.preventDefault(); ev.returnValue = ''; } });
+        return data.donnees;
+      } catch (e) {
+        console.error(e);
+        if (essai >= 2) {
+          document.getElementById('gmStockVoile').innerHTML = '⚠️ Connexion impossible. Vérifiez votre connexion Internet, puis rechargez la page.';
+          throw e;
+        }
+        await new Promise(r => setTimeout(r, 1500));
+      }
+    }
+  }
+
+  // À appeler après chaque modification : sauvegarde 0,8 s plus tard
+  function planifier() {
+    if (!pret || bloque) return;
+    etat('attente', '⏳ Sauvegarde...');
+    clearTimeout(minuterie);
+    minuterie = setTimeout(sauver, 800);
+  }
+
+  function sauver() {
+    clearTimeout(minuterie); minuterie = null;
+    if (!pret || bloque) return chaine;
+    chaine = chaine.then(async () => {
+      try {
+        const { data, error } = await sb.rpc('outil_sauver', { p_owner_token: cle, p_outil: outil, p_donnees: obtenir(), p_version: version });
+        if (error) throw error;
+        if (data && data.ok) { version = data.version; etat('ok', '✅ Sauvegardé'); return; }
+        if (data && data.erreur === 'conflit') {
+          bloque = true;
+          etat('err', '⚠️ Modifié sur un autre appareil');
+          if (confirm('Ces données ont été modifiées sur un autre appareil ou dans un autre onglet.\n\nRechargez la page pour voir la version la plus récente. Vos derniers changements faits ici ne seront pas sauvegardés.\n\nRecharger maintenant?')) location.reload();
+          return;
+        }
+        throw new Error(data && data.erreur);
+      } catch (e) {
+        console.error(e);
+        etat('err', '⚠️ Erreur de connexion : changements non sauvegardés');
+        clearTimeout(minuterie); minuterie = setTimeout(sauver, 5000);
+      }
+    });
+    return chaine;
+  }
+
+  return { ouvrir, planifier, sauver };
+})();
+</script>
+
+<style id="gm-print-entete">@media print{.doc-header,.doc-header *,.entete,.entete *,.header,.header *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}}</style>
+<style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
+<style>
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+  .kpi{background:var(--light);border:1.5px solid var(--border);border-radius:9px;padding:10px 12px;}
+  .kpi .v{font-size:1.4rem;font-weight:800;color:var(--dark);} .kpi .l{font-size:.72rem;color:#5a6a80;font-weight:600;}
+  .kpi.rouge .v{color:var(--red);} .kpi.vert .v{color:var(--green);} .kpi.orange .v{color:var(--orange);}
+  .compteurs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .compteur{background:var(--light);border:1.5px solid var(--border);border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:5px;}
+  .compteur label{font-size:.74rem;font-weight:700;color:#3a4a5a;}
+  .compteur small{font-size:.7rem;color:#8a9ab0;}
+  .pm{display:flex;align-items:center;gap:6px;}
+  .pm button{width:34px;height:34px;border-radius:8px;border:1.5px solid var(--border);background:white;font-size:1.1rem;font-weight:700;color:var(--blue);cursor:pointer;}
+  .pm input{width:64px;text-align:center;font-size:1.05rem;font-weight:700;border:1.5px solid var(--border);border-radius:6px;padding:6px;background:white;font-family:inherit;}
+  .bloc{margin-bottom:20px;}
+  .jour-bar{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px;}
+  .jour-bar .ff{min-width:170px;}
+  .pill{display:inline-block;padding:2px 9px;border-radius:9px;font-size:.72rem;font-weight:700;}
+  .pill.ok{background:#e6f6ee;color:var(--green);} .pill.non{background:#fff4e5;color:var(--orange);}
+  .ta{width:100%;border:1.5px solid var(--border);border-radius:6px;padding:8px 10px;font-size:.86rem;font-family:inherit;min-height:70px;background:var(--light);}
+  .aide-txt{font-size:.8rem;color:#5a6a80;line-height:1.6;margin-bottom:12px;}
+  .barre-h{height:9px;background:var(--border);border-radius:5px;overflow:hidden;min-width:80px;} .barre-h i{display:block;height:100%;background:var(--orange);}
+  @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr;}.compteurs{grid-template-columns:1fr 1fr;}.grid{grid-template-columns:1fr;}.tab-pane{padding:16px;}}
+</style>
+</head>
+<body data-gm-sans-textes>
+<div class="page-header"><div class="brand">Gestion<span>Mel</span></div><div style="font-size:.8rem;opacity:.7;">Clinique dentaire : secrétariat</div></div>
+<div class="container">
+  <div class="doc-header"><h1>📒 Bilan de la journée</h1><p>2 minutes en fin de journée : rendez-vous, nouveaux patients, retards et heures de fin de chaque professionnel. Les statistiques du mois se font toutes seules.</p></div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="show(0,this)">📝 Bilan du jour</button>
+    <button class="tab-btn" onclick="show(1,this)">📊 Statistiques du mois</button>
+    <button class="tab-btn" onclick="show(2,this)">⚙️ Équipe et horaire</button>
+  </div>
+
+  <!-- BILAN DU JOUR -->
+  <div class="tab-pane active" id="tp0">
+    <div class="jour-bar">
+      <div class="ff"><label for="b_date">Date</label><input type="date" id="b_date" onchange="chargerJour()"></div>
+      <div class="ff"><label for="b_par">Rempli par</label><input type="text" id="b_par" placeholder="Votre prénom" oninput="majJour()"></div>
+      <div id="b_etat" style="padding-bottom:8px"></div>
+    </div>
+
+    <div class="bloc">
+      <div class="sec-title">Rendez-vous de la journée</div>
+      <div class="compteurs" id="compteurs"></div>
+    </div>
+
+    <div class="bloc">
+      <div class="sec-title">Heures de chaque professionnel</div>
+      <p class="aide-txt">Inscrivez l'heure réelle du premier patient et de la fin de la journée. Le retard se calcule tout seul à partir de l'horaire prévu (onglet ⚙️ Équipe et horaire). S'il y a un retard, choisissez la raison.</p>
+      <div class="table-scroll"><table class="suivi-table">
+        <thead><tr><th>Professionnel</th><th>Présent</th><th>Début prévu</th><th>Début réel</th><th>Fin prévue</th><th>Fin réelle</th><th>Retard</th><th>Raison</th></tr></thead>
+        <tbody id="prosBody"></tbody>
+      </table></div>
+      <p class="aide-txt" id="aucunPro" style="display:none;margin-top:8px">Ajoutez d'abord les professionnels de la clinique dans l'onglet <strong>⚙️ Équipe et horaire</strong>.</p>
+    </div>
+
+    <div class="bloc">
+      <div class="sec-title">Faits marquants de la journée</div>
+      <textarea class="ta" id="b_notes" placeholder="Ex. : compresseur en panne 30 min, urgence ajoutée en après-midi, assistante absente..." oninput="majJour()"></textarea>
+      <p class="aide-txt" style="margin-top:6px">🔒 Ce bilan ne contient aucun nom de patient : seulement des nombres. Gardez-le ainsi, pour respecter la Loi 25.</p>
+    </div>
+  </div>
+
+  <!-- STATISTIQUES -->
+  <div class="tab-pane" id="tp1">
+    <div class="periode-bar"><label for="s_mois">Mois :</label><select id="s_mois" onchange="stats()"></select><span class="periode-info" id="s_info"></span></div>
+    <div class="kpis" id="s_kpis"></div>
+    <div class="bloc">
+      <div class="sec-title">Par professionnel</div>
+      <div class="table-scroll"><table class="suivi-table">
+        <thead><tr><th>Professionnel</th><th>Jours travaillés</th><th>Commencé en retard</th><th>Fini en retard</th><th>Retard moyen à la fin</th><th>Total des retards</th></tr></thead>
+        <tbody id="s_pros"></tbody>
+      </table></div>
+    </div>
+    <div class="bloc">
+      <div class="sec-title">Raisons des retards</div>
+      <table class="suivi-table"><tbody id="s_raisons"></tbody></table>
+    </div>
+    <div class="bloc">
+      <div class="sec-title">Jour par jour</div>
+      <div class="table-scroll"><table class="suivi-table">
+        <thead><tr><th>Date</th><th>Prévus</th><th>Manqués</th><th>Annul. tardives</th><th>Annulations</th><th>Ouvertures comblées</th><th>Nouveaux patients</th><th>Urgences</th><th>Patients en retard</th><th>Rempli par</th></tr></thead>
+        <tbody id="s_jours"></tbody>
+      </table></div>
+    </div>
+    <div style="background:var(--light);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:12px 16px;font-size:.83rem;color:#2a3a4a;line-height:1.7;">
+      <strong style="color:var(--blue);">💡 Conseil de Gestion Mel :</strong> Regardez ces chiffres une fois par mois avec l'équipe. Un taux de rendez-vous manqués au-dessus de 5 %, ou des fins de journée souvent en retard pour la même raison, sont des signaux à corriger : confirmations, liste d'attente, durée des rendez-vous à l'horaire.
+    </div>
+  </div>
+
+  <!-- EQUIPE -->
+  <div class="tab-pane" id="tp2">
+    <div class="sec-title">Professionnels et horaire habituel</div>
+    <p class="aide-txt">Inscrivez une fois les dentistes et les hygiénistes (et les autres membres de l'équipe, si vous le voulez), avec leur horaire habituel. Il se remplit ensuite tout seul chaque jour dans le bilan.</p>
+    <div class="table-scroll"><table class="suivi-table">
+      <thead><tr><th>Nom</th><th>Rôle</th><th>Début habituel</th><th>Fin habituelle</th><th class="no-print"></th></tr></thead>
+      <tbody id="eqBody"></tbody>
+    </table></div>
+    <button class="btn-add no-print" onclick="ajouterPro()" style="margin-top:10px">+ Ajouter un professionnel</button>
+    <div class="sec-title" style="margin-top:22px">Seuil de retard</div>
+    <div class="grid"><div class="ff"><label for="e_seuil">Compter comme retard à partir de (minutes)</label><input type="number" id="e_seuil" min="0" value="10" oninput="majConfig()"></div></div>
+  </div>
+
+  <div class="actions"><button class="btn-print" onclick="window.print()">🖨️ Imprimer</button></div>
+  <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com | usage interne</div>
+</div>
+
+<script>
+const COMPTEURS = [
+  ['prevus','Rendez-vous prévus','au début de la journée'],
+  ['manques','Rendez-vous manqués','absent sans avertir'],
+  ['annulTard','Annulations tardives','moins de 24 h d\'avance'],
+  ['annul','Annulations avec préavis','24 h et plus'],
+  ['combles','Ouvertures comblées','par la liste d\'attente ou un appel'],
+  ['nouveaux','Nouveaux patients',''],
+  ['urgences','Urgences ajoutées',''],
+  ['retards','Patients en retard','plus de 10 minutes'],
+  ['ouvertes','Ouvertures restées libres','plages non comblées']
+];
+const RAISONS = ['Patient en retard','Urgence ajoutée','Traitement plus long que prévu','Rendez-vous ajouté','Problème d\'équipement ou de logiciel','Personnel manquant','Retard du professionnel','Autre'];
+const ROLES = ['Dentiste','Hygiéniste','Assistante','Denturologiste','Autre'];
+let D = { equipe: [], seuil: 10, jours: {} };
+let idPro = 1;
+
+function show(i, b){ document.querySelectorAll('.tab-pane').forEach((p,j)=>p.classList.toggle('active', j===i)); document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); if(i===1){ remplirMois(); stats(); } if(i===0) chargerJour(); }
+function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function auj(){ return new Date().toLocaleDateString('en-CA'); }
+function min(h){ if(!h) return null; const [a,b]=h.split(':').map(Number); return a*60+b; }
+function fmtMin(m){ if(m==null) return ''; const s=m<0?'-':''; m=Math.abs(Math.round(m)); return s+(m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'):m+' min'); }
+function dateLongue(iso){ return new Date(iso+'T12:00:00').toLocaleDateString('fr-CA',{weekday:'short',day:'numeric',month:'short'}); }
+function sauver(){ if (window.gmStock) gmStock.planifier(); }
+
+/* ---- Équipe ---- */
+function renderEquipe(){
+  document.getElementById('eqBody').innerHTML = D.equipe.map(p=>`<tr>
+    <td><input value="${esc(p.nom)}" placeholder="Ex. : Dre Tremblay" oninput="majPro(${p.id},'nom',this.value)"></td>
+    <td><select onchange="majPro(${p.id},'role',this.value)">${ROLES.map(r=>`<option${p.role===r?' selected':''}>${r}</option>`).join('')}</select></td>
+    <td><input type="time" value="${esc(p.debut)}" onchange="majPro(${p.id},'debut',this.value)"></td>
+    <td><input type="time" value="${esc(p.fin)}" onchange="majPro(${p.id},'fin',this.value)"></td>
+    <td class="no-print"><button class="btn-x" title="Retirer" onclick="retirerPro(${p.id})">✕</button></td></tr>`).join('') || '<tr><td colspan="5" style="color:#8a9ab0">Aucun professionnel pour l\'instant.</td></tr>';
+  document.getElementById('e_seuil').value = D.seuil;
+}
+function ajouterPro(){ D.equipe.push({id:idPro++, nom:'', role:'Dentiste', debut:'08:00', fin:'17:00', actif:true}); renderEquipe(); sauver(); }
+function majPro(id,k,v){ const p=D.equipe.find(x=>x.id===id); if(p){ p[k]=v; sauver(); } }
+function retirerPro(id){ const p=D.equipe.find(x=>x.id===id); if(!p) return; if(!confirm('Retirer '+(p.nom||'ce professionnel')+' de la liste? Ses bilans déjà remplis restent dans les statistiques.')) return; D.equipe=D.equipe.filter(x=>x.id!==id); renderEquipe(); sauver(); }
+function majConfig(){ D.seuil = Math.max(0, parseInt(document.getElementById('e_seuil').value,10)||0); sauver(); }
+
+/* ---- Bilan du jour ---- */
+function jourCourant(){ return document.getElementById('b_date').value || auj(); }
+function nouveauJour(){ return { par:'', c:{}, pros:{}, notes:'' }; }
+function chargerJour(){
+  const d = jourCourant(), j = D.jours[d];
+  document.getElementById('b_etat').innerHTML = j ? '<span class="pill ok">✅ Bilan enregistré</span>' : '<span class="pill non">Pas encore rempli</span>';
+  const v = j || nouveauJour();
+  document.getElementById('b_par').value = v.par || '';
+  document.getElementById('b_notes').value = v.notes || '';
+  document.getElementById('compteurs').innerHTML = COMPTEURS.map(([k,l,s])=>`<div class="compteur"><label for="c_${k}">${l}</label><div class="pm"><button type="button" onclick="pm('${k}',-1)" aria-label="Moins">−</button><input type="number" min="0" id="c_${k}" value="${v.c[k]??''}" oninput="majJour()"><button type="button" onclick="pm('${k}',1)" aria-label="Plus">+</button></div>${s?'<small>'+s+'</small>':''}</div>`).join('');
+  renderPros(v);
+}
+function renderPros(v){
+  const actifs = D.equipe.filter(p=>p.nom);
+  document.getElementById('aucunPro').style.display = actifs.length ? 'none' : '';
+  document.getElementById('prosBody').innerHTML = actifs.map(p=>{
+    const r = v.pros[p.id] || {}; const present = r.present !== false;
+    return `<tr data-pro="${p.id}">
+      <td><strong>${esc(p.nom)}</strong><br><small style="color:#8a9ab0">${esc(p.role)}</small></td>
+      <td><input type="checkbox" ${present?'checked':''} style="width:auto" onchange="majJour()" data-k="present"></td>
+      <td>${esc(r.debutPrevu||p.debut||'')}</td>
+      <td><input type="time" value="${esc(r.debut||'')}" onchange="majJour()" data-k="debut"></td>
+      <td>${esc(r.finPrevue||p.fin||'')}</td>
+      <td><input type="time" value="${esc(r.fin||'')}" onchange="majJour()" data-k="fin"></td>
+      <td class="ret">${retardTxt(r.debutPrevu||p.debut, r.debut, r.finPrevue||p.fin, r.fin)}</td>
+      <td><select onchange="majJour()" data-k="raison"><option value="">Aucun retard</option>${RAISONS.map(x=>`<option${r.raison===x?' selected':''}>${x}</option>`).join('')}</select></td></tr>`;
+  }).join('');
+}
+function retardTxt(dp, d, fp, f){
+  const a = (min(d)!=null&&min(dp)!=null) ? min(d)-min(dp) : null, b = (min(f)!=null&&min(fp)!=null) ? min(f)-min(fp) : null;
+  const t = []; if(a!=null && a>D.seuil) t.push('début +'+fmtMin(a)); if(b!=null && b>D.seuil) t.push('fin +'+fmtMin(b));
+  return t.length ? '<span class="badge b-noshow">'+t.join('<br>')+'</span>' : (b!=null ? '<span class="badge" style="background:#e6f6ee;color:#1a9e5a">À l\'heure</span>' : '');
+}
+function pm(k, n){ const i=document.getElementById('c_'+k); i.value = Math.max(0,(parseInt(i.value,10)||0)+n); majJour(); }
+function majJour(){
+  const d = jourCourant(), j = D.jours[d] || nouveauJour();
+  j.par = document.getElementById('b_par').value; j.notes = document.getElementById('b_notes').value;
+  COMPTEURS.forEach(([k])=>{ const v=document.getElementById('c_'+k).value; if(v==='') delete j.c[k]; else j.c[k]=Math.max(0,parseInt(v,10)||0); });
+  document.querySelectorAll('#prosBody tr[data-pro]').forEach(tr=>{
+    const id = tr.dataset.pro, p = D.equipe.find(x=>String(x.id)===id); const r = j.pros[id] || {};
+    r.nom = p ? p.nom : r.nom; r.role = p ? p.role : r.role;
+    r.debutPrevu = r.debutPrevu || (p&&p.debut) || ''; r.finPrevue = r.finPrevue || (p&&p.fin) || '';
+    tr.querySelectorAll('[data-k]').forEach(el=>{ r[el.dataset.k] = el.type==='checkbox' ? el.checked : el.value; });
+    tr.querySelector('.ret').innerHTML = retardTxt(r.debutPrevu, r.debut, r.finPrevue, r.fin);
+    j.pros[id] = r;
+  });
+  D.jours[d] = j;
+  document.getElementById('b_etat').innerHTML = '<span class="pill ok">✅ Bilan enregistré</span>';
+  sauver();
+}
+
+/* ---- Statistiques ---- */
+function remplirMois(){
+  const sel = document.getElementById('s_mois'), cur = sel.value || auj().slice(0,7);
+  const mois = new Set(Object.keys(D.jours).map(d=>d.slice(0,7))); mois.add(auj().slice(0,7));
+  sel.innerHTML = [...mois].sort().reverse().map(m=>`<option value="${m}">${new Date(m+'-15T12:00:00').toLocaleDateString('fr-CA',{month:'long',year:'numeric'})}</option>`).join('');
+  sel.value = cur;
+}
+function stats(){
+  const m = document.getElementById('s_mois').value, jours = Object.keys(D.jours).filter(d=>d.startsWith(m)).sort();
+  const tot = {}; COMPTEURS.forEach(([k])=>tot[k]=0);
+  const parPro = {}, raisons = {};
+  jours.forEach(d=>{ const j=D.jours[d];
+    COMPTEURS.forEach(([k])=>tot[k]+= (j.c[k]||0));
+    Object.entries(j.pros||{}).forEach(([id,r])=>{ if(r.present===false) return;
+      const nom = r.nom || '?', s = parPro[nom] = parPro[nom] || {role:r.role, jours:0, debutRet:0, finRet:0, minFin:0, nbFin:0};
+      s.jours++;
+      const a = (min(r.debut)!=null&&min(r.debutPrevu)!=null) ? min(r.debut)-min(r.debutPrevu) : null;
+      const b = (min(r.fin)!=null&&min(r.finPrevue)!=null) ? min(r.fin)-min(r.finPrevue) : null;
+      if (a!=null && a>D.seuil) s.debutRet++;
+      if (b!=null && b>D.seuil) { s.finRet++; s.minFin += b; s.nbFin++; }
+      if (r.raison) raisons[r.raison] = (raisons[r.raison]||0)+1;
+    });
+  });
+  const tx = tot.prevus ? (100*tot.manques/tot.prevus) : null, txA = tot.prevus ? (100*(tot.manques+tot.annulTard)/tot.prevus) : null;
+  document.getElementById('s_info').textContent = jours.length + ' jour' + (jours.length>1?'s':'') + ' rempli' + (jours.length>1?'s':'');
+  const kp = (v,l,c)=>`<div class="kpi ${c||''}"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  document.getElementById('s_kpis').innerHTML =
+    kp(tot.prevus,'Rendez-vous prévus') +
+    kp(tot.manques,'Rendez-vous manqués','rouge') +
+    kp(tx==null?'s.o.':tx.toFixed(1).replace('.',',')+' %','Taux de rendez-vous manqués', tx!=null&&tx>5?'rouge':'vert') +
+    kp(txA==null?'s.o.':txA.toFixed(1).replace('.',',')+' %','Manqués + annulations tardives', txA!=null&&txA>8?'orange':'') +
+    kp(tot.annulTard+tot.annul,'Annulations') +
+    kp(tot.combles,'Ouvertures comblées','vert') +
+    kp(tot.nouveaux,'Nouveaux patients','vert') +
+    kp(tot.urgences,'Urgences ajoutées');
+  document.getElementById('s_pros').innerHTML = Object.entries(parPro).map(([n,s])=>`<tr><td><strong>${esc(n)}</strong> <small style="color:#8a9ab0">${esc(s.role||'')}</small></td><td>${s.jours}</td><td>${s.debutRet}</td><td>${s.finRet} <small style="color:#8a9ab0">(${s.jours?Math.round(100*s.finRet/s.jours):0} %)</small></td><td>${s.nbFin?fmtMin(s.minFin/s.nbFin):''}</td><td>${s.minFin?fmtMin(s.minFin):''}</td></tr>`).join('') || '<tr><td colspan="6" style="color:#8a9ab0">Aucune donnée pour ce mois.</td></tr>';
+  const totR = Object.values(raisons).reduce((a,b)=>a+b,0);
+  document.getElementById('s_raisons').innerHTML = Object.entries(raisons).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<tr><td style="width:45%">${esc(r)}</td><td><div class="barre-h"><i style="width:${Math.round(100*n/totR)}%"></i></div></td><td style="width:70px">${n} fois</td></tr>`).join('') || '<tr><td style="color:#8a9ab0">Aucun retard noté ce mois-ci. 👏</td></tr>';
+  document.getElementById('s_jours').innerHTML = jours.map(d=>{ const c=D.jours[d].c; return `<tr><td>${dateLongue(d)}</td><td>${c.prevus??''}</td><td>${c.manques??''}</td><td>${c.annulTard??''}</td><td>${c.annul??''}</td><td>${c.combles??''}</td><td>${c.nouveaux??''}</td><td>${c.urgences??''}</td><td>${c.retards??''}</td><td>${esc(D.jours[d].par||'')}</td></tr>`; }).join('') || '<tr><td colspan="10" style="color:#8a9ab0">Aucun bilan ce mois-ci.</td></tr>';
+}
+
+(async function(){
+  document.getElementById('b_date').value = auj();
+  try {
+    const d = await gmStock.ouvrir('bilan-journee', () => D, 'secr');
+    if (d && typeof d === 'object') { D = Object.assign({ equipe: [], seuil: 10, jours: {} }, d); }
+  } catch (e) { console.error(e); }
+  idPro = D.equipe.reduce((m,p)=>Math.max(m,(p.id||0)+1),1);
+  if (!D.equipe.length) { renderEquipe(); }
+  renderEquipe(); chargerJour();
+  if (!D.equipe.some(p=>p.nom)) { const b=document.querySelectorAll('.tab-btn')[2]; show(2,b); if(!D.equipe.length) ajouterPro(); }
+})();
+</script>
+<script src="gm-outils.js"></script>
+</body>
+</html>
