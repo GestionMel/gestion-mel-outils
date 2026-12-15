@@ -50,6 +50,20 @@
   .btn-primary { background: var(--blue); color: white; }
   .btn-secondary { background: white; color: var(--blue); border: 1.5px solid var(--blue); }
   .footer-note { text-align: center; font-size: 0.75rem; color: #8a9ab0; padding: 12px; }
+  .onglets { display:flex; gap:6px; padding:14px 36px 0; background:var(--light); border-bottom:1px solid var(--border); flex-wrap:wrap; }
+  .onglet { border:1.5px solid var(--border); border-bottom:none; background:#fff; color:var(--blue); padding:10px 18px; border-radius:8px 8px 0 0; font-weight:700; font-size:.88rem; cursor:pointer; font-family:inherit; }
+  .onglet.actif { background:var(--blue); color:#fff; border-color:var(--blue); }
+  .lettre { border:1px solid var(--border); border-radius:8px; padding:40px 48px; background:#fff; font-family:Georgia,'Times New Roman',serif; font-size:.95rem; line-height:1.65; color:#111; }
+  .lettre .l-cli { margin-bottom:28px; } .lettre .l-cli strong { font-size:1.05rem; }
+  .lettre .l-date, .lettre .l-dest, .lettre .l-mention { margin-bottom:18px; white-space:pre-line; }
+  .lettre .l-mention { font-weight:700; text-transform:uppercase; letter-spacing:.5px; }
+  .lettre .l-objet { font-weight:700; margin-bottom:18px; }
+  .lettre p { margin-bottom:12px; }
+  .lettre .l-sig { margin-top:36px; white-space:pre-line; }
+  .lettre .l-ligne { border-top:1px solid #333; width:240px; margin:40px 0 4px; }
+  .btn-rangee { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  @media print { body.imprime-lettre .container > *:not(#tab-lettres) { display:none !important; } body.imprime-lettre #tab-lettres > *:not(#lettreApercuBloc) { display:none !important; } body.imprime-lettre #lettreApercuBloc { padding:0; border:none; } body.imprime-lettre .lettre { border:none; padding:0; } body.imprime-lettre .section-title { display:none; } .onglets { display:none; } }
+  @media (max-width:640px) { .grid { grid-template-columns:1fr; } .lettre { padding:22px; } .onglets, .section { padding-left:16px; padding-right:16px; } }
   @media print { body { background: white; } .page-header, .actions, .sync-status { display: none; } .container { box-shadow: none; margin: 0; } }
 </style>
 <script>
@@ -339,6 +353,11 @@ window.gmAcces = (function () {
     <p>Procédures et suivi des créances impayées : Clinique dentaire</p>
   </div>
 
+  <div class="onglets no-gm-txt">
+    <button type="button" class="onglet actif" data-tab="suivi" onclick="ouvrirOnglet('suivi')">📋 Protocole et suivi</button>
+    <button type="button" class="onglet" data-tab="lettres" onclick="ouvrirOnglet('lettres')">✉️ Lettres de recouvrement</button>
+  </div>
+  <div id="tab-suivi">
   <div class="section">
     <div class="section-title">Informations de la clinique</div>
     <div class="grid">
@@ -413,8 +432,46 @@ window.gmAcces = (function () {
   </div>
 
   <div class="actions">
-    <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimer / Sauvegarder en PDF</button>
+    <button class="btn btn-primary" onclick="document.body.classList.remove('imprime-lettre');window.print()">🖨️ Imprimer / Sauvegarder en PDF</button>
   </div>
+  </div>
+  <div id="tab-lettres" style="display:none">
+    <div class="section">
+      <div class="section-title">Préparer une lettre</div>
+      <div class="grid">
+        <div class="field"><label for="l_type">Type de lettre</label><select id="l_type" onchange="majLettre(true)">
+          <option value="1">1er avis : rappel amical</option>
+          <option value="2">2e avis : compte en souffrance</option>
+          <option value="3">Mise en demeure</option></select></div>
+        <div class="field"><label for="l_compte">Compte du tableau de suivi</label><select id="l_compte" onchange="choisirCompte()"></select></div>
+        <div class="field"><label for="l_nom">Nom du patient (ou du titulaire du compte)</label><input type="text" id="l_nom" oninput="majLettre()"></div>
+        <div class="field"><label for="l_montant">Montant dû</label><input type="text" id="l_montant" placeholder="0,00 $" oninput="majLettre()"></div>
+        <div class="field full"><label for="l_adresse">Adresse du patient</label><textarea id="l_adresse" placeholder="No, rue&#10;Ville (Québec)  Code postal" oninput="majLettre()"></textarea></div>
+        <div class="field"><label for="l_service">Date des soins</label><input type="date" id="l_service" onchange="majLettre()"></div>
+        <div class="field"><label for="l_date">Date de la lettre</label><input type="date" id="l_date" onchange="majLettre(true)"></div>
+        <div class="field"><label for="l_avis1">Date du 1er avis (si envoyé)</label><input type="date" id="l_avis1" onchange="majLettre()"></div>
+        <div class="field"><label for="l_avis2">Date du 2e avis (si envoyé)</label><input type="date" id="l_avis2" onchange="majLettre()"></div>
+        <div class="field"><label for="l_limite">Date limite de paiement</label><input type="date" id="l_limite" onchange="majLettre()"></div>
+        <div class="field"><label for="l_modes">Modes de paiement acceptés</label><input type="text" id="l_modes" oninput="majLettre()" value="argent comptant, carte de débit ou de crédit, ou virement Interac"></div>
+        <div class="field"><label for="l_signataire">Signataire</label><input type="text" id="l_signataire" oninput="majLettre()" placeholder="Nom de la personne qui signe"></div>
+        <div class="field"><label for="l_titre">Titre du signataire</label><input type="text" id="l_titre" oninput="majLettre()" value="Responsable de la facturation"></div>
+      </div>
+      <div class="tip-box">💡 L'adresse du patient sert seulement à cette lettre : elle n'est pas enregistrée en ligne. Les coordonnées de la clinique viennent de « 🏥 Ma clinique » (ou du nom inscrit dans l'onglet Protocole et suivi).</div>
+    </div>
+    <div class="section" id="lettreApercuBloc">
+      <div class="section-title">Aperçu de la lettre</div>
+      <div class="lettre no-gm-txt" id="lettreApercu"></div>
+      <div class="btn-rangee">
+        <button type="button" class="btn btn-primary" onclick="imprimerLettre()">🖨️ Imprimer la lettre / PDF</button>
+        <button type="button" class="btn btn-secondary" onclick="noterAuSuivi()">✅ Inscrire cet envoi au tableau de suivi</button>
+      </div>
+      <p id="l_msg" style="font-size:.82rem;color:var(--green);margin-top:8px"></p>
+    </div>
+    <div class="section">
+      <div class="tip-box">⚖️ <strong>À savoir :</strong> ces modèles sont à adapter à votre situation. Envoyez la mise en demeure par courrier recommandé (ou par huissier) pour pouvoir prouver sa réception. Adressez toujours la lettre au patient lui-même, ou au titulaire du compte pour un enfant, jamais à un tiers. Pour une créance importante, consultez un conseiller juridique.</div>
+    </div>
+  </div>
+
   <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com | Document de gestion administrative | usage interne</div>
 </div>
 <script>
@@ -427,14 +484,14 @@ function newCompte(){ return { id: idCounter++, nom:'', montant:'', dateService:
 function renderTable(){
   const tbody = document.getElementById('tracker-tbody');
   tbody.innerHTML = comptes.map(c => `<tr>
-    <td><input type="text" placeholder="Nom, Prénom" value="${c.nom}" oninput="updateCompte(${c.id},'nom',this.value)"></td>
-    <td><input type="text" placeholder="0,00 $" value="${c.montant}" oninput="updateCompte(${c.id},'montant',this.value)"></td>
+    <td><input type="text" placeholder="Nom, Prénom" value="${escA(c.nom)}" oninput="updateCompte(${c.id},'nom',this.value)"></td>
+    <td><input type="text" placeholder="0,00 $" value="${escA(c.montant)}" oninput="updateCompte(${c.id},'montant',this.value)"></td>
     <td><input type="date" value="${c.dateService}" onchange="updateCompte(${c.id},'dateService',this.value)"></td>
     <td><input type="date" value="${c.dernierContact}" onchange="updateCompte(${c.id},'dernierContact',this.value)"></td>
     <td><select class="status-select" onchange="updateCompte(${c.id},'statut',this.value)">
       ${STATUTS.map(s=>`<option value="${s}"${c.statut===s?' selected':''}>${s}</option>`).join('')}
     </select></td>
-    <td><input type="text" placeholder="Notes" value="${c.notes}" oninput="updateCompte(${c.id},'notes',this.value)"></td>
+    <td><input type="text" placeholder="Notes" value="${escA(c.notes)}" oninput="updateCompte(${c.id},'notes',this.value)"></td>
   </tr>`).join('');
 }
 
@@ -446,6 +503,83 @@ function updateCompte(id, field, val){
 
 function addRow(){ comptes.push(newCompte()); renderTable(); scheduleSave(); }
 
+
+function escA(v){ return String(v==null?'':v).replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function ouvrirOnglet(t){
+  document.getElementById('tab-suivi').style.display = t==='suivi' ? '' : 'none';
+  document.getElementById('tab-lettres').style.display = t==='lettres' ? '' : 'none';
+  document.querySelectorAll('.onglet').forEach(b=>b.classList.toggle('actif', b.dataset.tab===t));
+  if (t==='lettres') { remplirComptes(); if(!document.getElementById('l_date').value){ document.getElementById('l_date').value = aujourdhui(); } if(!document.getElementById('l_signataire').value){ document.getElementById('l_signataire').value = document.getElementById('f_responsable').value || ''; } majLettre(true); }
+}
+function aujourdhui(){ return new Date().toLocaleDateString('en-CA'); }
+function plusJours(iso, n){ if(!iso) return ''; const d = new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); return d.toLocaleDateString('en-CA'); }
+function dateLongue(iso){ if(!iso) return '[date]'; const d = new Date(iso+'T12:00:00'); return d.toLocaleDateString('fr-CA',{day:'numeric',month:'long',year:'numeric'}).replace(/^1 /,'1er '); }
+function remplirComptes(){
+  const sel = document.getElementById('l_compte'), cur = sel.value;
+  sel.innerHTML = '<option value="">Choisir un compte…</option>' + comptes.filter(c=>c.nom && c.statut!=='Payé ✓').map(c=>`<option value="${c.id}">${escA(c.nom)}${c.montant?' : '+escA(c.montant):''}</option>`).join('');
+  if (cur) sel.value = cur;
+}
+function choisirCompte(){
+  const c = comptes.find(x=>String(x.id)===document.getElementById('l_compte').value); if(!c) return;
+  document.getElementById('l_nom').value = c.nom||''; document.getElementById('l_montant').value = c.montant||''; document.getElementById('l_service').value = c.dateService||'';
+  const t = c.statut==='1er rappel' ? '2' : (c.statut==='2e avis'||c.statut==='Appel effectué') ? '3' : '1';
+  document.getElementById('l_type').value = t; majLettre(true);
+}
+function cli(){ let p={}; try{ p = JSON.parse(localStorage.getItem('gm_profil_clinique_v1')||'{}')||{}; }catch(e){} if(!p.nom) p.nom = document.getElementById('f_clinique').value; return p; }
+function montant(v){ v=(v||'').trim(); if(!v) return '[montant]'; return /\$/.test(v) ? v : v+' $'; }
+function majLettre(recalc){
+  const g = id=>document.getElementById(id).value, t = g('l_type');
+  if (recalc) document.getElementById('l_limite').value = plusJours(g('l_date')||aujourdhui(), t==='1'?15:10);
+  const p = cli(), nom = escA(g('l_nom').trim()||'[nom du patient]'), m = escA(montant(g('l_montant'))), serv = dateLongue(g('l_service')), lim = dateLongue(g('l_limite'));
+  const tel = p.telephone ? escA(p.telephone) : '[téléphone de la clinique]';
+  let tete = '<div class="l-cli"><strong>'+escA(p.nom||'[Nom de la clinique]')+'</strong>'+(p.adresse?'<br>'+escA(p.adresse).replace(/\n/g,'<br>'):'')+(p.telephone?'<br>'+escA(p.telephone):'')+(p.courriel?'<br>'+escA(p.courriel):'')+'</div>';
+  let h = tete + '<div class="l-date">'+(p.ville?escA(p.ville)+', le ':'Le ')+dateLongue(g('l_date'))+'</div>';
+  if (t==='3') h += '<div class="l-mention">Sous toutes réserves\nPar courrier recommandé</div>';
+  h += '<div class="l-dest">'+nom+(g('l_adresse').trim()?'\n'+escA(g('l_adresse').trim()):'')+'</div>';
+  const av1 = g('l_avis1'), av2 = g('l_avis2'), modes = escA(g('l_modes').trim()||'les modes de paiement acceptés à la clinique');
+  if (t==='1') {
+    h += '<div class="l-objet">Objet : Rappel, solde à payer à votre dossier</div><p>Madame, Monsieur,</p>'
+      + '<p>Selon nos dossiers, un solde de <strong>'+m+'</strong> demeure impayé à votre compte pour les soins reçus le '+serv+'.</p>'
+      + '<p>Il s\'agit peut-être d\'un simple oubli. Si votre paiement a déjà été fait, veuillez ne pas tenir compte de cet avis.</p>'
+      + '<p>Nous vous invitons à régler ce montant d\'ici le <strong>'+lim+'</strong>, par '+modes+'. Si une partie de ces frais doit être remboursée par votre assureur, ou si vous souhaitez convenir d\'une entente de paiement, n\'hésitez pas à communiquer avec nous au '+tel+'.</p>'
+      + '<p>Nous vous remercions de votre attention.</p>';
+  } else if (t==='2') {
+    h += '<div class="l-objet">Objet : Deuxième avis, compte en souffrance</div><p>Madame, Monsieur,</p>'
+      + '<p>'+(av1?'Malgré notre rappel du '+dateLongue(av1)+', le':'Le')+' solde de <strong>'+m+'</strong> pour les soins reçus le '+serv+' demeure impayé.</p>'
+      + '<p>Nous vous demandons de régler ce montant au plus tard le <strong>'+lim+'</strong>, par '+modes+'.</p>'
+      + '<p>Si vous éprouvez des difficultés à payer ce montant en une seule fois, communiquez avec nous dès maintenant au '+tel+' : nous pourrons convenir d\'une entente de paiement.</p>'
+      + '<p>À défaut de paiement ou d\'entente d\'ici cette date, nous devrons entreprendre les démarches prévues à notre politique de recouvrement.</p>'
+      + '<p>Veuillez agréer, Madame, Monsieur, nos salutations distinguées.</p>';
+  } else {
+    const avis = [av1&&('du '+dateLongue(av1)), av2&&('du '+dateLongue(av2))].filter(Boolean);
+    h += '<div class="l-objet">Objet : Mise en demeure</div><p>Madame, Monsieur,</p>'
+      + '<p>'+(avis.length?'Malgré nos avis '+avis.join(' et ')+', vous':'Vous')+' nous devez toujours la somme de <strong>'+m+'</strong> pour les soins dentaires reçus le '+serv+'.</p>'
+      + '<p>Par la présente, nous vous mettons en demeure de payer cette somme au plus tard le <strong>'+lim+'</strong>.</p>'
+      + '<p>À défaut de paiement dans ce délai, nous pourrons, sans autre avis ni délai, entreprendre les recours appropriés pour récupérer cette somme, notamment confier votre dossier à une agence de recouvrement ou présenter une demande à la Division des petites créances de la Cour du Québec, avec les intérêts et les frais prévus par la loi.</p>'
+      + '<p>Pour effectuer votre paiement ou pour toute question, communiquez avec nous au '+tel+'.</p>'
+      + '<p>Veuillez agir en conséquence.</p>';
+  }
+  h += '<div class="l-ligne"></div><div class="l-sig">'+escA(g('l_signataire').trim()||'[Signataire]')+'\n'+escA(g('l_titre').trim())+'\n'+escA(p.nom||'')+'</div>';
+  document.getElementById('lettreApercu').innerHTML = h;
+  document.getElementById('l_msg').textContent = '';
+}
+function imprimerLettre(){
+  document.body.classList.add('imprime-lettre');
+  const fin = ()=>{ document.body.classList.remove('imprime-lettre'); window.removeEventListener('afterprint', fin); };
+  window.addEventListener('afterprint', fin);
+  window.print();
+}
+function noterAuSuivi(){
+  const c = comptes.find(x=>String(x.id)===document.getElementById('l_compte').value), msg = document.getElementById('l_msg');
+  if (!c) { msg.style.color='var(--orange)'; msg.textContent = 'Choisissez d\'abord le compte du tableau de suivi.'; return; }
+  const t = document.getElementById('l_type').value;
+  c.statut = t==='1' ? '1er rappel' : t==='2' ? '2e avis' : 'Mise en demeure';
+  c.dernierContact = document.getElementById('l_date').value || aujourdhui();
+  const lib = t==='1' ? '1er avis' : t==='2' ? '2e avis' : 'mise en demeure';
+  c.notes = ((c.notes||'').trim() ? c.notes.trim()+' ; ' : '') + lib + (t==='3' ? ' envoyée le ' : ' envoyé le ') + dateLongue(c.dernierContact);
+  renderTable(); scheduleSave();
+  msg.style.color='var(--green)'; msg.textContent = '✅ Inscrit au tableau : statut « '+c.statut+' », dernier contact le '+dateLongue(c.dernierContact)+'.';
+}
 // ===================== SUPABASE =====================
 const SUPABASE_URL = 'https://ghwlhrhigkiuyhfbwnzh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_yhHJZkTrKuKawiX1JGOY8g_-V9eite5';

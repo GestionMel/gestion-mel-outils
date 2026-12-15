@@ -281,6 +281,7 @@
     if (!GM.__sansProfil && GM.__parEmploye && !document.body.hasAttribute('data-gm-sans-modele')) h += '<button type="button" id="gmBtnModele" title="Enregistrer ce document comme modèle de base de votre clinique">📌 Modèle</button>';
     h += '<button type="button" id="gmBtnPrint">🖨️ Imprimer</button>';
     h += '<button type="button" id="gmBtnPdf">📄 Enregistrer en PDF</button>';
+    h += '<button type="button" id="gmBtnAide" title="Installation, configuration et soutien">❓ Aide</button>';
     b.innerHTML = h;
     document.body.insertBefore(b, document.body.firstChild);
     var aide = document.createElement('div'); aide.className = 'gm-aide-edit';
@@ -292,6 +293,7 @@
     var be = document.getElementById('gmBtnEmp'); if (be) be.addEventListener('click', function () { GM.panneauProfil('employe'); });
     if (GM.majBoutonEmp) GM.majBoutonEmp();
     var r = document.getElementById('gmBtnReset'); if (r) r.addEventListener('click', GM.reinitialiser);
+    var ba = document.getElementById('gmBtnAide'); if (ba) ba.addEventListener('click', GM.aide);
     document.getElementById('gmBtnPrint').addEventListener('click', function () { setEdition(false); window.print(); });
     document.getElementById('gmBtnPdf').addEventListener('click', function () {
       setEdition(false);
@@ -966,7 +968,7 @@
     });
   };
   function syncMeta() { return lireJ(CLE_SYNC) || {}; }
-  function messageJeton() { return 'Cet appareil n\'est pas encore relié à votre clinique. Dans « 🏥 Ma clinique », section « Mes appareils », reliez-le avec le courriel de la licence et le mot de passe gestionnaire. Si votre clinique n\'a pas encore de mot de passe, ouvrez une fois l\'outil « Fiche d\'information employé ».'; }
+  function messageJeton() { return 'Cet appareil n\'est pas encore relié à votre clinique. Dans « 🏥 Ma clinique », section « Mes appareils », reliez-le avec le courriel de la licence et le mot de passe gestionnaire. Si votre clinique n\'a pas encore de mot de passe, ouvrez une fois l\'outil « Fiches et dossiers des employés ».'; }
   /* Envoyer en ligne (avec le mot de passe) */
   GM.pousser = function (cle, valeur, quoi) {
     if (!GM.jeton()) { alert('Enregistré sur cet appareil seulement.\n\n' + messageJeton()); return Promise.resolve(false); }
@@ -1137,6 +1139,21 @@
       if (a === 'mdp') formulaireMdp();
     });
   }
+  /* Fenêtre « Besoin d'aide? » (bouton ❓ Aide de la barre) */
+  GM.aide = function () {
+    var outil = (document.title || '').replace(/\s*[|–-]\s*Gestion Mel.*$/i, '').trim();
+    var mail = function (sujet) { return 'mailto:info@gestionmel.com?subject=' + encodeURIComponent(sujet); };
+    var b = boiteSimple('<h3 style="margin-top:0">❓ Besoin d\'aide?</h3>' +
+      '<p><strong>Mise en route virtuelle incluse.</strong> L\'achat d\'un kit comprend une rencontre en visioconférence avec Gestion Mel pour installer et configurer vos outils : 1 heure par kit, 2 heures avec le kit Tous les outils, à utiliser dans les 60 jours suivant l\'achat.</p>' +
+      '<p><strong>Vous préférez qu\'on s\'occupe de tout?</strong> Gestion Mel peut installer vos outils à distance, sur rendez-vous, ou directement dans votre clinique, au taux horaire.</p>' +
+      '<p><strong>Un outil ne fonctionne pas comme prévu?</strong> Écrivez en décrivant le problème (une capture d\'écran aide beaucoup). La correction d\'un bogue est gratuite.</p>' +
+      '<p style="font-size:.82rem;color:#5a6a80;margin:0 0 6px">Courriel : <strong>info@gestionmel.com</strong></p>' +
+      '<div class="act" style="flex-wrap:wrap"><button type="button" data-a="n">Fermer</button>' +
+      '<a class="gm-btn-lien" href="' + mail('Signaler un problème : ' + outil) + '" style="text-decoration:none"><button type="button">🐞 Signaler un problème</button></a>' +
+      '<a class="gm-btn-lien" href="' + mail('Mise en route de mon portail Gestion Mel') + '" style="text-decoration:none"><button type="button" class="p">📅 Réserver ma mise en route</button></a></div>');
+    b.id = 'gmAide';
+    b.addEventListener('click', function (e) { if (e.target.getAttribute && e.target.getAttribute('data-a') === 'n') b.remove(); });
+  };
   /* Fenêtre « Commencez ici » : s'ouvre une fois par session sur un appareil pas encore relié */
   function commencerIci(pb) {
     try { if (sessionStorage.getItem('gm_commencer_ici')) return; sessionStorage.setItem('gm_commencer_ici', '1'); } catch (e) {}
@@ -1149,6 +1166,7 @@
       '<li>Donnez un nom à l\'appareil (ex. : Réception 2, Tablette), puis cliquez sur Relier.</li></ol>' +
       '<p style="font-size:.82rem;color:#5a6a80;margin:0 0 6px">Vous n\'avez pas le mot de passe gestionnaire? Demandez un <strong>code</strong> à votre gestionnaire : sur un appareil déjà relié, « 🏥 Ma clinique », « Mes appareils », « Relier un autre appareil ».</p>' +
       (pb === 'aucune' ? '<p style="font-size:.82rem;color:#5a6a80;margin:0 0 6px">Première utilisation des outils dans votre clinique? Choisissez plutôt « Activer la licence de ma clinique ».</p>' : '') +
+      '<p style="font-size:.82rem;color:#5a6a80;margin:0 0 6px">Besoin d\'aide pour l\'installation? L\'achat d\'un kit comprend une <strong>mise en route virtuelle</strong> avec Gestion Mel : écrivez à <strong>info@gestionmel.com</strong>, ou cliquez plus tard sur « ❓ Aide » dans la barre du haut.</p>' +
       '<div class="act" style="flex-wrap:wrap">' +
       '<button type="button" data-c="plus">Plus tard</button>' +
       (pb === 'aucune' ? '<button type="button" data-c="activer">Activer la licence de ma clinique</button>' : '') +
@@ -1514,6 +1532,13 @@
     if (document.body.hasAttribute('data-gm-barre')) GM.barre({ info: document.body.getAttribute('data-gm-barre') || undefined });
     GM.boutonModifier();
     GM.adressesLarges();
+    /* Bouton ❓ Aide flottant sur les outils sans barre (pas sur les liens des employés et des patients) */
+    if (!document.getElementById('gmBtnAide') && !exemptLicence() && !document.body.hasAttribute('data-gm-sans-aide')) {
+      var fa = document.createElement('button'); fa.type = 'button'; fa.id = 'gmBtnAide'; fa.className = 'gm-ctl'; fa.textContent = '❓ Aide';
+      fa.title = 'Installation, configuration et soutien';
+      fa.style.cssText = 'position:fixed;right:16px;bottom:64px;z-index:9989;background:#0d1b2a;color:#fff;border:none;border-radius:20px;padding:8px 14px;font:600 .8rem "Segoe UI",Arial,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer';
+      fa.addEventListener('click', GM.aide); document.body.appendChild(fa);
+    }
     if (!GM.__sansProfil) setTimeout(function () { GM.tirer(); }, 300);
     setTimeout(function () { GM.verifierLicence(); }, 900);
     if (GM.__parEmploye) { if (document.readyState === 'complete') setTimeout(GM.demarrerParEmploye, 60); else window.addEventListener('load', function () { setTimeout(GM.demarrerParEmploye, 60); }); }
