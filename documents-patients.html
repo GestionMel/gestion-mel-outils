@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Documents patients à distance | Gestion Mel</title>
+<style>
+  :root{--blue:#1a6abf;--dark:#0d1b2a;--accent:#2196f3;--light:#f4f8ff;--border:#d0dff0;--text:#1a2535;--green:#1a9e5a;--orange:#e67e22;--red:#c0392b;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#eef4fb;color:var(--text);}
+  .page-header{background:var(--dark);color:white;padding:15px 32px;display:flex;align-items:center;justify-content:space-between;}
+  .brand{font-size:1.35rem;font-weight:700;} .brand span{color:var(--accent);}
+  .container{max-width:980px;margin:22px auto;background:white;border-radius:10px;box-shadow:0 4px 24px rgba(26,106,191,.10);overflow:hidden;}
+  .doc-header{background:linear-gradient(135deg,var(--dark) 0%,#1a3a5c 100%);color:white;padding:20px 32px;}
+  .doc-header h1{font-size:1.3rem;font-weight:700;margin-bottom:4px;} .doc-header p{font-size:.82rem;opacity:.75;}
+  .corps{padding:22px 32px 30px;}
+  .onglets{display:flex;gap:6px;border-bottom:2px solid var(--border);margin-bottom:18px;flex-wrap:wrap;}
+  .onglets button{background:none;border:none;border-bottom:3px solid transparent;padding:10px 16px;font-family:inherit;font-size:.88rem;font-weight:600;color:#5a6a80;cursor:pointer;margin-bottom:-2px;}
+  .onglets button.on{color:var(--blue);border-bottom-color:var(--accent);}
+  .sec-title{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--blue);margin:18px 0 10px;}
+  .carte{border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:14px;background:#fff;}
+  .ligne{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .lien-box{flex:1;min-width:240px;font-family:Consolas,monospace;font-size:.8rem;background:var(--light);border:1px solid var(--border);border-radius:6px;padding:9px 10px;word-break:break-all;}
+  .btn{border:none;border-radius:7px;padding:9px 16px;font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;background:var(--blue);color:#fff;}
+  .btn.s{background:#fff;color:var(--blue);border:1.5px solid var(--blue);}
+  .btn.r{background:#fff;color:var(--red);border:1.5px solid var(--red);}
+  .btn.v{background:var(--green);}
+  .btn:disabled{opacity:.5;cursor:default;}
+  .champ{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
+  .champ label{font-size:.72rem;font-weight:700;color:#5a6a80;text-transform:uppercase;letter-spacing:.4px;}
+  .champ input,.champ textarea{border:1.5px solid var(--border);border-radius:7px;padding:9px 11px;font-size:.9rem;font-family:inherit;background:var(--light);}
+  .champ textarea{min-height:70px;}
+  .astuce{background:#e8f4fd;border-left:3px solid var(--blue);border-radius:4px;padding:10px 13px;font-size:.84rem;color:#0d3a6e;margin:8px 0 14px;line-height:1.55;}
+  .avert{background:#fff8e1;border-left:3px solid var(--orange);border-radius:4px;padding:10px 13px;font-size:.84rem;color:#7a4400;margin:8px 0 14px;line-height:1.55;}
+  table.liste{width:100%;border-collapse:collapse;font-size:.86rem;}
+  table.liste th{background:var(--light);text-align:left;padding:8px 10px;font-size:.74rem;text-transform:uppercase;color:#5a6a80;letter-spacing:.4px;}
+  table.liste td{padding:9px 10px;border-bottom:1px solid #eef2f8;vertical-align:middle;}
+  .pastille{display:inline-block;border-radius:12px;padding:2px 10px;font-size:.74rem;font-weight:700;}
+  .p-recu{background:#fff3e0;color:#b25e00;} .p-transfere{background:#e8f7ef;color:var(--green);}
+  .vide{text-align:center;color:#8a9ab0;padding:30px 10px;font-size:.9rem;}
+  #vue .doc{border:1px solid var(--border);border-radius:10px;padding:22px 26px;}
+  #vue h2{font-size:1.15rem;color:var(--dark);margin-bottom:4px;}
+  #vue h3{font-size:.85rem;color:var(--blue);text-transform:uppercase;letter-spacing:.6px;margin:16px 0 6px;border-bottom:1px solid var(--border);padding-bottom:4px;}
+  #vue .q{display:flex;gap:12px;padding:4px 0;border-bottom:1px dotted #e4ebf5;font-size:.86rem;}
+  #vue .q .l{flex:1;color:#3a4a60;} #vue .q .r{font-weight:600;max-width:55%;text-align:right;white-space:pre-wrap;}
+  #vue .q .r.oui{color:var(--red);}
+  #vue .sig img{max-width:300px;border-bottom:1px solid #333;display:block;margin-top:6px;}
+  .footer-note{text-align:center;font-size:.72rem;color:#8a9ab0;padding:14px;}
+  .cache{display:none!important;}
+  @media print{
+    body{background:#fff;} .page-header,.doc-header,.onglets,.footer-note,#zoneConfig,#zoneListe,.no-print,#gmAccesBarre{display:none!important;}
+    .container{box-shadow:none;margin:0;max-width:none;} .corps{padding:0;} #vue .doc{border:none;padding:0;}
+  }
+</style>
+<script>
+/* Gestion Mel : acces protege (mot de passe gestionnaire / mot de passe clinique) */
+window.gmAcces = (function () {
+  const DUREE = 8 * 60 * 60 * 1000;
+  const CACHE = 'gm_acces_v1';
+  const ORIGINES = { fiche: "Fiche et dossier de l'employé(e)", conge: 'Demande de congé', boite: 'Boîte à suggestions' };
+  const OUBLI = 'Mot de passe oublié? Écrivez à <strong>info@gestionmel.com</strong> en indiquant le nom de votre clinique.';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function css() {
+    if (document.getElementById('gmAccesCss')) return;
+    const s = document.createElement('style');
+    s.id = 'gmAccesCss';
+    s.textContent = `
+      html.gma-ouvert body > *:not(#gmAccesOverlay){visibility:hidden!important;}
+      #gmAccesOverlay{position:fixed;inset:0;z-index:100000;background:#eef4fb;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:40px 16px;font-family:'Segoe UI',Arial,sans-serif;color:#1a2535;}
+      #gmAccesOverlay *{box-sizing:border-box;}
+      .gma-carte{width:100%;max-width:440px;background:#fff;border-radius:12px;box-shadow:0 6px 30px rgba(13,27,42,.12);overflow:hidden;}
+      .gma-tete{background:linear-gradient(135deg,#0d1b2a 0%,#1a3a5c 100%);color:#fff;padding:18px 24px;}
+      .gma-tete .gma-marque{font-size:.78rem;font-weight:700;opacity:.75;letter-spacing:.5px;margin-bottom:6px;}
+      .gma-tete .gma-marque span{color:#2196f3;}
+      .gma-tete h2{font-size:1.1rem;font-weight:700;margin:0;}
+      .gma-corps{padding:20px 24px 22px;}
+      .gma-texte{font-size:.86rem;line-height:1.6;color:#3a4a60;margin:0 0 14px;}
+      .gma-champ{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;}
+      .gma-champ label{font-size:.72rem;font-weight:700;color:#5a6a80;text-transform:uppercase;letter-spacing:.4px;}
+      .gma-champ input{border:1.5px solid #d0dff0;border-radius:7px;padding:10px 12px;font-size:.95rem;font-family:inherit;background:#f4f8ff;color:#1a2535;width:100%;}
+      .gma-champ input:focus{outline:none;border-color:#2196f3;background:#fff;}
+      .gma-btn{display:block;width:100%;padding:11px 16px;border-radius:8px;border:none;background:#1a6abf;color:#fff;font-family:inherit;font-size:.92rem;font-weight:700;cursor:pointer;margin-top:4px;}
+      .gma-btn:hover{background:#155a9e;}
+      .gma-btn:disabled{opacity:.6;cursor:wait;}
+      .gma-btn2{display:block;width:100%;padding:10px 16px;border-radius:8px;border:1.5px solid #1a6abf;background:#fff;color:#1a6abf;font-family:inherit;font-size:.88rem;font-weight:600;cursor:pointer;margin-top:10px;}
+      .gma-lien{background:none;border:none;color:#1a6abf;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;padding:6px 0;margin-top:6px;text-decoration:underline;}
+      .gma-err{display:none;background:#fef2f2;border:1px solid rgba(192,57,43,.25);color:#c0392b;border-radius:7px;padding:9px 12px;font-size:.83rem;margin-bottom:12px;line-height:1.5;}
+      .gma-ok{display:none;background:#f0fdf4;border:1px solid rgba(26,158,90,.25);color:#1a9e5a;border-radius:7px;padding:9px 12px;font-size:.83rem;margin-bottom:12px;line-height:1.5;}
+      .gma-astuce{background:#e8f4fd;border-left:3px solid #1a6abf;border-radius:4px;padding:9px 12px;font-size:.8rem;color:#0d3a6e;margin-bottom:14px;line-height:1.55;}
+      .gma-avert{background:#fff8e1;border-left:3px solid #e67e22;border-radius:4px;padding:9px 12px;font-size:.8rem;color:#7a4400;margin-bottom:14px;line-height:1.55;}
+      .gma-pied{font-size:.74rem;color:#8a9ab0;text-align:center;margin-top:14px;line-height:1.6;}
+      .gma-sep{border:none;border-top:1px solid #d0dff0;margin:18px 0;}
+      .gma-sous{font-size:.78rem;font-weight:700;color:#1a6abf;text-transform:uppercase;letter-spacing:1px;margin:0 0 10px;}
+      #gmAccesBarre{position:fixed;left:16px;bottom:16px;z-index:9990;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #d0dff0;border-radius:22px;padding:5px 6px 5px 12px;box-shadow:0 2px 10px rgba(0,0,0,.12);font-family:'Segoe UI',Arial,sans-serif;font-size:.74rem;font-weight:600;color:#1a6abf;}
+      #gmAccesBarre button{border:1px solid #d0dff0;background:#f4f8ff;color:#1a2535;border-radius:16px;padding:4px 10px;font-family:inherit;font-size:.72rem;font-weight:600;cursor:pointer;}
+      #gmAccesBarre button:hover{border-color:#2196f3;color:#1a6abf;}
+      @media(max-width:600px){#gmAccesBarre>span{display:none;}#gmAccesBarre{padding:4px;left:8px;bottom:12px;}}
+      @media print{#gmAccesBarre,#gmAccesOverlay{display:none!important;}}
+    `;
+    document.head.appendChild(s);
+  }
+
+  function lire() { try { return JSON.parse(sessionStorage.getItem(CACHE) || '{}') || {}; } catch (e) { return {}; } }
+  function ecrire(c) { try { sessionStorage.setItem(CACHE, JSON.stringify(c)); } catch (e) { } }
+  function enCache(owner) { const c = lire()[owner]; return (c && c.exp > Date.now()) ? c : null; }
+  function memoriser(owner, r) {
+    const c = lire(); const prev = (c[owner] && c[owner].exp > Date.now()) ? c[owner] : {};
+    const gest = r.cle_gest || prev.gest || null;
+    c[owner] = { gest, secr: r.cle_secr || prev.secr || null, estGest: !!gest, exp: Date.now() + DUREE };
+    ecrire(c);
+    return c[owner];
+  }
+  function oublier(owner) { const c = lire(); delete c[owner]; ecrire(c); }
+  function fixerOwner(owner) {
+    try { localStorage.setItem('gestionmel_clinique_token', owner); } catch (e) { }
+    const p = new URLSearchParams(location.search); p.set('clinique', owner);
+    history.replaceState({}, '', location.pathname + '?' + p.toString());
+  }
+
+  function ecran(html) {
+    css();
+    let o = document.getElementById('gmAccesOverlay');
+    if (!o) { o = document.createElement('div'); o.id = 'gmAccesOverlay'; document.body.appendChild(o); }
+    o.innerHTML = '<div class="gma-carte">' + html + '</div>';
+    document.documentElement.classList.add('gma-ouvert');
+    o.scrollTop = 0;
+    const premier = o.querySelector('input'); if (premier) setTimeout(() => premier.focus(), 50);
+    return o;
+  }
+  function fermer() {
+    const o = document.getElementById('gmAccesOverlay'); if (o) o.remove();
+    document.documentElement.classList.remove('gma-ouvert');
+  }
+  function tete(titre) {
+    return '<div class="gma-tete"><div class="gma-marque">Gestion<span>Mel</span></div><h2>' + titre + '</h2></div>';
+  }
+  function message(r) {
+    if (!r) return 'Une erreur est survenue. Vérifiez votre connexion et réessayez.';
+    switch (r.erreur) {
+      case 'mot_de_passe': return 'Mot de passe incorrect.' + (r.restants != null && r.restants <= 3 ? ' Il reste ' + r.restants + ' essai(s) avant un blocage de 15 minutes.' : '');
+      case 'code': return 'Mot de passe incorrect.' + (r.restants != null && r.restants <= 3 ? ' Il reste ' + r.restants + ' essai(s) avant un blocage de 15 minutes.' : '');
+      case 'bloque': return 'Trop d\'essais. Réessayez dans ' + (r.minutes || 15) + ' minute(s).';
+      case 'mot_de_passe_court': return 'Le mot de passe doit contenir au moins 6 caractères.';
+      case 'code_court': return 'Le mot de passe clinique doit contenir au moins 4 caractères.';
+      case 'code_identique': return 'Le mot de passe clinique doit être différent du mot de passe gestionnaire.';
+      case 'pas_de_mot_de_passe': return 'Aucun mot de passe gestionnaire n\'est encore créé pour cette clinique.';
+      case 'limite': return 'Limite atteinte. Réessayez un peu plus tard.';
+      default: return 'Une erreur est survenue. Réessayez.';
+    }
+  }
+  async function appel(sb, nom, args) {
+    try { const { data, error } = await sb.rpc(nom, args); if (error) throw error; return data; }
+    catch (e) { console.error(e); return null; }
+  }
+
+  // Formulaire generique : valider(valeurs) retourne {erreur} ou {resultat}
+  function formulaire({ titre, texte, astuce, avert, champs, bouton, alternative, pied, valider }) {
+    return new Promise(resolve => {
+      const html = tete(titre) + '<form class="gma-corps" autocomplete="off">' +
+        (texte ? '<p class="gma-texte">' + texte + '</p>' : '') +
+        (avert ? '<div class="gma-avert">' + avert + '</div>' : '') +
+        (astuce ? '<div class="gma-astuce">' + astuce + '</div>' : '') +
+        '<div class="gma-err"></div>' +
+        champs.map(c => '<div class="gma-champ"><label>' + c.label + '</label><input name="' + c.nom + '" type="' + (c.type || 'password') + '"' +
+          (c.type === 'text' ? ' autocomplete="off"' : ' autocomplete="new-password"') + (c.max ? ' maxlength="' + c.max + '"' : '') + '></div>').join('') +
+        '<button type="submit" class="gma-btn">' + bouton + '</button>' +
+        (alternative ? '<p class="gma-texte" style="margin:16px 0 0;">' + alternative.texte + '</p><button type="button" class="gma-btn2" data-alt="1">' + alternative.bouton + '</button>' : '') +
+        (pied ? '<div class="gma-pied">' + pied + '</div>' : '') +
+        '</form>';
+      const o = ecran(html);
+      const f = o.querySelector('form'), err = o.querySelector('.gma-err'), btn = o.querySelector('.gma-btn');
+      const alt = o.querySelector('[data-alt]');
+      if (alt) alt.onclick = () => resolve({ alt: true });
+      f.onsubmit = async ev => {
+        ev.preventDefault();
+        const v = {}; champs.forEach(c => { v[c.nom] = f.elements[c.nom].value; });
+        err.style.display = 'none'; btn.disabled = true;
+        const r = await valider(v);
+        btn.disabled = false;
+        if (r && r.erreur) { err.textContent = r.erreur; err.style.display = 'block'; const i = f.querySelector('input'); if (i) { i.select(); i.focus(); } return; }
+        resolve(r.resultat);
+      };
+    });
+  }
+
+  function maintenance() {
+    ecran(tete('⏳ Mise à jour en cours') + '<div class="gma-corps"><p class="gma-texte">Cet outil est en cours de mise à jour pour mieux protéger vos données. Revenez dans quelques minutes, puis rafraîchissez la page.</p><div class="gma-pied">Le problème persiste? Écrivez à <strong>info@gestionmel.com</strong>.</div></div>');
+  }
+
+  function formDefinir(sb, owner, niveau) {
+    return formulaire({
+      titre: '🔐 Créez votre mot de passe gestionnaire',
+      texte: 'Cet outil contient des informations confidentielles. Choisissez un mot de passe que vous seule connaîtrez (au moins 6 caractères). Il servira pour tous les outils réservés à la gestion.',
+      avert: '<strong>Réservé à la gestionnaire.</strong> Si vous n\'êtes pas la gestionnaire de la clinique, ne créez pas de mot de passe : demandez-lui d\'ouvrir cet outil une première fois.',
+      astuce: niveau === 'secr' ? 'Vous pourrez ensuite créer un mot de passe clinique pour vos secrétaires avec le bouton <strong>🔑 Accès</strong> en bas à gauche.' : '',
+      champs: [{ nom: 'p1', label: 'Nouveau mot de passe' }, { nom: 'p2', label: 'Confirmer le mot de passe' }],
+      bouton: 'Créer le mot de passe et ouvrir',
+      pied: 'Notez-le dans un endroit sûr.',
+      valider: async v => {
+        if (v.p1.length < 6) return { erreur: message({ erreur: 'mot_de_passe_court' }) };
+        if (v.p1 !== v.p2) return { erreur: 'Les deux mots de passe ne sont pas identiques.' };
+        const r = await appel(sb, 'acces_definir', { p_owner_token: owner, p_pin: v.p1 });
+        if (r && r.erreur === 'deja_defini') { location.reload(); return { erreur: 'Un mot de passe existe déjà. Rechargement...' }; }
+        if (!r || !r.ok) return { erreur: message(r) };
+        return { resultat: r };
+      }
+    });
+  }
+
+  function formOuvrir(sb, owner, niveau, etat, opts) {
+    const secr = niveau === 'secr';
+    let astuce = '';
+    if (etat.origine && ORIGINES[etat.origine]) astuce = 'Le mot de passe gestionnaire est le même que celui de l\'outil <strong>' + ORIGINES[etat.origine] + '</strong>.';
+    if (secr && !etat.code_secr) astuce += (astuce ? '<br>' : '') + 'Le mot de passe clinique n\'est pas encore créé. La gestionnaire peut le créer avec le bouton <strong>🔑 Accès</strong>, une fois l\'outil ouvert.';
+    return formulaire({
+      titre: secr ? '🔒 Outil réservé au secrétariat' : '🔒 Outil réservé à la gestion',
+      texte: secr ? 'Entrez le mot de passe clinique ou le mot de passe gestionnaire.' : 'Entrez le mot de passe gestionnaire pour ouvrir cet outil.',
+      astuce,
+      champs: [{ nom: 'p', label: secr ? 'Mot de passe clinique ou gestionnaire' : 'Mot de passe gestionnaire' }],
+      bouton: 'Ouvrir',
+      alternative: opts.alternative,
+      pied: OUBLI,
+      valider: async v => {
+        if (!v.p) return { erreur: secr ? 'Entrez votre mot de passe.' : 'Entrez votre mot de passe.' };
+        const r = await appel(sb, 'acces_ouvrir', { p_owner_token: owner, p_niveau: niveau, p_pin: v.p });
+        if (!r || !r.ok) return { erreur: message(r) };
+        return { resultat: r };
+      }
+    });
+  }
+
+  function barre(sb, owner, niveau) {
+    css();
+    const c = enCache(owner) || {};
+    let b = document.getElementById('gmAccesBarre');
+    if (!b) { b = document.createElement('div'); b.id = 'gmAccesBarre'; document.body.appendChild(b); }
+    b.innerHTML = '<span>' + (c.estGest ? '🔓 Gestion' : '🔓 Secrétariat') + '</span>' +
+      (c.estGest ? '<button type="button" data-a="acces" title="Mot de passe gestionnaire et mot de passe clinique">🔑 Accès</button>' : '') +
+      '<button type="button" data-a="lock" title="Fermer la session sur cet appareil">🔒 Verrouiller</button>';
+    b.querySelector('[data-a="lock"]').onclick = () => { oublier(owner); location.reload(); };
+    const a = b.querySelector('[data-a="acces"]'); if (a) a.onclick = () => panneau(sb, owner);
+  }
+
+  async function panneau(sb, owner) {
+    const etat = await appel(sb, 'acces_etat', { p_owner_token: owner }) || {};
+    const o = ecran(tete('🔑 Gérer les accès') + '<div class="gma-corps">' +
+      '<div class="gma-ok" id="gmaOk"></div><div class="gma-err" id="gmaErr"></div>' +
+      '<p class="gma-sous">Mot de passe clinique</p>' +
+      '<p class="gma-texte">Les secrétaires entrent ce mot de passe pour ouvrir le Balancement de fin de journée, la Liste prioritaire, la Petite caisse et les Comptes à recevoir. Votre mot de passe gestionnaire fonctionne aussi dans ces outils.</p>' +
+      '<div class="gma-astuce" id="gmaEtatCode">' + (etat.code_secr ? '✅ Un mot de passe clinique est actif.' : 'Aucun mot de passe clinique pour le moment.') + '</div>' +
+      '<div class="gma-champ"><label>Nouveau mot de passe clinique (4 caractères et plus)</label><input id="gmaCode" type="text" autocomplete="off" maxlength="30"></div>' +
+      '<div class="gma-champ"><label>Votre mot de passe gestionnaire</label><input id="gmaPinC" type="password" autocomplete="new-password"></div>' +
+      '<button type="button" class="gma-btn" id="gmaBtnCode">Enregistrer le mot de passe clinique</button>' +
+      (etat.code_secr ? '<button type="button" class="gma-lien" id="gmaBtnRetirer">Retirer le mot de passe clinique</button>' : '') +
+      '<hr class="gma-sep">' +
+      '<p class="gma-sous">Changer le mot de passe gestionnaire</p>' +
+      '<div class="gma-champ"><label>Mot de passe actuel</label><input id="gmaPinA" type="password" autocomplete="new-password"></div>' +
+      '<div class="gma-champ"><label>Nouveau mot de passe (6 caractères et plus)</label><input id="gmaPinN" type="password" autocomplete="new-password"></div>' +
+      '<div class="gma-champ"><label>Confirmer le nouveau mot de passe</label><input id="gmaPinN2" type="password" autocomplete="new-password"></div>' +
+      '<button type="button" class="gma-btn" id="gmaBtnPin">Changer le mot de passe</button>' +
+      '<button type="button" class="gma-btn2" id="gmaFermer">Fermer</button>' +
+      '<div class="gma-pied">Le nouveau mot de passe s\'applique à tous les outils réservés à la gestion.</div>' +
+      '</div>');
+    const okEl = o.querySelector('#gmaOk'), errEl = o.querySelector('#gmaErr');
+    const montrer = (ok, txt) => { okEl.style.display = ok ? 'block' : 'none'; errEl.style.display = ok ? 'none' : 'block'; (ok ? okEl : errEl).textContent = txt; o.scrollTop = 0; };
+    o.querySelector('#gmaFermer').onclick = fermer;
+    const envoyerCode = async code => {
+      const pin = o.querySelector('#gmaPinC').value;
+      if (!pin) return montrer(false, 'Entrez votre mot de passe gestionnaire.');
+      if (code && code.trim().length < 4) return montrer(false, message({ erreur: 'code_court' }));
+      const r = await appel(sb, 'acces_code_secr', { p_owner_token: owner, p_pin: pin, p_code: code });
+      if (!r || !r.ok) return montrer(false, message(r));
+      memoriser(owner, r);
+      o.querySelector('#gmaCode').value = ''; o.querySelector('#gmaPinC').value = '';
+      o.querySelector('#gmaEtatCode').textContent = code ? '✅ Un mot de passe clinique est actif.' : 'Aucun mot de passe clinique pour le moment.';
+      montrer(true, code ? 'Mot de passe clinique enregistré. Transmettez-le à vos secrétaires.' : 'Mot de passe clinique retiré.');
+    };
+    o.querySelector('#gmaBtnCode').onclick = () => {
+      const code = o.querySelector('#gmaCode').value.trim();
+      if (!code) return montrer(false, 'Entrez le nouveau mot de passe clinique.');
+      envoyerCode(code);
+    };
+    const ret = o.querySelector('#gmaBtnRetirer');
+    if (ret) ret.onclick = () => { if (confirm('Retirer le mot de passe clinique? Les secrétaires ne pourront plus ouvrir les outils du secrétariat.')) envoyerCode(''); };
+    o.querySelector('#gmaBtnPin').onclick = async () => {
+      const a = o.querySelector('#gmaPinA').value, n = o.querySelector('#gmaPinN').value, n2 = o.querySelector('#gmaPinN2').value;
+      if (!a) return montrer(false, 'Entrez votre mot de passe actuel.');
+      if (n.length < 6) return montrer(false, message({ erreur: 'mot_de_passe_court' }));
+      if (n !== n2) return montrer(false, 'Les deux nouveaux mots de passe ne sont pas identiques.');
+      const r = await appel(sb, 'acces_changer_pin', { p_owner_token: owner, p_pin: a, p_nouveau: n });
+      if (!r || !r.ok) return montrer(false, r && r.erreur === 'code_identique' ? 'Le nouveau mot de passe doit être différent du mot de passe clinique.' : message(r));
+      memoriser(owner, r);
+      ['#gmaPinA', '#gmaPinN', '#gmaPinN2'].forEach(s => { o.querySelector(s).value = ''; });
+      montrer(true, 'Mot de passe gestionnaire modifié.');
+    };
+  }
+
+  // Point d'entree : retourne la cle de l'outil (ou null si "alternative" choisie)
+  async function ouvrir(sb, owner, niveau, opts) {
+    opts = opts || {};
+    let c = enCache(owner);
+    if (c && c[niveau]) { barre(sb, owner, niveau); return c[niveau]; }
+    const etat = await appel(sb, 'acces_etat', { p_owner_token: owner });
+    if (!etat || !etat.ok) { maintenance(); return new Promise(() => { }); }
+    if (etat.owner_token && etat.owner_token !== owner) {
+      owner = etat.owner_token; fixerOwner(owner);
+      c = enCache(owner);
+      if (c && c[niveau]) { barre(sb, owner, niveau); return c[niveau]; }
+    }
+    const r = etat.configure ? await formOuvrir(sb, owner, niveau, etat, opts) : await formDefinir(sb, owner, niveau);
+    if (r && r.alt) { fermer(); return null; }
+    const m = memoriser(owner, r);
+    fermer();
+    barre(sb, owner, niveau);
+    return m[niveau];
+  }
+
+  function cle(owner, niveau) { const c = enCache(owner); return c ? c[niveau] || null : null; }
+
+  return { ouvrir, cle, esc, ecran, fermer, tete, message, appel, formulaire, oublier, maintenance, OUBLI };
+})();
+</script>
+
+</head>
+<body data-gm-sans-modele data-gm-sans-textes>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<div class="page-header"><div class="brand">Gestion<span>Mel</span></div><div style="font-size:.82rem;opacity:.7;">Clinique dentaire : Patientèle</div></div>
+<div class="container">
+  <div class="doc-header"><h1>📨 Documents patients à distance</h1><p>Le patient remplit et signe ses documents avant son rendez-vous • Vous les transférez à son dossier • Effacement automatique</p></div>
+  <div class="corps">
+    <div class="onglets no-print"><button class="on" data-o="liste">📥 Documents reçus <span id="nbRecus"></span></button><button data-o="config">⚙️ Lien et configuration</button></div>
+
+    <div id="zoneListe">
+      <div class="astuce">Ouvrez un document, enregistrez-le en PDF (ou imprimez-le) dans le dossier du patient de votre logiciel dentaire, puis cliquez sur <strong>« Marquer comme transféré »</strong>. Il s'effacera automatiquement 30 jours plus tard. Un document jamais transféré s'efface après 90 jours.</div>
+      <div id="liste"><div class="vide">Chargement...</div></div>
+    </div>
+
+    <div id="zoneConfig" class="cache">
+      <div class="sec-title">Votre lien pour les patients</div>
+      <div class="carte">
+        <div class="ligne"><div class="lien-box" id="lienTxt">...</div><button class="btn" id="btnCopier">📋 Copier le lien</button></div>
+        <div class="sec-title" style="margin-top:16px">Texte prêt à mettre dans votre courriel de confirmation de rendez-vous</div>
+        <div class="ligne"><div class="lien-box" id="texteConf" style="font-family:inherit;font-size:.86rem"></div><button class="btn s" id="btnCopierTexte">📋 Copier le texte</button></div>
+        <div class="astuce">Dans votre logiciel dentaire, ajoutez ce texte au modèle du courriel de confirmation de rendez-vous. Chaque patient recevra le lien avec sa confirmation. Vous pouvez aussi l'envoyer vous-même par courriel ou par texto, ou afficher le code QR à la réception.</div>
+        <div class="ligne" style="align-items:flex-start"><div id="qr" style="min-width:160px;min-height:160px"></div><div><button class="btn s" id="btnQr">⬇️ Télécharger le code QR</button><p style="font-size:.8rem;color:#5a6a80;margin-top:8px;max-width:360px">Le patient balaie le code avec son cellulaire pour remplir ses documents, par exemple dans la salle d'attente.</p></div></div>
+      </div>
+      <div class="sec-title">Configuration (gestionnaire)</div>
+      <div class="carte">
+        <div class="champ"><label for="cfgNom">Nom de la clinique affiché aux patients</label><input type="text" id="cfgNom" placeholder="Ex. : Clinique dentaire des Rivières"></div>
+        <div class="champ"><label for="notifEmail">Courriel qui reçoit l'avis « Nouveaux documents reçus »</label><input type="email" id="notifEmail" placeholder="Ex. : info@votreclinique.ca"></div>
+        <div class="ligne" style="margin:6px 0 12px"><label style="display:flex;gap:8px;align-items:center;font-size:.9rem"><input type="checkbox" id="cfgActif"> Lien actif (les patients peuvent envoyer leurs documents)</label></div>
+        <div class="avert">Le courriel d'avis ne contient aucun renseignement sur le patient : seulement « Nouveaux documents reçus ». Les documents se consultent ici, protégés par mot de passe.</div>
+        <div class="ligne"><button class="btn" id="btnSauver">💾 Enregistrer</button><button class="btn r" id="btnNouveauLien">🔄 Changer le lien</button><span id="cfgMsg" style="font-size:.84rem"></span></div>
+        <p style="font-size:.78rem;color:#5a6a80;margin-top:10px">« Changer le lien » désactive l'ancien lien (par exemple, s'il a été partagé par erreur). Il faudra mettre le nouveau dans votre courriel de confirmation.</p>
+      </div>
+    </div>
+
+    <div id="vue" class="cache"></div>
+  </div>
+  <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. · gestionmel.com · Documents hébergés au Canada · Conforme à la Loi 25</div>
+</div>
+
+<script>
+const sb = window.supabase.createClient('https://ghwlhrhigkiuyhfbwnzh.supabase.co', 'sb_publishable_yhHJZkTrKuKawiX1JGOY8g_-V9eite5');
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let cle = null, cfg = null, docs = [];
+
+function getOwnerToken() {
+  const params = new URLSearchParams(window.location.search);
+  let token = params.get('clinique') || localStorage.getItem('gestionmel_clinique_token');
+  if (!token) token = crypto.randomUUID();
+  localStorage.setItem('gestionmel_clinique_token', token);
+  params.set('clinique', token);
+  window.history.replaceState({}, '', window.location.pathname + '?' + params.toString());
+  return token;
+}
+async function rpc(n, a) { const { data, error } = await sb.rpc(n, a); if (error) throw error; return data; }
+const dt = s => s ? new Date(s).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+const dth = s => s ? new Date(s).toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+function lienPatient() { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'documents-patient.html?l=' + cfg.lien; }
+function profilClinique() { try { return JSON.parse(localStorage.getItem('gm_profil_clinique_v1') || '{}'); } catch (e) { return {}; } }
+
+document.querySelectorAll('.onglets button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.onglets button').forEach(x => x.classList.toggle('on', x === b));
+  $('zoneListe').classList.toggle('cache', b.dataset.o !== 'liste');
+  $('zoneConfig').classList.toggle('cache', b.dataset.o !== 'config');
+  $('vue').classList.add('cache');
+});
+
+function afficherConfig() {
+  const p = profilClinique();
+  $('lienTxt').textContent = lienPatient();
+  $('texteConf').textContent = 'Pour gagner du temps à votre arrivée, remplissez vos documents en ligne avant votre rendez-vous (environ 5 minutes) : ' + lienPatient();
+  $('cfgNom').value = cfg.nom_clinique || p.nom || '';
+  $('notifEmail').value = cfg.notification_email || p.courriel || '';
+  $('cfgActif').checked = cfg.actif !== false;
+  const q = $('qr'); q.innerHTML = '';
+  if (window.GM && GM.qrDans) GM.qrDans(q, lienPatient(), 160); else q.textContent = 'Code QR indisponible.';
+  ['cfgNom', 'notifEmail', 'cfgActif', 'btnSauver', 'btnNouveauLien'].forEach(id => { $(id).disabled = !cfg.gest; });
+  if (!cfg.gest) $('cfgMsg').textContent = 'Seule la gestionnaire peut modifier la configuration.';
+}
+function copier(t, b) { navigator.clipboard.writeText(t).then(() => { const o = b.textContent; b.textContent = '✅ Copié'; setTimeout(() => b.textContent = o, 1800); }); }
+$('btnCopier').onclick = e => copier(lienPatient(), e.target);
+$('btnCopierTexte').onclick = e => copier($('texteConf').textContent, e.target);
+$('btnQr').onclick = () => { if (window.GM && GM.telechargerQr) GM.telechargerQr(lienPatient(), 'code-qr-documents-patients.png'); };
+$('btnSauver').onclick = async () => {
+  try {
+    const r = await rpc('dp_config_sauver', { p_cle: cle, p_actif: $('cfgActif').checked, p_email: $('notifEmail').value, p_nom_clinique: $('cfgNom').value });
+    if (!r || !r.ok) throw r;
+    cfg.actif = $('cfgActif').checked; cfg.notification_email = $('notifEmail').value.trim(); cfg.nom_clinique = $('cfgNom').value.trim();
+    $('cfgMsg').style.color = 'var(--green)'; $('cfgMsg').textContent = '✅ Enregistré';
+  } catch (e) { $('cfgMsg').style.color = 'var(--red)'; $('cfgMsg').textContent = '⚠️ ' + (e && e.erreur === 'gestionnaire' ? 'Réservé à la gestionnaire.' : 'Connexion impossible.'); }
+};
+$('btnNouveauLien').onclick = async () => {
+  if (!confirm('Changer le lien? L\'ancien lien cessera de fonctionner tout de suite, et il faudra mettre le nouveau dans votre courriel de confirmation de rendez-vous.')) return;
+  try { const r = await rpc('dp_nouveau_lien', { p_cle: cle }); if (!r || !r.ok) throw r; cfg.lien = r.lien; afficherConfig(); $('cfgMsg').style.color = 'var(--green)'; $('cfgMsg').textContent = '✅ Nouveau lien créé'; }
+  catch (e) { alert('Impossible de changer le lien.'); }
+};
+
+async function chargerListe() {
+  try {
+    const r = await rpc('dp_liste', { p_cle: cle });
+    if (!r || !r.ok) throw r;
+    docs = r.docs || [];
+  } catch (e) { $('liste').innerHTML = '<div class="vide">⚠️ Connexion impossible. Rechargez la page.</div>'; return; }
+  const att = docs.filter(d => d.statut !== 'transfere').length;
+  $('nbRecus').textContent = att ? '(' + att + ' à transférer)' : '';
+  if (!docs.length) { $('liste').innerHTML = '<div class="vide">Aucun document reçu pour le moment.<br>Dans l\'onglet « Lien et configuration », copiez votre lien pour l\'ajouter à vos confirmations de rendez-vous.</div>'; return; }
+  $('liste').innerHTML = '<table class="liste"><thead><tr><th>Reçu le</th><th>Patient</th><th>Né(e) le</th><th>Document</th><th>Statut</th><th class="no-print"></th></tr></thead><tbody>' +
+    docs.map(d => '<tr><td>' + dth(d.recu_le) + '</td><td><strong>' + esc(d.nom) + '</strong></td><td>' + esc(d.naissance || '') + '</td><td>' + (d.type === 'nouveau' ? 'Questionnaire médical' : 'Mise à jour') + ' + Loi 25</td>' +
+      '<td>' + (d.statut === 'transfere' ? '<span class="pastille p-transfere">Transféré</span><div style="font-size:.72rem;color:#8a9ab0">Effacé le ' + dt(d.expire_le) + '</div>' : '<span class="pastille p-recu">À transférer</span>') + '</td>' +
+      '<td class="no-print"><button class="btn s" data-voir="' + d.id + '">Ouvrir</button></td></tr>').join('') + '</tbody></table>';
+}
+$('liste').addEventListener('click', e => { const id = e.target.getAttribute('data-voir'); if (id) ouvrir(id); });
+
+async function ouvrir(id) {
+  let d;
+  try { d = await rpc('dp_lire', { p_cle: cle, p_id: id }); if (!d || !d.ok) throw d; } catch (e) { return alert('Impossible d\'ouvrir ce document.'); }
+  const x = d.documents || {};
+  const ligne = l => { const oui = l.r === 'Oui'; return '<div class="q"><div class="l">' + esc(l.q) + '</div><div class="r' + (oui ? ' oui' : '') + '">' + esc(l.r) + '</div></div>'; };
+  $('zoneListe').classList.add('cache'); $('zoneConfig').classList.add('cache');
+  $('vue').classList.remove('cache');
+  $('vue').innerHTML = '<div class="ligne no-print" style="margin-bottom:14px"><button class="btn s" id="vRetour">← Retour à la liste</button><button class="btn" id="vPdf">📄 Enregistrer en PDF / Imprimer</button>' +
+    (d.statut === 'transfere' ? '<button class="btn s" id="vTrans">↩️ Remettre « À transférer »</button>' : '<button class="btn v" id="vTrans">✅ Marquer comme transféré</button>') +
+    '<button class="btn r" id="vSuppr">🗑️ Supprimer</button></div>' +
+    '<div class="doc"><h2>' + esc(x.titre || 'Documents du patient') + '</h2>' +
+    '<div style="font-size:.86rem;color:#3a4a60;margin-bottom:6px">' + esc(cfg.nom_clinique || '') + '</div>' +
+    '<div class="q"><div class="l">Patient</div><div class="r">' + esc(d.nom) + '</div></div>' +
+    '<div class="q"><div class="l">Date de naissance</div><div class="r">' + esc(d.naissance || '') + '</div></div>' +
+    '<div class="q"><div class="l">Reçu le</div><div class="r">' + dth(d.recu_le) + ' (rempli en ligne par le patient)</div></div>' +
+    (function () {
+      const oui = []; (x.sections || []).forEach(s => s.lignes.forEach(l => { if (l.r === 'Oui' && /santé|apnée/i.test(s.titre)) oui.push(l.q); }));
+      const prec = []; (x.sections || []).forEach(s => s.lignes.forEach(l => { if (/^(Si vous prenez des médicaments|Précisions|Nouvelles|Nouveaux|Hospitalisations)/.test(l.q) && l.r && !/^aucun/i.test(l.r)) prec.push(l.q + ' : ' + l.r); }));
+      if (!oui.length && !prec.length) return '';
+      return '<div style="background:#fef2f2;border-left:4px solid var(--red);border-radius:6px;padding:10px 14px;margin:14px 0 4px;font-size:.86rem"><strong style="color:var(--red)">⚠️ À l\'attention du dentiste</strong>' +
+        (oui.length ? '<div style="margin-top:4px">Réponses « Oui » : ' + oui.map(q => esc(q.replace(/^\d+\.\s*/, ''))).join(' · ') + '</div>' : '') +
+        prec.map(t => '<div style="margin-top:4px">' + esc(t) + '</div>').join('') + '</div>';
+    })() +
+    (x.sections || []).map(s => '<h3>' + esc(s.titre) + '</h3>' + (s.lignes.length ? s.lignes.map(ligne).join('') : '<div class="q"><div class="l">Aucune réponse</div></div>')).join('') +
+    '<h3>Protection des renseignements personnels (Loi 25)</h3><div class="q"><div class="l">' + esc((x.loi25 && x.loi25.texte) || '') + '</div><div class="r">' + (x.loi25 && x.loi25.accord ? '✅ Accepté' : 'Non') + '</div></div>' +
+    '<h3>Déclaration et signature</h3><p style="font-size:.86rem;margin:6px 0">' + esc(x.declaration || '') + '</p>' +
+    '<div class="sig"><div style="font-size:.86rem">Signé par : <strong>' + esc(x.signature && x.signature.nom) + '</strong>, le ' + esc(x.signature && x.signature.date) + '</div>' +
+    (x.signature && /^data:image\/(png|jpeg);base64,/.test(x.signature.image || '') ? '<img alt="Signature" src="' + x.signature.image + '">' : '') + '</div>' +
+    '<p style="font-size:.7rem;color:#8a9ab0;margin-top:18px">Document rempli et signé en ligne par le patient, transmis par l\'outil Documents patients à distance de Gestion Mel. © Gestion Mel 2026. Tous droits réservés.</p></div>';
+  scrollTo(0, 0);
+  $('vRetour').onclick = () => { $('vue').classList.add('cache'); $('zoneListe').classList.remove('cache'); document.querySelectorAll('.onglets button').forEach(x => x.classList.toggle('on', x.dataset.o === 'liste')); chargerListe(); };
+  $('vPdf').onclick = () => { const t = document.title; document.title = (d.nom || 'Patient') + ' - ' + (x.titre || 'Documents') + ' - ' + (d.recu_le || '').slice(0, 10); window.print(); setTimeout(() => document.title = t, 1000); };
+  $('vTrans').onclick = async () => { try { await rpc('dp_transferer', { p_cle: cle, p_id: d.id, p_transfere: d.statut !== 'transfere' }); $('vRetour').click(); } catch (e) { alert('Connexion impossible.'); } };
+  $('vSuppr').onclick = async () => { if (!confirm('Supprimer définitivement les documents de ' + d.nom + '? Assurez-vous qu\'ils sont déjà dans le dossier du patient. Cette action ne peut pas être annulée.')) return; try { await rpc('dp_supprimer', { p_cle: cle, p_id: d.id }); $('vRetour').click(); } catch (e) { alert('Connexion impossible.'); } };
+}
+
+(async function init() {
+  cle = await gmAcces.ouvrir(sb, getOwnerToken(), 'secr');
+  try { cfg = await rpc('dp_config', { p_cle: cle }); if (!cfg || !cfg.ok) throw cfg; }
+  catch (e) { $('liste').innerHTML = '<div class="vide">⚠️ Cet outil n\'est pas encore activé pour votre clinique. Écrivez à info@gestionmel.com.</div>'; return; }
+  // La gestionnaire a aussi une clé « gest » : on l'utilise pour la configuration
+  const cg = gmAcces.cle && gmAcces.cle(localStorage.getItem('gestionmel_clinique_token'), 'gest');
+  if (cg) { try { const c2 = await rpc('dp_config', { p_cle: cg }); if (c2 && c2.ok && c2.gest) { cle = cg; cfg = c2; } } catch (e) {} }
+  afficherConfig();
+  chargerListe();
+  setInterval(() => { if (!document.hidden && $('vue').classList.contains('cache')) chargerListe(); }, 60000);
+})();
+</script>
+<script src="gm-outils.js"></script>
+</body></html>

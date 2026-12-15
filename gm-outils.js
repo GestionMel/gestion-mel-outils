@@ -371,7 +371,7 @@
   };
 
   /* ---------- Courriel de notification proposé depuis « Ma clinique » ---------- */
-  var NOTIF_CLINIQUE = /alerte-dernier-item|opinion-satisfaction/;
+  var NOTIF_CLINIQUE = /alerte-dernier-item|opinion-satisfaction|documents-patients/;
   GM.proposerCourrielNotif = function () {
     var p = lireP(CLE_CLI);
     document.querySelectorAll('#notifEmail,#cfgEmail,#prmEmail').forEach(function (i) {
