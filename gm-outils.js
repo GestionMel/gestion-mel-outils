@@ -1147,6 +1147,7 @@
       '<p><strong>Mise en route virtuelle incluse.</strong> L\'achat d\'un kit comprend une rencontre en visioconférence avec Gestion Mel pour installer et configurer vos outils : 1 heure par kit, 2 heures avec le kit Tous les outils, à utiliser dans les 60 jours suivant l\'achat.</p>' +
       '<p><strong>Vous préférez qu\'on s\'occupe de tout?</strong> Gestion Mel peut installer vos outils à distance, sur rendez-vous, ou directement dans votre clinique, au taux horaire.</p>' +
       '<p><strong>Un outil ne fonctionne pas comme prévu?</strong> Écrivez en décrivant le problème (une capture d\'écran aide beaucoup). La correction d\'un bogue est gratuite.</p>' +
+      '<p><strong>Un changement n\'apparaît pas?</strong> Rechargez la page au complet : <strong>Ctrl + Maj + R</strong> sur ordinateur (Cmd + Maj + R sur Mac).</p>' +
       '<p style="font-size:.82rem;color:#5a6a80;margin:0 0 6px">Courriel : <strong>info@gestionmel.com</strong></p>' +
       '<div class="act" style="flex-wrap:wrap"><button type="button" data-a="n">Fermer</button>' +
       '<a class="gm-btn-lien" href="' + mail('Signaler un problème : ' + outil) + '" style="text-decoration:none"><button type="button">🐞 Signaler un problème</button></a>' +
