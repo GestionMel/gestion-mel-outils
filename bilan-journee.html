@@ -481,7 +481,20 @@ window.gmStock = (function () {
   .aide-txt{font-size:.8rem;color:#5a6a80;line-height:1.6;margin-bottom:12px;}
   .barre-h{height:9px;background:var(--border);border-radius:5px;overflow:hidden;min-width:80px;} .barre-h i{display:block;height:100%;background:var(--orange);}
   @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr;}.compteurs{grid-template-columns:1fr 1fr;}.grid{grid-template-columns:1fr;}.tab-pane{padding:16px;}}
-  .pros-table{min-width:1120px}
+  .pros-table{min-width:1180px}
+  .pros-table th:first-child,.pros-table td:first-child{position:sticky;left:0;z-index:2;background:#fff;box-shadow:2px 0 4px rgba(0,0,0,.06)}
+  .pros-table th:first-child{background:var(--dark,#0d1b2a)}
+  .eq-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:14px 32px 0;background:#0d1b2a}
+  .eq-tab{border:none;border-radius:8px 8px 0 0;padding:10px 16px;font:700 .86rem inherit;font-family:inherit;cursor:pointer;background:#1d2b40;color:#cfe0f0}
+  .eq-tab.actif{background:#fff;color:#0d1b2a}
+  .eq-tab.plus{background:transparent;color:#8fb3d9;border:1.5px dashed #3a5070}
+  .sous{display:flex;gap:4px;margin-bottom:18px;border-bottom:2px solid var(--border)}
+  .sous button{border:none;background:none;padding:9px 14px;font:600 .86rem inherit;font-family:inherit;color:#5a6a80;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+  .sous button.actif{color:var(--blue);border-bottom-color:var(--blue)}
+  .vue{display:none}.vue.actif{display:block}
+  .bascule{display:inline-flex;border:1.5px solid var(--border);border-radius:8px;overflow:hidden}
+  .bascule button{border:none;background:#fff;padding:7px 12px;font-family:inherit;font-weight:600;cursor:pointer;color:#5a6a80}
+  .bascule button.actif{background:var(--blue);color:#fff}
   .pros-table select{min-width:175px}
   .pros-table input[type=time]{min-width:92px}
   .pros-table input.prod{width:96px;text-align:right}
@@ -496,83 +509,85 @@ window.gmStock = (function () {
 <body data-gm-sans-textes>
 <div class="page-header"><div class="brand">Gestion<span>Mel</span></div><div style="font-size:.8rem;opacity:.7;">Clinique dentaire : secrétariat</div></div>
 <div class="container">
-  <div class="doc-header"><h1>📒 Bilan de la journée</h1><p>Quelques minutes en fin de journée : rendez-vous, nouveaux patients, heures et production de chaque professionnel. Les statistiques du mois se font toutes seules.</p></div>
-  <div class="nav-tabs">
-    <button class="tab-btn active" id="tb0" onclick="show(0)">📝 Bilan du jour</button>
-    <button class="tab-btn" id="tb1" onclick="show(1)">📊 Statistiques du mois (gestionnaire)</button>
-  </div>
-
-  <div class="tab-pane active" id="tp0">
-    <div class="jour-bar">
-      <div class="ff"><label for="b_date">Date</label><input type="date" id="b_date" onchange="chargerJour()"></div>
-      <div class="ff"><label for="b_eq">Équipe</label><select id="b_eq" onchange="chargerJour()"></select></div>
-      <div class="ff"><label for="b_par">Rempli par</label><input type="text" id="b_par" placeholder="Votre prénom" oninput="majJour()"></div>
-      <div id="b_etat" style="padding-bottom:8px"></div>
+  <div class="doc-header"><h1>📒 Bilan de la journée</h1><p>Quelques minutes en fin de journée : rendez-vous, nouveaux patients, heures, honoraires et encaissements de chaque professionnel. Les statistiques du mois se font toutes seules.</p></div>
+  <div class="eq-tabs no-print" id="eqTabs"></div>
+  <div class="tab-pane active" style="display:block">
+    <div class="sous no-print">
+      <button id="sb0" class="actif" onclick="vue(0)">📝 Bilan du jour</button>
+      <button id="sb1" onclick="vue(1)">📊 Statistiques (gestionnaire)</button>
+      <button id="sb2" onclick="vue(2)">⚙️ Équipe</button>
     </div>
 
-    <div class="bloc">
-      <div class="sec-title">Rendez-vous de la journée</div>
-      <div class="compteurs" id="compteurs"></div>
-    </div>
-
-    <div class="bloc">
-      <div class="sec-title">Professionnels en salle</div>
-      <p class="aide-txt">Les heures prévues viennent de la liste ci-dessous : changez-les seulement si l'horaire était différent ce jour-là. Inscrivez l'heure réelle du premier patient et de la fin. Le retard (en rouge, +) ou l'avance (en bleu, −) se calcule tout seul ; s'il y en a un, choisissez la raison.</p>
-      <div class="table-scroll"><table class="suivi-table pros-table">
-        <thead><tr><th>Professionnel</th><th>Présent</th><th>Début prévu</th><th>Début réel</th><th>Fin prévue</th><th>Fin réelle</th><th>Retard / avance</th><th>Raison</th><th>Production ($)</th></tr></thead>
-        <tbody id="prosBody"></tbody>
-      </table></div>
-      <p class="aide-txt" id="aucunPro" style="display:none;margin-top:8px">Ajoutez d'abord les professionnels de la clinique dans « ⚙️ Liste des professionnels », juste en dessous.</p>
-      <details class="cfg" id="cfg">
-        <summary>⚙️ Liste des professionnels et équipes (à faire une seule fois)</summary>
-        <p class="aide-txt" style="margin-top:8px">Inscrivez les professionnels qui ont leur salle (dentistes, hygiénistes...), leur horaire habituel et leur pause du dîner. L'équipe sert seulement si chaque secrétaire remplit le bilan de son équipe ; sinon, laissez « Toute la clinique ».</p>
-        <div class="table-scroll"><table class="suivi-table">
-          <thead><tr><th>Nom</th><th>Rôle</th><th>Équipe</th><th>Début habituel</th><th>Fin habituelle</th><th>Dîner (min)</th><th></th></tr></thead>
-          <tbody id="eqBody"></tbody>
+    <!-- BILAN DU JOUR -->
+    <div class="vue actif" id="v0">
+      <div class="jour-bar">
+        <div class="ff"><label for="b_date">Date</label><input type="date" id="b_date" onchange="chargerJour()"></div>
+        <div class="ff"><label for="b_par">Rempli par</label><input type="text" id="b_par" placeholder="Votre prénom" oninput="majJour()"></div>
+        <div id="b_etat" style="padding-bottom:8px"></div>
+      </div>
+      <div class="bloc"><div class="sec-title">Rendez-vous de la journée</div><div class="compteurs" id="compteurs"></div></div>
+      <div class="bloc">
+        <div class="sec-title">Professionnels en salle</div>
+        <p class="aide-txt">Les heures prévues reprennent celles de la dernière journée de chaque personne : changez-les seulement si l'horaire est différent aujourd'hui. Inscrivez l'heure réelle du premier patient et de la fin. Le retard (en rouge, +) ou l'avance (en bleu, −) se calcule tout seul ; s'il y en a un, choisissez la raison.</p>
+        <div class="table-scroll"><table class="suivi-table pros-table">
+          <thead><tr><th>Professionnel</th><th>Présent</th><th>Début prévu</th><th>Début réel</th><th>Fin prévue</th><th>Fin réelle</th><th>Retard / avance</th><th>Raison</th><th>Honoraires facturés ($)</th><th>Encaissements ($)</th></tr></thead>
+          <tbody id="prosBody"></tbody>
         </table></div>
-        <button class="btn-add" onclick="ajouterPro()" style="margin-top:10px">+ Ajouter un professionnel</button>
-        <div class="grid" style="margin-top:14px"><div class="ff"><label for="e_seuil">Compter un retard ou une avance à partir de (minutes)</label><input type="number" id="e_seuil" min="0" value="10" oninput="majConfig()"></div></div>
-      </details>
+        <p class="aide-txt" id="aucunPro" style="display:none;margin-top:8px">Ajoutez d'abord les professionnels de cette équipe dans l'onglet <a href="#" onclick="vue(2);return false"><strong>⚙️ Équipe</strong></a>.</p>
+      </div>
+      <div class="bloc">
+        <div class="sec-title">Faits marquants de la journée</div>
+        <textarea class="ta" id="b_notes" placeholder="Ex. : compresseur en panne 30 min, urgence ajoutée en après-midi, assistante absente..." oninput="majJour()"></textarea>
+        <p class="aide-txt" style="margin-top:6px">🔒 Ce bilan ne contient aucun nom de patient : seulement des nombres. Gardez-le ainsi, pour respecter la Loi 25.</p>
+      </div>
     </div>
 
-    <div class="bloc">
-      <div class="sec-title">Faits marquants de la journée</div>
-      <textarea class="ta" id="b_notes" placeholder="Ex. : compresseur en panne 30 min, urgence ajoutée en après-midi, assistante absente..." oninput="majJour()"></textarea>
-      <p class="aide-txt" style="margin-top:6px">🔒 Ce bilan ne contient aucun nom de patient : seulement des nombres. Gardez-le ainsi, pour respecter la Loi 25.</p>
+    <!-- STATISTIQUES -->
+    <div class="vue" id="v1">
+      <div class="tete-stats no-print">
+        <label for="s_mois"><strong>Mois :</strong></label><select id="s_mois" onchange="stats()"></select>
+        <div class="bascule"><button id="sx0" class="actif" onclick="portee(false)">Cette équipe</button><button id="sx1" onclick="portee(true)">Toute la clinique</button></div>
+        <span class="periode-info" id="s_info"></span>
+      </div>
+      <div class="kpis" id="s_kpis"></div>
+      <div class="bloc">
+        <div class="sec-title">Par professionnel</div>
+        <div class="table-scroll"><table class="suivi-table">
+          <thead><tr><th>Professionnel</th><th>Jours</th><th>Débuts en retard</th><th>Fins en retard</th><th>Fins en avance</th><th>Retard moyen (fin)</th><th>Honoraires facturés</th><th>Encaissements</th><th>Heures</th><th>Honoraires à l'heure</th></tr></thead>
+          <tbody id="s_pros"></tbody>
+        </table></div>
+      </div>
+      <div class="bloc"><div class="sec-title">Raisons des retards et des avances</div><table class="suivi-table"><tbody id="s_raisons"></tbody></table></div>
+      <div class="bloc">
+        <div class="sec-title">Jour par jour</div>
+        <div class="table-scroll"><table class="suivi-table">
+          <thead><tr><th>Date</th><th>Équipe</th><th>Prévus</th><th>Manqués</th><th>Patients en retard</th><th>Annul. comblées</th><th>Annul. non comblées</th><th>Plages libres</th><th>Nouveaux</th><th>Urg. prévues</th><th>Urg. du jour</th><th>Dossiers fermés</th><th>Rempli par</th></tr></thead>
+          <tbody id="s_jours"></tbody>
+        </table></div>
+      </div>
+      <div class="actions no-print" style="justify-content:flex-start;padding:0 0 16px"><button class="btn-print" onclick="aviserGestionnaire()" style="background:var(--blue);color:#fff">📧 Aviser la gestionnaire que le mois est prêt</button></div>
+      <div style="background:var(--light);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:12px 16px;font-size:.83rem;color:#2a3a4a;line-height:1.7;">
+        <strong style="color:var(--blue);">💡 Conseil de Gestion Mel :</strong> Regardez ces chiffres une fois par mois. Un taux de rendez-vous manqués au-dessus de 5 %, des plages qui restent souvent libres ou des fins de journée souvent en retard pour la même raison sont des signaux à corriger : confirmations, liste d'attente, durée des rendez-vous à l'horaire. Parlez-en avec les personnes concernées, en privé.
+      </div>
+    </div>
+
+    <!-- EQUIPE -->
+    <div class="vue" id="v2">
+      <div class="grid">
+        <div class="ff"><label for="e_nom">Nom de l'équipe</label><input type="text" id="e_nom" placeholder="Ex. : Équipe Dr Battah" oninput="majEquipe('nom',this.value)"></div>
+        <div class="ff"><label for="e_sec">Secrétaire attitrée</label><input type="text" id="e_sec" placeholder="Prénom de la secrétaire" oninput="majEquipe('secretaire',this.value)"></div>
+      </div>
+      <div class="sec-title" style="margin-top:18px">Professionnels de l'équipe</div>
+      <p class="aide-txt">Les professionnels qui ont leur salle (dentistes, hygiénistes...). Les heures se remplissent chaque jour dans le bilan. Le dîner sert à calculer les heures travaillées et les honoraires à l'heure.</p>
+      <div class="table-scroll"><table class="suivi-table">
+        <thead><tr><th>Nom</th><th>Rôle</th><th>Dîner (min)</th><th></th></tr></thead>
+        <tbody id="eqBody"></tbody>
+      </table></div>
+      <button class="btn-add" onclick="ajouterPro()" style="margin-top:10px">+ Ajouter un professionnel</button>
+      <div class="grid" style="margin-top:18px"><div class="ff"><label for="e_seuil">Compter un retard ou une avance à partir de (minutes, pour toute la clinique)</label><input type="number" id="e_seuil" min="0" value="10" oninput="majSeuil()"></div></div>
+      <p class="aide-txt" style="margin-top:14px">Une clinique sans équipes garde une seule équipe, « Toute la clinique ». Pour en créer d'autres, cliquez sur « ＋ Équipe » en haut. <a href="#" onclick="retirerEquipe();return false" style="color:var(--red)">Retirer cette équipe</a></p>
     </div>
   </div>
-
-  <div class="tab-pane" id="tp1">
-    <div class="tete-stats no-print">
-      <label for="s_mois"><strong>Mois :</strong></label><select id="s_mois" onchange="stats()"></select>
-      <label for="s_eq"><strong>Équipe :</strong></label><select id="s_eq" onchange="stats()"></select>
-      <span class="periode-info" id="s_info"></span>
-    </div>
-    <div class="kpis" id="s_kpis"></div>
-    <div class="bloc">
-      <div class="sec-title">Par professionnel</div>
-      <div class="table-scroll"><table class="suivi-table">
-        <thead><tr><th>Professionnel</th><th>Jours</th><th>Débuts en retard</th><th>Fins en retard</th><th>Fins en avance</th><th>Retard moyen (fin)</th><th>Production</th><th>Heures</th><th>Production à l'heure</th></tr></thead>
-        <tbody id="s_pros"></tbody>
-      </table></div>
-    </div>
-    <div class="bloc">
-      <div class="sec-title">Raisons des retards et des avances</div>
-      <table class="suivi-table"><tbody id="s_raisons"></tbody></table>
-    </div>
-    <div class="bloc">
-      <div class="sec-title">Jour par jour</div>
-      <div class="table-scroll"><table class="suivi-table">
-        <thead><tr><th>Date</th><th>Équipe</th><th>Prévus</th><th>Manqués</th><th>Annul. jour même</th><th>Nouveaux</th><th>Urgences</th><th>Patients en retard</th><th>Plages libres</th><th>Dossiers fermés</th><th>Rempli par</th></tr></thead>
-        <tbody id="s_jours"></tbody>
-      </table></div>
-    </div>
-    <div class="actions no-print" style="justify-content:flex-start;padding:0 0 16px"><button class="btn-print" onclick="aviserGestionnaire()" style="background:var(--blue);color:#fff">📧 Aviser la gestionnaire que le mois est prêt</button></div>
-    <div style="background:var(--light);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:12px 16px;font-size:.83rem;color:#2a3a4a;line-height:1.7;">
-      <strong style="color:var(--blue);">💡 Conseil de Gestion Mel :</strong> Regardez ces chiffres une fois par mois. Un taux de rendez-vous manqués au-dessus de 5 %, des plages qui restent souvent libres ou des fins de journée souvent en retard pour la même raison sont des signaux à corriger : confirmations, liste d'attente, durée des rendez-vous à l'horaire. Parlez-en avec les personnes concernées, en privé.
-    </div>
-  </div>
-
   <div class="actions"><button class="btn-print" onclick="window.print()">🖨️ Imprimer</button></div>
   <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com | usage interne</div>
 </div>
@@ -581,18 +596,19 @@ window.gmStock = (function () {
 const COMPTEURS = [
   ['prevus','Rendez-vous prévus','au début de la journée'],
   ['manques','Rendez-vous manqués','absent sans avertir'],
-  ['annulJour','Annulations le jour même','non comblées'],
-  ['nouveaux','Nouveaux patients',''],
-  ['urgences','Urgences ajoutées',''],
   ['retards','Patients en retard','plus de 10 minutes'],
+  ['annulComb','Annulations le jour même : comblées','compter les annulations, pas les patients qui les remplacent'],
+  ['annulNon','Annulations le jour même : non comblées',''],
   ['libres','Ouvertures restées libres','en nombre de plages de l\'horaire'],
+  ['nouveaux','Nouveaux patients',''],
+  ['urgPrev','Urgences prévues d\'avance','planifiées un jour ou deux avant'],
+  ['urgJour','Urgences ajoutées le jour même',''],
   ['fermes','Dossiers fermés','']
 ];
 const RAISONS = ['Patient en retard','Urgence ajoutée','Traitement plus long que prévu','Rendez-vous ajouté','Annulation ou rendez-vous manqué','Problème d\'équipement ou de logiciel','Personnel manquant','Retard du professionnel','Autre'];
 const ROLES = ['Dentiste','Hygiéniste','Denturologiste','Assistante','Autre'];
-const TOUTE = 'Toute la clinique';
-let D = { pros: [], seuil: 10, jours: {} };
-let idPro = 1, statsOuvertes = false;
+let D = { equipes: [], seuil: 10, jours: {}, dernier: {} };
+let eqActive = null, idSeq = 1, statsOk = false, toute = false;
 
 function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function auj(){ return new Date().toLocaleDateString('en-CA'); }
@@ -601,77 +617,63 @@ function fmtMin(m){ m=Math.abs(Math.round(m)); return m>=60 ? Math.floor(m/60)+'
 function argent(v){ return (Math.round(v*100)/100).toLocaleString('fr-CA',{minimumFractionDigits:2,maximumFractionDigits:2})+' $'; }
 function dateLongue(iso){ return new Date(iso+'T12:00:00').toLocaleDateString('fr-CA',{weekday:'short',day:'numeric',month:'short'}); }
 function sauver(){ if (window.gmStock) gmStock.planifier(); }
-function equipes(){ return [...new Set(D.pros.map(p=>(p.equipe||'').trim()).filter(Boolean))].sort(); }
-function cleJour(d, eq){ return d+'|'+(eq||TOUTE); }
+function eq(){ return D.equipes.find(e=>e.id===eqActive) || D.equipes[0]; }
+function cleJour(d){ return d+'|'+eq().id; }
+function nouvelId(){ return idSeq++; }
 
-async function show(i){
-  if (i===1 && !statsOuvertes) {
-    let k = null; try { k = await gmStock.gest(); } catch(e) {}
-    if (!k) { show(0); return; }
-    statsOuvertes = true;
-  }
-  document.querySelectorAll('.tab-pane').forEach((p,j)=>p.classList.toggle('active', j===i));
-  document.querySelectorAll('.tab-btn').forEach((b,j)=>b.classList.toggle('active', j===i));
-  if (i===1) { remplirSelects(); stats(); } else chargerJour();
+/* ---- Onglets ---- */
+function renderTabs(){
+  document.getElementById('eqTabs').innerHTML = D.equipes.map(e=>`<button class="eq-tab${e.id===eqActive?' actif':''}" onclick="choisirEquipe(${e.id})">${esc(e.nom||'Équipe sans nom')}${e.secretaire?' <small style="font-weight:500;opacity:.75">· '+esc(e.secretaire)+'</small>':''}</button>`).join('') + '<button class="eq-tab plus" onclick="ajouterEquipe()">＋ Équipe</button>';
+}
+function choisirEquipe(id){ eqActive = id; renderTabs(); const v = [...document.querySelectorAll('.vue')].findIndex(x=>x.classList.contains('actif')); vue(v<0?0:v, true); }
+function ajouterEquipe(){
+  const n = prompt('Nom de la nouvelle équipe (ex. : Équipe Dre Tremblay) :'); if (!n || !n.trim()) return;
+  if (D.equipes.length===1 && D.equipes[0].nom==='Toute la clinique' && !D.equipes[0].pros.length && !Object.keys(D.jours).length) D.equipes[0].nom = n.trim();
+  else D.equipes.push({ id:nouvelId(), nom:n.trim(), secretaire:'', pros:[] });
+  eqActive = D.equipes[D.equipes.length-1].id; sauver(); renderTabs(); vue(2, true);
+}
+function retirerEquipe(){
+  if (D.equipes.length<2) { alert('Il faut garder au moins une équipe.'); return; }
+  const e = eq(); if (!confirm('Retirer l\'équipe « '+(e.nom||'')+' »? Ses bilans déjà remplis restent dans les statistiques de toute la clinique.')) return;
+  D.equipes = D.equipes.filter(x=>x.id!==e.id); eqActive = D.equipes[0].id; sauver(); renderTabs(); vue(0, true);
+}
+async function vue(i, force){
+  if (i===1 && !statsOk) { let k=null; try { k = await gmStock.gest(); } catch(e){} if (!k) { i = 0; } else statsOk = true; }
+  document.querySelectorAll('.vue').forEach((v,j)=>v.classList.toggle('actif', j===i));
+  document.querySelectorAll('.sous button').forEach((b,j)=>b.classList.toggle('actif', j===i));
+  if (i===0) chargerJour(); else if (i===1) { remplirMois(); stats(); } else renderEquipe();
 }
 
-/* ---- Liste des professionnels ---- */
+/* ---- Équipe ---- */
 function renderEquipe(){
-  const eqs = equipes();
-  document.getElementById('eqBody').innerHTML = D.pros.map(p=>`<tr>
-    <td><input value="${esc(p.nom)}" placeholder="Ex. : Dre Tremblay" oninput="majPro(${p.id},'nom',this.value)" onchange="renderTout()"></td>
-    <td><select onchange="majPro(${p.id},'role',this.value);renderTout()">${ROLES.map(r=>`<option${p.role===r?' selected':''}>${r}</option>`).join('')}</select></td>
-    <td><input list="listeEq" value="${esc(p.equipe||'')}" placeholder="${TOUTE}" oninput="majPro(${p.id},'equipe',this.value)" onchange="renderTout()"></td>
-    <td><input type="time" value="${esc(p.debut)}" onchange="majPro(${p.id},'debut',this.value);renderTout()"></td>
-    <td><input type="time" value="${esc(p.fin)}" onchange="majPro(${p.id},'fin',this.value);renderTout()"></td>
-    <td><input type="number" min="0" step="5" value="${p.diner??60}" style="width:70px" onchange="majPro(${p.id},'diner',Math.max(0,parseInt(this.value,10)||0));renderTout()"></td>
-    <td><button class="btn-x" title="Retirer" onclick="retirerPro(${p.id})">✕</button></td></tr>`).join('') || '<tr><td colspan="7" style="color:#8a9ab0">Aucun professionnel pour l\'instant.</td></tr>';
-  let dl = document.getElementById('listeEq'); if(!dl){ dl=document.createElement('datalist'); dl.id='listeEq'; document.body.appendChild(dl); }
-  dl.innerHTML = eqs.map(e=>`<option value="${esc(e)}">`).join('');
+  const e = eq();
+  document.getElementById('e_nom').value = e.nom||''; document.getElementById('e_sec').value = e.secretaire||'';
+  document.getElementById('eqBody').innerHTML = e.pros.map(p=>`<tr>
+    <td><input value="${esc(p.nom)}" placeholder="Ex. : Dre Tremblay" oninput="majPro(${p.id},'nom',this.value)"></td>
+    <td><select onchange="majPro(${p.id},'role',this.value)">${ROLES.map(r=>`<option${p.role===r?' selected':''}>${r}</option>`).join('')}</select></td>
+    <td><input type="number" min="0" step="5" value="${p.diner??60}" style="width:80px" onchange="majPro(${p.id},'diner',Math.max(0,parseInt(this.value,10)||0))"></td>
+    <td><button class="btn-x" title="Retirer" onclick="retirerPro(${p.id})">✕</button></td></tr>`).join('') || '<tr><td colspan="4" style="color:#8a9ab0">Aucun professionnel pour l\'instant.</td></tr>';
   document.getElementById('e_seuil').value = D.seuil;
 }
-function renderTout(){ renderEquipe(); remplirEquipeJour(); renderPros(jourActuel()); }
-function ajouterPro(){ D.pros.push({id:idPro++, nom:'', role:'Dentiste', equipe:'', debut:'08:00', fin:'17:00', diner:60}); renderEquipe(); sauver(); }
-function majPro(id,k,v){ const p=D.pros.find(x=>x.id===id); if(p){ p[k]=v; sauver(); } }
-function retirerPro(id){ const p=D.pros.find(x=>x.id===id); if(!p) return; if(!confirm('Retirer '+(p.nom||'ce professionnel')+' de la liste? Ses bilans déjà remplis restent dans les statistiques.')) return; D.pros=D.pros.filter(x=>x.id!==id); renderTout(); sauver(); }
-function majConfig(){ D.seuil = Math.max(0, parseInt(document.getElementById('e_seuil').value,10)||0); renderPros(jourActuel()); sauver(); }
+function majEquipe(k,v){ eq()[k]=v; sauver(); renderTabs(); }
+function ajouterPro(){ eq().pros.push({id:nouvelId(), nom:'', role:'Dentiste', diner:60}); renderEquipe(); sauver(); }
+function majPro(id,k,v){ const p=eq().pros.find(x=>x.id===id); if(p){ p[k]=v; sauver(); } }
+function retirerPro(id){ const e=eq(), p=e.pros.find(x=>x.id===id); if(!p) return; if(!confirm('Retirer '+(p.nom||'ce professionnel')+' de l\'équipe? Ses bilans déjà remplis restent dans les statistiques.')) return; e.pros=e.pros.filter(x=>x.id!==id); renderEquipe(); sauver(); }
+function majSeuil(){ D.seuil = Math.max(0, parseInt(document.getElementById('e_seuil').value,10)||0); sauver(); }
 
 /* ---- Bilan du jour ---- */
-function remplirEquipeJour(){
-  const sel = document.getElementById('b_eq'), cur = sel.value, eqs = equipes();
-  sel.innerHTML = [TOUTE, ...eqs].map(e=>`<option>${esc(e)}</option>`).join('');
-  sel.value = [TOUTE, ...eqs].includes(cur) ? cur : TOUTE;
-  sel.parentElement.style.display = eqs.length ? '' : 'none';
-}
-function jourActuel(){ return D.jours[cleJour(document.getElementById('b_date').value||auj(), document.getElementById('b_eq').value)] || { par:'', c:{}, pros:{}, notes:'' }; }
-function prosDuJour(){ const eq = document.getElementById('b_eq').value; return D.pros.filter(p=>p.nom && (eq===TOUTE || (p.equipe||'').trim()===eq)); }
+function jourActuel(){ return D.jours[cleJour(document.getElementById('b_date').value||auj())]; }
 function chargerJour(){
-  remplirEquipeJour();
-  const v = jourActuel(), existe = !!D.jours[cleJour(document.getElementById('b_date').value||auj(), document.getElementById('b_eq').value)];
-  document.getElementById('b_etat').innerHTML = existe ? '<span class="pill ok">✅ Bilan enregistré</span>' : '<span class="pill non">Pas encore rempli</span>';
+  const v = jourActuel() || { par:eq().secretaire||'', c:{}, pros:{}, notes:'' };
+  document.getElementById('b_etat').innerHTML = jourActuel() ? '<span class="pill ok">✅ Bilan enregistré</span>' : '<span class="pill non">Pas encore rempli</span>';
   document.getElementById('b_par').value = v.par || '';
   document.getElementById('b_notes').value = v.notes || '';
   document.getElementById('compteurs').innerHTML = COMPTEURS.map(([k,l,s])=>`<div class="compteur"><label for="c_${k}">${l}</label><div class="pm"><button type="button" onclick="pm('${k}',-1)" aria-label="Moins">−</button><input type="number" min="0" id="c_${k}" value="${v.c[k]??''}" oninput="majJour()"><button type="button" onclick="pm('${k}',1)" aria-label="Plus">+</button></div>${s?'<small>'+s+'</small>':''}</div>`).join('');
-  renderPros(v);
-}
-function ecarts(r){
-  const a = (min(r.debut)!=null&&min(r.debutPrevu)!=null) ? min(r.debut)-min(r.debutPrevu) : null;
-  const b = (min(r.fin)!=null&&min(r.finPrevue)!=null) ? min(r.fin)-min(r.finPrevue) : null;
-  return { debut:a, fin:b };
-}
-function ecartTxt(r){
-  const e = ecarts(r), t = [], s = D.seuil;
-  if (e.debut!=null && Math.abs(e.debut)>s) t.push(`<span class="ecart ${e.debut>0?'ret':'av'}" title="${e.debut>0?'Retard':'Avance'} au début">Début ${e.debut>0?'+':'−'}${fmtMin(e.debut)}</span>`);
-  if (e.fin!=null && Math.abs(e.fin)>s) t.push(`<span class="ecart ${e.fin>0?'ret':'av'}" title="${e.fin>0?'Retard':'Avance'} à la fin">Fin ${e.fin>0?'+':'−'}${fmtMin(e.fin)}</span>`);
-  return t.length ? t.join('<br>') : (e.fin!=null ? '<span class="ecart ok">À l\'heure</span>' : '');
-}
-function renderPros(v){
-  const liste = prosDuJour();
+  const liste = eq().pros.filter(p=>p.nom);
   document.getElementById('aucunPro').style.display = liste.length ? 'none' : '';
-  if (!D.pros.some(p=>p.nom)) document.getElementById('cfg').open = true;
   document.getElementById('prosBody').innerHTML = liste.map(p=>{
-    const r = v.pros[p.id] || {}, present = r.present !== false;
-    const dp = r.debutPrevu || p.debut || '', fp = r.finPrevue || p.fin || '';
+    const r = v.pros[p.id] || {}, der = D.dernier[p.id] || {}, present = r.present !== false;
+    const dp = r.debutPrevu ?? der.debutPrevu ?? '', fp = r.finPrevue ?? der.finPrevue ?? '';
     return `<tr data-pro="${p.id}">
       <td><strong>${esc(p.nom)}</strong><br><small style="color:#8a9ab0">${esc(p.role)}</small></td>
       <td><input type="checkbox" ${present?'checked':''} style="width:auto" onchange="majJour()" data-k="present"></td>
@@ -681,22 +683,35 @@ function renderPros(v){
       <td><input type="time" value="${esc(r.fin||'')}" onchange="majJour()" data-k="fin"></td>
       <td class="ret">${ecartTxt({debutPrevu:dp,debut:r.debut,finPrevue:fp,fin:r.fin})}</td>
       <td><select onchange="majJour()" data-k="raison"><option value="">Aucune</option>${RAISONS.map(x=>`<option${r.raison===x?' selected':''}>${x}</option>`).join('')}</select></td>
-      <td><input type="number" class="prod" min="0" step="0.01" value="${esc(r.prod||'')}" placeholder="0,00" oninput="majJour()" data-k="prod"></td></tr>`;
+      <td><input type="number" class="prod" min="0" step="0.01" value="${esc(r.hon||'')}" placeholder="0,00" oninput="majJour()" data-k="hon"></td>
+      <td><input type="number" class="prod" min="0" step="0.01" value="${esc(r.enc||'')}" placeholder="0,00" oninput="majJour()" data-k="enc"></td></tr>`;
   }).join('');
+}
+function ecarts(r){
+  const a = (min(r.debut)!=null&&min(r.debutPrevu)!=null) ? min(r.debut)-min(r.debutPrevu) : null;
+  const b = (min(r.fin)!=null&&min(r.finPrevue)!=null) ? min(r.fin)-min(r.finPrevue) : null;
+  return { debut:a, fin:b };
+}
+function ecartTxt(r){
+  const e = ecarts(r), t = [], s = D.seuil;
+  if (e.debut!=null && Math.abs(e.debut)>s) t.push(`<span class="ecart ${e.debut>0?'ret':'av'}">Début ${e.debut>0?'+':'−'}${fmtMin(e.debut)}</span>`);
+  if (e.fin!=null && Math.abs(e.fin)>s) t.push(`<span class="ecart ${e.fin>0?'ret':'av'}">Fin ${e.fin>0?'+':'−'}${fmtMin(e.fin)}</span>`);
+  return t.length ? t.join('<br>') : (e.fin!=null ? '<span class="ecart ok">À l\'heure</span>' : '');
 }
 function pm(k, n){ const i=document.getElementById('c_'+k); i.value = Math.max(0,(parseInt(i.value,10)||0)+n); majJour(); }
 function majJour(){
-  const d = document.getElementById('b_date').value || auj(), eq = document.getElementById('b_eq').value, cle = cleJour(d, eq);
-  const j = D.jours[cle] || { date:d, equipe:eq, par:'', c:{}, pros:{}, notes:'' };
-  j.date = d; j.equipe = eq;
+  const d = document.getElementById('b_date').value || auj(), cle = cleJour(d), e = eq();
+  const j = D.jours[cle] || { date:d, eq:e.id, par:'', c:{}, pros:{}, notes:'' };
+  j.date = d; j.eq = e.id; j.eqNom = e.nom;
   j.par = document.getElementById('b_par').value; j.notes = document.getElementById('b_notes').value;
   COMPTEURS.forEach(([k])=>{ const v=document.getElementById('c_'+k).value; if(v==='') delete j.c[k]; else j.c[k]=Math.max(0,parseInt(v,10)||0); });
   document.querySelectorAll('#prosBody tr[data-pro]').forEach(tr=>{
-    const id = tr.dataset.pro, p = D.pros.find(x=>String(x.id)===id), r = j.pros[id] || {};
+    const id = tr.dataset.pro, p = e.pros.find(x=>String(x.id)===id), r = j.pros[id] || {};
     r.nom = p ? p.nom : r.nom; r.role = p ? p.role : r.role; r.diner = p ? (p.diner??60) : (r.diner??60);
     tr.querySelectorAll('[data-k]').forEach(el=>{ r[el.dataset.k] = el.type==='checkbox' ? el.checked : el.value; });
     tr.querySelector('.ret').innerHTML = ecartTxt(r);
     j.pros[id] = r;
+    if (r.debutPrevu || r.finPrevue) D.dernier[id] = { debutPrevu: r.debutPrevu||'', finPrevue: r.finPrevue||'' };
   });
   D.jours[cle] = j;
   document.getElementById('b_etat').innerHTML = '<span class="pill ok">✅ Bilan enregistré</span>';
@@ -704,69 +719,81 @@ function majJour(){
 }
 
 /* ---- Statistiques (gestionnaire) ---- */
-function remplirSelects(){
+function portee(t){ toute = t; document.getElementById('sx0').classList.toggle('actif',!t); document.getElementById('sx1').classList.toggle('actif',t); stats(); }
+function remplirMois(){
   const sm = document.getElementById('s_mois'), cur = sm.value || auj().slice(0,7);
   const mois = new Set(Object.values(D.jours).map(j=>(j.date||'').slice(0,7)).filter(Boolean)); mois.add(auj().slice(0,7));
   sm.innerHTML = [...mois].sort().reverse().map(m=>`<option value="${m}">${new Date(m+'-15T12:00:00').toLocaleDateString('fr-CA',{month:'long',year:'numeric'})}</option>`).join('');
   sm.value = cur;
-  const se = document.getElementById('s_eq'), ce = se.value, eqs = equipes();
-  se.innerHTML = '<option value="*">Toutes les équipes</option>' + [TOUTE, ...eqs].map(e=>`<option>${esc(e)}</option>`).join('');
-  se.value = ce || '*';
 }
+function nomEq(id, j){ const e = D.equipes.find(x=>x.id===id); return e ? e.nom : (j && j.eqNom) || ''; }
 function stats(){
-  const m = document.getElementById('s_mois').value, fe = document.getElementById('s_eq').value;
-  const jours = Object.values(D.jours).filter(j=>(j.date||'').startsWith(m) && (fe==='*' || j.equipe===fe)).sort((a,b)=>(a.date+a.equipe).localeCompare(b.date+b.equipe));
+  const m = document.getElementById('s_mois').value, e = eq();
+  const jours = Object.values(D.jours).filter(j=>(j.date||'').startsWith(m) && (toute || j.eq===e.id)).sort((a,b)=>(a.date+a.eq).localeCompare(b.date+b.eq));
   const tot = {}; COMPTEURS.forEach(([k])=>tot[k]=0);
   const parPro = {}, raisons = {};
   jours.forEach(j=>{
     COMPTEURS.forEach(([k])=>tot[k]+= (j.c[k]||0));
     Object.values(j.pros||{}).forEach(r=>{ if(r.present===false) return;
-      const nom = r.nom || '?', s = parPro[nom] = parPro[nom] || {role:r.role, jours:0, debutRet:0, finRet:0, finAv:0, minRet:0, nbRet:0, prod:0, heures:0};
+      const nom = r.nom || '?', s = parPro[nom] = parPro[nom] || {role:r.role, jours:0, debutRet:0, finRet:0, finAv:0, minRet:0, nbRet:0, hon:0, enc:0, heures:0};
       s.jours++;
-      const e = ecarts(r), sd = D.seuil;
-      if (e.debut!=null && e.debut>sd) s.debutRet++;
-      if (e.fin!=null && e.fin>sd) { s.finRet++; s.minRet += e.fin; s.nbRet++; }
-      if (e.fin!=null && e.fin<-sd) s.finAv++;
-      if (r.raison && ((e.debut!=null&&Math.abs(e.debut)>sd) || (e.fin!=null&&Math.abs(e.fin)>sd))) raisons[r.raison] = (raisons[r.raison]||0)+1;
-      const p = parseFloat(r.prod); if (!isNaN(p)) s.prod += p;
+      const x = ecarts(r), sd = D.seuil;
+      if (x.debut!=null && x.debut>sd) s.debutRet++;
+      if (x.fin!=null && x.fin>sd) { s.finRet++; s.minRet += x.fin; s.nbRet++; }
+      if (x.fin!=null && x.fin<-sd) s.finAv++;
+      if (r.raison && ((x.debut!=null&&Math.abs(x.debut)>sd) || (x.fin!=null&&Math.abs(x.fin)>sd))) raisons[r.raison] = (raisons[r.raison]||0)+1;
+      const h = parseFloat(r.hon), en = parseFloat(r.enc); if (!isNaN(h)) s.hon += h; if (!isNaN(en)) s.enc += en;
       if (min(r.debut)!=null && min(r.fin)!=null && min(r.fin)>min(r.debut)) s.heures += Math.max(0, (min(r.fin)-min(r.debut)-(r.diner??60)))/60;
     });
   });
-  const tx = tot.prevus ? (100*tot.manques/tot.prevus) : null, txA = tot.prevus ? (100*(tot.manques+tot.annulJour)/tot.prevus) : null;
-  document.getElementById('s_info').textContent = jours.length + ' bilan' + (jours.length>1?'s':'') + ' ce mois-ci';
+  const tx = tot.prevus ? (100*tot.manques/tot.prevus) : null, txA = tot.prevus ? (100*(tot.manques+tot.annulNon)/tot.prevus) : null;
+  document.getElementById('s_info').textContent = jours.length + ' bilan' + (jours.length>1?'s':'') + ' ce mois-ci' + (toute ? ' (toute la clinique)' : ' (' + (e.nom||'') + ')');
   const kp = (v,l,c)=>`<div class="kpi ${c||''}"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  const pc = v => v==null ? 's.o.' : v.toFixed(1).replace('.',',')+' %';
   document.getElementById('s_kpis').innerHTML =
     kp(tot.prevus,'Rendez-vous prévus') + kp(tot.manques,'Rendez-vous manqués','rouge') +
-    kp(tx==null?'s.o.':tx.toFixed(1).replace('.',',')+' %','Taux de rendez-vous manqués', tx!=null&&tx>5?'rouge':'vert') +
-    kp(txA==null?'s.o.':txA.toFixed(1).replace('.',',')+' %','Manqués + annulations le jour même', txA!=null&&txA>8?'orange':'') +
-    kp(tot.nouveaux,'Nouveaux patients','vert') + kp(tot.urgences,'Urgences ajoutées') +
-    kp(tot.libres,'Plages restées libres', tot.libres?'orange':'') + kp(tot.fermes,'Dossiers fermés');
-  document.getElementById('s_pros').innerHTML = Object.entries(parPro).map(([n,s])=>`<tr><td><strong>${esc(n)}</strong> <small style="color:#8a9ab0">${esc(s.role||'')}</small></td><td>${s.jours}</td><td>${s.debutRet}</td><td>${s.finRet} <small style="color:#8a9ab0">(${s.jours?Math.round(100*s.finRet/s.jours):0} %)</small></td><td>${s.finAv}</td><td>${s.nbRet?fmtMin(s.minRet/s.nbRet):''}</td><td>${s.prod?argent(s.prod):''}</td><td>${s.heures?s.heures.toFixed(1).replace('.',',')+' h':''}</td><td><strong>${s.prod&&s.heures?argent(s.prod/s.heures)+'/h':''}</strong></td></tr>`).join('') || '<tr><td colspan="9" style="color:#8a9ab0">Aucune donnée pour ce mois.</td></tr>';
+    kp(pc(tx),'Taux de rendez-vous manqués', tx!=null&&tx>5?'rouge':'vert') + kp(pc(txA),'Manqués + annulations non comblées', txA!=null&&txA>8?'orange':'') +
+    kp(tot.annulComb,'Annulations comblées','vert') + kp(tot.libres,'Plages restées libres', tot.libres?'orange':'') +
+    kp(tot.nouveaux,'Nouveaux patients','vert') + kp(tot.urgPrev+tot.urgJour,'Urgences ('+tot.urgJour+' le jour même)');
+  document.getElementById('s_pros').innerHTML = Object.entries(parPro).map(([n,s])=>`<tr><td><strong>${esc(n)}</strong> <small style="color:#8a9ab0">${esc(s.role||'')}</small></td><td>${s.jours}</td><td>${s.debutRet}</td><td>${s.finRet} <small style="color:#8a9ab0">(${s.jours?Math.round(100*s.finRet/s.jours):0} %)</small></td><td>${s.finAv}</td><td>${s.nbRet?fmtMin(s.minRet/s.nbRet):''}</td><td>${s.hon?argent(s.hon):''}</td><td>${s.enc?argent(s.enc):''}</td><td>${s.heures?s.heures.toFixed(1).replace('.',',')+' h':''}</td><td><strong>${s.hon&&s.heures?argent(s.hon/s.heures)+'/h':''}</strong></td></tr>`).join('') || '<tr><td colspan="10" style="color:#8a9ab0">Aucune donnée pour ce mois.</td></tr>';
   const totR = Object.values(raisons).reduce((a,b)=>a+b,0);
   document.getElementById('s_raisons').innerHTML = Object.entries(raisons).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<tr><td style="width:45%">${esc(r)}</td><td><div class="barre-h"><i style="width:${Math.round(100*n/totR)}%"></i></div></td><td style="width:70px">${n} fois</td></tr>`).join('') || '<tr><td style="color:#8a9ab0">Aucun retard ni avance noté ce mois-ci. 👏</td></tr>';
-  document.getElementById('s_jours').innerHTML = jours.map(j=>{ const c=j.c; return `<tr><td>${dateLongue(j.date)}</td><td>${esc(j.equipe===TOUTE?'Toute':j.equipe)}</td><td>${c.prevus??''}</td><td>${c.manques??''}</td><td>${c.annulJour??''}</td><td>${c.nouveaux??''}</td><td>${c.urgences??''}</td><td>${c.retards??''}</td><td>${c.libres??''}</td><td>${c.fermes??''}</td><td>${esc(j.par||'')}</td></tr>`; }).join('') || '<tr><td colspan="11" style="color:#8a9ab0">Aucun bilan ce mois-ci.</td></tr>';
+  document.getElementById('s_jours').innerHTML = jours.map(j=>{ const c=j.c; return `<tr><td>${dateLongue(j.date)}</td><td>${esc(nomEq(j.eq,j))}</td><td>${c.prevus??''}</td><td>${c.manques??''}</td><td>${c.retards??''}</td><td>${c.annulComb??''}</td><td>${c.annulNon??''}</td><td>${c.libres??''}</td><td>${c.nouveaux??''}</td><td>${c.urgPrev??''}</td><td>${c.urgJour??''}</td><td>${c.fermes??''}</td><td>${esc(j.par||'')}</td></tr>`; }).join('') || '<tr><td colspan="13" style="color:#8a9ab0">Aucun bilan ce mois-ci.</td></tr>';
 }
 function aviserGestionnaire(){
   let p = {}; try { p = JSON.parse(localStorage.getItem('gm_profil_clinique_v1')||'{}')||{}; } catch(e) {}
   const m = document.getElementById('s_mois'), mois = m.options[m.selectedIndex] ? m.options[m.selectedIndex].text : '';
   const sujet = 'Bilan de la journée : les statistiques de ' + mois + ' sont prêtes';
-  const corps = 'Bonjour,\n\nLes bilans de ' + mois + ' sont remplis. Les statistiques du mois sont prêtes dans le portail Gestion Mel (outil « Bilan de la journée », onglet Statistiques du mois).\n\nMerci!';
+  const corps = 'Bonjour,\n\nLes bilans de ' + mois + ' sont remplis. Les statistiques du mois sont prêtes dans le portail Gestion Mel (outil « Bilan de la journée », onglet Statistiques).\n\nMerci!';
   location.href = 'mailto:' + encodeURIComponent(p.courrielGestion || '') + '?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
 }
 
+/* ---- Démarrage (et reprise des données de la version précédente) ---- */
+function migrer(d){
+  const X = { equipes: [], seuil: d.seuil ?? 10, jours: {}, dernier: d.dernier || {} };
+  if (Array.isArray(d.equipes)) { X.equipes = d.equipes; X.jours = d.jours || {}; return X; }
+  const anciens = d.pros || d.equipe || [], noms = {};
+  anciens.forEach(p=>{ const n = (p.equipe||'').trim() || 'Toute la clinique'; (noms[n] = noms[n] || []).push({ id:p.id, nom:p.nom, role:p.role, diner:p.diner??60 }); if (p.debut || p.fin) X.dernier[p.id] = { debutPrevu:p.debut||'', finPrevue:p.fin||'' }; });
+  let id = anciens.reduce((m,p)=>Math.max(m,p.id||0),0) + 100;
+  Object.entries(noms).forEach(([n,ps])=>X.equipes.push({ id:++id, nom:n, secretaire:'', pros:ps }));
+  Object.entries(d.jours||{}).forEach(([k,j])=>{
+    const [date, en] = k.includes('|') ? k.split('|') : [k, 'Toute la clinique'];
+    let e = X.equipes.find(x=>x.nom===en) || X.equipes[0];
+    if (!e) { e = { id:++id, nom:'Toute la clinique', secretaire:'', pros:[] }; X.equipes.push(e); }
+    const c = j.c || {}, c2 = { prevus:c.prevus, manques:c.manques, retards:c.retards, annulNon:c.annulJour ?? c.annulTard, libres:c.libres ?? c.ouvertes, nouveaux:c.nouveaux, urgJour:c.urgences, fermes:c.fermes };
+    Object.keys(c2).forEach(x=>{ if (c2[x]==null) delete c2[x]; });
+    const pros = {}; Object.entries(j.pros||{}).forEach(([pid,r])=>{ pros[pid] = Object.assign({}, r, { hon: r.hon ?? r.prod }); });
+    X.jours[date+'|'+e.id] = { date, eq:e.id, eqNom:e.nom, par:j.par||'', c:c2, pros, notes:j.notes||'' };
+  });
+  return X;
+}
 (async function(){
   document.getElementById('b_date').value = auj();
-  try {
-    const d = await gmStock.ouvrir('bilan-journee', () => D, 'secr');
-    if (d && typeof d === 'object') {
-      D = Object.assign({ pros: [], seuil: 10, jours: {} }, d);
-      if (Array.isArray(d.equipe) && !d.pros) { D.pros = d.equipe.map(p=>Object.assign({equipe:'', diner:60}, p)); delete D.equipe; }
-      Object.keys(D.jours).forEach(k=>{ if (!k.includes('|')) { const j = D.jours[k]; j.date = k; j.equipe = TOUTE; D.jours[cleJour(k, TOUTE)] = j; delete D.jours[k]; } });
-    }
-  } catch (e) { console.error(e); }
-  idPro = D.pros.reduce((m,p)=>Math.max(m,(p.id||0)+1),1);
-  if (!D.pros.length) ajouterPro();
-  renderEquipe(); chargerJour();
+  try { const d = await gmStock.ouvrir('bilan-journee', () => D, 'secr'); if (d && typeof d === 'object' && Object.keys(d).length) D = migrer(d); } catch (e) { console.error(e); }
+  if (!D.equipes.length) D.equipes.push({ id:1, nom:'Toute la clinique', secretaire:'', pros:[] });
+  idSeq = 1 + Math.max(0, ...D.equipes.map(e=>e.id), ...D.equipes.flatMap(e=>e.pros.map(p=>p.id)));
+  eqActive = D.equipes[0].id; renderTabs();
+  if (!eq().pros.length) { ajouterPro(); vue(2, true); } else vue(0, true);
 })();
 </script>
 <script src="gm-outils.js"></script>
