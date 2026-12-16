@@ -453,7 +453,8 @@ window.gmStock = (function () {
     return chaine;
   }
 
-  return { ouvrir, planifier, sauver };
+  function gest() { return gmAcces.ouvrir(sb, jetonClinique(), 'gest', { alternative: { texte: 'Les statistiques du mois contiennent des renseignements sur les membres de l\'équipe : elles sont réservées à la gestionnaire.', bouton: '← Retour au bilan du jour' } }); }
+  return { ouvrir, planifier, sauver, gest };
 })();
 </script>
 
@@ -480,22 +481,31 @@ window.gmStock = (function () {
   .aide-txt{font-size:.8rem;color:#5a6a80;line-height:1.6;margin-bottom:12px;}
   .barre-h{height:9px;background:var(--border);border-radius:5px;overflow:hidden;min-width:80px;} .barre-h i{display:block;height:100%;background:var(--orange);}
   @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr;}.compteurs{grid-template-columns:1fr 1fr;}.grid{grid-template-columns:1fr;}.tab-pane{padding:16px;}}
+  .pros-table{min-width:1120px}
+  .pros-table select{min-width:175px}
+  .pros-table input[type=time]{min-width:92px}
+  .pros-table input.prod{width:96px;text-align:right}
+  .ecart{font-size:.74rem;font-weight:700;border-radius:7px;padding:3px 7px;display:inline-block;line-height:1.35;white-space:nowrap;margin:1px 0}
+  .ecart.ret{background:#fdecea;color:#c0392b} .ecart.av{background:#e8f1fb;color:#1a6fa8} .ecart.ok{background:#e6f6ee;color:#1a9e5a}
+  details.cfg{border:1.5px dashed var(--border);border-radius:9px;padding:10px 14px;margin-top:12px;background:#fbfcfe}
+  details.cfg summary{cursor:pointer;font-weight:700;color:var(--blue);font-size:.86rem}
+  .tete-stats{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .tete-stats select{padding:7px 10px;border:1.5px solid var(--border);border-radius:6px;font-family:inherit}
 </style>
 </head>
 <body data-gm-sans-textes>
 <div class="page-header"><div class="brand">Gestion<span>Mel</span></div><div style="font-size:.8rem;opacity:.7;">Clinique dentaire : secrétariat</div></div>
 <div class="container">
-  <div class="doc-header"><h1>📒 Bilan de la journée</h1><p>2 minutes en fin de journée : rendez-vous, nouveaux patients, retards et heures de fin de chaque professionnel. Les statistiques du mois se font toutes seules.</p></div>
+  <div class="doc-header"><h1>📒 Bilan de la journée</h1><p>Quelques minutes en fin de journée : rendez-vous, nouveaux patients, heures et production de chaque professionnel. Les statistiques du mois se font toutes seules.</p></div>
   <div class="nav-tabs">
-    <button class="tab-btn active" onclick="show(0,this)">📝 Bilan du jour</button>
-    <button class="tab-btn" onclick="show(1,this)">📊 Statistiques du mois</button>
-    <button class="tab-btn" onclick="show(2,this)">⚙️ Équipe et horaire</button>
+    <button class="tab-btn active" id="tb0" onclick="show(0)">📝 Bilan du jour</button>
+    <button class="tab-btn" id="tb1" onclick="show(1)">📊 Statistiques du mois (gestionnaire)</button>
   </div>
 
-  <!-- BILAN DU JOUR -->
   <div class="tab-pane active" id="tp0">
     <div class="jour-bar">
       <div class="ff"><label for="b_date">Date</label><input type="date" id="b_date" onchange="chargerJour()"></div>
+      <div class="ff"><label for="b_eq">Équipe</label><select id="b_eq" onchange="chargerJour()"></select></div>
       <div class="ff"><label for="b_par">Rempli par</label><input type="text" id="b_par" placeholder="Votre prénom" oninput="majJour()"></div>
       <div id="b_etat" style="padding-bottom:8px"></div>
     </div>
@@ -506,13 +516,23 @@ window.gmStock = (function () {
     </div>
 
     <div class="bloc">
-      <div class="sec-title">Heures de chaque professionnel</div>
-      <p class="aide-txt">Inscrivez l'heure réelle du premier patient et de la fin de la journée. Le retard se calcule tout seul à partir de l'horaire prévu (onglet ⚙️ Équipe et horaire). S'il y a un retard, choisissez la raison.</p>
-      <div class="table-scroll"><table class="suivi-table">
-        <thead><tr><th>Professionnel</th><th>Présent</th><th>Début prévu</th><th>Début réel</th><th>Fin prévue</th><th>Fin réelle</th><th>Retard</th><th>Raison</th></tr></thead>
+      <div class="sec-title">Professionnels en salle</div>
+      <p class="aide-txt">Les heures prévues viennent de la liste ci-dessous : changez-les seulement si l'horaire était différent ce jour-là. Inscrivez l'heure réelle du premier patient et de la fin. Le retard (en rouge, +) ou l'avance (en bleu, −) se calcule tout seul ; s'il y en a un, choisissez la raison.</p>
+      <div class="table-scroll"><table class="suivi-table pros-table">
+        <thead><tr><th>Professionnel</th><th>Présent</th><th>Début prévu</th><th>Début réel</th><th>Fin prévue</th><th>Fin réelle</th><th>Retard / avance</th><th>Raison</th><th>Production ($)</th></tr></thead>
         <tbody id="prosBody"></tbody>
       </table></div>
-      <p class="aide-txt" id="aucunPro" style="display:none;margin-top:8px">Ajoutez d'abord les professionnels de la clinique dans l'onglet <strong>⚙️ Équipe et horaire</strong>.</p>
+      <p class="aide-txt" id="aucunPro" style="display:none;margin-top:8px">Ajoutez d'abord les professionnels de la clinique dans « ⚙️ Liste des professionnels », juste en dessous.</p>
+      <details class="cfg" id="cfg">
+        <summary>⚙️ Liste des professionnels et équipes (à faire une seule fois)</summary>
+        <p class="aide-txt" style="margin-top:8px">Inscrivez les professionnels qui ont leur salle (dentistes, hygiénistes...), leur horaire habituel et leur pause du dîner. L'équipe sert seulement si chaque secrétaire remplit le bilan de son équipe ; sinon, laissez « Toute la clinique ».</p>
+        <div class="table-scroll"><table class="suivi-table">
+          <thead><tr><th>Nom</th><th>Rôle</th><th>Équipe</th><th>Début habituel</th><th>Fin habituelle</th><th>Dîner (min)</th><th></th></tr></thead>
+          <tbody id="eqBody"></tbody>
+        </table></div>
+        <button class="btn-add" onclick="ajouterPro()" style="margin-top:10px">+ Ajouter un professionnel</button>
+        <div class="grid" style="margin-top:14px"><div class="ff"><label for="e_seuil">Compter un retard ou une avance à partir de (minutes)</label><input type="number" id="e_seuil" min="0" value="10" oninput="majConfig()"></div></div>
+      </details>
     </div>
 
     <div class="bloc">
@@ -522,44 +542,35 @@ window.gmStock = (function () {
     </div>
   </div>
 
-  <!-- STATISTIQUES -->
   <div class="tab-pane" id="tp1">
-    <div class="periode-bar"><label for="s_mois">Mois :</label><select id="s_mois" onchange="stats()"></select><span class="periode-info" id="s_info"></span></div>
+    <div class="tete-stats no-print">
+      <label for="s_mois"><strong>Mois :</strong></label><select id="s_mois" onchange="stats()"></select>
+      <label for="s_eq"><strong>Équipe :</strong></label><select id="s_eq" onchange="stats()"></select>
+      <span class="periode-info" id="s_info"></span>
+    </div>
     <div class="kpis" id="s_kpis"></div>
     <div class="bloc">
       <div class="sec-title">Par professionnel</div>
       <div class="table-scroll"><table class="suivi-table">
-        <thead><tr><th>Professionnel</th><th>Jours travaillés</th><th>Commencé en retard</th><th>Fini en retard</th><th>Retard moyen à la fin</th><th>Total des retards</th></tr></thead>
+        <thead><tr><th>Professionnel</th><th>Jours</th><th>Débuts en retard</th><th>Fins en retard</th><th>Fins en avance</th><th>Retard moyen (fin)</th><th>Production</th><th>Heures</th><th>Production à l'heure</th></tr></thead>
         <tbody id="s_pros"></tbody>
       </table></div>
     </div>
     <div class="bloc">
-      <div class="sec-title">Raisons des retards</div>
+      <div class="sec-title">Raisons des retards et des avances</div>
       <table class="suivi-table"><tbody id="s_raisons"></tbody></table>
     </div>
     <div class="bloc">
       <div class="sec-title">Jour par jour</div>
       <div class="table-scroll"><table class="suivi-table">
-        <thead><tr><th>Date</th><th>Prévus</th><th>Manqués</th><th>Annul. tardives</th><th>Annulations</th><th>Ouvertures comblées</th><th>Nouveaux patients</th><th>Urgences</th><th>Patients en retard</th><th>Rempli par</th></tr></thead>
+        <thead><tr><th>Date</th><th>Équipe</th><th>Prévus</th><th>Manqués</th><th>Annul. jour même</th><th>Nouveaux</th><th>Urgences</th><th>Patients en retard</th><th>Plages libres</th><th>Dossiers fermés</th><th>Rempli par</th></tr></thead>
         <tbody id="s_jours"></tbody>
       </table></div>
     </div>
+    <div class="actions no-print" style="justify-content:flex-start;padding:0 0 16px"><button class="btn-print" onclick="aviserGestionnaire()" style="background:var(--blue);color:#fff">📧 Aviser la gestionnaire que le mois est prêt</button></div>
     <div style="background:var(--light);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:12px 16px;font-size:.83rem;color:#2a3a4a;line-height:1.7;">
-      <strong style="color:var(--blue);">💡 Conseil de Gestion Mel :</strong> Regardez ces chiffres une fois par mois avec l'équipe. Un taux de rendez-vous manqués au-dessus de 5 %, ou des fins de journée souvent en retard pour la même raison, sont des signaux à corriger : confirmations, liste d'attente, durée des rendez-vous à l'horaire.
+      <strong style="color:var(--blue);">💡 Conseil de Gestion Mel :</strong> Regardez ces chiffres une fois par mois. Un taux de rendez-vous manqués au-dessus de 5 %, des plages qui restent souvent libres ou des fins de journée souvent en retard pour la même raison sont des signaux à corriger : confirmations, liste d'attente, durée des rendez-vous à l'horaire. Parlez-en avec les personnes concernées, en privé.
     </div>
-  </div>
-
-  <!-- EQUIPE -->
-  <div class="tab-pane" id="tp2">
-    <div class="sec-title">Professionnels et horaire habituel</div>
-    <p class="aide-txt">Inscrivez une fois les dentistes et les hygiénistes (et les autres membres de l'équipe, si vous le voulez), avec leur horaire habituel. Il se remplit ensuite tout seul chaque jour dans le bilan.</p>
-    <div class="table-scroll"><table class="suivi-table">
-      <thead><tr><th>Nom</th><th>Rôle</th><th>Début habituel</th><th>Fin habituelle</th><th class="no-print"></th></tr></thead>
-      <tbody id="eqBody"></tbody>
-    </table></div>
-    <button class="btn-add no-print" onclick="ajouterPro()" style="margin-top:10px">+ Ajouter un professionnel</button>
-    <div class="sec-title" style="margin-top:22px">Seuil de retard</div>
-    <div class="grid"><div class="ff"><label for="e_seuil">Compter comme retard à partir de (minutes)</label><input type="number" id="e_seuil" min="0" value="10" oninput="majConfig()"></div></div>
   </div>
 
   <div class="actions"><button class="btn-print" onclick="window.print()">🖨️ Imprimer</button></div>
@@ -570,144 +581,192 @@ window.gmStock = (function () {
 const COMPTEURS = [
   ['prevus','Rendez-vous prévus','au début de la journée'],
   ['manques','Rendez-vous manqués','absent sans avertir'],
-  ['annulTard','Annulations tardives','moins de 24 h d\'avance'],
-  ['annul','Annulations avec préavis','24 h et plus'],
-  ['combles','Ouvertures comblées','par la liste d\'attente ou un appel'],
+  ['annulJour','Annulations le jour même','non comblées'],
   ['nouveaux','Nouveaux patients',''],
   ['urgences','Urgences ajoutées',''],
   ['retards','Patients en retard','plus de 10 minutes'],
-  ['ouvertes','Ouvertures restées libres','plages non comblées']
+  ['libres','Ouvertures restées libres','en nombre de plages de l\'horaire'],
+  ['fermes','Dossiers fermés','']
 ];
-const RAISONS = ['Patient en retard','Urgence ajoutée','Traitement plus long que prévu','Rendez-vous ajouté','Problème d\'équipement ou de logiciel','Personnel manquant','Retard du professionnel','Autre'];
-const ROLES = ['Dentiste','Hygiéniste','Assistante','Denturologiste','Autre'];
-let D = { equipe: [], seuil: 10, jours: {} };
-let idPro = 1;
+const RAISONS = ['Patient en retard','Urgence ajoutée','Traitement plus long que prévu','Rendez-vous ajouté','Annulation ou rendez-vous manqué','Problème d\'équipement ou de logiciel','Personnel manquant','Retard du professionnel','Autre'];
+const ROLES = ['Dentiste','Hygiéniste','Denturologiste','Assistante','Autre'];
+const TOUTE = 'Toute la clinique';
+let D = { pros: [], seuil: 10, jours: {} };
+let idPro = 1, statsOuvertes = false;
 
-function show(i, b){ document.querySelectorAll('.tab-pane').forEach((p,j)=>p.classList.toggle('active', j===i)); document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); if(i===1){ remplirMois(); stats(); } if(i===0) chargerJour(); }
 function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function auj(){ return new Date().toLocaleDateString('en-CA'); }
 function min(h){ if(!h) return null; const [a,b]=h.split(':').map(Number); return a*60+b; }
-function fmtMin(m){ if(m==null) return ''; const s=m<0?'-':''; m=Math.abs(Math.round(m)); return s+(m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'):m+' min'); }
+function fmtMin(m){ m=Math.abs(Math.round(m)); return m>=60 ? Math.floor(m/60)+' h '+String(m%60).padStart(2,'0') : m+' min'; }
+function argent(v){ return (Math.round(v*100)/100).toLocaleString('fr-CA',{minimumFractionDigits:2,maximumFractionDigits:2})+' $'; }
 function dateLongue(iso){ return new Date(iso+'T12:00:00').toLocaleDateString('fr-CA',{weekday:'short',day:'numeric',month:'short'}); }
 function sauver(){ if (window.gmStock) gmStock.planifier(); }
+function equipes(){ return [...new Set(D.pros.map(p=>(p.equipe||'').trim()).filter(Boolean))].sort(); }
+function cleJour(d, eq){ return d+'|'+(eq||TOUTE); }
 
-/* ---- Équipe ---- */
+async function show(i){
+  if (i===1 && !statsOuvertes) {
+    let k = null; try { k = await gmStock.gest(); } catch(e) {}
+    if (!k) { show(0); return; }
+    statsOuvertes = true;
+  }
+  document.querySelectorAll('.tab-pane').forEach((p,j)=>p.classList.toggle('active', j===i));
+  document.querySelectorAll('.tab-btn').forEach((b,j)=>b.classList.toggle('active', j===i));
+  if (i===1) { remplirSelects(); stats(); } else chargerJour();
+}
+
+/* ---- Liste des professionnels ---- */
 function renderEquipe(){
-  document.getElementById('eqBody').innerHTML = D.equipe.map(p=>`<tr>
-    <td><input value="${esc(p.nom)}" placeholder="Ex. : Dre Tremblay" oninput="majPro(${p.id},'nom',this.value)"></td>
-    <td><select onchange="majPro(${p.id},'role',this.value)">${ROLES.map(r=>`<option${p.role===r?' selected':''}>${r}</option>`).join('')}</select></td>
-    <td><input type="time" value="${esc(p.debut)}" onchange="majPro(${p.id},'debut',this.value)"></td>
-    <td><input type="time" value="${esc(p.fin)}" onchange="majPro(${p.id},'fin',this.value)"></td>
-    <td class="no-print"><button class="btn-x" title="Retirer" onclick="retirerPro(${p.id})">✕</button></td></tr>`).join('') || '<tr><td colspan="5" style="color:#8a9ab0">Aucun professionnel pour l\'instant.</td></tr>';
+  const eqs = equipes();
+  document.getElementById('eqBody').innerHTML = D.pros.map(p=>`<tr>
+    <td><input value="${esc(p.nom)}" placeholder="Ex. : Dre Tremblay" oninput="majPro(${p.id},'nom',this.value)" onchange="renderTout()"></td>
+    <td><select onchange="majPro(${p.id},'role',this.value);renderTout()">${ROLES.map(r=>`<option${p.role===r?' selected':''}>${r}</option>`).join('')}</select></td>
+    <td><input list="listeEq" value="${esc(p.equipe||'')}" placeholder="${TOUTE}" oninput="majPro(${p.id},'equipe',this.value)" onchange="renderTout()"></td>
+    <td><input type="time" value="${esc(p.debut)}" onchange="majPro(${p.id},'debut',this.value);renderTout()"></td>
+    <td><input type="time" value="${esc(p.fin)}" onchange="majPro(${p.id},'fin',this.value);renderTout()"></td>
+    <td><input type="number" min="0" step="5" value="${p.diner??60}" style="width:70px" onchange="majPro(${p.id},'diner',Math.max(0,parseInt(this.value,10)||0));renderTout()"></td>
+    <td><button class="btn-x" title="Retirer" onclick="retirerPro(${p.id})">✕</button></td></tr>`).join('') || '<tr><td colspan="7" style="color:#8a9ab0">Aucun professionnel pour l\'instant.</td></tr>';
+  let dl = document.getElementById('listeEq'); if(!dl){ dl=document.createElement('datalist'); dl.id='listeEq'; document.body.appendChild(dl); }
+  dl.innerHTML = eqs.map(e=>`<option value="${esc(e)}">`).join('');
   document.getElementById('e_seuil').value = D.seuil;
 }
-function ajouterPro(){ D.equipe.push({id:idPro++, nom:'', role:'Dentiste', debut:'08:00', fin:'17:00', actif:true}); renderEquipe(); sauver(); }
-function majPro(id,k,v){ const p=D.equipe.find(x=>x.id===id); if(p){ p[k]=v; sauver(); } }
-function retirerPro(id){ const p=D.equipe.find(x=>x.id===id); if(!p) return; if(!confirm('Retirer '+(p.nom||'ce professionnel')+' de la liste? Ses bilans déjà remplis restent dans les statistiques.')) return; D.equipe=D.equipe.filter(x=>x.id!==id); renderEquipe(); sauver(); }
-function majConfig(){ D.seuil = Math.max(0, parseInt(document.getElementById('e_seuil').value,10)||0); sauver(); }
+function renderTout(){ renderEquipe(); remplirEquipeJour(); renderPros(jourActuel()); }
+function ajouterPro(){ D.pros.push({id:idPro++, nom:'', role:'Dentiste', equipe:'', debut:'08:00', fin:'17:00', diner:60}); renderEquipe(); sauver(); }
+function majPro(id,k,v){ const p=D.pros.find(x=>x.id===id); if(p){ p[k]=v; sauver(); } }
+function retirerPro(id){ const p=D.pros.find(x=>x.id===id); if(!p) return; if(!confirm('Retirer '+(p.nom||'ce professionnel')+' de la liste? Ses bilans déjà remplis restent dans les statistiques.')) return; D.pros=D.pros.filter(x=>x.id!==id); renderTout(); sauver(); }
+function majConfig(){ D.seuil = Math.max(0, parseInt(document.getElementById('e_seuil').value,10)||0); renderPros(jourActuel()); sauver(); }
 
 /* ---- Bilan du jour ---- */
-function jourCourant(){ return document.getElementById('b_date').value || auj(); }
-function nouveauJour(){ return { par:'', c:{}, pros:{}, notes:'' }; }
+function remplirEquipeJour(){
+  const sel = document.getElementById('b_eq'), cur = sel.value, eqs = equipes();
+  sel.innerHTML = [TOUTE, ...eqs].map(e=>`<option>${esc(e)}</option>`).join('');
+  sel.value = [TOUTE, ...eqs].includes(cur) ? cur : TOUTE;
+  sel.parentElement.style.display = eqs.length ? '' : 'none';
+}
+function jourActuel(){ return D.jours[cleJour(document.getElementById('b_date').value||auj(), document.getElementById('b_eq').value)] || { par:'', c:{}, pros:{}, notes:'' }; }
+function prosDuJour(){ const eq = document.getElementById('b_eq').value; return D.pros.filter(p=>p.nom && (eq===TOUTE || (p.equipe||'').trim()===eq)); }
 function chargerJour(){
-  const d = jourCourant(), j = D.jours[d];
-  document.getElementById('b_etat').innerHTML = j ? '<span class="pill ok">✅ Bilan enregistré</span>' : '<span class="pill non">Pas encore rempli</span>';
-  const v = j || nouveauJour();
+  remplirEquipeJour();
+  const v = jourActuel(), existe = !!D.jours[cleJour(document.getElementById('b_date').value||auj(), document.getElementById('b_eq').value)];
+  document.getElementById('b_etat').innerHTML = existe ? '<span class="pill ok">✅ Bilan enregistré</span>' : '<span class="pill non">Pas encore rempli</span>';
   document.getElementById('b_par').value = v.par || '';
   document.getElementById('b_notes').value = v.notes || '';
   document.getElementById('compteurs').innerHTML = COMPTEURS.map(([k,l,s])=>`<div class="compteur"><label for="c_${k}">${l}</label><div class="pm"><button type="button" onclick="pm('${k}',-1)" aria-label="Moins">−</button><input type="number" min="0" id="c_${k}" value="${v.c[k]??''}" oninput="majJour()"><button type="button" onclick="pm('${k}',1)" aria-label="Plus">+</button></div>${s?'<small>'+s+'</small>':''}</div>`).join('');
   renderPros(v);
 }
+function ecarts(r){
+  const a = (min(r.debut)!=null&&min(r.debutPrevu)!=null) ? min(r.debut)-min(r.debutPrevu) : null;
+  const b = (min(r.fin)!=null&&min(r.finPrevue)!=null) ? min(r.fin)-min(r.finPrevue) : null;
+  return { debut:a, fin:b };
+}
+function ecartTxt(r){
+  const e = ecarts(r), t = [], s = D.seuil;
+  if (e.debut!=null && Math.abs(e.debut)>s) t.push(`<span class="ecart ${e.debut>0?'ret':'av'}" title="${e.debut>0?'Retard':'Avance'} au début">Début ${e.debut>0?'+':'−'}${fmtMin(e.debut)}</span>`);
+  if (e.fin!=null && Math.abs(e.fin)>s) t.push(`<span class="ecart ${e.fin>0?'ret':'av'}" title="${e.fin>0?'Retard':'Avance'} à la fin">Fin ${e.fin>0?'+':'−'}${fmtMin(e.fin)}</span>`);
+  return t.length ? t.join('<br>') : (e.fin!=null ? '<span class="ecart ok">À l\'heure</span>' : '');
+}
 function renderPros(v){
-  const actifs = D.equipe.filter(p=>p.nom);
-  document.getElementById('aucunPro').style.display = actifs.length ? 'none' : '';
-  document.getElementById('prosBody').innerHTML = actifs.map(p=>{
-    const r = v.pros[p.id] || {}; const present = r.present !== false;
+  const liste = prosDuJour();
+  document.getElementById('aucunPro').style.display = liste.length ? 'none' : '';
+  if (!D.pros.some(p=>p.nom)) document.getElementById('cfg').open = true;
+  document.getElementById('prosBody').innerHTML = liste.map(p=>{
+    const r = v.pros[p.id] || {}, present = r.present !== false;
+    const dp = r.debutPrevu || p.debut || '', fp = r.finPrevue || p.fin || '';
     return `<tr data-pro="${p.id}">
       <td><strong>${esc(p.nom)}</strong><br><small style="color:#8a9ab0">${esc(p.role)}</small></td>
       <td><input type="checkbox" ${present?'checked':''} style="width:auto" onchange="majJour()" data-k="present"></td>
-      <td>${esc(r.debutPrevu||p.debut||'')}</td>
+      <td><input type="time" value="${esc(dp)}" onchange="majJour()" data-k="debutPrevu"></td>
       <td><input type="time" value="${esc(r.debut||'')}" onchange="majJour()" data-k="debut"></td>
-      <td>${esc(r.finPrevue||p.fin||'')}</td>
+      <td><input type="time" value="${esc(fp)}" onchange="majJour()" data-k="finPrevue"></td>
       <td><input type="time" value="${esc(r.fin||'')}" onchange="majJour()" data-k="fin"></td>
-      <td class="ret">${retardTxt(r.debutPrevu||p.debut, r.debut, r.finPrevue||p.fin, r.fin)}</td>
-      <td><select onchange="majJour()" data-k="raison"><option value="">Aucun retard</option>${RAISONS.map(x=>`<option${r.raison===x?' selected':''}>${x}</option>`).join('')}</select></td></tr>`;
+      <td class="ret">${ecartTxt({debutPrevu:dp,debut:r.debut,finPrevue:fp,fin:r.fin})}</td>
+      <td><select onchange="majJour()" data-k="raison"><option value="">Aucune</option>${RAISONS.map(x=>`<option${r.raison===x?' selected':''}>${x}</option>`).join('')}</select></td>
+      <td><input type="number" class="prod" min="0" step="0.01" value="${esc(r.prod||'')}" placeholder="0,00" oninput="majJour()" data-k="prod"></td></tr>`;
   }).join('');
-}
-function retardTxt(dp, d, fp, f){
-  const a = (min(d)!=null&&min(dp)!=null) ? min(d)-min(dp) : null, b = (min(f)!=null&&min(fp)!=null) ? min(f)-min(fp) : null;
-  const t = []; if(a!=null && a>D.seuil) t.push('début +'+fmtMin(a)); if(b!=null && b>D.seuil) t.push('fin +'+fmtMin(b));
-  return t.length ? '<span class="badge b-noshow">'+t.join('<br>')+'</span>' : (b!=null ? '<span class="badge" style="background:#e6f6ee;color:#1a9e5a">À l\'heure</span>' : '');
 }
 function pm(k, n){ const i=document.getElementById('c_'+k); i.value = Math.max(0,(parseInt(i.value,10)||0)+n); majJour(); }
 function majJour(){
-  const d = jourCourant(), j = D.jours[d] || nouveauJour();
+  const d = document.getElementById('b_date').value || auj(), eq = document.getElementById('b_eq').value, cle = cleJour(d, eq);
+  const j = D.jours[cle] || { date:d, equipe:eq, par:'', c:{}, pros:{}, notes:'' };
+  j.date = d; j.equipe = eq;
   j.par = document.getElementById('b_par').value; j.notes = document.getElementById('b_notes').value;
   COMPTEURS.forEach(([k])=>{ const v=document.getElementById('c_'+k).value; if(v==='') delete j.c[k]; else j.c[k]=Math.max(0,parseInt(v,10)||0); });
   document.querySelectorAll('#prosBody tr[data-pro]').forEach(tr=>{
-    const id = tr.dataset.pro, p = D.equipe.find(x=>String(x.id)===id); const r = j.pros[id] || {};
-    r.nom = p ? p.nom : r.nom; r.role = p ? p.role : r.role;
-    r.debutPrevu = r.debutPrevu || (p&&p.debut) || ''; r.finPrevue = r.finPrevue || (p&&p.fin) || '';
+    const id = tr.dataset.pro, p = D.pros.find(x=>String(x.id)===id), r = j.pros[id] || {};
+    r.nom = p ? p.nom : r.nom; r.role = p ? p.role : r.role; r.diner = p ? (p.diner??60) : (r.diner??60);
     tr.querySelectorAll('[data-k]').forEach(el=>{ r[el.dataset.k] = el.type==='checkbox' ? el.checked : el.value; });
-    tr.querySelector('.ret').innerHTML = retardTxt(r.debutPrevu, r.debut, r.finPrevue, r.fin);
+    tr.querySelector('.ret').innerHTML = ecartTxt(r);
     j.pros[id] = r;
   });
-  D.jours[d] = j;
+  D.jours[cle] = j;
   document.getElementById('b_etat').innerHTML = '<span class="pill ok">✅ Bilan enregistré</span>';
   sauver();
 }
 
-/* ---- Statistiques ---- */
-function remplirMois(){
-  const sel = document.getElementById('s_mois'), cur = sel.value || auj().slice(0,7);
-  const mois = new Set(Object.keys(D.jours).map(d=>d.slice(0,7))); mois.add(auj().slice(0,7));
-  sel.innerHTML = [...mois].sort().reverse().map(m=>`<option value="${m}">${new Date(m+'-15T12:00:00').toLocaleDateString('fr-CA',{month:'long',year:'numeric'})}</option>`).join('');
-  sel.value = cur;
+/* ---- Statistiques (gestionnaire) ---- */
+function remplirSelects(){
+  const sm = document.getElementById('s_mois'), cur = sm.value || auj().slice(0,7);
+  const mois = new Set(Object.values(D.jours).map(j=>(j.date||'').slice(0,7)).filter(Boolean)); mois.add(auj().slice(0,7));
+  sm.innerHTML = [...mois].sort().reverse().map(m=>`<option value="${m}">${new Date(m+'-15T12:00:00').toLocaleDateString('fr-CA',{month:'long',year:'numeric'})}</option>`).join('');
+  sm.value = cur;
+  const se = document.getElementById('s_eq'), ce = se.value, eqs = equipes();
+  se.innerHTML = '<option value="*">Toutes les équipes</option>' + [TOUTE, ...eqs].map(e=>`<option>${esc(e)}</option>`).join('');
+  se.value = ce || '*';
 }
 function stats(){
-  const m = document.getElementById('s_mois').value, jours = Object.keys(D.jours).filter(d=>d.startsWith(m)).sort();
+  const m = document.getElementById('s_mois').value, fe = document.getElementById('s_eq').value;
+  const jours = Object.values(D.jours).filter(j=>(j.date||'').startsWith(m) && (fe==='*' || j.equipe===fe)).sort((a,b)=>(a.date+a.equipe).localeCompare(b.date+b.equipe));
   const tot = {}; COMPTEURS.forEach(([k])=>tot[k]=0);
   const parPro = {}, raisons = {};
-  jours.forEach(d=>{ const j=D.jours[d];
+  jours.forEach(j=>{
     COMPTEURS.forEach(([k])=>tot[k]+= (j.c[k]||0));
-    Object.entries(j.pros||{}).forEach(([id,r])=>{ if(r.present===false) return;
-      const nom = r.nom || '?', s = parPro[nom] = parPro[nom] || {role:r.role, jours:0, debutRet:0, finRet:0, minFin:0, nbFin:0};
+    Object.values(j.pros||{}).forEach(r=>{ if(r.present===false) return;
+      const nom = r.nom || '?', s = parPro[nom] = parPro[nom] || {role:r.role, jours:0, debutRet:0, finRet:0, finAv:0, minRet:0, nbRet:0, prod:0, heures:0};
       s.jours++;
-      const a = (min(r.debut)!=null&&min(r.debutPrevu)!=null) ? min(r.debut)-min(r.debutPrevu) : null;
-      const b = (min(r.fin)!=null&&min(r.finPrevue)!=null) ? min(r.fin)-min(r.finPrevue) : null;
-      if (a!=null && a>D.seuil) s.debutRet++;
-      if (b!=null && b>D.seuil) { s.finRet++; s.minFin += b; s.nbFin++; }
-      if (r.raison) raisons[r.raison] = (raisons[r.raison]||0)+1;
+      const e = ecarts(r), sd = D.seuil;
+      if (e.debut!=null && e.debut>sd) s.debutRet++;
+      if (e.fin!=null && e.fin>sd) { s.finRet++; s.minRet += e.fin; s.nbRet++; }
+      if (e.fin!=null && e.fin<-sd) s.finAv++;
+      if (r.raison && ((e.debut!=null&&Math.abs(e.debut)>sd) || (e.fin!=null&&Math.abs(e.fin)>sd))) raisons[r.raison] = (raisons[r.raison]||0)+1;
+      const p = parseFloat(r.prod); if (!isNaN(p)) s.prod += p;
+      if (min(r.debut)!=null && min(r.fin)!=null && min(r.fin)>min(r.debut)) s.heures += Math.max(0, (min(r.fin)-min(r.debut)-(r.diner??60)))/60;
     });
   });
-  const tx = tot.prevus ? (100*tot.manques/tot.prevus) : null, txA = tot.prevus ? (100*(tot.manques+tot.annulTard)/tot.prevus) : null;
-  document.getElementById('s_info').textContent = jours.length + ' jour' + (jours.length>1?'s':'') + ' rempli' + (jours.length>1?'s':'');
+  const tx = tot.prevus ? (100*tot.manques/tot.prevus) : null, txA = tot.prevus ? (100*(tot.manques+tot.annulJour)/tot.prevus) : null;
+  document.getElementById('s_info').textContent = jours.length + ' bilan' + (jours.length>1?'s':'') + ' ce mois-ci';
   const kp = (v,l,c)=>`<div class="kpi ${c||''}"><div class="v">${v}</div><div class="l">${l}</div></div>`;
   document.getElementById('s_kpis').innerHTML =
-    kp(tot.prevus,'Rendez-vous prévus') +
-    kp(tot.manques,'Rendez-vous manqués','rouge') +
+    kp(tot.prevus,'Rendez-vous prévus') + kp(tot.manques,'Rendez-vous manqués','rouge') +
     kp(tx==null?'s.o.':tx.toFixed(1).replace('.',',')+' %','Taux de rendez-vous manqués', tx!=null&&tx>5?'rouge':'vert') +
-    kp(txA==null?'s.o.':txA.toFixed(1).replace('.',',')+' %','Manqués + annulations tardives', txA!=null&&txA>8?'orange':'') +
-    kp(tot.annulTard+tot.annul,'Annulations') +
-    kp(tot.combles,'Ouvertures comblées','vert') +
-    kp(tot.nouveaux,'Nouveaux patients','vert') +
-    kp(tot.urgences,'Urgences ajoutées');
-  document.getElementById('s_pros').innerHTML = Object.entries(parPro).map(([n,s])=>`<tr><td><strong>${esc(n)}</strong> <small style="color:#8a9ab0">${esc(s.role||'')}</small></td><td>${s.jours}</td><td>${s.debutRet}</td><td>${s.finRet} <small style="color:#8a9ab0">(${s.jours?Math.round(100*s.finRet/s.jours):0} %)</small></td><td>${s.nbFin?fmtMin(s.minFin/s.nbFin):''}</td><td>${s.minFin?fmtMin(s.minFin):''}</td></tr>`).join('') || '<tr><td colspan="6" style="color:#8a9ab0">Aucune donnée pour ce mois.</td></tr>';
+    kp(txA==null?'s.o.':txA.toFixed(1).replace('.',',')+' %','Manqués + annulations le jour même', txA!=null&&txA>8?'orange':'') +
+    kp(tot.nouveaux,'Nouveaux patients','vert') + kp(tot.urgences,'Urgences ajoutées') +
+    kp(tot.libres,'Plages restées libres', tot.libres?'orange':'') + kp(tot.fermes,'Dossiers fermés');
+  document.getElementById('s_pros').innerHTML = Object.entries(parPro).map(([n,s])=>`<tr><td><strong>${esc(n)}</strong> <small style="color:#8a9ab0">${esc(s.role||'')}</small></td><td>${s.jours}</td><td>${s.debutRet}</td><td>${s.finRet} <small style="color:#8a9ab0">(${s.jours?Math.round(100*s.finRet/s.jours):0} %)</small></td><td>${s.finAv}</td><td>${s.nbRet?fmtMin(s.minRet/s.nbRet):''}</td><td>${s.prod?argent(s.prod):''}</td><td>${s.heures?s.heures.toFixed(1).replace('.',',')+' h':''}</td><td><strong>${s.prod&&s.heures?argent(s.prod/s.heures)+'/h':''}</strong></td></tr>`).join('') || '<tr><td colspan="9" style="color:#8a9ab0">Aucune donnée pour ce mois.</td></tr>';
   const totR = Object.values(raisons).reduce((a,b)=>a+b,0);
-  document.getElementById('s_raisons').innerHTML = Object.entries(raisons).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<tr><td style="width:45%">${esc(r)}</td><td><div class="barre-h"><i style="width:${Math.round(100*n/totR)}%"></i></div></td><td style="width:70px">${n} fois</td></tr>`).join('') || '<tr><td style="color:#8a9ab0">Aucun retard noté ce mois-ci. 👏</td></tr>';
-  document.getElementById('s_jours').innerHTML = jours.map(d=>{ const c=D.jours[d].c; return `<tr><td>${dateLongue(d)}</td><td>${c.prevus??''}</td><td>${c.manques??''}</td><td>${c.annulTard??''}</td><td>${c.annul??''}</td><td>${c.combles??''}</td><td>${c.nouveaux??''}</td><td>${c.urgences??''}</td><td>${c.retards??''}</td><td>${esc(D.jours[d].par||'')}</td></tr>`; }).join('') || '<tr><td colspan="10" style="color:#8a9ab0">Aucun bilan ce mois-ci.</td></tr>';
+  document.getElementById('s_raisons').innerHTML = Object.entries(raisons).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<tr><td style="width:45%">${esc(r)}</td><td><div class="barre-h"><i style="width:${Math.round(100*n/totR)}%"></i></div></td><td style="width:70px">${n} fois</td></tr>`).join('') || '<tr><td style="color:#8a9ab0">Aucun retard ni avance noté ce mois-ci. 👏</td></tr>';
+  document.getElementById('s_jours').innerHTML = jours.map(j=>{ const c=j.c; return `<tr><td>${dateLongue(j.date)}</td><td>${esc(j.equipe===TOUTE?'Toute':j.equipe)}</td><td>${c.prevus??''}</td><td>${c.manques??''}</td><td>${c.annulJour??''}</td><td>${c.nouveaux??''}</td><td>${c.urgences??''}</td><td>${c.retards??''}</td><td>${c.libres??''}</td><td>${c.fermes??''}</td><td>${esc(j.par||'')}</td></tr>`; }).join('') || '<tr><td colspan="11" style="color:#8a9ab0">Aucun bilan ce mois-ci.</td></tr>';
+}
+function aviserGestionnaire(){
+  let p = {}; try { p = JSON.parse(localStorage.getItem('gm_profil_clinique_v1')||'{}')||{}; } catch(e) {}
+  const m = document.getElementById('s_mois'), mois = m.options[m.selectedIndex] ? m.options[m.selectedIndex].text : '';
+  const sujet = 'Bilan de la journée : les statistiques de ' + mois + ' sont prêtes';
+  const corps = 'Bonjour,\n\nLes bilans de ' + mois + ' sont remplis. Les statistiques du mois sont prêtes dans le portail Gestion Mel (outil « Bilan de la journée », onglet Statistiques du mois).\n\nMerci!';
+  location.href = 'mailto:' + encodeURIComponent(p.courrielGestion || '') + '?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
 }
 
 (async function(){
   document.getElementById('b_date').value = auj();
   try {
     const d = await gmStock.ouvrir('bilan-journee', () => D, 'secr');
-    if (d && typeof d === 'object') { D = Object.assign({ equipe: [], seuil: 10, jours: {} }, d); }
+    if (d && typeof d === 'object') {
+      D = Object.assign({ pros: [], seuil: 10, jours: {} }, d);
+      if (Array.isArray(d.equipe) && !d.pros) { D.pros = d.equipe.map(p=>Object.assign({equipe:'', diner:60}, p)); delete D.equipe; }
+      Object.keys(D.jours).forEach(k=>{ if (!k.includes('|')) { const j = D.jours[k]; j.date = k; j.equipe = TOUTE; D.jours[cleJour(k, TOUTE)] = j; delete D.jours[k]; } });
+    }
   } catch (e) { console.error(e); }
-  idPro = D.equipe.reduce((m,p)=>Math.max(m,(p.id||0)+1),1);
-  if (!D.equipe.length) { renderEquipe(); }
+  idPro = D.pros.reduce((m,p)=>Math.max(m,(p.id||0)+1),1);
+  if (!D.pros.length) ajouterPro();
   renderEquipe(); chargerJour();
-  if (!D.equipe.some(p=>p.nom)) { const b=document.querySelectorAll('.tab-btn')[2]; show(2,b); if(!D.equipe.length) ajouterPro(); }
 })();
 </script>
 <script src="gm-outils.js"></script>
