@@ -3,7 +3,7 @@
 <html lang="fr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bilan de la journée | Gestion Mel</title>
+<title>Suivi quotidien et statistiques du mois | Gestion Mel</title>
 <style>
   :root{--blue:#1a6abf;--dark:#0d1b2a;--accent:#2196f3;--light:#f4f8ff;--border:#d0dff0;--text:#1a2535;--green:#1a9e5a;--orange:#e67e22;--red:#c0392b;--purple:#8e44ad;}
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -528,7 +528,7 @@ window.gmStock = (function () {
 <body data-gm-sans-textes>
 <div class="page-header"><div class="brand">Gestion<span>Mel</span></div><div style="font-size:.8rem;opacity:.7;">Clinique dentaire : secrétariat</div></div>
 <div class="container">
-  <div class="doc-header"><h1>📒 Bilan de la journée</h1><p>Quelques minutes en fin de journée : rendez-vous, nouveaux patients, heures, honoraires et encaissements de chaque professionnel. Les statistiques du mois se font toutes seules.</p></div>
+  <div class="doc-header"><h1>📒 Suivi quotidien et statistiques du mois</h1><p>Quelques minutes en fin de journée : rendez-vous, nouveaux patients, heures, honoraires et encaissements de chaque professionnel. Les statistiques du mois se font toutes seules.</p></div>
   <div class="eq-tabs no-print" id="eqTabs"></div>
   <div class="tab-pane active" style="display:block">
     <div class="sous no-print">
@@ -816,8 +816,8 @@ function ouvrirJour(d, eqId){ if (D.equipes.some(e=>e.id===eqId)) eqActive = eqI
 function aviserGestionnaire(){
   let p = {}; try { p = JSON.parse(localStorage.getItem('gm_profil_clinique_v1')||'{}')||{}; } catch(e) {}
   const m = document.getElementById('s_mois'), mois = m.options[m.selectedIndex] ? m.options[m.selectedIndex].text : '';
-  const sujet = 'Bilan de la journée : les statistiques de ' + mois + ' sont prêtes';
-  const corps = 'Bonjour,\n\nLes bilans de ' + mois + ' sont remplis. Les statistiques du mois sont prêtes dans le portail Gestion Mel (outil « Bilan de la journée », onglet Statistiques).\n\nMerci!';
+  const sujet = 'Suivi quotidien et statistiques du mois : les statistiques de ' + mois + ' sont prêtes';
+  const corps = 'Bonjour,\n\nLes bilans de ' + mois + ' sont remplis. Les statistiques du mois sont prêtes dans le portail Gestion Mel (outil « Suivi quotidien et statistiques du mois », onglet Statistiques).\n\nMerci!';
   location.href = 'mailto:' + encodeURIComponent(p.courrielGestion || '') + '?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
 }
 
