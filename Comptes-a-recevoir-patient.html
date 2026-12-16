@@ -442,7 +442,8 @@ window.gmAcces = (function () {
         <div class="field"><label for="l_type">Type de lettre</label><select id="l_type" onchange="majLettre(true)">
           <option value="1">1er avis : rappel amical</option>
           <option value="2">2e avis : compte en souffrance</option>
-          <option value="3">Mise en demeure</option></select></div>
+          <option value="3">3e avis : dernier rappel</option>
+          <option value="4">Mise en demeure</option></select></div>
         <div class="field"><label for="l_compte">Compte du tableau de suivi</label><select id="l_compte" onchange="choisirCompte()"></select></div>
         <div class="field"><label for="l_nom">Nom du patient (ou du titulaire du compte)</label><input type="text" id="l_nom" oninput="majLettre()"></div>
         <div class="field"><label for="l_montant">Montant dû</label><input type="text" id="l_montant" placeholder="0,00 $" oninput="majLettre()"></div>
@@ -451,25 +452,28 @@ window.gmAcces = (function () {
         <div class="field"><label for="l_date">Date de la lettre</label><input type="date" id="l_date" onchange="majLettre(true)"></div>
         <div class="field"><label for="l_avis1">Date du 1er avis (si envoyé)</label><input type="date" id="l_avis1" onchange="majLettre()"></div>
         <div class="field"><label for="l_avis2">Date du 2e avis (si envoyé)</label><input type="date" id="l_avis2" onchange="majLettre()"></div>
+        <div class="field"><label for="l_avis3">Date du 3e avis (si envoyé)</label><input type="date" id="l_avis3" onchange="majLettre()"></div>
+        <div class="field"><label for="l_courriel">Courriel du patient (pour l'envoi)</label><input type="email" id="l_courriel" placeholder="patient@exemple.com"></div>
         <div class="field"><label for="l_limite">Date limite de paiement</label><input type="date" id="l_limite" onchange="majLettre()"></div>
         <div class="field"><label for="l_modes">Modes de paiement acceptés</label><input type="text" id="l_modes" oninput="majLettre()" value="argent comptant, carte de débit ou de crédit, ou virement Interac"></div>
         <div class="field"><label for="l_signataire">Signataire</label><input type="text" id="l_signataire" oninput="majLettre()" placeholder="Nom de la personne qui signe"></div>
         <div class="field"><label for="l_titre">Titre du signataire</label><input type="text" id="l_titre" oninput="majLettre()" value="Responsable de la facturation"></div>
       </div>
       <div class="field full" style="margin-top:6px"><label>Signature à l'écran (facultatif)</label><div class="gm-sig" id="l_sig" data-label="Signature du signataire"></div></div>
-      <div class="tip-box">💡 L'adresse du patient sert seulement à cette lettre : elle n'est pas enregistrée en ligne. Les coordonnées de la clinique viennent de « 🏥 Ma clinique » (ou du nom inscrit dans l'onglet Protocole et suivi).</div>
+      <div class="tip-box">💡 L'adresse et le courriel du patient servent seulement à cette lettre : ils ne sont pas enregistrés dans l'outil. Une lettre envoyée par courriel n'est pas conservée par Gestion Mel. Les coordonnées de la clinique viennent de « 🏥 Ma clinique » (ou du nom inscrit dans l'onglet Protocole et suivi).</div>
     </div>
     <div class="section" id="lettreApercuBloc">
       <div class="section-title">Aperçu de la lettre</div>
       <div class="lettre no-gm-txt" id="lettreApercu"></div>
       <div class="btn-rangee">
         <button type="button" class="btn btn-primary" onclick="imprimerLettre()">🖨️ Imprimer la lettre / PDF</button>
+        <button type="button" class="btn btn-primary" id="btnEnvoiLettre" onclick="envoyerLettre()">📧 Envoyer par courriel au patient</button>
         <button type="button" class="btn btn-secondary" onclick="noterAuSuivi()">✅ Inscrire cet envoi au tableau de suivi</button>
       </div>
       <p id="l_msg" style="font-size:.82rem;color:var(--green);margin-top:8px"></p>
     </div>
     <div class="section">
-      <div class="tip-box">⚖️ <strong>À savoir :</strong> ces modèles sont à adapter à votre situation. Envoyez la mise en demeure par courrier recommandé (ou par huissier) pour pouvoir prouver sa réception. Adressez toujours la lettre au patient lui-même, ou au titulaire du compte pour un enfant, jamais à un tiers. Pour une créance importante, consultez un conseiller juridique.</div>
+      <div class="tip-box">⚖️ <strong>À savoir :</strong> ces modèles sont à adapter à votre situation. Le 1er, le 2e et le 3e avis peuvent être envoyés par courriel. La mise en demeure, elle, doit être envoyée par courrier recommandé (ou par huissier) pour pouvoir prouver sa réception : le courriel peut servir de copie seulement. Adressez toujours la lettre au patient lui-même, ou au titulaire du compte pour un enfant, jamais à un tiers. Pour une créance importante, consultez un conseiller juridique.</div>
     </div>
   </div>
 
@@ -478,7 +482,7 @@ window.gmAcces = (function () {
 <script>
 let comptes = [];
 let idCounter = 1;
-const STATUTS = ['En attente','1er rappel','2e avis','Appel effectué','Mise en demeure','Recouvrement','Payé ✓'];
+const STATUTS = ['En attente','1er rappel','2e avis','3e avis','Appel effectué','Mise en demeure','Recouvrement','Payé ✓'];
 
 function newCompte(){ return { id: idCounter++, nom:'', montant:'', dateService:'', dernierContact:'', statut:'En attente', notes:'' }; }
 
@@ -523,48 +527,78 @@ function remplirComptes(){
 function choisirCompte(){
   const c = comptes.find(x=>String(x.id)===document.getElementById('l_compte').value); if(!c) return;
   document.getElementById('l_nom').value = c.nom||''; document.getElementById('l_montant').value = c.montant||''; document.getElementById('l_service').value = c.dateService||'';
-  const t = c.statut==='1er rappel' ? '2' : (c.statut==='2e avis'||c.statut==='Appel effectué') ? '3' : '1';
+  const t = c.statut==='1er rappel' ? '2' : c.statut==='2e avis' ? '3' : (c.statut==='3e avis'||c.statut==='Appel effectué') ? '4' : '1';
   document.getElementById('l_type').value = t; majLettre(true);
 }
 function cli(){ let p={}; try{ p = JSON.parse(localStorage.getItem('gm_profil_clinique_v1')||'{}')||{}; }catch(e){} if(!p.nom) p.nom = document.getElementById('f_clinique').value; return p; }
-function fmtTel(v){ const d=String(v||'').replace(/\D/g,''); const n = d.length===11 && d[0]==='1' ? d.slice(1) : d; return n.length===10 ? n.slice(0,3)+' '+n.slice(3,6)+'-'+n.slice(6) : String(v||''); }
+function fmtTel(v){ const d=String(v||'').replace(/\D/g,''); const n = d.length===11 && d[0]==='1' ? d.slice(1) : d; return n.length===10 ? n.slice(0,3)+'-'+n.slice(3,6)+'-'+n.slice(6) : String(v||''); }
 function montant(v){ v=(v||'').trim(); if(!v) return '[montant]'; return /\$/.test(v) ? v : v+' $'; }
+/* La lettre est construite en données (paragraphes avec **gras**), puis affichée ici et envoyée telle quelle par courriel */
+function construireLettre(){
+  const g = id=>document.getElementById(id).value, t = g('l_type'), p = cli();
+  const nom = g('l_nom').trim()||'[nom du patient]', m = montant(g('l_montant')), serv = dateLongue(g('l_service')), lim = dateLongue(g('l_limite'));
+  const tel = p.telephone ? fmtTel(p.telephone) : '[téléphone de la clinique]';
+  const modes = g('l_modes').trim()||'les modes de paiement acceptés à la clinique';
+  const avis = [g('l_avis1'),g('l_avis2'),g('l_avis3')].filter(Boolean).map(d=>'du '+dateLongue(d));
+  const joindre = a => a.length<2 ? a.join('') : a.slice(0,-1).join(', ')+' et '+a[a.length-1];
+  const L = { type:t, clinique:{ nom:p.nom||'', adresse:p.adresse||'', telephone:p.telephone?fmtTel(p.telephone):'', courriel:p.courriel||'' },
+    lieuDate:(p.ville?p.ville+', le ':'Le ')+dateLongue(g('l_date')), mention: t==='4' ? 'Sous toutes réserves\nPar courrier recommandé' : '',
+    destinataire: nom+(g('l_adresse').trim()?'\n'+g('l_adresse').trim():''), objet:'', paras:[],
+    signataire:g('l_signataire').trim()||'[Signataire]', titre:g('l_titre').trim() };
+  if (t==='1') { L.objet='Objet : Rappel, solde à payer à votre dossier'; L.paras=['Madame, Monsieur,',
+    'Selon nos dossiers, un solde de **'+m+'** demeure impayé à votre compte pour les soins reçus le '+serv+'.',
+    'Il s\'agit peut-être d\'un simple oubli. Si votre paiement a déjà été fait, veuillez ne pas tenir compte de cet avis.',
+    'Nous vous invitons à régler ce montant d\'ici le **'+lim+'**, par '+modes+'. Si une partie de ces frais doit être remboursée par votre assureur, ou si vous souhaitez convenir d\'une entente de paiement, n\'hésitez pas à communiquer avec nous au '+tel+'.',
+    'Nous vous remercions de votre attention.']; }
+  else if (t==='2') { L.objet='Objet : Deuxième avis, compte en souffrance'; L.paras=['Madame, Monsieur,',
+    (avis[0]?'Malgré notre rappel '+avis[0]+', le':'Le')+' solde de **'+m+'** pour les soins reçus le '+serv+' demeure impayé.',
+    'Nous vous demandons de régler ce montant au plus tard le **'+lim+'**, par '+modes+'.',
+    'Si vous éprouvez des difficultés à payer ce montant en une seule fois, communiquez avec nous dès maintenant au '+tel+' : nous pourrons convenir d\'une entente de paiement.',
+    'À défaut de paiement ou d\'entente d\'ici cette date, nous devrons entreprendre les démarches prévues à notre politique de recouvrement.',
+    'Veuillez agréer, Madame, Monsieur, nos salutations distinguées.']; }
+  else if (t==='3') { L.objet='Objet : Troisième avis, dernier rappel'; L.paras=['Madame, Monsieur,',
+    (avis.length?'Malgré nos avis '+joindre(avis)+', le':'Le')+' solde de **'+m+'** pour les soins reçus le '+serv+' demeure impayé.',
+    'Il s\'agit de notre dernier rappel. Nous vous demandons de régler ce montant au plus tard le **'+lim+'**, par '+modes+', ou de communiquer avec nous au '+tel+' pour convenir d\'une entente de paiement.',
+    'Sans nouvelles de votre part d\'ici cette date, nous vous ferons parvenir une mise en demeure.',
+    'Veuillez agréer, Madame, Monsieur, nos salutations distinguées.']; }
+  else { L.objet='Objet : Mise en demeure'; L.paras=['Madame, Monsieur,',
+    (avis.length?'Malgré nos avis '+joindre(avis)+', vous':'Vous')+' nous devez toujours la somme de **'+m+'** pour les soins dentaires reçus le '+serv+'.',
+    'Par la présente, nous vous mettons en demeure de payer cette somme au plus tard le **'+lim+'**.',
+    'À défaut de paiement dans ce délai, nous pourrons, sans autre avis ni délai, entreprendre les recours appropriés pour récupérer cette somme, notamment confier votre dossier à une agence de recouvrement ou présenter une demande à la Division des petites créances de la Cour du Québec, avec les intérêts et les frais prévus par la loi.',
+    'Pour effectuer votre paiement ou pour toute question, communiquez avec nous au '+tel+'.',
+    'Veuillez agir en conséquence.']; }
+  const sz = document.getElementById('l_sig'); L.signature = sz && sz.image ? sz.image() : null;
+  return L;
+}
+function grasHtml(t){ return escA(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>'); }
 function majLettre(recalc){
-  const g = id=>document.getElementById(id).value, t = g('l_type');
-  if (recalc) document.getElementById('l_limite').value = plusJours(g('l_date')||aujourdhui(), t==='1'?15:10);
-  const p = cli(), nom = escA(g('l_nom').trim()||'[nom du patient]'), m = escA(montant(g('l_montant'))), serv = dateLongue(g('l_service')), lim = dateLongue(g('l_limite'));
-  const tel = p.telephone ? escA(fmtTel(p.telephone)) : '[téléphone de la clinique]';
-  let tete = '<div class="l-cli"><strong>'+escA(p.nom||'[Nom de la clinique]')+'</strong>'+(p.adresse?'<br>'+escA(p.adresse).replace(/\n/g,'<br>'):'')+(p.telephone?'<br>'+escA(fmtTel(p.telephone)):'')+(p.courriel?'<br>'+escA(p.courriel):'')+'</div>';
-  let h = tete + '<div class="l-date">'+(p.ville?escA(p.ville)+', le ':'Le ')+dateLongue(g('l_date'))+'</div>';
-  if (t==='3') h += '<div class="l-mention">Sous toutes réserves\nPar courrier recommandé</div>';
-  h += '<div class="l-dest">'+nom+(g('l_adresse').trim()?'\n'+escA(g('l_adresse').trim()):'')+'</div>';
-  const av1 = g('l_avis1'), av2 = g('l_avis2'), modes = escA(g('l_modes').trim()||'les modes de paiement acceptés à la clinique');
-  if (t==='1') {
-    h += '<div class="l-objet">Objet : Rappel, solde à payer à votre dossier</div><p>Madame, Monsieur,</p>'
-      + '<p>Selon nos dossiers, un solde de <strong>'+m+'</strong> demeure impayé à votre compte pour les soins reçus le '+serv+'.</p>'
-      + '<p>Il s\'agit peut-être d\'un simple oubli. Si votre paiement a déjà été fait, veuillez ne pas tenir compte de cet avis.</p>'
-      + '<p>Nous vous invitons à régler ce montant d\'ici le <strong>'+lim+'</strong>, par '+modes+'. Si une partie de ces frais doit être remboursée par votre assureur, ou si vous souhaitez convenir d\'une entente de paiement, n\'hésitez pas à communiquer avec nous au '+tel+'.</p>'
-      + '<p>Nous vous remercions de votre attention.</p>';
-  } else if (t==='2') {
-    h += '<div class="l-objet">Objet : Deuxième avis, compte en souffrance</div><p>Madame, Monsieur,</p>'
-      + '<p>'+(av1?'Malgré notre rappel du '+dateLongue(av1)+', le':'Le')+' solde de <strong>'+m+'</strong> pour les soins reçus le '+serv+' demeure impayé.</p>'
-      + '<p>Nous vous demandons de régler ce montant au plus tard le <strong>'+lim+'</strong>, par '+modes+'.</p>'
-      + '<p>Si vous éprouvez des difficultés à payer ce montant en une seule fois, communiquez avec nous dès maintenant au '+tel+' : nous pourrons convenir d\'une entente de paiement.</p>'
-      + '<p>À défaut de paiement ou d\'entente d\'ici cette date, nous devrons entreprendre les démarches prévues à notre politique de recouvrement.</p>'
-      + '<p>Veuillez agréer, Madame, Monsieur, nos salutations distinguées.</p>';
-  } else {
-    const avis = [av1&&('du '+dateLongue(av1)), av2&&('du '+dateLongue(av2))].filter(Boolean);
-    h += '<div class="l-objet">Objet : Mise en demeure</div><p>Madame, Monsieur,</p>'
-      + '<p>'+(avis.length?'Malgré nos avis '+avis.join(' et ')+', vous':'Vous')+' nous devez toujours la somme de <strong>'+m+'</strong> pour les soins dentaires reçus le '+serv+'.</p>'
-      + '<p>Par la présente, nous vous mettons en demeure de payer cette somme au plus tard le <strong>'+lim+'</strong>.</p>'
-      + '<p>À défaut de paiement dans ce délai, nous pourrons, sans autre avis ni délai, entreprendre les recours appropriés pour récupérer cette somme, notamment confier votre dossier à une agence de recouvrement ou présenter une demande à la Division des petites créances de la Cour du Québec, avec les intérêts et les frais prévus par la loi.</p>'
-      + '<p>Pour effectuer votre paiement ou pour toute question, communiquez avec nous au '+tel+'.</p>'
-      + '<p>Veuillez agir en conséquence.</p>';
-  }
-  const sz = document.getElementById('l_sig'), simg = sz && sz.image ? sz.image() : null;
-  h += (simg ? '<img src="'+simg+'" alt="Signature" style="display:block;height:64px;margin:24px 0 -36px">' : '') + '<div class="l-ligne"></div><div class="l-sig">'+escA(g('l_signataire').trim()||'[Signataire]')+'\n'+escA(g('l_titre').trim())+'\n'+escA(p.nom||'')+'</div>';
+  const t = document.getElementById('l_type').value;
+  if (recalc) document.getElementById('l_limite').value = plusJours(document.getElementById('l_date').value||aujourdhui(), t==='1'?15:10);
+  const L = construireLettre(), c = L.clinique, br = v=>escA(v).replace(/\n/g,'<br>');
+  let h = '<div class="l-cli"><strong>'+escA(c.nom||'[Nom de la clinique]')+'</strong>'+(c.adresse?'<br>'+br(c.adresse):'')+(c.telephone?'<br>'+escA(c.telephone):'')+(c.courriel?'<br>'+escA(c.courriel):'')+'</div>';
+  h += '<div class="l-date">'+escA(L.lieuDate)+'</div>' + (L.mention?'<div class="l-mention">'+escA(L.mention)+'</div>':'');
+  h += '<div class="l-dest">'+escA(L.destinataire)+'</div><div class="l-objet">'+escA(L.objet)+'</div>' + L.paras.map(x=>'<p>'+grasHtml(x)+'</p>').join('');
+  h += (L.signature ? '<img src="'+L.signature+'" alt="Signature" style="display:block;height:64px;margin:24px 0 -36px">' : '') + '<div class="l-ligne"></div><div class="l-sig">'+escA(L.signataire)+'\n'+escA(L.titre)+'\n'+escA(c.nom||'')+'</div>';
   document.getElementById('lettreApercu').innerHTML = h;
   document.getElementById('l_msg').textContent = '';
+  const b = document.getElementById('btnEnvoiLettre'); if (b) b.textContent = t==='4' ? '📧 Envoyer une copie par courriel' : '📧 Envoyer par courriel au patient';
+}
+async function envoyerLettre(){
+  const msg = document.getElementById('l_msg'), courriel = document.getElementById('l_courriel').value.trim(), t = document.getElementById('l_type').value;
+  const err = x=>{ msg.style.color='var(--red)'; msg.textContent = x; };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(courriel)) return err('Inscrivez le courriel du patient (ou du titulaire du compte).');
+  if (!document.getElementById('l_nom').value.trim() || !document.getElementById('l_montant').value.trim()) return err('Le nom et le montant dû sont nécessaires.');
+  const L = construireLettre();
+  if (!L.clinique.nom) return err('Le nom de la clinique manque : remplissez « 🏥 Ma clinique » (en bas à droite).');
+  if (!confirm((t==='4' ? 'La mise en demeure doit aussi être envoyée par courrier recommandé. Envoyer une COPIE par courriel à ' : 'Envoyer cette lettre par courriel à ')+courriel+' ?')) return;
+  msg.style.color='var(--blue)'; msg.textContent = 'Envoi en cours…';
+  try {
+    const { data, error } = await sb.rpc('cr_envoyer_lettre', { p_cle: ownerToken, p_type: t, p_courriel: courriel, p_contenu: L });
+    if (error) throw error;
+    if (!data || !data.ok) { const e = data && data.erreur; return err(e==='courriel' ? 'Le courriel ne semble pas valide.' : e==='trop_envois' ? 'Limite de 100 lettres par jour atteinte.' : e==='acces' ? 'Accès refusé : rouvrez l\'outil avec le mot de passe clinique.' : 'L\'envoi n\'a pas fonctionné. Réessayez ou imprimez la lettre.'); }
+    msg.style.color='var(--green)'; msg.textContent = '✅ Lettre envoyée à '+courriel+'. Les réponses du patient iront au courriel de la clinique.';
+    const c = comptes.find(x=>String(x.id)===document.getElementById('l_compte').value); if (c) { noterAuSuivi(true); msg.textContent += ' Inscrit au tableau de suivi.'; }
+  } catch (e) { console.error(e); err('L\'envoi n\'a pas fonctionné (la fonction n\'est peut-être pas encore activée). Vous pouvez imprimer la lettre en attendant.'); }
 }
 function imprimerLettre(){
   document.body.classList.add('imprime-lettre');
@@ -572,15 +606,15 @@ function imprimerLettre(){
   window.addEventListener('afterprint', fin);
   window.print();
 }
-function noterAuSuivi(){
+function noterAuSuivi(silencieux){
   const c = comptes.find(x=>String(x.id)===document.getElementById('l_compte').value), msg = document.getElementById('l_msg');
   if (!c) { msg.style.color='var(--orange)'; msg.textContent = 'Choisissez d\'abord le compte du tableau de suivi.'; return; }
   const t = document.getElementById('l_type').value;
-  c.statut = t==='1' ? '1er rappel' : t==='2' ? '2e avis' : 'Mise en demeure';
+  c.statut = t==='1' ? '1er rappel' : t==='2' ? '2e avis' : t==='3' ? '3e avis' : 'Mise en demeure';
   c.dernierContact = document.getElementById('l_date').value || aujourdhui();
-  const lib = t==='1' ? '1er avis' : t==='2' ? '2e avis' : 'mise en demeure';
-  c.notes = ((c.notes||'').trim() ? c.notes.trim()+' ; ' : '') + lib + (t==='3' ? ' envoyée le ' : ' envoyé le ') + dateLongue(c.dernierContact);
-  renderTable(); scheduleSave();
+  const lib = t==='1' ? '1er avis' : t==='2' ? '2e avis' : t==='3' ? '3e avis' : 'mise en demeure';
+  c.notes = ((c.notes||'').trim() ? c.notes.trim()+' ; ' : '') + lib + (t==='4' ? ' envoyée le ' : ' envoyé le ') + dateLongue(c.dernierContact);
+  renderTable(); scheduleSave(); if (silencieux===true) return;
   msg.style.color='var(--green)'; msg.textContent = '✅ Inscrit au tableau : statut « '+c.statut+' », dernier contact le '+dateLongue(c.dernierContact)+'.';
 }
 // ===================== SUPABASE =====================
