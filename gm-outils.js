@@ -1169,9 +1169,9 @@
   }
   /* Fenêtre « Besoin d'aide? » (bouton ❓ Aide de la barre) */
   GM.aide = function () {
-    var outil = (document.title || '').replace(/\s*[|–-]\s*Gestion Mel.*$/i, '').trim();
+    var outil = (document.title || '').replace(/\s*[|·:–-]\s*(Académie )?Gestion Mel.*$/i, '').trim();
     var mail = function (sujet) { return 'mailto:info@gestionmel.com?subject=' + encodeURIComponent(sujet); };
-    var guide = 'https://gestionmel.github.io/gestion-mel-outils/guide-outils.html?outil=' + encodeURIComponent(outil);
+    var guide = 'https://gestionmel.github.io/gestion-mel-outils/guide-outils.html?outil=' + encodeURIComponent(outil) + '&f=' + encodeURIComponent((location.pathname.split('/').pop() || '').replace(/\.html$/, ''));
     var b = boiteSimple('<h3 style="margin-top:0">❓ Besoin d\'aide?</h3>' +
       '<p><a href="' + guide + '" target="_blank" rel="noopener" style="display:inline-block;background:#27ABC2;color:#fff;font-weight:600;text-decoration:none;padding:9px 16px;border-radius:8px">📘 Voir comment fonctionne cet outil</a></p>' +
       '<p style="font-size:.85rem;color:#5a6a80;margin-top:-4px">Le Guide des outils s\'ouvre dans un nouvel onglet : installation, boutons communs et fiche de chaque outil.</p>' +

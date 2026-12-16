@@ -349,7 +349,7 @@ window.GUIDE_FICHES = {
 
   /* Ouverture à partir du bouton ❓ Aide d'un outil : ?outil=Nom de l'outil */
   function trouver(nom){
-    var a = norm(nom); if (!a) return null;
+    var a = norm(String(nom).replace(/\s*[|·:–-]\s*(Académie )?Gestion Mel.*$/i, '')); if (!a) return null;
     var exact = document.querySelector('details.outil[data-nom="' + a.replace(/"/g,'') + '"]'); if (exact) return exact;
     var mots = a.split(/[^a-z0-9]+/).filter(function(w){ return w.length > 2; }), best = null, score = 0;
     document.querySelectorAll('details.outil').forEach(function(d){
@@ -361,7 +361,8 @@ window.GUIDE_FICHES = {
     return score >= 0.6 ? best : null;
   }
   try {
-    var p = new URLSearchParams(location.search), outil = p.get('outil');
+    var ALIAS = {'consentement_implant':'Consentement - Implant dentaire','guide-ramq':'Guide RAMQ en clinique dentaire','lettre_referencement_specialiste':'Demande de référencement vers un spécialiste','lexique-dentaire':'Lexique dentaire','retrait_fil_lingual':"Retrait du fil lingual - Formulaire d'autorisation et décharge",'simulateur-balancement-fin-journee':'Simulateur de balancement de fin de journée en clinique dentaire','to-do-list-post-secretaire':'To-do list pour secrétaire dentaire','infos-employe':'Fiches et dossiers des employés','demande-conge':'Formulaire de demande de congé','bilan-journee':'Suivi quotidien et statistiques du mois'};
+    var p = new URLSearchParams(location.search), outil = ALIAS[p.get('f')] || p.get('outil');
     if (outil){
       var d = trouver(outil);
       if (d){ d.open = true; d.classList.add('surligne'); setTimeout(function(){ d.scrollIntoView({block:'start'}); }, 150); }
