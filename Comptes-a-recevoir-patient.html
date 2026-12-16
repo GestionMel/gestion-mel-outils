@@ -456,6 +456,7 @@ window.gmAcces = (function () {
         <div class="field"><label for="l_signataire">Signataire</label><input type="text" id="l_signataire" oninput="majLettre()" placeholder="Nom de la personne qui signe"></div>
         <div class="field"><label for="l_titre">Titre du signataire</label><input type="text" id="l_titre" oninput="majLettre()" value="Responsable de la facturation"></div>
       </div>
+      <div class="field full" style="margin-top:6px"><label>Signature à l'écran (facultatif)</label><div class="gm-sig" id="l_sig" data-label="Signature du signataire"></div></div>
       <div class="tip-box">💡 L'adresse du patient sert seulement à cette lettre : elle n'est pas enregistrée en ligne. Les coordonnées de la clinique viennent de « 🏥 Ma clinique » (ou du nom inscrit dans l'onglet Protocole et suivi).</div>
     </div>
     <div class="section" id="lettreApercuBloc">
@@ -509,7 +510,7 @@ function ouvrirOnglet(t){
   document.getElementById('tab-suivi').style.display = t==='suivi' ? '' : 'none';
   document.getElementById('tab-lettres').style.display = t==='lettres' ? '' : 'none';
   document.querySelectorAll('.onglet').forEach(b=>b.classList.toggle('actif', b.dataset.tab===t));
-  if (t==='lettres') { remplirComptes(); if(!document.getElementById('l_date').value){ document.getElementById('l_date').value = aujourdhui(); } if(!document.getElementById('l_signataire').value){ document.getElementById('l_signataire').value = document.getElementById('f_responsable').value || ''; } majLettre(true); }
+  if (t==='lettres') { const sz=document.getElementById('l_sig'); if (sz && window.GM && GM.signature) { GM.signature(sz); if (!sz.__ecoute) { sz.__ecoute = true; ['pointerup','click'].forEach(ev=>sz.addEventListener(ev,()=>setTimeout(()=>majLettre(),30))); } } setTimeout(()=>window.dispatchEvent(new Event('resize')),60); remplirComptes(); if(!document.getElementById('l_date').value){ document.getElementById('l_date').value = aujourdhui(); } if(!document.getElementById('l_signataire').value){ document.getElementById('l_signataire').value = document.getElementById('f_responsable').value || ''; } majLettre(true); }
 }
 function aujourdhui(){ return new Date().toLocaleDateString('en-CA'); }
 function plusJours(iso, n){ if(!iso) return ''; const d = new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); return d.toLocaleDateString('en-CA'); }
@@ -526,13 +527,14 @@ function choisirCompte(){
   document.getElementById('l_type').value = t; majLettre(true);
 }
 function cli(){ let p={}; try{ p = JSON.parse(localStorage.getItem('gm_profil_clinique_v1')||'{}')||{}; }catch(e){} if(!p.nom) p.nom = document.getElementById('f_clinique').value; return p; }
+function fmtTel(v){ const d=String(v||'').replace(/\D/g,''); const n = d.length===11 && d[0]==='1' ? d.slice(1) : d; return n.length===10 ? n.slice(0,3)+' '+n.slice(3,6)+'-'+n.slice(6) : String(v||''); }
 function montant(v){ v=(v||'').trim(); if(!v) return '[montant]'; return /\$/.test(v) ? v : v+' $'; }
 function majLettre(recalc){
   const g = id=>document.getElementById(id).value, t = g('l_type');
   if (recalc) document.getElementById('l_limite').value = plusJours(g('l_date')||aujourdhui(), t==='1'?15:10);
   const p = cli(), nom = escA(g('l_nom').trim()||'[nom du patient]'), m = escA(montant(g('l_montant'))), serv = dateLongue(g('l_service')), lim = dateLongue(g('l_limite'));
-  const tel = p.telephone ? escA(p.telephone) : '[téléphone de la clinique]';
-  let tete = '<div class="l-cli"><strong>'+escA(p.nom||'[Nom de la clinique]')+'</strong>'+(p.adresse?'<br>'+escA(p.adresse).replace(/\n/g,'<br>'):'')+(p.telephone?'<br>'+escA(p.telephone):'')+(p.courriel?'<br>'+escA(p.courriel):'')+'</div>';
+  const tel = p.telephone ? escA(fmtTel(p.telephone)) : '[téléphone de la clinique]';
+  let tete = '<div class="l-cli"><strong>'+escA(p.nom||'[Nom de la clinique]')+'</strong>'+(p.adresse?'<br>'+escA(p.adresse).replace(/\n/g,'<br>'):'')+(p.telephone?'<br>'+escA(fmtTel(p.telephone)):'')+(p.courriel?'<br>'+escA(p.courriel):'')+'</div>';
   let h = tete + '<div class="l-date">'+(p.ville?escA(p.ville)+', le ':'Le ')+dateLongue(g('l_date'))+'</div>';
   if (t==='3') h += '<div class="l-mention">Sous toutes réserves\nPar courrier recommandé</div>';
   h += '<div class="l-dest">'+nom+(g('l_adresse').trim()?'\n'+escA(g('l_adresse').trim()):'')+'</div>';
@@ -559,7 +561,8 @@ function majLettre(recalc){
       + '<p>Pour effectuer votre paiement ou pour toute question, communiquez avec nous au '+tel+'.</p>'
       + '<p>Veuillez agir en conséquence.</p>';
   }
-  h += '<div class="l-ligne"></div><div class="l-sig">'+escA(g('l_signataire').trim()||'[Signataire]')+'\n'+escA(g('l_titre').trim())+'\n'+escA(p.nom||'')+'</div>';
+  const sz = document.getElementById('l_sig'), simg = sz && sz.image ? sz.image() : null;
+  h += (simg ? '<img src="'+simg+'" alt="Signature" style="display:block;height:64px;margin:24px 0 -36px">' : '') + '<div class="l-ligne"></div><div class="l-sig">'+escA(g('l_signataire').trim()||'[Signataire]')+'\n'+escA(g('l_titre').trim())+'\n'+escA(p.nom||'')+'</div>';
   document.getElementById('lettreApercu').innerHTML = h;
   document.getElementById('l_msg').textContent = '';
 }

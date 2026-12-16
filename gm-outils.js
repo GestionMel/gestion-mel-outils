@@ -1532,12 +1532,22 @@
     if (document.body.hasAttribute('data-gm-barre')) GM.barre({ info: document.body.getAttribute('data-gm-barre') || undefined });
     GM.boutonModifier();
     GM.adressesLarges();
-    /* Bouton ❓ Aide flottant sur les outils sans barre (pas sur les liens des employés et des patients) */
-    if (!document.getElementById('gmBtnAide') && !exemptLicence() && !document.body.hasAttribute('data-gm-sans-aide')) {
-      var fa = document.createElement('button'); fa.type = 'button'; fa.id = 'gmBtnAide'; fa.className = 'gm-ctl'; fa.textContent = '❓ Aide';
-      fa.title = 'Installation, configuration et soutien';
-      fa.style.cssText = 'position:fixed;right:16px;bottom:64px;z-index:9989;background:#0d1b2a;color:#fff;border:none;border-radius:20px;padding:8px 14px;font:600 .8rem "Segoe UI",Arial,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer';
-      fa.addEventListener('click', GM.aide); document.body.appendChild(fa);
+    /* Boutons flottants « 🏥 Ma clinique » et « ❓ Aide » sur les outils sans barre (pas sur les liens des employés et des patients) */
+    if (!exemptLicence() && !document.body.hasAttribute('data-gm-sans-aide')) {
+      var styleB = 'display:block;width:100%;margin-top:6px;background:#0d1b2a;color:#fff;border:none;border-radius:20px;padding:8px 14px;font:600 .8rem "Segoe UI",Arial,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer;text-align:center';
+      var pile = document.createElement('div'); pile.id = 'gmFlottant'; pile.className = 'gm-ctl';
+      pile.style.cssText = 'position:fixed;right:16px;bottom:64px;z-index:9989;display:flex;flex-direction:column;align-items:stretch';
+      if (!document.getElementById('gmBtnClinique')) {
+        var fc = document.createElement('button'); fc.type = 'button'; fc.id = 'gmBtnClinique'; fc.textContent = '🏥 Ma clinique';
+        fc.title = 'Informations de la clinique et appareils reliés'; fc.style.cssText = styleB;
+        fc.addEventListener('click', function () { GM.panneauProfil('clinique'); }); pile.appendChild(fc);
+      }
+      if (!document.getElementById('gmBtnAide')) {
+        var fa = document.createElement('button'); fa.type = 'button'; fa.id = 'gmBtnAide'; fa.textContent = '❓ Aide';
+        fa.title = 'Installation, configuration et soutien'; fa.style.cssText = styleB;
+        fa.addEventListener('click', GM.aide); pile.appendChild(fa);
+      }
+      if (pile.children.length) document.body.appendChild(pile);
     }
     if (!GM.__sansProfil) setTimeout(function () { GM.tirer(); }, 300);
     setTimeout(function () { GM.verifierLicence(); }, 900);
