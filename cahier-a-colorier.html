@@ -142,13 +142,12 @@
   function svgCouverture() {
     var p = profil(), nom = (p.nom || '').trim();
     /* Couverture illustrée : le dessin en haut, puis « et d'activités », le logo et le nom de la clinique */
-    var t = '<image href="cahier/couverture.png" x="168" y="4" width="464" height="690" preserveAspectRatio="xMidYMid meet"/>';
-    t += '<text x="400" y="742" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial Black, Arial, sans-serif" font-weight="900" font-size="44" fill="#fff" stroke="#222" stroke-width="2.4" stroke-linejoin="round">ET D’ACTIVITÉS</text>';
-    if (p.logo) t += '<image href="' + esc(p.logo) + '" x="300" y="760" width="200" height="' + (nom ? 74 : 120) + '" preserveAspectRatio="xMidYMid meet"/>';
+    var t = '<image href="cahier/couverture.png" x="55" y="0" width="690" height="690" preserveAspectRatio="xMidYMid meet"/>';
+    if (p.logo) t += '<image href="' + esc(p.logo) + '" x="280" y="708" width="240" height="' + (nom ? 96 : 160) + '" preserveAspectRatio="xMidYMid meet"/>';
     if (nom) {
-      var fs = nom.length > 34 ? 26 : (nom.length > 24 ? 30 : 36);
-      t += '<text x="400" y="' + (p.logo ? 872 : 820) + '" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial Black, Arial, sans-serif" font-weight="900" font-size="' + fs + '" fill="#fff" stroke="#222" stroke-width="2" stroke-linejoin="round">' + esc(nom) + '</text>';
-    } else if (!p.logo) t += '<text x="400" y="820" text-anchor="middle" font-family="Arial" font-size="28" fill="#222">Clinique : ______________________</text>';
+      var fs = nom.length > 34 ? 30 : (nom.length > 24 ? 36 : 44);
+      t += '<text x="400" y="' + (p.logo ? 862 : 790) + '" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial Black, Arial, sans-serif" font-weight="900" font-size="' + fs + '" fill="#fff" stroke="#222" stroke-width="2.2" stroke-linejoin="round">' + esc(nom) + '</text>';
+    } else if (!p.logo) t += '<text x="400" y="790" text-anchor="middle" font-family="Arial" font-size="28" fill="#222">Clinique : ______________________</text>';
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid meet">' + t + '</svg>';
   }
   function svgCouvertureAncienne() {
