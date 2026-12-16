@@ -533,8 +533,8 @@ window.gmStock = (function () {
   <div class="tab-pane active" style="display:block">
     <div class="sous no-print">
       <button id="sb0" class="actif" onclick="vue(0)">📝 Bilan du jour</button>
-      <button id="sb1" onclick="vue(1)">📊 Statistiques (gestionnaire)</button>
       <button id="sb2" onclick="vue(2)">👩‍⚕️ Équipe du jour</button>
+      <button id="sb1" onclick="vue(1)">📊 Statistiques (gestionnaire)</button>
     </div>
 
     <!-- BILAN DU JOUR -->
@@ -567,10 +567,11 @@ window.gmStock = (function () {
       <div class="bloc">
         <div class="sec-title">Par professionnel</div>
         <div class="table-scroll"><table class="suivi-table">
-          <thead><tr><th>Professionnel</th><th>Jours</th><th>Débuts en retard</th><th>Fins en retard</th><th>Fins en avance</th><th>Retard moyen (fin)</th><th>Honoraires facturés</th><th>Encaissements</th><th>Heures</th><th>Honoraires à l'heure</th></tr></thead>
+          <thead><tr><th>Professionnel</th><th>Jours présents</th><th>Heures travaillées</th><th>Jours absents</th><th>Heures d'absence</th><th>Débuts en retard</th><th>Fins en retard</th><th>Fins en avance</th><th>Retard moyen (fin)</th><th>Honoraires facturés</th><th>Encaissements</th><th>Honoraires à l'heure</th></tr></thead>
           <tbody id="s_pros"></tbody>
         </table></div>
       </div>
+      <div class="bloc"><div class="sec-title">Absences du mois</div><table class="suivi-table"><thead><tr><th>Professionnel</th><th>Raison</th><th>Jours complets</th><th>Heures d'absence</th></tr></thead><tbody id="s_abs"></tbody></table></div>
       <div class="bloc"><div class="sec-title">Raisons des retards et des avances</div><table class="suivi-table"><tbody id="s_raisons"></tbody></table></div>
       <div class="bloc">
         <div class="sec-title">Jour par jour</div>
@@ -622,6 +623,7 @@ const COMPTEURS = [
   ['urgJour','Urgences ajoutées le jour même',''],
   ['fermes','Dossiers fermés','']
 ];
+const ABSENCES = ['Vacances','Maladie','Congé personnel','Rendez-vous médical','Formation','Congé férié ou fermeture','Autre'];
 const RAISONS = ['Patient en retard','Urgence ajoutée','Traitement plus long que prévu','Rendez-vous ajouté','Annulation ou rendez-vous manqué','Problème d\'équipement ou de logiciel','Personnel manquant','Retard du professionnel','Autre'];
 const ROLES = ['Dentiste','Hygiéniste','Denturologiste','Assistante','Autre'];
 let D = { equipes: [], seuil: 10, jours: {}, dernier: {} };
@@ -659,7 +661,7 @@ function retirerEquipe(){
 async function vue(i, force){
   if (i===1 && !statsOk) { let k=null; try { k = await gmStock.gest(); } catch(e){} if (!k) { i = 0; } else statsOk = true; }
   document.querySelectorAll('.vue').forEach((v,j)=>v.classList.toggle('actif', j===i));
-  document.querySelectorAll('.sous button').forEach((b,j)=>b.classList.toggle('actif', j===i));
+  ['sb0','sb1','sb2'].forEach((id,j)=>document.getElementById(id).classList.toggle('actif', j===i));
   if (i===1) { remplirMois(); stats(); } else chargerJour();
 }
 
@@ -681,14 +683,19 @@ function chargerJour(){
   document.getElementById('b_notes').value = v.notes || '';
   document.getElementById('compteurs').innerHTML = COMPTEURS.map(([k,l,s])=>`<div class="compteur"><label for="c_${k}">${l}</label><div class="pm"><button type="button" onclick="pm('${k}',-1)" aria-label="Moins">−</button><input type="number" min="0" id="c_${k}" value="${v.c[k]??''}" oninput="majJour()"><button type="button" onclick="pm('${k}',1)" aria-label="Plus">+</button></div>${s?'<small>'+s+'</small>':''}</div>`).join('');
   document.getElementById('cartes').innerHTML = eq().pros.map(p=>{
-    const r = v.pros[p.id] || {}, der = D.dernier[p.id] || {}, present = r.present !== false;
+    const r = v.pros[p.id] || {}, der = D.dernier[p.id] || {}, pres = presence(r), present = pres !== 'absent';
     const dp = r.debutPrevu ?? der.debutPrevu ?? '', fp = r.finPrevue ?? der.finPrevue ?? '';
     return `<div class="carte-pro${present?'':' absent'}" data-pro="${p.id}">
       <div class="cp-tete">
         <input class="nom" value="${esc(p.nom)}" placeholder="Nom du professionnel" oninput="majPro(${p.id},'nom',this.value)" aria-label="Nom">
         <select onchange="majPro(${p.id},'role',this.value)" aria-label="Rôle">${ROLES.map(x=>`<option${p.role===x?' selected':''}>${x}</option>`).join('')}</select>
-        <label><input type="checkbox" ${present?'checked':''} onchange="this.closest('.carte-pro').classList.toggle('absent',!this.checked);majJour()" data-k="present"> Présent</label>
+        <select data-k="presence" onchange="changerPresence(this)" aria-label="Présence" style="max-width:150px"><option value="present"${pres==='present'?' selected':''}>✅ Présent</option><option value="partiel"${pres==='partiel'?' selected':''}>🕐 Absent une partie</option><option value="absent"${pres==='absent'?' selected':''}>🚫 Absent la journée</option></select>
         <button class="btn-x" title="Retirer de l'équipe" onclick="retirerPro(${p.id})">✕</button>
+      </div>
+      <div class="cp-abs" style="display:${pres==='present'?'none':'grid'};grid-template-columns:1fr 1fr;gap:6px 8px;font-size:.74rem;font-weight:600;color:#3a4a5a;background:#fff8ec;border-radius:7px;padding:8px;margin-bottom:8px">
+        <label>Raison de l'absence<select data-k="absRaison" onchange="majJour()"><option value="">Choisir…</option>${ABSENCES.map(x=>`<option${r.absRaison===x?' selected':''}>${x}</option>`).join('')}</select></label>
+        <label>Heures d'absence<input type="number" min="0" step="0.25" data-k="absHeures" value="${esc(r.absHeures??'')}" placeholder="${pres==='absent'?esc(heuresPrevues(dp,fp,p.diner??60)||''):'0'}" oninput="majJour()"></label>
+        <span style="grid-column:1/-1;font-weight:400;color:#8a6a30;font-size:.7rem">N'inscrivez jamais de diagnostic : seulement la raison générale.</span>
       </div>
       <div class="cp-grille">
         <span></span><span class="t">Prévu</span><span class="t">Réel</span>
@@ -709,9 +716,14 @@ function chargerJour(){
 }
 function majResume(){
   const v = jourActuel() || { pros:{} }, ps = eq().pros.filter(p=>p.nom);
-  const faits = ps.filter(p=>{ const r=v.pros[p.id]; return r && (r.present===false || (r.debut && r.fin)); }).length;
+  const faits = ps.filter(p=>{ const r=v.pros[p.id]; return r && (presence(r)==='absent' || (r.debut && r.fin)); }).length;
   document.getElementById('resumePros').innerHTML = ps.length ? `<strong>${faits} sur ${ps.length}</strong> professionnel${ps.length>1?'s':''} rempli${ps.length>1?'s':''} pour cette journée.` : 'Aucun professionnel dans cette équipe pour l\'instant.';
 }
+function presence(r){ return r.presence || (r.present===false ? 'absent' : 'present'); }
+function heuresPrevues(dp, fp, diner){ return (min(dp)!=null && min(fp)!=null && min(fp)>min(dp)) ? Math.round(Math.max(0, min(fp)-min(dp)-(diner||0))/60*4)/4 : 0; }
+function changerPresence(sel){ const c = sel.closest('.carte-pro'), v = sel.value; c.classList.toggle('absent', v==='absent'); c.querySelector('.cp-abs').style.display = v==='present' ? 'none' : 'grid';
+  const h = c.querySelector('[data-k=absHeures]'); if (v==='absent' && !h.value) { h.value = heuresPrevues(c.querySelector('[data-k=debutPrevu]').value, c.querySelector('[data-k=finPrevue]').value, parseInt(c.querySelector('.cp-bas input[type=number]:last-of-type')?.value,10)||60) || ''; }
+  majJour(); }
 function heuresPro(r){ return (min(r.debut)!=null && min(r.fin)!=null && min(r.fin)>min(r.debut)) ? Math.max(0, min(r.fin)-min(r.debut)-(r.diner??60))/60 : 0; }
 function tauxTxt(r){ const h = heuresPro(r), hon = nb(r.hon); return (h && !isNaN(hon) && hon>0) ? `Honoraires à l'heure aujourd'hui : <strong>${argent(hon/h)}/h</strong> (${h.toFixed(1).replace('.',',')} h)` : ''; }
 function ecarts(r){
@@ -738,6 +750,7 @@ function majJour(){
     cp.querySelectorAll('[data-k]').forEach(el=>{ const k = el.dataset.k; r[k] = el.type==='checkbox' ? el.checked : (k==='hon'||k==='enc') ? (isNaN(nb(el.value)) ? '' : nb(el.value)) : el.value; });
     cp.querySelector('.cp-ecart').innerHTML = ecartTxt(r) || '<span style="font-size:.74rem;color:#8a9ab0">Le retard ou l\'avance s\'affichera ici.</span>';
     cp.querySelector('.cp-taux').innerHTML = tauxTxt(r);
+    r.present = r.presence !== 'absent'; if (r.presence==='present') { delete r.absRaison; delete r.absHeures; }
     j.pros[id] = r;
     if (r.debutPrevu || r.finPrevue) D.dernier[id] = { debutPrevu: r.debutPrevu||'', finPrevue: r.finPrevue||'' };
   });
@@ -759,11 +772,15 @@ function stats(){
   const m = document.getElementById('s_mois').value, e = eq();
   const jours = Object.values(D.jours).filter(j=>(j.date||'').startsWith(m) && (toute || j.eq===e.id)).sort((a,b)=>(a.date+a.eq).localeCompare(b.date+b.eq));
   const tot = {}; COMPTEURS.forEach(([k])=>tot[k]=0);
-  const parPro = {}, raisons = {};
+  const parPro = {}, raisons = {}, absences = {};
   jours.forEach(j=>{
     COMPTEURS.forEach(([k])=>tot[k]+= (j.c[k]||0));
-    Object.values(j.pros||{}).forEach(r=>{ if(r.present===false) return;
+    Object.values(j.pros||{}).forEach(r=>{
+      const pr = presence(r);
+      if (pr!=='present') { const nomA = r.nom || '?', a = absences[nomA] = absences[nomA] || {}; const rs = r.absRaison || 'Non précisée'; a[rs] = a[rs] || {jours:0, heures:0}; if (pr==='absent') a[rs].jours++; a[rs].heures += parseFloat(r.absHeures)||0; }
+      if (pr==='absent') return;
       const nom = r.nom || '?', s = parPro[nom] = parPro[nom] || {role:r.role, jours:0, debutRet:0, finRet:0, finAv:0, minRet:0, nbRet:0, hon:0, enc:0, heures:0};
+      if (!(r.debut && r.fin) && isNaN(nb(r.hon))) return;
       s.jours++;
       const x = ecarts(r), sd = D.seuil;
       if (x.debut!=null && x.debut>sd) s.debutRet++;
@@ -785,11 +802,14 @@ function stats(){
     kp(tot.annulComb,'Annulations comblées','vert') + kp(tot.libres,'Plages restées libres', tot.libres?'orange':'') +
     kp(tot.nouveaux,'Nouveaux patients','vert') + kp(tot.urgPrev+tot.urgJour,'Urgences ('+tot.urgJour+' le jour même)') +
     kp(cumHonT ? argent(cumHonT) : '0 $','Honoraires facturés du mois') + kp(cumHT ? argent(cumHonT/cumHT)+'/h' : 's.o.','Honoraires à l\'heure, moyenne du mois','vert');
-  document.getElementById('s_pros').innerHTML = Object.entries(parPro).map(([n,s])=>`<tr><td><strong>${esc(n)}</strong> <small style="color:#8a9ab0">${esc(s.role||'')}</small></td><td>${s.jours}</td><td>${s.debutRet}</td><td>${s.finRet} <small style="color:#8a9ab0">(${s.jours?Math.round(100*s.finRet/s.jours):0} %)</small></td><td>${s.finAv}</td><td>${s.nbRet?fmtMin(s.minRet/s.nbRet):''}</td><td>${s.hon?argent(s.hon):''}</td><td>${s.enc?argent(s.enc):''}</td><td>${s.heures?s.heures.toFixed(1).replace('.',',')+' h':''}</td><td><strong>${s.hon&&s.heuresHon?argent(s.hon/s.heuresHon)+'/h':''}</strong></td></tr>`).join('') || '<tr><td colspan="10" style="color:#8a9ab0">Aucune donnée pour ce mois.</td></tr>';
+  const absT = {}; Object.entries(absences).forEach(([n,a])=>{ absT[n] = {jours:0, heures:0}; Object.values(a).forEach(x=>{ absT[n].jours += x.jours; absT[n].heures += x.heures; }); if (!parPro[n]) parPro[n] = {role:'', jours:0, debutRet:0, finRet:0, finAv:0, minRet:0, nbRet:0, hon:0, enc:0, heures:0}; });
+  const hTxt = h => h ? h.toFixed(2).replace(/\.?0+$/,'').replace('.',',')+' h' : '';
+  document.getElementById('s_pros').innerHTML = Object.entries(parPro).map(([n,s])=>`<tr><td><strong>${esc(n)}</strong> <small style="color:#8a9ab0">${esc(s.role||'')}</small></td><td>${s.jours}</td><td>${hTxt(s.heures)}</td><td>${absT[n]&&absT[n].jours?absT[n].jours:''}</td><td>${absT[n]?hTxt(absT[n].heures):''}</td><td>${s.debutRet}</td><td>${s.finRet} <small style="color:#8a9ab0">(${s.jours?Math.round(100*s.finRet/s.jours):0} %)</small></td><td>${s.finAv}</td><td>${s.nbRet?fmtMin(s.minRet/s.nbRet):''}</td><td>${s.hon?argent(s.hon):''}</td><td>${s.enc?argent(s.enc):''}</td><td><strong>${s.hon&&s.heuresHon?argent(s.hon/s.heuresHon)+'/h':''}</strong></td></tr>`).join('') || '<tr><td colspan="13" style="color:#8a9ab0">Aucune donnée pour ce mois.</td></tr>';
+  document.getElementById('s_abs').innerHTML = Object.entries(absences).flatMap(([n,a])=>Object.entries(a).map(([rs,x])=>`<tr><td><strong>${esc(n)}</strong></td><td>${esc(rs)}</td><td>${x.jours||''}</td><td>${x.heures?x.heures.toFixed(2).replace(/\.?0+$/,'').replace('.',',')+' h':''}</td></tr>`)).join('') || '<tr><td colspan="4" style="color:#8a9ab0">Aucune absence notée ce mois-ci.</td></tr>';
   const totR = Object.values(raisons).reduce((a,b)=>a+b,0);
   document.getElementById('s_raisons').innerHTML = Object.entries(raisons).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<tr><td style="width:45%">${esc(r)}</td><td><div class="barre-h"><i style="width:${Math.round(100*n/totR)}%"></i></div></td><td style="width:70px">${n} fois</td></tr>`).join('') || '<tr><td style="color:#8a9ab0">Aucun retard ni avance noté ce mois-ci. 👏</td></tr>';
   let cumH = 0, cumHon = 0;
-  const lignesJ = jours.map(j=>{ let h=0, hon=0; Object.values(j.pros||{}).forEach(r=>{ if (r.present===false) return; const x = nb(r.hon); if (!isNaN(x)) { hon += x; h += heuresPro(r); } }); cumH += h; cumHon += hon; return { h, hon, moy: cumH ? cumHon/cumH : 0 }; });
+  const lignesJ = jours.map(j=>{ let h=0, hon=0; Object.values(j.pros||{}).forEach(r=>{ if (presence(r)==='absent') return; const x = nb(r.hon); if (!isNaN(x)) { hon += x; h += heuresPro(r); } }); cumH += h; cumHon += hon; return { h, hon, moy: cumH ? cumHon/cumH : 0 }; });
   document.getElementById('s_jours').innerHTML = jours.map((j,ix)=>{ const c=j.c, L=lignesJ[ix]; return `<tr><td><a href="#" onclick="ouvrirJour('${j.date}',${j.eq});return false" title="Ouvrir le bilan de cette journée">${dateLongue(j.date)} 🔎</a></td><td>${esc(nomEq(j.eq,j))}</td><td>${c.prevus??''}</td><td>${c.manques??''}</td><td>${c.retards??''}</td><td>${c.annulComb??''}</td><td>${c.annulNon??''}</td><td>${c.libres??''}</td><td>${c.nouveaux??''}</td><td>${c.urgPrev??''}</td><td>${c.urgJour??''}</td><td>${c.fermes??''}</td><td>${L.hon?argent(L.hon):''}</td><td>${L.hon&&L.h?argent(L.hon/L.h)+'/h':''}</td><td><strong>${L.moy?argent(L.moy)+'/h':''}</strong></td><td style="max-width:220px;font-size:.78rem">${esc((j.notes||'').slice(0,90))}${(j.notes||'').length>90?'…':''}</td><td>${esc(j.par||'')}</td></tr>`; }).join('') || '<tr><td colspan="17" style="color:#8a9ab0">Aucun bilan ce mois-ci.</td></tr>';
 }
 function ouvrirJour(d, eqId){ if (D.equipes.some(e=>e.id===eqId)) eqActive = eqId; renderTabs(); document.getElementById('b_date').value = d; vue(0, true); window.scrollTo({top:0,behavior:'smooth'}); }
