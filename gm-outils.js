@@ -780,6 +780,7 @@
     var p = lireP(CLE_EMP), n = [p.prenom, p.nomFamille].filter(Boolean).join(' ');
     b.textContent = n ? '👤 ' + n : '👤 Employé(e)';
   };
+  GM.profilClinique = function () { return lireP(CLE_CLI); };
   GM.panneauProfil = function (type) {
     var c = type === 'clinique' ? CLE_CLI : CLE_EMP, p = lireP(c);
     var f = document.createElement('div'); f.className = 'gm-prof-fond gm-ctl';
@@ -789,19 +790,46 @@
       : 'Les informations de l\'employé(e) en cours se remplissent automatiquement dans les documents de sa trousse (embauche, politiques, contrat...). Quand vous avez terminé, cliquez sur « Nouvel(le) employé(e) » : chaque document de la trousse revient au modèle de votre clinique (📌).';
     f.innerHTML = '<div class="gm-prof"><h3>' + titre + '</h3><p>' + texte + '</p>' + CHAMPS[type].map(function (x) {
       return '<label>' + x[1] + '</label><input data-k="' + x[0] + '" type="' + (/^date/.test(x[0]) ? 'date' : (/^telephone$/.test(x[0]) ? 'tel' : (/^courriel/.test(x[0]) ? 'email' : 'text'))) + '" value="' + String(p[x[0]] || '').replace(/"/g, '&quot;') + '">';
-    }).join('') + '<div class="act">' + (type === 'employe' ? '<button type="button" class="r" data-a="vider">Nouvel(le) employé(e)</button>' : '') +
+    }).join('') + (type === 'clinique' ? '<label>Logo de la clinique (facultatif)</label><div class="gm-logo-zone" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 6px"><img data-logo-apercu alt="" style="max-height:60px;max-width:180px;border:1px solid #d0dff0;border-radius:6px;padding:4px;background:#fff;' + (p.logo ? '' : 'display:none') + '" src="' + (p.logo || '') + '"><label style="cursor:pointer;background:#f4f8ff;border:1.5px solid #d0dff0;border-radius:6px;padding:6px 10px;font-size:.82rem;margin:0">📁 Choisir une image<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-logo style="display:none"></label><button type="button" data-a="retirerLogo" style="' + (p.logo ? '' : 'display:none') + '">Retirer</button></div><div style="font-size:.76rem;color:#5a6a7a;margin-bottom:8px">Il s\'affiche sur le cahier à colorier et les documents imprimés qui le prévoient.</div>' : '') + '<div class="act">' + (type === 'employe' ? '<button type="button" class="r" data-a="vider">Nouvel(le) employé(e)</button>' : '') +
       '<button type="button" data-a="annuler">Annuler</button><button type="button" class="p" data-a="ok">Enregistrer</button></div></div>';
     document.body.appendChild(f);
     if (GM.__extrasProfil) GM.__extrasProfil(type, f);
+    var inLogo = f.querySelector('input[data-logo]');
+    function apercuLogo(v) {
+      var im = f.querySelector('[data-logo-apercu]'), bt = f.querySelector('[data-a="retirerLogo"]');
+      im.src = v || ''; im.style.display = v ? '' : 'none'; bt.style.display = v ? '' : 'none';
+    }
+    if (inLogo) inLogo.addEventListener('change', function () {
+      var fi = inLogo.files && inLogo.files[0]; if (!fi) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var m = 480, k = Math.min(1, m / Math.max(img.width || m, img.height || m));
+          var cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round((img.width || m) * k)); cv.height = Math.max(1, Math.round((img.height || m) * k));
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          var url = cv.toDataURL('image/png');
+          if (url.length > 180000) { var c2 = cv.getContext('2d'); c2.globalCompositeOperation = 'destination-over'; c2.fillStyle = '#fff'; c2.fillRect(0, 0, cv.width, cv.height); url = cv.toDataURL('image/jpeg', 0.85); }
+          if (url.length > 250000) { alert('Cette image est trop lourde. Essayez une version plus petite du logo.'); return; }
+          f.__logo = url; apercuLogo(url);
+        };
+        img.onerror = function () { alert('Cette image ne peut pas être lue. Essayez un fichier PNG ou JPG.'); };
+        img.src = rd.result;
+      };
+      rd.readAsDataURL(fi);
+    });
     f.addEventListener('click', function (e) {
       var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) { if (e.target === f) f.remove(); return; }
       if (a === 'annuler') return f.remove();
+      if (a === 'retirerLogo') { f.__logo = ''; var im0 = f.querySelector('[data-logo-apercu]'); im0.src = ''; im0.style.display = 'none'; e.target.style.display = 'none'; return; }
       if (a === 'vider') {
         if (!confirm('Passer à un(e) nouvel(le) employé(e)? Les documents de sa trousse reviendront au modèle de votre clinique (📌), ou à blanc s\'il n\'y a pas de modèle. Pensez à enregistrer les documents signés dans le dossier de l\'employé(e) actuel(le) avant.')) return;
         ecrireP(c, {}); f.remove(); GM.majBoutonEmp(); GM.nouvelEmploye(); return;
       }
       var o = {}; f.querySelectorAll('input[data-k]').forEach(function (i) { if (i.value.trim()) o[i.getAttribute('data-k')] = i.value.trim(); });
+      if (type === 'clinique') { var lg = f.__logo !== undefined ? f.__logo : p.logo; if (lg) o.logo = lg; }
       ecrireP(c, o); f.remove(); GM.majBoutonEmp(); GM.remplirProfils(true);
+      try { document.dispatchEvent(new Event('gm-profil')); } catch (er) {}
       if (type === 'clinique' && GM.pousser) GM.pousser('clinique', o, 'les informations de votre clinique');
     });
   };
@@ -991,7 +1019,7 @@
       if (!r || !r.ok) return;
       var d = r.donnees || {}, m = syncMeta(), chg = false;
       var cli = d.clinique;
-      if (cli && cli.maj !== m.clinique) { ecrireP(CLE_CLI, cli.v || {}); m.clinique = cli.maj; chg = true; GM.remplirProfils(false); }
+      if (cli && cli.maj !== m.clinique) { ecrireP(CLE_CLI, cli.v || {}); m.clinique = cli.maj; chg = true; GM.remplirProfils(false); try { document.dispatchEvent(new Event('gm-profil')); } catch (er) {} }
       var mo = d['modele:' + PAGE];
       if (mo && mo.maj !== m['modele:' + PAGE]) {
         var avant = lireJ(CLE_MOD); ecrireJ(CLE_MOD, mo.v); m['modele:' + PAGE] = mo.maj; chg = true;

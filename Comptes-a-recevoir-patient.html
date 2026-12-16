@@ -65,6 +65,7 @@
   @media print { body.imprime-lettre .container > *:not(#tab-lettres) { display:none !important; } body.imprime-lettre #tab-lettres > *:not(#lettreApercuBloc) { display:none !important; } body.imprime-lettre #lettreApercuBloc { padding:0; border:none; } body.imprime-lettre .lettre { border:none; padding:0; } body.imprime-lettre .section-title { display:none; } .onglets { display:none; } }
   @media (max-width:640px) { .grid { grid-template-columns:1fr; } .lettre { padding:22px; } .onglets, .section { padding-left:16px; padding-right:16px; } }
   @media print { body { background: white; } .page-header, .actions, .sync-status { display: none; } .container { box-shadow: none; margin: 0; } }
+.l-logo{display:block;max-height:70px;max-width:220px;margin-bottom:8px;}
 </style>
 <script>
 /* Gestion Mel : acces protege (mot de passe gestionnaire / mot de passe clinique) */
@@ -575,7 +576,9 @@ function majLettre(recalc){
   const t = document.getElementById('l_type').value;
   if (recalc) document.getElementById('l_limite').value = plusJours(document.getElementById('l_date').value||aujourdhui(), t==='1'?15:10);
   const L = construireLettre(), c = L.clinique, br = v=>escA(v).replace(/\n/g,'<br>');
-  let h = '<div class="l-cli"><strong>'+escA(c.nom||'[Nom de la clinique]')+'</strong>'+(c.adresse?'<br>'+br(c.adresse):'')+(c.telephone?'<br>'+escA(c.telephone):'')+(c.courriel?'<br>'+escA(c.courriel):'')+'</div>';
+  let lg = ''; try { lg = (JSON.parse(localStorage.getItem('gm_profil_clinique_v1')||'{}').logo)||''; } catch(e){}
+  if (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(lg)) lg = '';
+  let h = (lg ? '<img class="l-logo" alt="" src="'+lg+'">' : '') + '<div class="l-cli"><strong>'+escA(c.nom||'[Nom de la clinique]')+'</strong>'+(c.adresse?'<br>'+br(c.adresse):'')+(c.telephone?'<br>'+escA(c.telephone):'')+(c.courriel?'<br>'+escA(c.courriel):'')+'</div>';
   h += '<div class="l-date">'+escA(L.lieuDate)+'</div>' + (L.mention?'<div class="l-mention">'+escA(L.mention)+'</div>':'');
   h += '<div class="l-dest">'+escA(L.destinataire)+'</div><div class="l-objet">'+escA(L.objet)+'</div>' + L.paras.map(x=>'<p>'+grasHtml(x)+'</p>').join('');
   h += (L.signature ? '<img src="'+L.signature+'" alt="Signature" style="display:block;height:64px;margin:24px 0 -36px">' : '') + '<div class="l-ligne"></div><div class="l-sig">'+escA(L.signataire)+'\n'+escA(L.titre)+'\n'+escA(c.nom||'')+'</div>';
@@ -685,6 +688,7 @@ async function initPage() {
 }
 initPage();
 </script>
+<script>document.addEventListener('gm-profil',function(){ try{ majLettre(false); }catch(e){} });</script>
 <script src="gm-outils.js"></script>
 </body>
 </html>
