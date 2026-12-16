@@ -63,7 +63,7 @@
 <body data-gm-sans-textes>
 <div class="page-header"><div class="brand">Gestion<span>Mel</span></div><div style="font-size:.8rem;opacity:.7;">Clinique dentaire : accueil des enfants</div></div>
 <div class="container">
-  <div class="doc-header"><h1>🖍️ Cahier à colorier de la clinique</h1><p>49 dessins originaux pour les enfants de 2 à 10 ans : les dents, le brossage, la clinique, la fée des dents, les aliments, les animaux, la nature, des jeux et des pages pour votre mur des célébrités. Imprimez le cahier complet ou seulement les pages choisies. Le nom et le logo de votre clinique s'affichent sur la couverture.</p></div>
+  <div class="doc-header"><h1>🖍️ Cahier à colorier de la clinique</h1><p><span id="nbDessins">79</span> dessins pour les enfants de 2 à 10 ans : les dents, le brossage, la clinique, la fée des dents, les aliments, les animaux, la nature, les saisons, des jeux et des pages pour votre mur des célébrités. Imprimez le cahier complet ou seulement les pages choisies. Le nom et le logo de votre clinique s'affichent sur la couverture.</p></div>
   <div class="barre">
     <button class="btn p" id="bTout">🖨️ Imprimer tout le cahier</button>
     <button class="btn s" id="bChoix">🖨️ Imprimer les pages cochées</button>
@@ -92,7 +92,7 @@
     </div>
     <div id="sections"></div>
   </div>
-  <footer class="droits">Dessins originaux. © Gestion Mel 2026. Tous droits réservés. Reproduction permise uniquement pour l'usage de votre clinique.</footer>
+  <footer class="droits">© Gestion Mel 2026. Tous droits réservés. Reproduction permise uniquement pour l'usage de votre clinique.</footer>
 </div>
 <div class="apercu-fond" id="apercu"><div class="apercu"><div class="vign" id="apVign"></div><div style="font-weight:600" id="apTitre"></div><div class="act"><button class="btn s" id="apFermer">Fermer</button><button class="btn p" id="apImp">🖨️ Imprimer cette page</button></div></div></div>
 <div id="impression"></div>
@@ -104,10 +104,14 @@
     ['dents', '🦷 Mes amis les dents', ''],
     ['outils', '🪥 Les outils du brossage', ''],
     ['clinique', '🏥 Chez le dentiste', ''],
+    ['gens', '👩‍⚕️ Les gens de la clinique', 'L’hygiéniste, l’assistante, la dentiste et l’accueil.'],
+    ['sourire', '😁 Mon beau sourire', ''],
     ['fee', '✨ La fée des dents', ''],
     ['aliments', '🍎 Bon pour mes dents', ''],
     ['animaux', '🐻 Les animaux et leurs dents', ''],
-    ['nature', '🌳 La nature et les animaux', 'Pour les enfants qui préfèrent dessiner autre chose que le dentiste.'],
+    ['aventures', '🚀 Aventures et animaux', 'Pour les enfants qui préfèrent dessiner autre chose que le dentiste.'],
+    ['nature', '🌳 La nature', ''],
+    ['saisons', '🎉 Les saisons et les fêtes', 'Noël, l’hiver, Pâques, l’été et l’Halloween.'],
     ['jeux', '🎮 Jeux', 'Labyrinthes, relie les points, différences, mots cachés : de plus en plus difficiles.'],
     ['mur', '🏆 Pour le mur des célébrités', 'Dessin libre, diplôme de courage et portrait chez le dentiste.']
   ];
@@ -123,6 +127,7 @@
   }
   function nomClinique() { return (profil().nom || '').trim(); }
   function svgPage(d) {
+    if (d.img) return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid meet"><image href="' + d.img + '" x="10" y="10" width="780" height="880" preserveAspectRatio="xMidYMid meet"/></svg>';
     var s = d.svg;
     if (s.indexOf('{{CLINIQUE}}') >= 0) s = s.replace('{{CLINIQUE}}', esc(nomClinique() || 'Clinique : ____________________'));
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid meet">' + s + '</svg>';
@@ -220,6 +225,7 @@
   document.addEventListener('gm-profil', majCouverture);
   window.addEventListener('storage', majCouverture);
   window.addEventListener('focus', majCouverture);
+  document.getElementById('nbDessins').textContent = CAHIER.length;
   rendre(); majCouverture();
   setTimeout(majCouverture, 2500);
 })();
