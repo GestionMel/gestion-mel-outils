@@ -112,7 +112,7 @@
     ['aventures', '🚀 Aventures et animaux', 'Pour les enfants qui préfèrent dessiner autre chose que le dentiste.'],
     ['nature', '🌳 La nature', ''],
     ['saisons', '🎉 Les saisons et les fêtes', 'Noël, l’hiver, Pâques, l’été et l’Halloween.'],
-    ['jeux', '🎮 Jeux', 'Labyrinthes, relie les points, différences, mots cachés : de plus en plus difficiles.'],
+    ['jeux', '🎮 Jeux', 'Labyrinthes, paires, intrus, suites, sudoku, code secret, mots cachés : du plus facile au plus difficile. Le corrigé est à la fin.'],
     ['mur', '🏆 Pour le mur des célébrités', 'Dessin libre, diplôme de courage et portrait chez le dentiste.']
   ];
   var NIV = { 1: '🟢', 2: '🟡', 3: '🔵' };
@@ -127,7 +127,7 @@
   }
   function nomClinique() { return (profil().nom || '').trim(); }
   function svgPage(d) {
-    if (d.img) return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid meet"><image href="' + d.img + '" x="10" y="10" width="780" height="880" preserveAspectRatio="xMidYMid meet"/></svg>';
+    if (d.img) return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid meet"><image href="' + d.img + '" x="' + (d.plein ? 0 : 10) + '" y="' + (d.plein ? 0 : 10) + '" width="' + (d.plein ? 800 : 780) + '" height="' + (d.plein ? 900 : 880) + '" preserveAspectRatio="xMidYMid meet"/></svg>';
     var s = d.svg;
     if (s.indexOf('{{CLINIQUE}}') >= 0) s = s.replace('{{CLINIQUE}}', esc(nomClinique() || 'Clinique : ____________________'));
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid meet">' + s + '</svg>';
@@ -188,7 +188,10 @@
   function imprimer(liste, avecCouv) {
     var h = '';
     if (avecCouv) h += '<div class="feuille">' + svgCouverture() + '<div class="f-bas">© Gestion Mel 2026. Tous droits réservés.</div></div>';
-    liste.forEach(function (d) { h += feuille(svgPage(d), d.t); });
+    liste.forEach(function (d) {
+      if (d.plein) h += '<div class="feuille">' + svgPage(d) + '<div class="f-bas">' + (nomClinique() ? esc(nomClinique()) + ' · ' : '') + '© Gestion Mel 2026. Tous droits réservés.</div></div>';
+      else h += feuille(svgPage(d), d.t);
+    });
     if (!h) { alert('Aucune page à imprimer. Cochez au moins une page.'); return; }
     document.getElementById('impression').innerHTML = h;
     setTimeout(function () { window.print(); }, 150);
