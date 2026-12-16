@@ -816,7 +816,7 @@ function ouvrirJour(d, eqId){ if (D.equipes.some(e=>e.id===eqId)) eqActive = eqI
 function aviserGestionnaire(){
   let p = {}; try { p = JSON.parse(localStorage.getItem('gm_profil_clinique_v1')||'{}')||{}; } catch(e) {}
   const m = document.getElementById('s_mois'), mois = m.options[m.selectedIndex] ? m.options[m.selectedIndex].text : '';
-  const sujet = 'Suivi quotidien et statistiques du mois : les statistiques de ' + mois + ' sont prêtes';
+  const sujet = 'Les statistiques de ' + mois + ' sont prêtes (Suivi quotidien)';
   const corps = 'Bonjour,\n\nLes bilans de ' + mois + ' sont remplis. Les statistiques du mois sont prêtes dans le portail Gestion Mel (outil « Suivi quotidien et statistiques du mois », onglet Statistiques).\n\nMerci!';
   location.href = 'mailto:' + encodeURIComponent(p.courrielGestion || '') + '?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
 }
