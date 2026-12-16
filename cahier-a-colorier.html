@@ -140,6 +140,18 @@
     return [a, b];
   }
   function svgCouverture() {
+    var p = profil(), nom = (p.nom || '').trim();
+    /* Couverture illustrée : le dessin en haut, puis « et d'activités », le logo et le nom de la clinique */
+    var t = '<image href="cahier/couverture.png" x="168" y="4" width="464" height="690" preserveAspectRatio="xMidYMid meet"/>';
+    t += '<text x="400" y="742" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial Black, Arial, sans-serif" font-weight="900" font-size="44" fill="#fff" stroke="#222" stroke-width="2.4" stroke-linejoin="round">ET D’ACTIVITÉS</text>';
+    if (p.logo) t += '<image href="' + esc(p.logo) + '" x="300" y="760" width="200" height="' + (nom ? 74 : 120) + '" preserveAspectRatio="xMidYMid meet"/>';
+    if (nom) {
+      var fs = nom.length > 34 ? 26 : (nom.length > 24 ? 30 : 36);
+      t += '<text x="400" y="' + (p.logo ? 872 : 820) + '" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial Black, Arial, sans-serif" font-weight="900" font-size="' + fs + '" fill="#fff" stroke="#222" stroke-width="2" stroke-linejoin="round">' + esc(nom) + '</text>';
+    } else if (!p.logo) t += '<text x="400" y="820" text-anchor="middle" font-family="Arial" font-size="28" fill="#222">Clinique : ______________________</text>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid meet">' + t + '</svg>';
+  }
+  function svgCouvertureAncienne() {
     var p = profil(), nom = (p.nom || '').trim(), s = window.CAHIER_COUV;
     var y = 720;
     if (p.logo) { s += '<image href="' + esc(p.logo) + '" x="250" y="' + (nom ? 690 : 720) + '" width="300" height="' + (nom ? 110 : 150) + '" preserveAspectRatio="xMidYMid meet"/>'; y = 850; }
