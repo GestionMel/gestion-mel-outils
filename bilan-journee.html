@@ -576,7 +576,7 @@ window.gmStock = (function () {
         <div class="sec-title">Jour par jour</div>
         <p class="aide-txt">Chaque bilan est conservé. Cliquez sur une date pour revoir la journée au complet : compteurs, heures et raisons de chaque professionnel, faits marquants.</p>
         <div class="table-scroll"><table class="suivi-table">
-          <thead><tr><th>Date</th><th>Équipe</th><th>Prévus</th><th>Manqués</th><th>Patients en retard</th><th>Annul. comblées</th><th>Annul. non comblées</th><th>Plages libres</th><th>Nouveaux</th><th>Urg. prévues</th><th>Urg. du jour</th><th>Dossiers fermés</th><th>Faits marquants</th><th>Rempli par</th></tr></thead>
+          <thead><tr><th>Date</th><th>Équipe</th><th>Prévus</th><th>Manqués</th><th>Patients en retard</th><th>Annul. comblées</th><th>Annul. non comblées</th><th>Plages libres</th><th>Nouveaux</th><th>Urg. prévues</th><th>Urg. du jour</th><th>Dossiers fermés</th><th>Honoraires du jour</th><th>À l'heure (jour)</th><th>Moyenne du mois à ce jour</th><th>Faits marquants</th><th>Rempli par</th></tr></thead>
           <tbody id="s_jours"></tbody>
         </table></div>
       </div>
@@ -702,6 +702,7 @@ function chargerJour(){
         <label>Encaissements<input type="text" inputmode="decimal" class="argent" value="${r.enc!==undefined&&r.enc!==''?esc(argent(nb(r.enc))):''}" placeholder="0,00 $" onfocus="this.value=brut(this.value)" onblur="this.value=this.value.trim()?argent(nb(this.value)):'';majJour()" oninput="majJour()" data-k="enc"></label>
         <label>Dîner (min)<input type="number" min="0" step="5" value="${p.diner??60}" onchange="majPro(${p.id},'diner',Math.max(0,parseInt(this.value,10)||0));majJour()"></label>
       </div>
+      <div class="cp-taux" style="margin-top:8px;font-size:.8rem;color:#1a6fa8">${tauxTxt(Object.assign({diner:p.diner??60},r))}</div>
     </div>`;
   }).join('') || '<p class="aide-txt">Aucun professionnel dans cette équipe pour l\'instant. Cliquez sur « + Ajouter un professionnel ».</p>';
   renderReglages(); majResume();
@@ -711,6 +712,8 @@ function majResume(){
   const faits = ps.filter(p=>{ const r=v.pros[p.id]; return r && (r.present===false || (r.debut && r.fin)); }).length;
   document.getElementById('resumePros').innerHTML = ps.length ? `<strong>${faits} sur ${ps.length}</strong> professionnel${ps.length>1?'s':''} rempli${ps.length>1?'s':''} pour cette journée.` : 'Aucun professionnel dans cette équipe pour l\'instant.';
 }
+function heuresPro(r){ return (min(r.debut)!=null && min(r.fin)!=null && min(r.fin)>min(r.debut)) ? Math.max(0, min(r.fin)-min(r.debut)-(r.diner??60))/60 : 0; }
+function tauxTxt(r){ const h = heuresPro(r), hon = nb(r.hon); return (h && !isNaN(hon) && hon>0) ? `Honoraires à l'heure aujourd'hui : <strong>${argent(hon/h)}/h</strong> (${h.toFixed(1).replace('.',',')} h)` : ''; }
 function ecarts(r){
   const a = (min(r.debut)!=null&&min(r.debutPrevu)!=null) ? min(r.debut)-min(r.debutPrevu) : null;
   const b = (min(r.fin)!=null&&min(r.finPrevue)!=null) ? min(r.fin)-min(r.finPrevue) : null;
@@ -734,6 +737,7 @@ function majJour(){
     r.nom = p ? p.nom : r.nom; r.role = p ? p.role : r.role; r.diner = p ? (p.diner??60) : (r.diner??60);
     cp.querySelectorAll('[data-k]').forEach(el=>{ const k = el.dataset.k; r[k] = el.type==='checkbox' ? el.checked : (k==='hon'||k==='enc') ? (isNaN(nb(el.value)) ? '' : nb(el.value)) : el.value; });
     cp.querySelector('.cp-ecart').innerHTML = ecartTxt(r) || '<span style="font-size:.74rem;color:#8a9ab0">Le retard ou l\'avance s\'affichera ici.</span>';
+    cp.querySelector('.cp-taux').innerHTML = tauxTxt(r);
     j.pros[id] = r;
     if (r.debutPrevu || r.finPrevue) D.dernier[id] = { debutPrevu: r.debutPrevu||'', finPrevue: r.finPrevue||'' };
   });
@@ -766,10 +770,11 @@ function stats(){
       if (x.fin!=null && x.fin>sd) { s.finRet++; s.minRet += x.fin; s.nbRet++; }
       if (x.fin!=null && x.fin<-sd) s.finAv++;
       if (r.raison && ((x.debut!=null&&Math.abs(x.debut)>sd) || (x.fin!=null&&Math.abs(x.fin)>sd))) raisons[r.raison] = (raisons[r.raison]||0)+1;
-      const h = nb(r.hon), en = nb(r.enc); if (!isNaN(h)) s.hon += h; if (!isNaN(en)) s.enc += en;
-      if (min(r.debut)!=null && min(r.fin)!=null && min(r.fin)>min(r.debut)) s.heures += Math.max(0, (min(r.fin)-min(r.debut)-(r.diner??60)))/60;
+      const h = nb(r.hon), en = nb(r.enc); if (!isNaN(h)) { s.hon += h; s.heuresHon = (s.heuresHon||0) + heuresPro(r); } if (!isNaN(en)) s.enc += en;
+      s.heures += heuresPro(r);
     });
   });
+  let cumHT = 0, cumHonT = 0; Object.values(parPro).forEach(x=>{ cumHT += x.heuresHon||0; cumHonT += x.hon; });
   const tx = tot.prevus ? (100*tot.manques/tot.prevus) : null, txA = tot.prevus ? (100*(tot.manques+tot.annulNon)/tot.prevus) : null;
   document.getElementById('s_info').textContent = jours.length + ' bilan' + (jours.length>1?'s':'') + ' ce mois-ci' + (toute ? ' (toute la clinique)' : ' (' + (e.nom||'') + ')');
   const kp = (v,l,c)=>`<div class="kpi ${c||''}"><div class="v">${v}</div><div class="l">${l}</div></div>`;
@@ -778,11 +783,14 @@ function stats(){
     kp(tot.prevus,'Rendez-vous prévus') + kp(tot.manques,'Rendez-vous manqués','rouge') +
     kp(pc(tx),'Taux de rendez-vous manqués', tx!=null&&tx>5?'rouge':'vert') + kp(pc(txA),'Manqués + annulations non comblées', txA!=null&&txA>8?'orange':'') +
     kp(tot.annulComb,'Annulations comblées','vert') + kp(tot.libres,'Plages restées libres', tot.libres?'orange':'') +
-    kp(tot.nouveaux,'Nouveaux patients','vert') + kp(tot.urgPrev+tot.urgJour,'Urgences ('+tot.urgJour+' le jour même)');
-  document.getElementById('s_pros').innerHTML = Object.entries(parPro).map(([n,s])=>`<tr><td><strong>${esc(n)}</strong> <small style="color:#8a9ab0">${esc(s.role||'')}</small></td><td>${s.jours}</td><td>${s.debutRet}</td><td>${s.finRet} <small style="color:#8a9ab0">(${s.jours?Math.round(100*s.finRet/s.jours):0} %)</small></td><td>${s.finAv}</td><td>${s.nbRet?fmtMin(s.minRet/s.nbRet):''}</td><td>${s.hon?argent(s.hon):''}</td><td>${s.enc?argent(s.enc):''}</td><td>${s.heures?s.heures.toFixed(1).replace('.',',')+' h':''}</td><td><strong>${s.hon&&s.heures?argent(s.hon/s.heures)+'/h':''}</strong></td></tr>`).join('') || '<tr><td colspan="10" style="color:#8a9ab0">Aucune donnée pour ce mois.</td></tr>';
+    kp(tot.nouveaux,'Nouveaux patients','vert') + kp(tot.urgPrev+tot.urgJour,'Urgences ('+tot.urgJour+' le jour même)') +
+    kp(cumHonT ? argent(cumHonT) : '0 $','Honoraires facturés du mois') + kp(cumHT ? argent(cumHonT/cumHT)+'/h' : 's.o.','Honoraires à l\'heure, moyenne du mois','vert');
+  document.getElementById('s_pros').innerHTML = Object.entries(parPro).map(([n,s])=>`<tr><td><strong>${esc(n)}</strong> <small style="color:#8a9ab0">${esc(s.role||'')}</small></td><td>${s.jours}</td><td>${s.debutRet}</td><td>${s.finRet} <small style="color:#8a9ab0">(${s.jours?Math.round(100*s.finRet/s.jours):0} %)</small></td><td>${s.finAv}</td><td>${s.nbRet?fmtMin(s.minRet/s.nbRet):''}</td><td>${s.hon?argent(s.hon):''}</td><td>${s.enc?argent(s.enc):''}</td><td>${s.heures?s.heures.toFixed(1).replace('.',',')+' h':''}</td><td><strong>${s.hon&&s.heuresHon?argent(s.hon/s.heuresHon)+'/h':''}</strong></td></tr>`).join('') || '<tr><td colspan="10" style="color:#8a9ab0">Aucune donnée pour ce mois.</td></tr>';
   const totR = Object.values(raisons).reduce((a,b)=>a+b,0);
   document.getElementById('s_raisons').innerHTML = Object.entries(raisons).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<tr><td style="width:45%">${esc(r)}</td><td><div class="barre-h"><i style="width:${Math.round(100*n/totR)}%"></i></div></td><td style="width:70px">${n} fois</td></tr>`).join('') || '<tr><td style="color:#8a9ab0">Aucun retard ni avance noté ce mois-ci. 👏</td></tr>';
-  document.getElementById('s_jours').innerHTML = jours.map(j=>{ const c=j.c; return `<tr><td><a href="#" onclick="ouvrirJour('${j.date}',${j.eq});return false" title="Ouvrir le bilan de cette journée">${dateLongue(j.date)} 🔎</a></td><td>${esc(nomEq(j.eq,j))}</td><td>${c.prevus??''}</td><td>${c.manques??''}</td><td>${c.retards??''}</td><td>${c.annulComb??''}</td><td>${c.annulNon??''}</td><td>${c.libres??''}</td><td>${c.nouveaux??''}</td><td>${c.urgPrev??''}</td><td>${c.urgJour??''}</td><td>${c.fermes??''}</td><td style="max-width:220px;font-size:.78rem">${esc((j.notes||'').slice(0,90))}${(j.notes||'').length>90?'…':''}</td><td>${esc(j.par||'')}</td></tr>`; }).join('') || '<tr><td colspan="14" style="color:#8a9ab0">Aucun bilan ce mois-ci.</td></tr>';
+  let cumH = 0, cumHon = 0;
+  const lignesJ = jours.map(j=>{ let h=0, hon=0; Object.values(j.pros||{}).forEach(r=>{ if (r.present===false) return; const x = nb(r.hon); if (!isNaN(x)) { hon += x; h += heuresPro(r); } }); cumH += h; cumHon += hon; return { h, hon, moy: cumH ? cumHon/cumH : 0 }; });
+  document.getElementById('s_jours').innerHTML = jours.map((j,ix)=>{ const c=j.c, L=lignesJ[ix]; return `<tr><td><a href="#" onclick="ouvrirJour('${j.date}',${j.eq});return false" title="Ouvrir le bilan de cette journée">${dateLongue(j.date)} 🔎</a></td><td>${esc(nomEq(j.eq,j))}</td><td>${c.prevus??''}</td><td>${c.manques??''}</td><td>${c.retards??''}</td><td>${c.annulComb??''}</td><td>${c.annulNon??''}</td><td>${c.libres??''}</td><td>${c.nouveaux??''}</td><td>${c.urgPrev??''}</td><td>${c.urgJour??''}</td><td>${c.fermes??''}</td><td>${L.hon?argent(L.hon):''}</td><td>${L.hon&&L.h?argent(L.hon/L.h)+'/h':''}</td><td><strong>${L.moy?argent(L.moy)+'/h':''}</strong></td><td style="max-width:220px;font-size:.78rem">${esc((j.notes||'').slice(0,90))}${(j.notes||'').length>90?'…':''}</td><td>${esc(j.par||'')}</td></tr>`; }).join('') || '<tr><td colspan="17" style="color:#8a9ab0">Aucun bilan ce mois-ci.</td></tr>';
 }
 function ouvrirJour(d, eqId){ if (D.equipes.some(e=>e.id===eqId)) eqActive = eqId; renderTabs(); document.getElementById('b_date').value = d; vue(0, true); window.scrollTo({top:0,behavior:'smooth'}); }
 function aviserGestionnaire(){
