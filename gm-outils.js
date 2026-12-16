@@ -1171,7 +1171,10 @@
   GM.aide = function () {
     var outil = (document.title || '').replace(/\s*[|–-]\s*Gestion Mel.*$/i, '').trim();
     var mail = function (sujet) { return 'mailto:info@gestionmel.com?subject=' + encodeURIComponent(sujet); };
+    var guide = 'https://gestionmel.github.io/gestion-mel-outils/guide-outils.html?outil=' + encodeURIComponent(outil);
     var b = boiteSimple('<h3 style="margin-top:0">❓ Besoin d\'aide?</h3>' +
+      '<p><a href="' + guide + '" target="_blank" rel="noopener" style="display:inline-block;background:#27ABC2;color:#fff;font-weight:600;text-decoration:none;padding:9px 16px;border-radius:8px">📘 Voir comment fonctionne cet outil</a></p>' +
+      '<p style="font-size:.85rem;color:#5a6a80;margin-top:-4px">Le Guide des outils s\'ouvre dans un nouvel onglet : installation, boutons communs et fiche de chaque outil.</p>' +
       '<p><strong>Mise en route virtuelle incluse.</strong> L\'achat d\'un kit comprend une rencontre en visioconférence avec Gestion Mel pour installer et configurer vos outils : 1 heure par kit, 2 heures avec le kit Tous les outils, à utiliser dans les 60 jours suivant l\'achat.</p>' +
       '<p><strong>Vous préférez qu\'on s\'occupe de tout?</strong> Gestion Mel peut installer vos outils à distance, sur rendez-vous, ou directement dans votre clinique, au taux horaire.</p>' +
       '<p><strong>Un outil ne fonctionne pas comme prévu?</strong> Écrivez en décrivant le problème (une capture d\'écran aide beaucoup). La correction d\'un bogue est gratuite.</p>' +
@@ -1195,6 +1198,7 @@
       '<li>Donnez un nom à l\'appareil (ex. : Réception 2, Tablette), puis cliquez sur Relier.</li></ol>' +
       '<p style="font-size:.82rem;color:#5a6a80;margin:0 0 6px">Vous n\'avez pas le mot de passe gestionnaire? Demandez un <strong>code</strong> à votre gestionnaire : sur un appareil déjà relié, « 🏥 Ma clinique », « Mes appareils », « Relier un autre appareil ».</p>' +
       (pb === 'aucune' ? '<p style="font-size:.82rem;color:#5a6a80;margin:0 0 6px">Première utilisation des outils dans votre clinique? Choisissez plutôt « Activer la licence de ma clinique ».</p>' : '') +
+      '<p style="font-size:.82rem;color:#5a6a80;margin:0 0 6px">📘 Étapes illustrées : <a href="https://gestionmel.github.io/gestion-mel-outils/guide-outils.html#demarrer" target="_blank" rel="noopener">Guide des outils, Bien démarrer</a>.</p>' +
       '<p style="font-size:.82rem;color:#5a6a80;margin:0 0 6px">Besoin d\'aide pour l\'installation? L\'achat d\'un kit comprend une <strong>mise en route virtuelle</strong> avec Gestion Mel : écrivez à <strong>info@gestionmel.com</strong>, ou cliquez plus tard sur « ❓ Aide » dans la barre du haut.</p>' +
       '<div class="act" style="flex-wrap:wrap">' +
       '<button type="button" data-c="plus">Plus tard</button>' +

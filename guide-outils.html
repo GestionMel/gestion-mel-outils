@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide des outils | Gestion Mel</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#010119;--turq:#27ABC2;--bleu:#0766C4;--ciel:#00BFFF;--fond:#F4F8FB;--texte:#1a2535;--gris:#5a6a80;--bord:#d6e4ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:Poppins,Segoe UI,Arial,sans-serif;color:var(--texte);background:var(--fond);font-size:16px;line-height:1.6}
+header{background:var(--navy);color:#fff;padding:28px 20px 24px;text-align:center}
+header h1{margin:0;font-size:1.9rem;font-weight:700}
+header p{margin:6px 0 0;color:#cfe9f0}
+.marque{color:var(--turq);font-weight:600;letter-spacing:.5px;font-size:.9rem;text-transform:uppercase}
+nav.sommaire{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--bord);display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px}
+nav.sommaire a{text-decoration:none;color:var(--bleu);font-weight:600;padding:8px 14px;border-radius:20px;background:#eaf6fa}
+nav.sommaire a:hover{background:var(--turq);color:#fff}
+main{max-width:980px;margin:0 auto;padding:10px 18px 60px}
+section{margin-top:34px}
+h2{font-size:1.5rem;color:var(--navy);margin:0 0 6px}
+.intro{color:var(--gris);margin:0 0 18px}
+.alerte{background:#fff8e1;border:2px solid #f0c040;border-radius:12px;padding:16px 18px;margin:16px 0}
+.alerte strong{color:#6b4e00}
+.etapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.etape{background:#fff;border:1px solid var(--bord);border-radius:14px;padding:18px;position:relative}
+.num{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:var(--turq);color:#fff;font-weight:700;font-size:1.1rem;margin-bottom:8px}
+.etape h3{margin:0 0 6px;font-size:1.08rem;color:var(--navy)}
+.etape p{margin:0;font-size:.95rem}
+.boite{background:#fff;border:1px solid var(--bord);border-radius:14px;padding:18px 20px;margin-top:16px}
+.boite h3{margin:0 0 8px;color:var(--navy);font-size:1.08rem}
+.boite ul,.boite ol{margin:6px 0 0 20px;padding:0}
+.boite li{margin-bottom:6px}
+.boutons{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.bouton{background:#fff;border:1px solid var(--bord);border-radius:14px;padding:16px 18px}
+.bouton .etiq{display:inline-block;background:#eaf6fa;border:1.5px solid var(--turq);color:var(--navy);font-weight:600;border-radius:8px;padding:4px 10px;margin-bottom:8px;font-size:.92rem}
+.bouton p{margin:0;font-size:.93rem}
+.recherche{display:flex;gap:10px;margin:14px 0 6px}
+.recherche input{flex:1;font:inherit;padding:12px 16px;border:2px solid var(--bord);border-radius:12px;background:#fff}
+.recherche input:focus{outline:none;border-color:var(--turq)}
+.kit{margin-top:22px}
+.kit h3{margin:0 0 4px;color:var(--bleu);font-size:1.15rem}
+.chap{color:var(--gris);font-weight:600;font-size:.88rem;text-transform:uppercase;letter-spacing:.4px;margin:14px 0 6px}
+details.outil{scroll-margin-top:90px;background:#fff;border:1px solid var(--bord);border-radius:12px;margin-bottom:8px;overflow:hidden}
+details.outil summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}
+details.outil summary::-webkit-details-marker{display:none}
+details.outil summary::before{content:"▸";color:var(--turq);font-size:1.1rem;transition:transform .2s}
+details.outil[open] summary::before{transform:rotate(90deg)}
+details.outil .pastille{margin-left:auto;font-size:.75rem;font-weight:600;border-radius:20px;padding:3px 10px;white-space:nowrap}
+.p-fiche{background:#e3f6ec;color:#1a7a48}
+.p-video{background:#e8f0fd;color:#1a4fa0}
+.p-venir{background:#f1f3f6;color:#7a8597}
+details.outil .corps{padding:0 18px 16px 42px}
+.corps .but{font-size:1rem;margin:0 0 6px}
+.corps .qui{color:var(--gris);font-size:.88rem;margin:0 0 10px}
+.corps ol{margin:0 0 10px 18px;padding:0}
+.corps ol li{margin-bottom:8px}
+.corps .astuce{background:#f4fbfd;border-left:4px solid var(--turq);border-radius:0 8px 8px 0;padding:10px 14px;font-size:.92rem;margin:10px 0}
+.video{background:#f6f7fb;border:2px dashed #c9d3e3;border-radius:10px;padding:14px;text-align:center;color:var(--gris);font-size:.92rem;margin:10px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{font:inherit;font-size:.88rem;font-weight:600;border:1.5px solid var(--turq);background:#fff;color:var(--navy);border-radius:8px;padding:7px 14px;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--turq);color:#fff}
+.surligne{box-shadow:0 0 0 3px var(--ciel)}
+.vide{color:var(--gris);font-style:italic;display:none;margin:12px 0}
+footer{text-align:center;color:var(--gris);font-size:.85rem;padding:24px 10px 40px}
+@media print{
+  header,nav.sommaire,.recherche,.actions,footer.ecran{display:none!important}
+  body{background:#fff}
+  body.imprime-fiche main>section{display:none}
+  body.imprime-fiche #outils{display:block}
+  body.imprime-fiche #outils .intro,body.imprime-fiche #outils h2,body.imprime-fiche .kit h3,body.imprime-fiche .chap{display:none}
+  body.imprime-fiche details.outil{display:none}
+  body.imprime-fiche details.outil.a-imprimer{display:block;border:none}
+  .video{display:none}
+  .pied-impr{display:block!important;text-align:center;font-size:.8rem;color:#555;margin-top:30px}
+}
+.pied-impr{display:none}
+</style>
+</head>
+<body data-gm-sans-licence>
+<header>
+  <div class="marque">Gestion Mel</div>
+  <h1>📘 Guide des outils</h1>
+  <p>Tout ce qu'il faut savoir pour installer et utiliser vos outils, au même endroit.</p>
+</header>
+<nav class="sommaire">
+  <a href="#demarrer">🚀 Bien démarrer</a>
+  <a href="#boutons">🧰 Les boutons</a>
+  <a href="#outils">📚 Outil par outil</a>
+  <a href="#aide">❓ Besoin d'aide</a>
+</nav>
+<main>
+
+<section id="demarrer">
+  <h2>🚀 Bien démarrer</h2>
+  <p class="intro">À faire une seule fois, sur le premier appareil (celui de la gestionnaire), dans cet ordre.</p>
+
+  <div class="alerte"><strong>⭐ La règle d'or :</strong> ouvrez <b>toujours</b> vos outils à partir de l'Académie (<b>academie.gestionmel.com</b>, à mettre en favori sur chaque appareil). Ne mettez jamais un outil en favori directement et ne copiez pas son adresse. Le navigateur garde une mémoire séparée pour chaque façon d'ouvrir les outils : si vous mélangez les deux, l'appareil vous demandera d'être relié une 2e fois.</div>
+
+  <div class="etapes">
+    <div class="etape"><div class="num">1</div><h3>Activer la licence</h3><p>Ouvrez n'importe quel outil. Un bandeau jaune vous invite à <b>activer la licence de votre clinique</b> (gratuit). Indiquez le courriel de la clinique et le nombre de postes. <b>Une seule fois par clinique.</b></p></div>
+    <div class="etape"><div class="num">2</div><h3>Créer le mot de passe de la gestionnaire</h3><p>Ouvrez l'outil <b>Fiches et dossiers des employés</b> et créez le mot de passe de la gestionnaire. Il protège les dossiers, les fiches, Ma clinique et l'ajout d'appareils.</p></div>
+    <div class="etape"><div class="num">3</div><h3>Remplir Ma clinique</h3><p>Cliquez sur <b>🏥 Ma clinique</b> : nom, adresse, téléphone, courriel, dentiste propriétaire, gestionnaire et logo. Ces renseignements se remplissent ensuite <b>dans tous vos outils</b>.</p></div>
+  </div>
+
+  <div class="boite">
+    <h3>📱 Relier les autres appareils (réception, tablette, 2e ordinateur)</h3>
+    <ol>
+      <li>Sur le nouvel appareil, ouvrez un outil à partir de l'Académie.</li>
+      <li>Dans la fenêtre « 👋 Commencez ici », cliquez sur <b>🔐 Relier avec le mot de passe</b>.</li>
+      <li>Entrez le <b>courriel de la licence</b> et le <b>mot de passe de la gestionnaire</b>, donnez un nom à l'appareil (ex. : Réception 2, Tablette), puis cliquez sur Relier.</li>
+    </ol>
+    <p style="margin:10px 0 0">Ça se fait <b>une seule fois par appareil</b>. Ensuite, tous les outils fonctionnent sur cet appareil, même après avoir fermé le navigateur.</p>
+    <p style="margin:8px 0 0;color:var(--gris);font-size:.93rem">Pas de mot de passe sous la main? Sur un appareil déjà relié : 🏥 Ma clinique, « Mes appareils », « Relier un autre appareil ». Un code de 8 caractères s'affiche (valide 15 minutes). Sur le nouvel appareil, choisissez « 🔑 J'ai un code ».</p>
+  </div>
+
+  <div class="boite">
+    <h3>⚠️ À ne pas faire</h3>
+    <ul>
+      <li>Ne remplissez <b>jamais</b> le formulaire de licence une 2e fois sur un autre appareil : reliez plutôt l'appareil (ci-dessus).</li>
+      <li>Ne confondez pas la <b>connexion à l'Académie</b> (votre compte pour entrer dans vos cours) et le <b>mot de passe de la gestionnaire</b> (dossiers, fiches, Ma clinique, appareils).</li>
+    </ul>
+  </div>
+
+  <div class="boite">
+    <h3>💡 Bon à savoir</h3>
+    <ul>
+      <li>L'appareil vous redemande d'être relié seulement si vous ouvrez les outils d'une autre façon, si vous effacez les données de navigation, ou avec un autre navigateur. Reliez-le de nouveau : <b>rien n'est perdu</b>, vos données sont gardées en ligne.</li>
+      <li>Changer le mot de passe de la gestionnaire : outil Fiches et dossiers des employés, <b>🔑 Changer le mot de passe</b>.</li>
+      <li>Une personne qui connaît le mot de passe quitte la clinique? Retirez son appareil dans « Mes appareils » et changez le mot de passe.</li>
+      <li>Un changement n'apparaît pas? Rechargez la page au complet : <b>Ctrl + Maj + R</b> (Cmd + Maj + R sur Mac).</li>
+      <li>Le bouton « Terminer et continuer » de l'Académie est sans danger : il passe simplement à l'outil suivant.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="boutons">
+  <h2>🧰 Les boutons de vos outils</h2>
+  <p class="intro">Ces boutons se retrouvent dans plusieurs outils et fonctionnent toujours de la même façon.</p>
+  <div class="boutons">
+    <div class="bouton"><span class="etiq">🏥 Ma clinique</span><p>Les renseignements de la clinique (nom, adresse, téléphone, courriel, dentiste, gestionnaire, logo), remplis une fois et repris partout. Contient aussi « 📱 Mes appareils ».</p></div>
+    <div class="bouton"><span class="etiq">✏️ Modifier les textes de ce document</span><p>Active le mode modification. Un crayon ✏️ apparaît au bout de chaque paragraphe : Modifier, Ajouter en dessous ou Retirer (« ↩️ Remettre » pour le ramener). Les crayons ne s'impriment pas. Cliquez sur « Terminer les modifications » avant de remplir ou d'imprimer.</p></div>
+    <div class="bouton"><span class="etiq">↺ Contenu d'origine</span><p>Revient au texte d'origine de l'outil, si vous voulez annuler vos modifications.</p></div>
+    <div class="bouton"><span class="etiq">👤 Employé(e) en cours</span><p>« 📋 Choisir dans les fiches d'information » remplit le nom, l'adresse, le téléphone, le courriel, le poste et la date d'entrée dans tous les documents. « Nouvel(le) employé(e) » remet les documents au modèle de la clinique.</p></div>
+    <div class="bouton"><span class="etiq">📌 Modèle</span><p>Enregistre les règles générales de la clinique (avantages, rabais sur les soins, probation, paie, avis) pour ne pas les retaper. Jamais le salaire, les heures, le poste, les dates ni les renseignements personnels. « Revenir au modèle » ou « Supprimer le modèle » au besoin.</p></div>
+    <div class="bouton"><span class="etiq">📁 Enregistrer dans le dossier de l'employé</span><p>Après la signature, envoie une copie PDF signée dans le dossier de l'employé(e) (mot de passe de la gestionnaire, choix de l'employé(e), type et date). Ce n'est pas automatique : un clic après la signature.</p></div>
+    <div class="bouton"><span class="etiq">✍️ Signature</span><p>Signez au doigt ou au stylet dans la zone de signature (« Effacer » pour recommencer). L'impression reste toujours possible pour signer à la main.</p></div>
+    <div class="bouton"><span class="etiq">🖨️ Imprimer &nbsp;·&nbsp; 📄 PDF</span><p>Dans la barre du haut. Les cases vides s'impriment en blanc. Pour un PDF, choisissez « Enregistrer en PDF » comme imprimante.</p></div>
+    <div class="bouton"><span class="etiq">❓ Aide</span><p>Ouvre ce guide directement à l'outil que vous utilisez, et donne les façons de joindre Gestion Mel.</p></div>
+  </div>
+</section>
+
+<section id="outils">
+  <h2>📚 Outil par outil</h2>
+  <p class="intro">Cherchez un outil ou parcourez les kits. Les fiches et les vidéos s'ajoutent au fur et à mesure.</p>
+  <div class="recherche"><input id="q" type="search" placeholder="🔍 Rechercher un outil (ex. : congé, balancement, consentement)" aria-label="Rechercher un outil"></div>
+  <p class="vide" id="vide">Aucun outil ne correspond à votre recherche.</p>
+  <div id="liste"></div>
+</section>
+
+<section id="aide">
+  <h2>❓ Besoin d'aide</h2>
+  <div class="boite">
+    <ul>
+      <li><b>Mise en route virtuelle incluse</b> avec l'achat d'un kit : 1 heure par kit, 2 heures avec le kit Tous les outils, à utiliser dans les 60 jours suivant l'achat.</li>
+      <li><b>Un outil ne fonctionne pas comme prévu?</b> Écrivez en décrivant le problème (une capture d'écran aide beaucoup). La correction d'un bogue est gratuite.</li>
+      <li>Courriel : <b>info@gestionmel.com</b></li>
+    </ul>
+    <div class="actions"><a class="btn" href="mailto:info@gestionmel.com?subject=Question%20sur%20mes%20outils">✉️ Écrire à Gestion Mel</a><a class="btn" href="mailto:info@gestionmel.com?subject=Mise%20en%20route%20de%20mon%20portail%20Gestion%20Mel">📅 Réserver ma mise en route</a></div>
+  </div>
+</section>
+<p class="pied-impr">© Gestion Mel 2026. Tous droits réservés.</p>
+</main>
+<footer class="ecran">© Gestion Mel 2026. Tous droits réservés.</footer>
+
+<script>
+var KITS = [{"kit": "Embauche", "ch": "Recruter", "outils": ["Descriptions de postes en clinique dentaire", "Formulaires d'entrevue en clinique dentaire", "Quiz d'embauche pour secrétaire dentaire", "Suivi des candidatures en clinique dentaire", "Vérification des références"]}, {"kit": "Embauche", "ch": "Embaucher et faire signer", "outils": ["Autorisation de photos (Employé)", "Contrat de travail en clinique dentaire", "Engagement de confidentialité en clinique dentaire", "Fiches et dossiers des employés", "Formulaire d'embauche", "Lettre d'offre d'emploi", "Politique de prévention du harcèlement au travail", "Politique sur les absences et les retards"]}, {"kit": "Embauche", "ch": "Intégrer", "outils": ["Checklist d'intégration - Nouvel(le) employé(e)", "Code de conduite", "Document d'intégration - Nouvel(le) employé(e)", "Formulaire de fin de période de probation", "Guide de l'employé en clinique dentaire", "Guide d'intégration par poste en clinique dentaire", "Suivi d'apprentissage et d'intégration en clinique dentaire"]}, {"kit": "Gestion et RH", "ch": "Gérer l'équipe et la clinique", "outils": ["Accueil nouveau dentiste en clinique dentaire", "Calculateur de la masse salariale", "Calculateur de taux d'absentéisme", "Calculateur de taux de roulement", "Calendrier des anniversaires de l'équipe", "Checklist d'achat d'une clinique dentaire", "Checklist de vente d'une clinique dentaire", "Échelle salariale et masse salariale", "Facturation - Hygiéniste dentaire indépendante", "Formulaire de demande de congé", "Formulaire de plainte (Patient)", "Gabarit de réunion d'équipe en clinique dentaire", "Gabarits de lettres RH en clinique dentaire", "Grille RACI en clinique dentaire", "Liste téléphonique et courriel", "Optimisation des horaires des salles vs employés en clinique dentaire", "Plan d'action en santé et sécurité du travail", "Productivité par fauteuil en clinique dentaire", "Registre de suivi des plaintes patients", "Registre des achats et de l'inventaire en clinique dentaire", "Registre des incidents et accidents de travail", "Tableau de bord pour clinique dentaire (KPIs)", "To-do list gestionnaire en clinique dentaire"]}, {"kit": "Gestion et RH", "ch": "Évaluer et encadrer", "outils": ["Avertissement disciplinaire", "Avis disciplinaire", "Checklist de fin d'emploi en clinique dentaire", "Document de fin d'emploi", "Évaluation de performance", "Évaluation (mi-annuelle)", "Formulaire de plainte (Employé / RH)", "Plan de développement individuel (PDI) en clinique dentaire"]}, {"kit": "Gestion et RH", "ch": "Mobiliser et fidéliser", "outils": ["Analyse de la charge mentale en clinique dentaire", "Baromètre de mobilisation de l'équipe en clinique dentaire", "Boîte à suggestion en clinique dentaire", "Calendrier de reconnaissance en clinique dentaire", "Compilation consolidation d'équipe (Tableau de bord gestionnaire)", "Consolidation d'équipe (Questionnaire employé)", "Gestion de l'ancienneté, vacances et reconnaissances en clinique dentaire", "Outil de consultation sur un changement en clinique dentaire", "Programme de reconnaissance en clinique dentaire", "Sondage d'équipe en clinique dentaire", "Sondage pour prendre le pouls du climat d'équipe en clinique dentaire"]}, {"kit": "Administration et secrétariat", "ch": "Accueil et secrétariat", "outils": ["Autorisation de transfert de dossier patient", "Avis Loi 25", "Cessation de traitement et fermeture de dossier", "Checklist ouverture et fermeture en clinique dentaire", "Demande de référencement vers un spécialiste", "Lexique dentaire", "Liste prioritaire des patients en attente", "Mise à jour annuelle des informations du patient", "Politique d'annulation et de rendez-vous manqué", "Protocole de confirmations de rendez-vous en clinique dentaire", "Protocole de gestion des no-shows en clinique dentaire", "Protocole de gestion des urgences dentaires", "Protocole patient en retard en hygiène dentaire", "Registre des incidents de confidentialité (Loi 25)", "Questionnaire médical", "Sondage de satisfaction patient en clinique dentaire", "To-do list pour secrétaire dentaire", "Documents patients à distance", "Cahier à colorier et d'activités"]}, {"kit": "Administration et secrétariat", "ch": "Plans et ententes", "outils": ["Consentement financier RCSD", "Entente financière (Traitements dentaires)", "Entente financière et engagement", "Fiche de présentation du plan de traitement", "Guide RAMQ en clinique dentaire", "Suivi des prothèses RCSD", "Tarifs ACDQ (Liste abrégée)"]}, {"kit": "Administration et secrétariat", "ch": "Encaisser et suivre", "outils": ["Balancement des fins de journée", "Gestion de la petite caisse en clinique dentaire", "Protocole de gestion des comptes à recevoir", "Simulateur de balancement de fin de journée en clinique dentaire", "Suivi des réclamations d'assurance", "Suivi quotidien et statistiques du mois"]}, {"kit": "Clinique et soins", "ch": "Consentements éclairés", "outils": ["Consentement - Chirurgie parodontale", "Consentement - Couronnes et ponts", "Consentement - Extraction dents de sagesse", "Consentement - Facettes dentaires", "Consentement - Greffe osseuse et élévation sinusale", "Consentement - Implant dentaire", "Consentement - Invisalign / Orthodontie", "Consentement - Liste de médicaments", "Consentement - Patient mineur", "Consentement - Prothèses dentaires", "Consentement - Sédation consciente", "Consentement - Traitement de canal (Endodontie)", "Refus de radiographie", "Retrait du fil lingual - Formulaire d'autorisation et décharge"]}, {"kit": "Clinique et soins", "ch": "Instructions postopératoires", "outils": ["Consignes post-op - Greffe osseuse et élévation sinusale", "Consignes post-op - Implant dentaire", "Instructions - Blanchiment en clinique", "Instructions - Couronne temporaire", "Instructions - Extraction chirurgicale complexe", "Instructions - Extraction simple", "Instructions - Nouvelle prothèse dentaire", "Phase de rétention - Invisalign", "Recommandations - Blanchiment à domicile", "Soins - Surfaçage radiculaire"]}, {"kit": "Clinique et soins", "ch": "Protocoles cliniques", "outils": ["Alerte dernier item - Inventaire", "Charte parodontale interactive", "Checklist de nettoyage - Salles de traitement", "Checklist de stérilisation et audit de conformité", "Gabarits de notes professionnelles en clinique dentaire", "Liste de montage des salles", "Protocole de blanchiment à domicile", "Protocole d'urgence médicale en cabinet", "Registre de stérilisation - Autoclave intégré (Type B)", "Registre de stérilisation - Autoclave non intégré", "Registre SIMDUT en clinique dentaire"]}];
+/* Fiches « Comment ça marche » par outil (clé = nom exact de l'outil dans l'Académie) */
+window.GUIDE_FICHES = {
+  "Suivi quotidien et statistiques du mois": {
+    but: "La secrétaire note chaque jour ce qui s'est passé à la clinique. Les statistiques du mois se calculent toutes seules pour la gestionnaire et le dentiste.",
+    qui: "Secrétaire (chaque jour) et gestionnaire (statistiques)",
+    etapes: [
+      "Onglet <b>📝 Bilan du jour</b> : choisissez la date, inscrivez votre nom, puis remplissez les cases de la journée (rendez-vous prévus et manqués, patients en retard, annulations comblées ou non, plages libres, nouveaux patients, urgences, dossiers fermés, honoraires du jour, faits marquants).",
+      "Onglet <b>👩‍⚕️ Équipe du jour</b> : pour chaque professionnel, notez les heures de début et de fin, les absences et leur raison, et les honoraires. Cliquez sur « + Ajouter un professionnel » au besoin.",
+      "Rien à enregistrer : tout se sauvegarde au fur et à mesure (« ✅ Bilan enregistré » apparaît) et le bilan s'ajoute automatiquement au mois.",
+      "À la fin du mois, cliquez sur <b>📧 Aviser la gestionnaire que le mois est prêt</b>.",
+      "La gestionnaire ouvre l'onglet <b>📊 Statistiques (gestionnaire)</b> avec son mot de passe : jours présents, heures, retards, absences, honoraires à l'heure, par équipe ou pour toute la clinique."
+    ],
+    astuces: [
+      "Le seuil de retard (en minutes) se règle une seule fois pour toute la clinique.",
+      "Les statistiques s'impriment avec 🖨️ Imprimer pour la rencontre avec le dentiste."
+    ],
+    video: true
+  },
+  "Protocole de gestion des comptes à recevoir": {
+    but: "Suivre les comptes en souffrance des patients et envoyer les lettres de recouvrement au bon moment.",
+    qui: "Secrétaire et gestionnaire",
+    etapes: [
+      "Onglet <b>📋 Protocole et suivi</b> : ajoutez chaque compte au tableau (patient, montant dû, date de service, dernier contact, notes). Le statut se met à jour selon les dates.",
+      "Onglet <b>✉️ Lettres de recouvrement</b> : choisissez le type de lettre (1er avis, 2e avis, 3e avis ou mise en demeure), puis le compte du tableau. Les renseignements se remplissent.",
+      "Vérifiez la date limite, les modes de paiement et le signataire. Vous pouvez signer à l'écran.",
+      "Envoyez la lettre : <b>🖨️ Imprimer la lettre / PDF</b> (pour la poste ou le recommandé) ou <b>📧 Envoyer par courriel au patient</b>.",
+      "Cliquez sur <b>✅ Inscrire cet envoi au tableau de suivi</b> pour garder la trace de l'avis envoyé."
+    ],
+    astuces: [
+      "Le logo de votre clinique (🏥 Ma clinique) apparaît sur les lettres imprimées.",
+      "Les dates des avis précédents s'inscrivent dans les lettres suivantes."
+    ],
+    video: true
+  },
+  "Balancement des fins de journée": {
+    but: "Balancer la caisse chaque soir et suivre les écarts entre la banque et le logiciel, mois par mois.",
+    qui: "Secrétaire (chaque soir) et gestionnaire",
+    etapes: [
+      "Ouvrez l'onglet <b>📝 Ma journée</b> : choisissez la date et entrez les montants par mode de paiement (argent, chèques, débit, cartes, assurances, RAMQ).",
+      "Entrez le total du logiciel. L'écart se calcule tout seul. S'il y en a un, écrivez une explication.",
+      "La journée s'inscrit directement dans le tableau du mois (onglets Janvier à Décembre).",
+      "Consultez le <b>📊 Sommaire annuel</b> pour voir les totaux de chaque mois."
+    ],
+    astuces: [
+      "L'onglet « Mode d'emploi » de l'outil donne les erreurs fréquentes et les bonnes pratiques.",
+      "Un courriel peut aviser la gestionnaire (📧 Courriel de notification)."
+    ],
+    video: true
+  },
+  "Cahier à colorier et d'activités": {
+    but: "Imprimer des pages à colorier et des jeux pour occuper les enfants à la salle d'attente, avec le nom et le logo de votre clinique.",
+    qui: "Secrétaire",
+    etapes: [
+      "Remplissez d'abord 🏥 Ma clinique (nom et logo) : ils apparaissent sur la couverture.",
+      "Choisissez un groupe d'âge (🟢 2 à 4 ans, 🟡 4 à 7 ans, 🔵 7 à 10 ans) ou laissez « Tous ».",
+      "Cochez les pages voulues, puis <b>🖨️ Imprimer les pages cochées</b>. Ou imprimez tout le cahier.",
+      "Pour une seule page, cliquez dessus pour la voir en grand, puis <b>🖨️ Imprimer cette page</b>."
+    ],
+    astuces: [
+      "Les corrigés des jeux sont dans la dernière section, pour les adultes.",
+      "Vos pages cochées restent cochées la prochaine fois."
+    ],
+    video: false
+  },
+  "Documents patients à distance": {
+    but: "Envoyer au patient, avant son rendez-vous, le questionnaire médical, la mise à jour du dossier et le consentement Loi 25, et recevoir ses réponses dans l'outil.",
+    qui: "Secrétaire",
+    etapes: [
+      "Une seule fois : onglet <b>⚙️ Liens et configuration</b>, inscrivez le nom de la clinique et le courriel qui reçoit l'avis « Nouveaux documents reçus », puis 💾 Enregistrer.",
+      "Onglet <b>📨 Envoyer à un patient</b> : nom et courriel du patient, documents à remplir.",
+      "Envoyez par courriel, ou créez un lien à copier dans un texto. Un code QR est aussi offert.",
+      "Onglet <b>📥 Documents reçus</b> : ouvrez les documents remplis, imprimez-les ou enregistrez-les en PDF pour le dossier du logiciel."
+    ],
+    astuces: [
+      "« 🔄 Changer le lien » coupe l'ancien lien si vous croyez qu'il a circulé.",
+      "Décochez « Lien actif » pour arrêter temporairement les envois des patients."
+    ],
+    video: true
+  }
+};
+
+(function(){
+  var F = window.GUIDE_FICHES || {};
+  var norm = function(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,"'").replace(/\s+/g,' ').trim(); };
+  var slug = function(s){ return norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); };
+  var esc = function(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); };
+  var liste = document.getElementById('liste'), h = '', kitCourant = '';
+  KITS.forEach(function(c){
+    if (c.kit !== kitCourant){ if (kitCourant) h += '</div>'; kitCourant = c.kit; h += '<div class="kit"><h3>Kit ' + esc(c.kit) + '</h3>'; }
+    h += '<div class="chap">' + esc(c.ch) + '</div>';
+    c.outils.forEach(function(nom){
+      var f = F[nom];
+      var past = f ? '<span class="pastille p-fiche">📝 Fiche</span>' : '<span class="pastille p-venir">Fiche à venir</span>';
+      h += '<details class="outil" id="o-' + slug(nom) + '" data-nom="' + esc(norm(nom)) + '"><summary>' + esc(nom) + past + '</summary><div class="corps">';
+      if (f){
+        h += '<p class="but"><b>À quoi ça sert :</b> ' + f.but + '</p>';
+        if (f.qui) h += '<p class="qui">👥 ' + esc(f.qui) + '</p>';
+        if (f.video) h += '<div class="video">🎬 Vidéo explicative à venir (sans son, avec les étapes à l\'écran)</div>';
+        h += '<ol>' + f.etapes.map(function(e){ return '<li>' + e + '</li>'; }).join('') + '</ol>';
+        if (f.astuces && f.astuces.length) h += '<div class="astuce">💡 ' + f.astuces.join('<br>💡 ') + '</div>';
+        h += '<div class="actions"><button class="btn" type="button" data-impr>🖨️ Imprimer cette fiche</button></div>';
+      } else {
+        h += '<p class="but">La fiche détaillée de cet outil est en préparation. En attendant, les <a href="#boutons">boutons communs</a> s\'appliquent à cet outil.</p><p class="qui">Une question? <a href="mailto:info@gestionmel.com?subject=' + encodeURIComponent('Question : ' + nom) + '">info@gestionmel.com</a></p>';
+      }
+      h += '</div></details>';
+    });
+  });
+  if (kitCourant) h += '</div>';
+  liste.innerHTML = h;
+
+  /* Recherche */
+  var q = document.getElementById('q');
+  q.addEventListener('input', function(){
+    var t = norm(q.value), mots = t.split(' ').filter(Boolean), n = 0;
+    document.querySelectorAll('details.outil').forEach(function(d){
+      var ok = mots.every(function(m){ return d.getAttribute('data-nom').indexOf(m) >= 0; });
+      d.style.display = ok ? '' : 'none'; if (ok) n++;
+    });
+    document.querySelectorAll('.kit').forEach(function(k){
+      var vis = Array.prototype.some.call(k.querySelectorAll('details.outil'), function(d){ return d.style.display !== 'none'; });
+      k.style.display = vis ? '' : 'none';
+      k.querySelectorAll('.chap').forEach(function(ch){
+        var el = ch.nextElementSibling, v = false;
+        while (el && el.classList.contains('outil')){ if (el.style.display !== 'none') v = true; el = el.nextElementSibling; }
+        ch.style.display = v ? '' : 'none';
+      });
+    });
+    document.getElementById('vide').style.display = n ? 'none' : 'block';
+  });
+
+  /* Imprimer une seule fiche */
+  liste.addEventListener('click', function(e){
+    if (!e.target.hasAttribute('data-impr')) return;
+    var d = e.target.closest('details');
+    document.querySelectorAll('.a-imprimer').forEach(function(x){ x.classList.remove('a-imprimer'); });
+    d.classList.add('a-imprimer'); document.body.classList.add('imprime-fiche');
+    window.print();
+    setTimeout(function(){ document.body.classList.remove('imprime-fiche'); }, 500);
+  });
+
+  /* Ouverture à partir du bouton ❓ Aide d'un outil : ?outil=Nom de l'outil */
+  function trouver(nom){
+    var a = norm(nom); if (!a) return null;
+    var exact = document.querySelector('details.outil[data-nom="' + a.replace(/"/g,'') + '"]'); if (exact) return exact;
+    var mots = a.split(/[^a-z0-9]+/).filter(function(w){ return w.length > 2; }), best = null, score = 0;
+    document.querySelectorAll('details.outil').forEach(function(d){
+      var n = d.getAttribute('data-nom'), s = 0;
+      mots.forEach(function(m){ if (n.indexOf(m) >= 0) s++; });
+      s = s / Math.max(mots.length, 1);
+      if (s > score){ score = s; best = d; }
+    });
+    return score >= 0.6 ? best : null;
+  }
+  try {
+    var p = new URLSearchParams(location.search), outil = p.get('outil');
+    if (outil){
+      var d = trouver(outil);
+      if (d){ d.open = true; d.classList.add('surligne'); setTimeout(function(){ d.scrollIntoView({block:'start'}); }, 150); }
+      else { q.value = outil; q.dispatchEvent(new Event('input')); setTimeout(function(){ document.getElementById('outils').scrollIntoView(); }, 150); }
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
