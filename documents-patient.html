@@ -66,8 +66,10 @@
   const app = document.getElementById('app');
   const params = new URLSearchParams(location.search);
   const lien = params.get('e') || params.get('l');
-  const VALIDES = ['questionnaire', 'maj', 'loi25'];
-  const NOMS_DOCS = { questionnaire: 'Questionnaire médical', maj: 'Mise à jour de votre dossier', loi25: 'Consentement Loi 25 (protection de vos renseignements)' };
+  const VALIDES = ['questionnaire', 'maj', 'loi25', 'annulation'];
+  const NOMS_DOCS = { questionnaire: 'Questionnaire médical', maj: 'Mise à jour de votre dossier', loi25: 'Consentement Loi 25 (protection de vos renseignements)', annulation: 'Politique d\'annulation (engagement)' };
+  const DELAI = (function () { const a = parseInt(params.get('a'), 10); return a >= 12 && a <= 168 ? a : 48; })();
+  const AVEC_ANNUL = params.has('a');
   let docsFixes = null, personnel = false;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let clinique = 'la clinique';
@@ -142,16 +144,17 @@
     ];
   }
 
-  const etat = { etape: 0, type: '', id: {}, rep: {}, loi25: false, parent: '', signature: null };
+  const etat = { etape: 0, type: '', id: {}, rep: {}, loi25: false, annul: false, parent: '', signature: null };
   let sections = [];
 
   // Parcours : identification, formulaire (questionnaire ou mise à jour), Loi 25, signature
-  function docsChoisis() { return docsFixes || [etat.type === 'actuel' ? 'maj' : 'questionnaire', 'loi25']; }
+  function docsChoisis() { return docsFixes || [etat.type === 'actuel' ? 'maj' : 'questionnaire', 'loi25'].concat(AVEC_ANNUL ? ['annulation'] : []); }
   function aFormulaire() { const d = docsChoisis(); return d.includes('questionnaire') || d.includes('maj'); }
   function aLoi25() { return docsChoisis().includes('loi25'); }
-  function parcours() { return ['id'].concat(aFormulaire() ? ['form'] : [], aLoi25() ? ['loi25'] : [], ['sig']); }
+  function aAnnul() { return docsChoisis().includes('annulation'); }
+  function parcours() { return ['id'].concat(aFormulaire() ? ['form'] : [], aLoi25() ? ['loi25'] : [], aAnnul() ? ['annul'] : [], ['sig']); }
   function etapes(cle) { const p = parcours(), n = p.indexOf(cle); let h = '<div class="etapes">'; p.forEach((x, i) => { h += '<span' + (i <= n ? ' class="fait"' : '') + '></span>'; }); return h + '</div>'; }
-  function aller(depuis, sens) { const p = parcours(), i = p.indexOf(depuis) + sens, c = p[i]; ({ id: ecran0, form: ecran1, loi25: ecran2, sig: ecran3 })[c](); }
+  function aller(depuis, sens) { const p = parcours(), i = p.indexOf(depuis) + sens, c = p[i]; ({ id: ecran0, form: ecran1, loi25: ecran2, annul: ecranA, sig: ecran3 })[c](); }
   function champHtml(c) {
     const v = etat.rep[c.id] || '';
     const lab = '<label for="f_' + c.id + '" class="' + (c.req ? 'req' : '') + '">' + esc(c.label) + '</label>';
@@ -239,6 +242,22 @@
     };
   }
 
+  // Étape : engagement de la politique d'annulation
+  function ecranA() {
+    app.innerHTML = etapes('annul') + '<h1>Politique d\'annulation</h1>' +
+      '<div class="avis"><p>Chaque rendez-vous est réservé pour vous, et du temps professionnel lui est consacré. Si vous devez annuler ou déplacer votre rendez-vous, merci d\'aviser <strong>' + esc(clinique) + '</strong> au moins <strong>' + DELAI + ' heures à l\'avance</strong>, par téléphone ou par courriel. Ce préavis permet d\'offrir la plage à un autre patient qui attend.</p>' +
+      '<p>Après 2 rendez-vous manqués sans préavis, la clinique pourra cesser de vous offrir des rendez-vous à l\'avance et vous inscrire seulement sur sa liste de rendez-vous de dernière minute.</p></div>' +
+      '<div class="champ"><div class="choix"><label style="align-items:flex-start"><input type="checkbox" id="f_annul"' + (etat.annul ? ' checked' : '') + ' style="margin-top:3px"> <span>J\'ai lu et compris la politique d\'annulation de ' + esc(clinique) + ', et je m\'engage à respecter le préavis demandé.</span></label></div></div>' +
+      '<div class="err"></div><div class="btns"><button class="btn btn-s" id="prec">Retour</button><button class="btn btn-p" id="suiv">Continuer</button></div>';
+    scrollTo(0, 0);
+    document.getElementById('prec').onclick = () => { etat.annul = document.getElementById('f_annul').checked; aller('annul', -1); };
+    document.getElementById('suiv').onclick = () => {
+      etat.annul = document.getElementById('f_annul').checked;
+      if (!etat.annul) return erreur('Cochez la case pour confirmer que vous avez lu la politique d\'annulation et que vous vous engagez à la respecter.');
+      aller('annul', 1);
+    };
+  }
+
   // Étape 3 : déclaration et signature
   function ecran3() {
     const mineur = !!etat.rep.tuteur;
@@ -268,10 +287,11 @@
       const docs = {
         version: 1, type: etat.type, envoye_le: new Date().toISOString(),
         identite: { prenom: etat.id.prenom, nom: etat.id.nom, naissance: etat.id.naissance },
-        titre: VALIDES.filter(d => docsChoisis().includes(d)).map(d => ({ questionnaire: 'Questionnaire médical', maj: 'Mise à jour du dossier', loi25: 'Consentement Loi 25' })[d]).join(' + '),
+        titre: VALIDES.filter(d => docsChoisis().includes(d)).map(d => ({ questionnaire: 'Questionnaire médical', maj: 'Mise à jour du dossier', loi25: 'Consentement Loi 25', annulation: 'Politique d\'annulation' })[d]).join(' + '),
         docs: docsChoisis(),
         sections: sections.map(s => ({ titre: s.titre, lignes: s.champs.map(c => ({ q: c.label, r: etat.rep[c.id] || '' })).filter(l => l.r) })),
         loi25: aLoi25() ? { accord: !!etat.loi25, texte: 'Avis de protection des renseignements personnels lu et accepté (version décembre 2026).' } : null,
+        annulation: aAnnul() ? { accord: !!etat.annul, delai: DELAI, texte: 'Politique d\'annulation lue et acceptée : préavis d\'au moins ' + DELAI + ' heures pour annuler ou déplacer un rendez-vous; après 2 rendez-vous manqués sans préavis, rendez-vous de dernière minute seulement (version décembre 2026).' } : null,
         declaration: 'Je déclare avoir répondu au meilleur de ma connaissance et je m\'engage à aviser la clinique de tout changement de mon état de santé.',
         signature: { nom: signom, date: new Date().toLocaleDateString('en-CA'), image: t.toDataURL('image/jpeg', 0.7) }
       };
@@ -308,7 +328,7 @@
         app.innerHTML = '<h1>' + m[0] + '</h1><p class="aide">' + m[1] + '</p>'; return;
       }
       personnel = !!data.personnel;
-      if (data.docs && data.docs.length) docsFixes = VALIDES.filter(d => data.docs.includes(d));
+      if (data.docs && data.docs.length) { docsFixes = VALIDES.filter(d => data.docs.includes(d)); if (AVEC_ANNUL && !docsFixes.includes('annulation')) docsFixes.push('annulation'); }
       else if (params.get('d')) { const d = params.get('d').split(',').filter(x => VALIDES.includes(x)); if (d.includes('questionnaire') && d.includes('maj')) d.splice(d.indexOf('maj'), 1); if (d.length) docsFixes = d; }
       if (data.nom) { const p = String(data.nom).trim().split(/\s+/); etat.id.prenom = p.shift() || ''; etat.id.nom = p.join(' '); }
       if (data.clinique) { clinique = data.clinique; document.getElementById('nomCli').textContent = data.clinique; document.title = 'Vos documents : ' + data.clinique; }

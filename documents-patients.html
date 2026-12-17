@@ -350,6 +350,7 @@ window.gmAcces = (function () {
             <label style="display:flex;gap:8px;align-items:center;text-transform:none;font-weight:400;letter-spacing:0;color:var(--text);font-size:.9rem"><input type="radio" name="envForm" value="maj"> Mise à jour du dossier (patient actuel)</label>
             <label style="display:flex;gap:8px;align-items:center;text-transform:none;font-weight:400;letter-spacing:0;color:var(--text);font-size:.9rem"><input type="radio" name="envForm" value=""> Aucun de ces 2 formulaires</label>
             <label style="display:flex;gap:8px;align-items:center;text-transform:none;font-weight:400;letter-spacing:0;color:var(--text);font-size:.9rem"><input type="checkbox" id="envLoi25" checked> Consentement Loi 25 (protection des renseignements personnels)</label>
+            <label style="display:flex;gap:8px;align-items:center;text-transform:none;font-weight:400;letter-spacing:0;color:var(--text);font-size:.9rem"><input type="checkbox" id="envAnnul"> Politique d'annulation (engagement du patient)</label>
           </div>
         </div>
         <div class="ligne"><button class="btn" id="btnEnvoyer">📨 Envoyer par courriel</button><button class="btn s" id="btnLienPerso">🔗 Créer un lien à copier (texto)</button><span id="envMsg" style="font-size:.86rem"></span></div>
@@ -362,6 +363,7 @@ window.gmAcces = (function () {
     <div id="zoneConfig" class="cache">
       <div class="sec-title">Votre lien pour les patients</div>
       <div class="carte">
+        <div class="ligne" style="margin-bottom:10px;font-size:.9rem;align-items:center"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cfgAnnul"> Inclure l'engagement de la politique d'annulation</label><label style="display:flex;gap:6px;align-items:center">Préavis demandé : <input type="number" id="cfgDelai" min="12" max="168" step="12" value="48" style="width:70px"> heures</label></div>
         <div class="ligne"><div class="lien-box" id="lienTxt">...</div><button class="btn" id="btnCopier">📋 Copier le lien</button></div>
         <div class="sec-title" style="margin-top:16px">Texte prêt à mettre dans votre courriel de confirmation de rendez-vous</div>
         <div class="ligne"><div class="lien-box" id="texteConf" style="font-family:inherit;font-size:.86rem"></div><button class="btn s" id="btnCopierTexte">📋 Copier le texte</button></div>
@@ -376,6 +378,7 @@ window.gmAcces = (function () {
           <label><input type="radio" name="genForm" value="maj"> Mise à jour</label>
           <label><input type="radio" name="genForm" value=""> Aucun formulaire</label>
           <label><input type="checkbox" id="genLoi25" checked> Consentement Loi 25</label>
+          <label><input type="checkbox" id="genAnnul"> Politique d'annulation</label>
         </div>
         <div class="ligne"><div class="lien-box" id="genLien"></div><button class="btn s" id="btnCopierGen">📋 Copier ce lien</button></div>
       </div>
@@ -428,38 +431,47 @@ function montrerZone(o) {
   $('vue').classList.add('cache');
   if (o === 'envoyer') chargerEnvois();
 }
-const NOMS_DOCS = { questionnaire: 'Questionnaire médical', maj: 'Mise à jour', loi25: 'Loi 25' };
-const ORDRE = ['questionnaire', 'maj', 'loi25'];
+const NOMS_DOCS = { questionnaire: 'Questionnaire médical', maj: 'Mise à jour', loi25: 'Loi 25', annulation: 'Politique d\'annulation' };
+const ORDRE = ['questionnaire', 'maj', 'loi25', 'annulation'];
 const nomsDocs = d => ORDRE.filter(x => (d || []).includes(x)).map(x => NOMS_DOCS[x]).join(' + ');
-function docsDe(nomRadio, idCase) { const f = (document.querySelector('input[name=' + nomRadio + ']:checked') || {}).value; const d = []; if (f) d.push(f); if ($(idCase).checked) d.push('loi25'); return d; }
+function docsDe(nomRadio, idCase, idAnnul) { const f = (document.querySelector('input[name=' + nomRadio + ']:checked') || {}).value; const d = []; if (f) d.push(f); if ($(idCase).checked) d.push('loi25'); if (idAnnul && $(idAnnul) && $(idAnnul).checked) d.push('annulation'); return d; }
+function annulCfg() { try { return Object.assign({ on: false, delai: 48 }, JSON.parse(localStorage.getItem('gm_dp_annul_v1') || '{}')); } catch (e) { return { on: false, delai: 48 }; } }
+function delaiOk(v) { v = parseInt(v, 10); return v >= 12 && v <= 168 ? v : 48; }
+function suffixeA() { const a = annulCfg(); return a.on ? '&a=' + delaiOk(a.delai) : ''; }
+function lienGeneral() { return lienPatient() + suffixeA(); }
 const PARAMS = new URLSearchParams(location.search);
 const FILTRE = ORDRE.includes(PARAMS.get('type')) ? PARAMS.get('type') : null;
 const PRESELECT = ORDRE.includes(PARAMS.get('envoyer')) ? PARAMS.get('envoyer') : null;
 if (FILTRE || PRESELECT) { $('zoneRetour').classList.remove('cache'); if (FILTRE) $('filtreInfo').textContent = 'Affichage : ' + NOMS_DOCS[FILTRE] + ' seulement.'; }
 $('btnRetourOutil').onclick = () => history.back();
 
-function lienGen() { const d = docsDe('genForm', 'genLoi25'); return lienPatient() + (d.length ? '&d=' + d.join(',') : ''); }
+function lienGen() { const d = docsDe('genForm', 'genLoi25', 'genAnnul'); return lienPatient() + (d.length ? '&d=' + d.join(',') : '') + (d.includes('annulation') ? '&a=' + delaiOk(annulCfg().delai) : ''); }
 function majGen() { $('genLien').textContent = lienGen(); }
 document.querySelectorAll('input[name=genForm]').forEach(r => r.onchange = majGen);
 $('genLoi25').onchange = majGen;
+$('genAnnul').onchange = majGen;
+function sauverAnnul() { const a = { on: $('cfgAnnul').checked, delai: delaiOk($('cfgDelai').value) }; try { localStorage.setItem('gm_dp_annul_v1', JSON.stringify(a)); } catch (e) {} afficherConfig(); }
+$('cfgAnnul').onchange = sauverAnnul;
+$('cfgDelai').onchange = sauverAnnul;
 $('btnCopierGen').onclick = e => copier(lienGen(), e.target);
 function afficherConfig() {
   majGen();
   const p = profilClinique();
-  $('lienTxt').textContent = lienPatient();
-  $('texteConf').textContent = 'Pour gagner du temps à votre arrivée, remplissez vos documents en ligne avant votre rendez-vous (environ 5 minutes) : ' + lienPatient();
+  const ac = annulCfg(); $('cfgAnnul').checked = !!ac.on; $('cfgDelai').value = delaiOk(ac.delai);
+  $('lienTxt').textContent = lienGeneral();
+  $('texteConf').textContent = 'Si vous êtes un nouveau patient, ou si vos coordonnées, votre assurance, votre santé ou vos médicaments ont changé, merci de remplir vos documents en ligne avant votre rendez-vous (environ 5 minutes) : ' + lienGeneral() + ' Si rien n\'a changé, vous n\'avez rien à faire.';
   $('cfgNom').value = cfg.nom_clinique || p.nom || '';
   $('notifEmail').value = cfg.notification_email || p.courriel || '';
   $('cfgActif').checked = cfg.actif !== false;
   const q = $('qr'); q.innerHTML = '';
-  if (window.GM && GM.qrDans) GM.qrDans(q, lienPatient(), 160); else q.textContent = 'Code QR indisponible.';
+  if (window.GM && GM.qrDans) GM.qrDans(q, lienGeneral(), 160); else q.textContent = 'Code QR indisponible.';
   ['cfgNom', 'notifEmail', 'cfgActif', 'btnSauver', 'btnNouveauLien'].forEach(id => { $(id).disabled = !cfg.gest; });
   if (!cfg.gest) $('cfgMsg').textContent = 'Seule la gestionnaire peut modifier la configuration.';
 }
 function copier(t, b) { navigator.clipboard.writeText(t).then(() => { const o = b.textContent; b.textContent = '✅ Copié'; setTimeout(() => b.textContent = o, 1800); }); }
-$('btnCopier').onclick = e => copier(lienPatient(), e.target);
+$('btnCopier').onclick = e => copier(lienGeneral(), e.target);
 $('btnCopierTexte').onclick = e => copier($('texteConf').textContent, e.target);
-$('btnQr').onclick = () => { if (window.GM && GM.telechargerQr) GM.telechargerQr(lienPatient(), 'code-qr-documents-patients.png'); };
+$('btnQr').onclick = () => { if (window.GM && GM.telechargerQr) GM.telechargerQr(lienGeneral(), 'code-qr-documents-patients.png'); };
 $('btnSauver').onclick = async () => {
   try {
     const r = await rpc('dp_config_sauver', { p_cle: cle, p_actif: $('cfgActif').checked, p_email: $('notifEmail').value, p_nom_clinique: $('cfgNom').value });
@@ -474,9 +486,9 @@ $('btnNouveauLien').onclick = async () => {
   catch (e) { alert('Impossible de changer le lien.'); }
 };
 
-function lienPerso(j) { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'documents-patient.html?e=' + j; }
+function lienPerso(j, annul) { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'documents-patient.html?e=' + j + (annul ? '&a=' + delaiOk(annulCfg().delai) : ''); }
 async function envoyer(parCourriel) {
-  const d = docsDe('envForm', 'envLoi25'), nom = $('envNom').value.trim(), c = $('envCourriel').value.trim();
+  const d = docsDe('envForm', 'envLoi25', 'envAnnul'), nom = $('envNom').value.trim(), c = $('envCourriel').value.trim();
   const msg = (t, ok) => { $('envMsg').style.color = ok ? 'var(--green)' : 'var(--red)'; $('envMsg').textContent = t; };
   if (!d.length) return msg('Cochez au moins un document.');
   if (!nom) return msg('Inscrivez le nom du patient.');
@@ -485,7 +497,7 @@ async function envoyer(parCourriel) {
   try {
     const r = await rpc('dp_envoyer', { p_cle: cle, p_nom: nom, p_courriel: parCourriel ? c : null, p_docs: d });
     if (!r || !r.ok) throw r;
-    $('envLien').textContent = lienPerso(r.jeton); $('envResultat').classList.remove('cache');
+    $('envLien').textContent = lienPerso(r.jeton, d.includes('annulation')); $('envResultat').classList.remove('cache');
     msg(parCourriel ? '✅ Courriel envoyé à ' + c + '. Le lien ci-dessous est le même, au besoin.' : '✅ Lien créé : copiez-le et envoyez-le par texto.', true);
     if (parCourriel) $('envCourriel').value = '';
     chargerEnvois();
@@ -551,6 +563,7 @@ async function ouvrir(id) {
     })() +
     (x.sections || []).map(s => '<h3>' + esc(s.titre) + '</h3>' + (s.lignes.length ? s.lignes.map(ligne).join('') : '<div class="q"><div class="l">Aucune réponse</div></div>')).join('') +
     (x.loi25 ? '<h3>Protection des renseignements personnels (Loi 25)</h3><div class="q"><div class="l">' + esc(x.loi25.texte || '') + '</div><div class="r">' + (x.loi25.accord ? '✅ Accepté' : 'Non') + '</div></div>' : '') +
+    (x.annulation ? '<h3>Politique d\'annulation</h3><div class="q"><div class="l">' + esc(x.annulation.texte || '') + '</div><div class="r">' + (x.annulation.accord ? '✅ Accepté' : 'Non') + '</div></div>' : '') +
     '<h3>Déclaration et signature</h3><p style="font-size:.86rem;margin:6px 0">' + esc(x.declaration || '') + '</p>' +
     '<div class="sig"><div style="font-size:.86rem">Signé par : <strong>' + esc(x.signature && x.signature.nom) + '</strong>, le ' + esc(x.signature && x.signature.date) + '</div>' +
     (x.signature && /^data:image\/(png|jpeg);base64,/.test(x.signature.image || '') ? '<img alt="Signature" src="' + x.signature.image + '">' : '') + '</div>' +
