@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modèles de messages : confirmations et annulations | Gestion Mel</title>
+<style>:root{--blue:#1a6abf;--dark:#0d1b2a;--accent:#2196f3;--light:#f4f8ff;--border:#d0dff0;--text:#1a2535;--green:#1a9e5a;--orange:#e67e22;--red:#c0392b;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#eef4fb;color:var(--text);}
+.page-header{background:var(--dark);color:white;padding:14px 30px;display:flex;align-items:center;justify-content:space-between;}
+.brand{font-size:1.35rem;font-weight:700;} .brand span{color:var(--accent);}
+.container{max-width:1060px;margin:20px auto;background:white;border-radius:10px;box-shadow:0 4px 24px rgba(26,106,191,.10);overflow:hidden;}
+.doc-header{background:linear-gradient(135deg,var(--dark) 0%,#1a3a5c 100%);color:white;padding:18px 30px;}
+.doc-header h1{font-size:1.2rem;font-weight:700;margin-bottom:3px;}
+.doc-header p{font-size:.8rem;opacity:.75;}
+.nav-tabs{display:flex;background:#f0f5fb;border-bottom:2px solid var(--border);overflow-x:auto;}
+.tab-btn{padding:11px 18px;background:none;border:none;border-bottom:3px solid transparent;color:#5a6a80;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--blue);background:#e8f0fb;}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--accent);background:white;}
+.tab-pane{display:none;padding:20px 28px;}
+.tab-pane.active{display:block;}
+.sec-title{font-size:.76rem;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1.5px;margin:16px 0 10px;display:flex;align-items:center;gap:7px;}
+.sec-title::before{content:'';display:block;width:3px;height:12px;background:var(--accent);border-radius:2px;}
+.info-box{background:var(--light);border-left:4px solid var(--accent);border-radius:0 7px 7px 0;padding:10px 14px;font-size:.84rem;color:#2a3a4a;line-height:1.65;margin-bottom:14px;}
+.avert{background:#fff8e1;border-left:4px solid #f0c040;border-radius:0 7px 7px 0;padding:10px 14px;font-size:.84rem;color:#6b4e00;line-height:1.6;margin-bottom:14px;}
+.grille-champs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px;}
+.champ label{display:block;font-size:.74rem;font-weight:700;color:#3a4a60;margin-bottom:4px;}
+.champ input,.champ select,.champ textarea{width:100%;border:1.5px solid var(--border);border-radius:6px;padding:7px 10px;font:inherit;font-size:.88rem;background:#fff;color:var(--text);}
+.champ textarea{min-height:70px;resize:vertical;}
+.btn{border:2px solid var(--blue);background:#fff;color:var(--blue);border-radius:7px;padding:6px 14px;font:600 .82rem 'Segoe UI',Arial,sans-serif;cursor:pointer;min-height:36px;}
+.btn:hover{background:var(--blue);color:#fff;}
+.btn.p{background:var(--blue);color:#fff;}
+.btn.ok{background:var(--green);border-color:var(--green);color:#fff;}
+.btn.r{border-color:var(--red);color:var(--red);}
+.btn.r:hover{background:var(--red);color:#fff;}
+.ligne{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0;}
+table.t{width:100%;border-collapse:collapse;font-size:.82rem;margin-bottom:10px;}
+table.t th{background:#f0f5fb;color:#3a4a60;text-align:left;padding:7px 8px;border-bottom:2px solid var(--border);font-size:.74rem;}
+table.t td{padding:5px 8px;border-bottom:1px solid #e6eef7;vertical-align:middle;}
+table.t input,table.t select{border:1.5px solid var(--border);border-radius:5px;padding:4px 6px;font:inherit;font-size:.8rem;background:#fff;width:100%;}
+table.t input[type=time]{width:96px;}
+table.t tr.total td{font-weight:700;background:#f7fafe;}
+.num{text-align:right;white-space:nowrap;}
+.pastille{display:inline-block;border-radius:12px;padding:2px 10px;font-size:.74rem;font-weight:700;}
+.p-ok{background:#e8f7ef;color:#1a7a45;} .p-non{background:#fdecec;color:#b42318;} .p-neutre{background:#eef2f7;color:#5a6a80;}
+.footer-note{text-align:center;font-size:.72rem;color:#8a9ab0;padding:14px;}
+@media print{.page-header,.nav-tabs,.no-print,.btn{display:none!important;}.tab-pane{display:none!important;padding:0 8px}.tab-pane.imp{display:block!important;}body{background:#fff}.container{box-shadow:none;margin:0;max-width:none}}
+
+.bloc{border:1.5px solid var(--border);border-radius:9px;margin:10px 0;overflow:hidden}
+.bloc .haut{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:7px 10px 7px 14px;background:#f0f5fb}
+.bloc .lbl{font-weight:700;font-size:.84rem;flex:1 1 220px}
+.bloc .txt{padding:11px 14px;white-space:pre-wrap;font-size:.88rem;line-height:1.55;overflow-wrap:anywhere}
+h3{font-size:.92rem;color:var(--blue);margin:18px 0 6px}
+ol.etapes,ul.etapes{margin:6px 0 14px 22px;font-size:.86rem;line-height:1.65}
+ol.etapes li,ul.etapes li{margin-bottom:6px}
+</style></head>
+<body data-gm-sans-textes>
+<div class="page-header no-print"><div class="brand">Gestion <span>Mel</span></div><div style="font-size:.8rem;opacity:.8">Outil de gestion clinique</div></div>
+<div class="container">
+<div class="doc-header"><h1>💬 Modèles de messages : confirmations et annulations</h1><p>Textos, courriels et scripts prêts à copier dans Dentitek ou Progident · Conformes à la Loi 25 et à la Loi anti-pourriel</p></div>
+<div class="nav-tabs no-print">
+<button class="tab-btn active" onclick="allerOnglet(0)">1. Vos informations</button>
+<button class="tab-btn" onclick="allerOnglet(1)">2. Textos</button>
+<button class="tab-btn" onclick="allerOnglet(2)">3. Courriels</button>
+<button class="tab-btn" onclick="allerOnglet(3)">4. Scripts téléphoniques</button>
+<button class="tab-btn" onclick="allerOnglet(4)">5. Politique d'annulation</button>
+<button class="tab-btn" onclick="allerOnglet(5)">6. Configurer dans le logiciel</button>
+<button class="tab-btn" onclick="allerOnglet(6)">7. Règles à respecter</button>
+</div>
+
+<div class="tab-pane active">
+<div class="info-box">Remplissez une seule fois ces informations : elles s'insèrent directement dans tous les messages. Cliquez ensuite sur <b>Copier</b> à côté d'un message, puis collez-le dans <span class="nomLogiciel">Dentitek</span>. Les champs entre crochets ([Prenom], [Date], [Heure]) sont à remplacer par les champs de fusion du logiciel.</div>
+<div class="sec-title">Votre logiciel dentaire</div>
+<div class="ligne" style="font-size:.9rem"><label><input type="radio" name="logiciel" value="Dentitek"> Dentitek</label><label><input type="radio" name="logiciel" value="Progident"> Progident</label><label><input type="radio" name="logiciel" value="Autre"> Autre</label></div>
+<div class="sec-title">La clinique dans les messages</div>
+<div class="ligne no-print"><button class="btn" id="btnProfil" type="button">🏥 Reprendre les informations de Ma clinique</button></div>
+<div class="grille-champs">
+<div class="champ"><label for="c_nom">Nom affiché dans les courriels</label><input id="c_nom" type="text" placeholder="Ex. : Clinique dentaire des Rivières"></div>
+<div class="champ"><label for="c_nomc">Nom court pour les textos</label><input id="c_nomc" type="text" placeholder="Ex. : Clinique des Rivières"></div>
+<div class="champ"><label for="c_tel">Téléphone à donner aux patients</label><input id="c_tel" type="text" placeholder="Ex. : 418 555-1234"></div>
+<div class="champ"><label for="c_adr">Adresse affichée</label><input id="c_adr" type="text"></div>
+<div class="champ"><label for="c_cour">Courriel de la clinique</label><input id="c_cour" type="text"></div>
+<div class="champ"><label for="c_delai">Préavis demandé pour annuler (heures)</label><input id="c_delai" type="number" min="12" max="168" step="12"></div>
+</div>
+<div class="champ" style="margin-bottom:12px"><label for="c_lien">Lien de vos documents (outil Documents patients à distance, facultatif)</label><input id="c_lien" type="text" placeholder="Collez ici « Votre lien pour les patients »"></div>
+<div class="sec-title">Signature des courriels</div>
+<div class="grille-champs">
+<div class="champ"><label for="c_s_nom">Nom ou équipe</label><input id="c_s_nom" type="text"></div>
+<div class="champ"><label for="c_s_titre">Titre (facultatif)</label><input id="c_s_titre" type="text"></div>
+<div class="champ"><label for="c_s_tel">Téléphone</label><input id="c_s_tel" type="text"></div>
+<div class="champ"><label for="c_s_cour">Courriel</label><input id="c_s_cour" type="text"></div>
+<div class="champ"><label for="c_s_adr">Adresse</label><input id="c_s_adr" type="text"></div>
+<div class="champ"><label for="c_s_site">Site Web (facultatif)</label><input id="c_s_site" type="text"></div>
+<div class="champ"><label for="c_s_heures">Heures d'ouverture (facultatif)</label><input id="c_s_heures" type="text"></div>
+</div>
+<div class="avert"><b>Le logo :</b> un texto ne peut pas contenir de logo. Pour les courriels, ajoutez le logo une seule fois dans l'en-tête des courriels de <span class="nomLogiciel">Dentitek</span> : il apparaîtra dans tous les envois. Un logo collé dans le texte d'un gabarit est souvent retiré ou mal affiché chez le patient.</div>
+</div>
+
+<div class="tab-pane"><div class="info-box">Chaque texto reste sous 160 caractères (un seul texto facturé). Le nombre affiché est une estimation avec un prénom de 9 lettres. Si une pastille devient rouge, raccourcissez le nom court de la clinique.</div><div id="zSms"></div></div>
+<div class="tab-pane"><div class="info-box">Copiez l'objet et le message séparément. La signature s'ajoute toute seule à partir de l'onglet Vos informations. Un seul courriel de confirmation pour tous les patients : le lien de vos documents sert aux nouveaux patients et aux patients dont la situation a changé.</div><div id="zCourriels"></div></div>
+<div class="tab-pane"><div class="info-box">À lire au téléphone. Toujours s'assurer de parler au patient avant de nommer le soin. Notez chaque tentative au dossier : confirmé, message laissé, sans réponse ou annulation.</div><div id="zScripts"></div></div>
+<div class="tab-pane"><div class="info-box">À faire signer à l'ouverture du dossier, avec le questionnaire médical. L'outil Documents patients à distance peut aussi le faire signer en ligne (case « Inclure l'engagement de la politique d'annulation »). Le document complet à imprimer est l'outil Politique d'annulation et no-show.</div><div id="zPolitique"></div></div>
+
+<div class="tab-pane">
+<div class="info-box">À faire sur place, dans le module des communications et des rappels de <span class="nomLogiciel">Dentitek</span>.</div>
+<ol class="etapes">
+<li>Avant de toucher à quoi que ce soit, faites des captures d'écran des gabarits et des paramètres actuels, pour pouvoir revenir en arrière.</li>
+<li>Ouvrez chaque gabarit (confirmation 48 heures avant, rappel de la veille, etc.) et collez le texte copié dans cet outil.</li>
+<li>Remplacez [Prenom], [Date] et [Heure] par les champs du sélecteur du logiciel. Insérez-les toujours avec le sélecteur, sans les retaper à la main, et ne modifiez jamais leurs caractères (crochets, signes, espaces).</li>
+<li>Courriels : mettez le logo une seule fois dans l'en-tête des courriels, vérifiez la signature, et gardez tel quel le bouton ou le lien de confirmation ajouté par le logiciel. Ajustez la phrase « cliquez sur le bouton de confirmation au bas de ce courriel » au nom exact de ce bouton.</li>
+<li>Délais : confirmation 48 heures avant; rappel la veille si la clinique le souhaite; pré-confirmation environ 3 semaines avant pour les rendez-vous pris d'avance.</li>
+<li>Testez avec un faux dossier qui porte votre propre cellulaire et votre propre courriel : les champs se remplissent bien, l'heure n'a pas de « h » en double, les accents s'affichent, la mention de désabonnement n'est pas doublée, et la confirmation met bien à jour le statut du rendez-vous à l'agenda.</li>
+<li>Activez les envois pour tous les patients, puis vérifiez le lendemain matin que les envois sont bien partis.</li>
+<li>Expliquez la façon de faire à l'équipe : on appelle seulement les patients qui n'ont pas confirmé, la veille en après-midi, et on offre toute plage libérée à la liste prioritaire.</li>
+</ol>
+<div class="sec-title">Particularités de <span class="nomLogiciel">Dentitek</span></div>
+<ul class="etapes" data-log="Dentitek"><li>Selon le module actif, le patient confirme en répondant au texto avec un mot-clé (OUI) ou par le lien du courriel : vérifiez au test que la réponse change bien le statut du rendez-vous.</li><li>Les gabarits sont centralisés dans la configuration des envois : un gabarit par type de message (confirmation, rappel, etc.).</li><li>Vérifiez si Dentitek ajoute déjà sa propre mention de désabonnement, pour ne pas la doubler.</li></ul>
+<ul class="etapes" data-log="Progident"><li>La confirmation du patient (texto ou courriel) met automatiquement à jour le statut du rendez-vous à l'agenda : ne retirez jamais le bouton ou le lien généré par le système.</li><li>Progident permet des gabarits différents selon le cahier de rendez-vous, le professionnel ou le type de rappel. Gardez quand même une formulation neutre : « votre rendez-vous », sans « nettoyage », « chirurgie » ni le nom du soin.</li><li>Pour les documents, les reçus ou les questionnaires, utilisez le portail patient plutôt que le corps du courriel.</li></ul>
+<ul class="etapes" data-log="Autre"><li>Repérez dans votre logiciel le module des rappels ou des communications, et la liste de ses champs de fusion (prénom, date, heure).</li><li>Vérifiez comment le patient confirme (mot-clé par texto, lien dans le courriel) et si sa réponse met à jour l'agenda.</li></ul>
+</div>
+
+<div class="tab-pane">
+<ul class="etapes">
+<li><b>Confidentialité (Loi 25) :</b> seulement la logistique dans un texto, un courriel ou un message vocal : le nom de la clinique, le prénom, la date et l'heure. Jamais le type de soin, un diagnostic, un médicament ni un solde dû.</li>
+<li><b>Loi canadienne anti-pourriel :</b> le nom de la clinique et un moyen de la joindre dans chaque message, et une phrase qui indique que le patient peut se désabonner en tout temps (STOP pour les textos, une réponse « désabonnement » pour les courriels).</li>
+<li><b>Longueur des textos :</b> 1 texto = 160 caractères. Les lettres é, è, à et ù passent sans problème, mais ê, â, î, ô, û, ç, ï, l'apostrophe typographique (’) et les émojis font tomber la limite à 70 caractères par texto.</li>
+<li><b>Réponse par texto :</b> le mot-clé OUI en majuscules, sans accent. Pas de mots tout en majuscules (URGENT, GRATUIT), pas de liens raccourcis, pas de points d'exclamation en série : les opérateurs les bloquent.</li>
+<li><b>Champs de fusion :</b> toujours insérés avec le sélecteur du logiciel. Une espace ajoutée ou un crochet retiré et le patient reçoit le code au lieu de l'information.</li>
+<li><b>Lien de confirmation des courriels :</b> gardé tel quel; jamais retapé ni remplacé par un lien raccourci.</li>
+<li><b>Documents et renseignements sensibles :</b> par le portail patient ou un formulaire sécurisé, jamais dans le corps d'un courriel.</li>
+</ul>
+</div>
+</div>
+<div class="footer-note">© Gestion Mel 2026. Tous droits réservés. · gestionmel.com · Outil de gestion clinique</div>
+
+<script>(function(){
+const CLE='gm_modeles_messages_v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let C={};try{C=JSON.parse(localStorage.getItem(CLE)||'{}')}catch(e){C={}}
+function prof(){try{return (window.GM&&GM.profilClinique)?GM.profilClinique():JSON.parse(localStorage.getItem('gm_profil_clinique_v1')||'{}')}catch(e){return {}}}
+const CH=[['logiciel','radio'],['nom',''],['nomc',''],['tel',''],['adr',''],['cour',''],['delai','48'],['lien',''],['s_nom',''],['s_titre',''],['s_tel',''],['s_cour',''],['s_adr',''],['s_site',''],['s_heures','']];
+function init(){
+  const p=prof();
+  const def={logiciel:'Dentitek',nom:p.nom||'',nomc:p.nom||'',tel:p.telephone||'',adr:p.adresse||'',cour:p.courriel||'',delai:'48',lien:'',s_nom:p.nom||'',s_titre:'',s_tel:p.telephone||'',s_cour:p.courriel||'',s_adr:p.adresse||'',s_site:'',s_heures:''};
+  CH.forEach(([k])=>{ if(C[k]===undefined||C[k]==='') { if(def[k]) C[k]=def[k]; } });
+  CH.forEach(([k,t])=>{ if(t==='radio'){ document.querySelectorAll('input[name=logiciel]').forEach(r=>{r.checked=r.value===(C.logiciel||'Dentitek'); r.onchange=()=>{C.logiciel=r.value;sauver();rendre();};}); return;}
+    const el=$('c_'+k); if(!el) return; el.value=C[k]||''; el.addEventListener('input',()=>{C[k]=el.value;sauver();rendre();}); });
+  rendre();
+}
+function sauver(){try{localStorage.setItem(CLE,JSON.stringify(C))}catch(e){}}
+function v(k,f){const x=(C[k]||'').trim();return x||f;}
+function delai(){const d=parseInt(C.delai,10);return d>=12&&d<=168?d:48;}
+function sig(){const l=['s_nom','s_titre','s_tel','s_cour','s_adr','s_site','s_heures'].map(k=>(C[k]||'').trim()).filter(Boolean);return l.length?l.join('\n'):v('nom','[nom de la clinique]');}
+function T(s){return s.split('{NOM}').join(v('nom','[nom de la clinique]')).split('{NOMC}').join(v('nomc',v('nom','[nom de la clinique]'))).split('{TEL}').join(v('tel','[téléphone de la clinique]')).split('{ADR}').join(v('adr','[adresse de la clinique]')).split('{DELAI}').join(String(delai())).split('{LIEN}').join(v('lien','[Lien de vos documents]')).split('{SIGNATURE}').join(sig());}
+const GSM=new Set("@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà");
+const EXT=new Set("^{}\\[~]|€");
+function compte(t){const ex=t.replace(/\[Prenom\]/g,'Geneviève').replace(/\[Date\]/g,'21 janvier').replace(/\[Heure\]/g,'14 h 30');let n=0;const bad=new Set();for(const c of ex){if(GSM.has(c))n++;else if(EXT.has(c))n+=2;else bad.add(c);}return {n,bad:[...bad]};}
+const SMS=[
+ ['Pré-confirmation, environ 3 semaines avant (rendez-vous pris d\'avance)','{NOMC} : [Prenom], rendez-vous le [Date] à [Heure]. Encore possible? Répondez OUI ou appelez au {TEL}. Désabonnement en tout temps : STOP'],
+ ['Confirmation, 48 heures avant','{NOMC} : [Prenom], rendez-vous le [Date] à [Heure]. Répondez OUI pour confirmer ou appelez au {TEL}. Désabonnement en tout temps : STOP'],
+ ['Rappel de la veille (facultatif)','{NOMC} : [Prenom], nous vous attendons demain à [Heure]. Pour un changement : {TEL}. Désabonnement en tout temps : STOP'],
+ ['Plage libérée, à envoyer à la liste prioritaire','{NOMC} : une place s\'est libérée le [Date] à [Heure]. Répondez OUI si elle vous intéresse (premier arrivé). Désabonnement en tout temps : STOP'],
+ ['Rendez-vous manqué, le jour même','{NOMC} : [Prenom], nous vous attendions à [Heure]. Appelez au {TEL} pour un nouveau rendez-vous. Désabonnement en tout temps : STOP']];
+const COURRIELS=[
+ ['Confirmation, 48 heures avant (pour tous les patients)','Confirmation de votre rendez-vous : {NOM}','Bonjour [Prenom],\n\nNous vous rappelons votre rendez-vous :\nDate : [Date] à [Heure]\nLieu : {NOM}, {ADR}\n\nSi vous êtes un nouveau patient, ou si vos coordonnées, votre assurance, votre santé ou vos médicaments ont changé, merci de remplir vos documents en ligne avant votre rendez-vous (environ 5 minutes) :\n{LIEN}\nSi rien n\'a changé, vous n\'avez rien à faire.\n\nPour confirmer, cliquez sur le bouton de confirmation au bas de ce courriel. Pour déplacer votre rendez-vous, appelez-nous au {TEL}. Merci de nous aviser au moins {DELAI} heures à l\'avance : cette plage pourra ainsi être offerte à un autre patient.\n\nAu plaisir de vous accueillir,\n\n{SIGNATURE}\n\nVous pouvez vous désabonner de ces rappels par courriel en tout temps, en répondant à ce message avec le mot « désabonnement ».'],
+ ['Rendez-vous manqué','Votre rendez-vous d\'aujourd\'hui : {NOM}','Bonjour [Prenom],\n\nNous vous attendions aujourd\'hui, le [Date] à [Heure], pour votre rendez-vous. Nous espérons que tout va bien.\n\nAppelez-nous au {TEL} pour fixer un nouveau rendez-vous. Nous vous rappelons que notre politique demande un préavis d\'au moins {DELAI} heures en cas d\'annulation, pour que la plage puisse être offerte à un autre patient.\n\nMerci de votre compréhension,\n\n{SIGNATURE}\n\nVous pouvez vous désabonner de nos courriels en tout temps, en répondant à ce message avec le mot « désabonnement ».']];
+const SCRIPTS=[
+ ['Patient non confirmé, la veille en après-midi','Bonjour, puis-je parler à [prénom]? ... Bonjour [prénom], c\'est [votre prénom] de {NOM}. Je vous appelle pour confirmer votre rendez-vous de demain, le [date] à [heure], avec [professionnel]. Est-ce que vous confirmez votre présence?\n\nSi oui : Parfait! Merci d\'arriver 5 minutes à l\'avance. À demain!\n\nSi non : Pas de problème. Je vous propose le [date 1] ou le [date 2]. Lequel vous convient le mieux?'],
+ ['Message vocal (sans le type de soin)','Bonjour, ici [votre prénom] de {NOM}. J\'appelle pour confirmer le rendez-vous de [prénom] demain, le [date] à [heure]. Merci de nous rappeler au {TEL} pour confirmer ou nous aviser d\'un empêchement. Bonne journée!'],
+ ['Offrir une plage libérée (liste prioritaire)','Bonjour, puis-je parler à [prénom]? ... Bonjour [prénom], c\'est [votre prénom] de {NOM}. Vous nous aviez dit être disponible à court préavis : une place vient de se libérer le [date] à [heure]. Est-ce qu\'elle vous intéresse?'],
+ ['Rendez-vous manqué (15 minutes après l\'heure prévue)','Bonjour, puis-je parler à [prénom]? ... Bonjour [prénom], c\'est [votre prénom] de {NOM}. Nous vous attendions à [heure] pour votre rendez-vous. Nous espérons que tout va bien. Est-ce que vous êtes en route, ou préférez-vous qu\'on fixe un nouveau rendez-vous?\n\nÀ la fin de l\'appel : Je vous rappelle simplement qu\'on demande un préavis de {DELAI} heures pour annuler. Ça nous permet d\'offrir la plage à un autre patient qui attend.']];
+const POLITIQUE=[
+ ['Texte d\'engagement à ajouter au formulaire du patient','Politique d\'annulation\n\nChaque rendez-vous est réservé pour vous et du temps professionnel lui est consacré. Si vous devez annuler ou déplacer votre rendez-vous, merci de nous aviser au moins {DELAI} heures à l\'avance, par téléphone ou par courriel. Ce préavis nous permet d\'offrir la plage à un autre patient qui attend.\n\nJ\'ai lu et compris la politique d\'annulation de {NOM}, et je m\'engage à respecter le préavis demandé.\n\nSignature du patient : ____________________    Date : ____________'],
+ ['Phrase à dire au patient en lui présentant la politique','Avant de terminer votre dossier, je vous présente notre politique d\'annulation : on vous demande simplement de nous aviser {DELAI} heures à l\'avance si vous devez annuler ou déplacer un rendez-vous. Comme ça, on peut offrir la plage à un autre patient qui attend. Vous recevrez un texto et un courriel {DELAI} heures avant chaque rendez-vous pour vous le rappeler.']];
+let k=0;
+function bloc(lbl,txt,info){const id='t'+(k++);return `<div class="bloc"><div class="haut"><span class="lbl">${esc(lbl)}</span>${info||''}<button type="button" class="btn" data-c="${id}">Copier</button></div><div class="txt" id="${id}">${esc(txt)}</div></div>`;}
+function rendre(){
+  k=0;
+  $('zSms').innerHTML=SMS.map(([l,t])=>{const x=T(t),c=compte(x);const ok=!c.bad.length&&c.n<=160;return bloc(l,x,`<span class="pastille ${ok?'p-ok':'p-non'}" title="Estimation avec un prénom de 9 lettres">≈ ${c.n} car.${c.bad.length?' · caractères à éviter : '+esc(c.bad.join(' ')):c.n>160?' · 2 textos':' · 1 texto'}</span>`);}).join('');
+  $('zCourriels').innerHTML=COURRIELS.map(([l,o,m])=>`<h3>${esc(l)}</h3>`+bloc('Objet',T(o))+bloc('Message',T(m))).join('');
+  $('zScripts').innerHTML=SCRIPTS.map(([l,t])=>bloc(l,T(t))).join('');
+  $('zPolitique').innerHTML=POLITIQUE.map(([l,t])=>bloc(l,T(t))).join('');
+  const lg=C.logiciel||'Dentitek';
+  document.querySelectorAll('[data-log]').forEach(e=>e.style.display=(e.dataset.log===lg?'':'none'));
+  document.querySelectorAll('.nomLogiciel').forEach(e=>e.textContent=lg==='Autre'?'votre logiciel':lg);
+}
+function copier(txt,btn){const fini=()=>{btn.textContent='Copié ✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent='Copier';btn.classList.remove('ok')},1800)};
+  const sec=()=>{const t=document.createElement('textarea');t.value=txt;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();ok?fini():(btn.textContent='Ctrl+C');};
+  try{navigator.clipboard.writeText(txt).then(fini,sec)}catch(e){sec()}}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)copier($(b.dataset.c).textContent,b);});
+window.allerOnglet=function(n){document.querySelectorAll('.tab-pane').forEach((p,i)=>p.classList.toggle('active',i===n));document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===n));};
+$('btnProfil').onclick=()=>{const p=prof();[['nom','nom'],['nomc','nom'],['tel','telephone'],['adr','adresse'],['cour','courriel'],['s_tel','telephone'],['s_cour','courriel'],['s_adr','adresse']].forEach(([a,b])=>{if(p[b]){C[a]=p[b];$('c_'+a).value=p[b];}});if(p.nom){C.s_nom=p.nom;$('c_s_nom').value=C.s_nom;}sauver();rendre();};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(init,400));else setTimeout(init,400);
+})();
+</script>
+<script src="gm-outils.js"></script>
+</body></html>

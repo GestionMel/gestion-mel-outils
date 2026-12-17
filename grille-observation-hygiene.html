@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grille d'observation des rendez-vous d'hygiène | Gestion Mel</title>
+<style>:root{--blue:#1a6abf;--dark:#0d1b2a;--accent:#2196f3;--light:#f4f8ff;--border:#d0dff0;--text:#1a2535;--green:#1a9e5a;--orange:#e67e22;--red:#c0392b;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#eef4fb;color:var(--text);}
+.page-header{background:var(--dark);color:white;padding:14px 30px;display:flex;align-items:center;justify-content:space-between;}
+.brand{font-size:1.35rem;font-weight:700;} .brand span{color:var(--accent);}
+.container{max-width:1060px;margin:20px auto;background:white;border-radius:10px;box-shadow:0 4px 24px rgba(26,106,191,.10);overflow:hidden;}
+.doc-header{background:linear-gradient(135deg,var(--dark) 0%,#1a3a5c 100%);color:white;padding:18px 30px;}
+.doc-header h1{font-size:1.2rem;font-weight:700;margin-bottom:3px;}
+.doc-header p{font-size:.8rem;opacity:.75;}
+.nav-tabs{display:flex;background:#f0f5fb;border-bottom:2px solid var(--border);overflow-x:auto;}
+.tab-btn{padding:11px 18px;background:none;border:none;border-bottom:3px solid transparent;color:#5a6a80;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--blue);background:#e8f0fb;}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--accent);background:white;}
+.tab-pane{display:none;padding:20px 28px;}
+.tab-pane.active{display:block;}
+.sec-title{font-size:.76rem;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1.5px;margin:16px 0 10px;display:flex;align-items:center;gap:7px;}
+.sec-title::before{content:'';display:block;width:3px;height:12px;background:var(--accent);border-radius:2px;}
+.info-box{background:var(--light);border-left:4px solid var(--accent);border-radius:0 7px 7px 0;padding:10px 14px;font-size:.84rem;color:#2a3a4a;line-height:1.65;margin-bottom:14px;}
+.avert{background:#fff8e1;border-left:4px solid #f0c040;border-radius:0 7px 7px 0;padding:10px 14px;font-size:.84rem;color:#6b4e00;line-height:1.6;margin-bottom:14px;}
+.grille-champs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px;}
+.champ label{display:block;font-size:.74rem;font-weight:700;color:#3a4a60;margin-bottom:4px;}
+.champ input,.champ select,.champ textarea{width:100%;border:1.5px solid var(--border);border-radius:6px;padding:7px 10px;font:inherit;font-size:.88rem;background:#fff;color:var(--text);}
+.champ textarea{min-height:70px;resize:vertical;}
+.btn{border:2px solid var(--blue);background:#fff;color:var(--blue);border-radius:7px;padding:6px 14px;font:600 .82rem 'Segoe UI',Arial,sans-serif;cursor:pointer;min-height:36px;}
+.btn:hover{background:var(--blue);color:#fff;}
+.btn.p{background:var(--blue);color:#fff;}
+.btn.ok{background:var(--green);border-color:var(--green);color:#fff;}
+.btn.r{border-color:var(--red);color:var(--red);}
+.btn.r:hover{background:var(--red);color:#fff;}
+.ligne{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0;}
+table.t{width:100%;border-collapse:collapse;font-size:.82rem;margin-bottom:10px;}
+table.t th{background:#f0f5fb;color:#3a4a60;text-align:left;padding:7px 8px;border-bottom:2px solid var(--border);font-size:.74rem;}
+table.t td{padding:5px 8px;border-bottom:1px solid #e6eef7;vertical-align:middle;}
+table.t input,table.t select{border:1.5px solid var(--border);border-radius:5px;padding:4px 6px;font:inherit;font-size:.8rem;background:#fff;width:100%;}
+table.t input[type=time]{width:96px;}
+table.t tr.total td{font-weight:700;background:#f7fafe;}
+.num{text-align:right;white-space:nowrap;}
+.pastille{display:inline-block;border-radius:12px;padding:2px 10px;font-size:.74rem;font-weight:700;}
+.p-ok{background:#e8f7ef;color:#1a7a45;} .p-non{background:#fdecec;color:#b42318;} .p-neutre{background:#eef2f7;color:#5a6a80;}
+.footer-note{text-align:center;font-size:.72rem;color:#8a9ab0;padding:14px;}
+@media print{.page-header,.nav-tabs,.no-print,.btn{display:none!important;}.tab-pane{display:none!important;padding:0 8px}.tab-pane.imp{display:block!important;}body{background:#fff}.container{box-shadow:none;margin:0;max-width:none}}
+
+.kpis{display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:#f7fafe;border:1.5px solid var(--border);border-radius:9px;padding:10px 14px;margin:6px 0 12px}
+.kpis>div{display:flex;flex-direction:column;min-width:130px}.kpis b{font-size:1.05rem;color:var(--dark)}.kpis span{font-size:.74rem;color:#5a6a80}
+.vide{color:#5a6a80;font-size:.88rem;padding:14px 0}
+.note-bas{font-size:.76rem;color:#5a6a80;padding:0 28px 18px}
+@media print{table.t input{border:none;padding:0}.champ input,.champ textarea{border:1px solid #c9d6e6}}
+</style></head>
+<body data-gm-sans-textes>
+<div class="page-header no-print"><div class="brand">Gestion <span>Mel</span></div><div style="font-size:.8rem;opacity:.8">Outil de gestion clinique</div></div>
+<div class="container">
+<div class="doc-header"><h1>⏱️ Grille d'observation des rendez-vous d'hygiène</h1><p>Chronométrage étape par étape · 4 types de rendez-vous · Facturation comparée au temps réel</p></div>
+<div class="tab-pane active imp-entete" id="entete" style="display:block;padding-bottom:4px">
+<div class="info-box"><b>But :</b> comprendre où va le temps dans chaque rendez-vous, sans juger l'hygiéniste. Notez l'heure de début et de fin de chaque étape (ou les minutes), les attentes, puis les codes facturés à la fin. Idéalement, observez 3 à 5 rendez-vous de chaque type et de chaque hygiéniste. Repère de rentabilité : un rendez-vous complet (codes de l'hygiéniste et examen du dentiste, sans les radiographies) devrait rapporter 4 à 5 fois le taux horaire de l'hygiéniste par heure.</div>
+<div class="grille-champs"><div class="champ"><label for="g_hyg">Hygiéniste observée</label><input id="g_hyg" type="text"></div><div class="champ"><label for="g_date">Date</label><input id="g_date" type="date"></div><div class="champ"><label for="g_taux">Taux horaire de l'hygiéniste ($)</label><input id="g_taux" type="number" step="0.01" placeholder="Ex. : 56"></div></div>
+</div>
+<div class="nav-tabs no-print">
+<button class="tab-btn" onclick="allerOnglet(0)" style="display:none">Entête</button>
+<button class="tab-btn active" onclick="allerOnglet(1)">1. Examen initial</button>
+<button class="tab-btn" onclick="allerOnglet(2)">2. Nettoyage nouveau patient</button>
+<button class="tab-btn" onclick="allerOnglet(3)">3. Examen et nettoyage en 1 visite</button>
+<button class="tab-btn" onclick="allerOnglet(4)">4. Nettoyage de rappel</button>
+<button class="tab-btn" onclick="allerOnglet(5)">📊 Résumé</button>
+</div>
+<div id="zTypes"></div>
+<div class="tab-pane"><div id="zResume"></div></div>
+<p class="note-bas">Repères de planification à valider avec l'équipe et le dentiste, selon le type de patient : une classe parodontale 3 ou 4 demande plus de temps de détartrage, facturé en unités.</p>
+</div>
+<div class="footer-note">© Gestion Mel 2026. Tous droits réservés. · gestionmel.com · Outil de gestion clinique</div>
+
+<script>(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CLE='gm_grille_hygiene_v1', CLEOBS='gm_grille_hygiene_obs_v1';
+const TYPES=[
+ {t:'Examen initial (nouveau patient)',rep:'60 à 75',e:[['Accueil, installation, questionnaire médical révisé','5'],['Radiographies (panoramique, interproximales, périapicales)','10'],['Odontogramme','10'],['Numérisation intra-orale (s\'il y a lieu)','5 à 10'],['Charte parodontale (sondage)','10'],['Attente du dentiste','0 à 5'],['Examen du dentiste','5 à 10'],['Explication du plan de traitement','5'],['Détartrage ou polissage fait dans la même visite (s\'il y a lieu)',''],['Autre (préciser)',''],['Notes au dossier, prochain rendez-vous, départ','5'],['Nettoyage et préparation de la salle','5']]},
+ {t:'Nettoyage du nouveau patient (2e rendez-vous)',rep:'45 à 60',e:[['Accueil, installation, mise à jour du questionnaire médical','3'],['Radiographies, si elles n\'ont pas été prises à l\'examen','0 à 10'],['Charte parodontale, si elle n\'a pas été faite à l\'examen','0 à 10'],['Détartrage (1 unité = 15 minutes)','30 à 45'],['Polissage (prophylaxie)','5'],['Vernis fluoré','0 à 3'],['Enseignement de l\'hygiène buccale','2 à 3'],['Suivi ou nouvelle explication du plan de traitement','0 à 5'],['Passage du dentiste (s\'il y a lieu)',''],['Autre (préciser)',''],['Notes au dossier, prochain rendez-vous, départ','2'],['Nettoyage et préparation de la salle','5']]},
+ {t:'Examen et nettoyage du nouveau patient en une seule visite',rep:'95 à 130',e:[['Accueil, installation, questionnaire médical révisé','5'],['Radiographies (panoramique, interproximales, périapicales)','10'],['Odontogramme','10'],['Numérisation intra-orale (s\'il y a lieu)','5 à 10'],['Charte parodontale (sondage)','10'],['Attente du dentiste','0 à 5'],['Examen du dentiste','5 à 10'],['Explication du plan de traitement','5'],['Détartrage (1 unité = 15 minutes)','30 à 45'],['Polissage (prophylaxie)','5'],['Vernis fluoré','0 à 3'],['Enseignement de l\'hygiène buccale','2 à 3'],['Autre (préciser)',''],['Notes au dossier, prochain rendez-vous, départ','5'],['Nettoyage et préparation de la salle','5']]},
+ {t:'Nettoyage de rappel',rep:'50 à 60',e:[['Accueil, installation, mise à jour du questionnaire médical','3'],['Radiographies, selon les intervalles prévus','0 à 5'],['Charte parodontale (s\'il y a lieu)','0 à 10'],['Détartrage (1 unité = 15 minutes)','30 à 45'],['Polissage (prophylaxie)','5'],['Vernis fluoré','0 à 3'],['Enseignement de l\'hygiène buccale','2 à 3'],['Attente du dentiste','0 à 5'],['Examen de rappel du dentiste','5'],['Suivi du plan de traitement','0 à 5'],['Autre (préciser)',''],['Notes au dossier, prochain rendez-vous, départ','2'],['Nettoyage et préparation de la salle','5']]}];
+let S={};try{S=JSON.parse(localStorage.getItem(CLE)||'{}')}catch(e){S={}}
+let OBS=[];try{OBS=JSON.parse(localStorage.getItem(CLEOBS)||'[]')}catch(e){OBS=[]}
+const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}};
+const sauverObs=()=>{try{localStorage.setItem(CLEOBS,JSON.stringify(OBS))}catch(e){}};
+const mins=(a,b)=>{if(!a||!b)return null;const[h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number);let d=(h2*60+m2)-(h1*60+m1);if(d<0)d+=1440;return d;};
+const fmt=n=>n==null||isNaN(n)?'':(Math.round(n*100)/100).toLocaleString('fr-CA',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+function etat(i){S['t'+i]=S['t'+i]||{l:{}};return S['t'+i];}
+function construire(){
+  $('zTypes').innerHTML=TYPES.map((T,i)=>{const s=etat(i);return `<div class="tab-pane" data-type="${i}">
+  <div class="sec-title">${i+1}. ${esc(T.t)} · repère : ${esc(T.rep)} min</div>
+  <div class="grille-champs"><div class="champ"><label>Durée prévue au gabarit (minutes)</label><input type="number" data-k="gabarit" value="${esc(s.gabarit||'')}"></div><div class="champ"><label>Dossier n° (facultatif)</label><input type="text" data-k="dossier" value="${esc(s.dossier||'')}"></div></div>
+  <table class="t"><thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th class="num">Minutes</th><th class="num">Repère</th><th>Notes (attente, imprévu, qui fait l'étape)</th></tr></thead><tbody>
+  ${T.e.map((e,j)=>{const l=s.l[j]||{};return `<tr data-l="${j}"><td>${/^Autre/.test(e[0])?`<input type="text" data-f="lab" placeholder="Autre (préciser)" value="${esc(l.lab||'')}">`:esc(e[0])}</td><td><input type="time" data-f="d" value="${esc(l.d||'')}"></td><td><input type="time" data-f="f" value="${esc(l.f||'')}"></td><td class="num"><input type="number" min="0" data-f="m" value="${esc(l.m||'')}" style="width:70px"></td><td class="num">${esc(e[1])}</td><td><input type="text" data-f="n" value="${esc(l.n||'')}"></td></tr>`}).join('')}
+  <tr class="total"><td>Total</td><td></td><td></td><td class="num" data-tot></td><td class="num">${esc(T.rep)}</td><td data-ecart></td></tr></tbody></table>
+  <div class="sec-title">Facturation de ce rendez-vous</div>
+  <div class="grille-champs"><div class="champ" style="grid-column:span 2"><label>Codes facturés (hygiéniste et dentiste)</label><input type="text" data-k="codes" placeholder="Ex. : 01200, 11300, 43412" value="${esc(s.codes||'')}"></div><div class="champ"><label>Montant facturé ($)</label><input type="number" step="0.01" data-k="montant" value="${esc(s.montant||'')}"></div></div>
+  <div class="resultat" data-res></div>
+  <div class="ligne" style="font-size:.86rem;flex-direction:column;align-items:flex-start;gap:6px">
+   <div>Tout ce qui a été fait est-il facturé, et les unités correspondent-elles au temps réel? <label><input type="radio" name="q1_${i}" value="Oui" ${s.q1==='Oui'?'checked':''}> Oui</label> <label><input type="radio" name="q1_${i}" value="Non" ${s.q1==='Non'?'checked':''}> Non</label></div>
+   <div>Le prochain rendez-vous a-t-il été fixé avant le départ? <label><input type="radio" name="q2_${i}" value="Oui" ${s.q2==='Oui'?'checked':''}> Oui</label> <label><input type="radio" name="q2_${i}" value="Non" ${s.q2==='Non'?'checked':''}> Non</label></div></div>
+  <div class="champ"><label>Observations</label><textarea data-k="obs">${esc(s.obs||'')}</textarea></div>
+  <div class="ligne no-print"><button class="btn p" type="button" data-act="garder">✅ Enregistrer cette observation</button><button class="btn" type="button" data-act="imprimer">🖨️ Imprimer (vierge ou rempli)</button><button class="btn r" type="button" data-act="vider">Effacer ce rendez-vous</button></div>
+  </div>`}).join('');
+  document.querySelectorAll('[data-type]').forEach(calculer);
+}
+function lireType(p){const i=+p.dataset.type,s=etat(i);
+  p.querySelectorAll('[data-k]').forEach(el=>s[el.dataset.k]=el.value);
+  p.querySelectorAll('tr[data-l]').forEach(tr=>{const j=tr.dataset.l,l=s.l[j]=s.l[j]||{};tr.querySelectorAll('[data-f]').forEach(el=>l[el.dataset.f]=el.value);});
+  const q1=p.querySelector(`input[name=q1_${i}]:checked`),q2=p.querySelector(`input[name=q2_${i}]:checked`);s.q1=q1?q1.value:'';s.q2=q2?q2.value:'';sauver();return s;}
+function calculer(p){const i=+p.dataset.type,s=etat(i),T=TYPES[i];let tot=0;
+  p.querySelectorAll('tr[data-l]').forEach(tr=>{const d=tr.querySelector('[data-f=d]').value,f=tr.querySelector('[data-f=f]').value,m=tr.querySelector('[data-f=m]');const x=mins(d,f);if(x!=null&&document.activeElement!==m){m.value=x;s.l[tr.dataset.l]=s.l[tr.dataset.l]||{};s.l[tr.dataset.l].m=String(x);}tot+=parseFloat(m.value)||0;});
+  p.querySelector('[data-tot]').textContent=tot?tot+' min':'';
+  const [a,b]=T.rep.split(' à ').map(Number);p.querySelector('[data-ecart]').innerHTML=tot?(tot>b?`<span class="pastille p-non">${tot-b} min au-dessus du repère</span>`:tot<a?`<span class="pastille p-neutre">sous le repère</span>`:`<span class="pastille p-ok">dans le repère</span>`):'';
+  const taux=parseFloat($('g_taux').value)||0,mt=parseFloat(s.montant)||0,base=tot||parseFloat(s.gabarit)||0;let h='';
+  if(mt&&base){const ph=mt/base*60,r=taux?ph/taux:0,c4=taux*4,c5=taux*5;h=`<div class="kpis"><div><b>${fmt(ph)} $</b><span>facturé par heure</span></div>${taux?`<div><b>${fmt(r)} fois</b><span>le taux horaire (${fmt(taux)} $)</span></div><div><b>${fmt(c4)} $ à ${fmt(c5)} $</b><span>cible par heure (4 à 5 fois)</span></div><div>${ph>=c4?'<span class="pastille p-ok">Cible atteinte</span>':'<span class="pastille p-non">Sous la cible</span>'}</div>`:'<div><span>Inscrivez le taux horaire de l\'hygiéniste en haut pour voir la cible.</span></div>'}</div>`;}
+  p.querySelector('[data-res]').innerHTML=h;s._tot=tot;sauver();}
+function resume(){
+  if(!OBS.length){$('zResume').innerHTML='<p class="vide">Aucune observation enregistrée pour le moment. Remplissez un rendez-vous, puis cliquez sur « Enregistrer cette observation ».</p>';return;}
+  const parType=TYPES.map((T,i)=>{const o=OBS.filter(x=>x.type===i);if(!o.length)return '';const m=o.reduce((a,x)=>a+x.min,0)/o.length,ph=o.filter(x=>x.ph).reduce((a,x)=>a+x.ph,0)/(o.filter(x=>x.ph).length||1);return `<tr><td>${esc(T.t)}</td><td class="num">${o.length}</td><td class="num">${fmt(m)} min</td><td class="num">${esc(T.rep)} min</td><td class="num">${o.some(x=>x.ph)?fmt(ph)+' $':''}</td></tr>`}).join('');
+  $('zResume').innerHTML=`<div class="sec-title">Moyennes par type de rendez-vous</div><table class="t"><thead><tr><th>Type</th><th class="num">Observations</th><th class="num">Durée moyenne</th><th class="num">Repère</th><th class="num">Facturé par heure</th></tr></thead><tbody>${parType}</tbody></table>
+  <div class="sec-title">Toutes les observations</div><table class="t"><thead><tr><th>Date</th><th>Hygiéniste</th><th>Type</th><th class="num">Minutes</th><th class="num">Gabarit</th><th class="num">Montant</th><th class="num">Par heure</th><th class="num">Fois le taux</th><th>Tout facturé</th><th class="no-print"></th></tr></thead><tbody>
+  ${OBS.map((x,k)=>`<tr><td>${esc(x.date)}</td><td>${esc(x.hyg)}</td><td>${esc(TYPES[x.type].t)}</td><td class="num">${x.min}</td><td class="num">${esc(x.gab||'')}</td><td class="num">${x.mt?fmt(x.mt)+' $':''}</td><td class="num">${x.ph?fmt(x.ph)+' $':''}</td><td class="num">${x.r?fmt(x.r):''}</td><td>${esc(x.q1||'')}</td><td class="no-print"><button class="btn r" type="button" data-sup="${k}" style="min-height:26px;padding:2px 8px">✕</button></td></tr>`).join('')}</tbody></table>
+  <div class="ligne no-print"><button class="btn" type="button" id="btnImpRes">🖨️ Imprimer le résumé</button><button class="btn r" type="button" id="btnViderRes">Effacer toutes les observations</button></div>`;
+  $('btnImpRes').onclick=()=>imprimer($('zResume').closest('.tab-pane'));
+  $('btnViderRes').onclick=()=>{if(confirm('Effacer toutes les observations enregistrées sur cet appareil? Cette action ne peut pas être annulée.')){OBS=[];sauverObs();resume();}};
+}
+function imprimer(p){document.querySelectorAll('.tab-pane').forEach(x=>x.classList.remove('imp'));$('entete').classList.add('imp');p.classList.add('imp');window.print();setTimeout(()=>{document.querySelectorAll('.tab-pane').forEach(x=>x.classList.remove('imp'));},800);}
+document.addEventListener('input',e=>{const p=e.target.closest('[data-type]');if(p){lireType(p);calculer(p);} if(e.target.id&&e.target.id.startsWith('g_')){S[e.target.id]=e.target.value;sauver();document.querySelectorAll('[data-type]').forEach(calculer);}});
+document.addEventListener('change',e=>{const p=e.target.closest('[data-type]');if(p){lireType(p);calculer(p);}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');const sup=e.target.closest('[data-sup]');
+  if(sup){OBS.splice(+sup.dataset.sup,1);sauverObs();resume();return;}
+  if(!b)return;const p=b.closest('[data-type]'),i=+p.dataset.type,s=lireType(p);
+  if(b.dataset.act==='imprimer')imprimer(p);
+  if(b.dataset.act==='vider'){if(!confirm('Effacer ce rendez-vous pour en observer un autre?'))return;S['t'+i]={l:{}};sauver();construire();allerOnglet(i+1);}
+  if(b.dataset.act==='garder'){calculer(p);const tot=s._tot||0;if(!tot)return alert('Inscrivez au moins les minutes d\'une étape avant d\'enregistrer.');const taux=parseFloat($('g_taux').value)||0,mt=parseFloat(s.montant)||0,ph=mt?mt/tot*60:0;
+    OBS.push({date:$('g_date').value||new Date().toISOString().slice(0,10),hyg:$('g_hyg').value||'',type:i,min:tot,gab:s.gabarit||'',mt,ph,r:taux&&ph?ph/taux:0,q1:s.q1||''});sauverObs();
+    if(confirm('Observation enregistrée dans l\'onglet Résumé. Effacer ce rendez-vous pour en observer un autre?')){S['t'+i]={l:{}};sauver();construire();allerOnglet(i+1);} }
+});
+window.allerOnglet=function(n){document.querySelectorAll('.tab-pane').forEach((p,i)=>p.classList.toggle('active',i===n));document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===n));if(n===5)resume();};
+['g_hyg','g_date','g_taux'].forEach(id=>{if(S[id]!==undefined)$(id).value=S[id];});
+if(!$('g_date').value)$('g_date').value=new Date().toISOString().slice(0,10);
+construire();allerOnglet(1);
+})();
+</script>
+<script src="gm-outils.js"></script>
+</body></html>

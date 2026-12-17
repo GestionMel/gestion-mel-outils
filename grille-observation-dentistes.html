@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grille d'observation des rendez-vous des dentistes | Gestion Mel</title>
+<style>:root{--blue:#1a6abf;--dark:#0d1b2a;--accent:#2196f3;--light:#f4f8ff;--border:#d0dff0;--text:#1a2535;--green:#1a9e5a;--orange:#e67e22;--red:#c0392b;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#eef4fb;color:var(--text);}
+.page-header{background:var(--dark);color:white;padding:14px 30px;display:flex;align-items:center;justify-content:space-between;}
+.brand{font-size:1.35rem;font-weight:700;} .brand span{color:var(--accent);}
+.container{max-width:1060px;margin:20px auto;background:white;border-radius:10px;box-shadow:0 4px 24px rgba(26,106,191,.10);overflow:hidden;}
+.doc-header{background:linear-gradient(135deg,var(--dark) 0%,#1a3a5c 100%);color:white;padding:18px 30px;}
+.doc-header h1{font-size:1.2rem;font-weight:700;margin-bottom:3px;}
+.doc-header p{font-size:.8rem;opacity:.75;}
+.nav-tabs{display:flex;background:#f0f5fb;border-bottom:2px solid var(--border);overflow-x:auto;}
+.tab-btn{padding:11px 18px;background:none;border:none;border-bottom:3px solid transparent;color:#5a6a80;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;white-space:nowrap;}
+.tab-btn:hover{color:var(--blue);background:#e8f0fb;}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--accent);background:white;}
+.tab-pane{display:none;padding:20px 28px;}
+.tab-pane.active{display:block;}
+.sec-title{font-size:.76rem;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1.5px;margin:16px 0 10px;display:flex;align-items:center;gap:7px;}
+.sec-title::before{content:'';display:block;width:3px;height:12px;background:var(--accent);border-radius:2px;}
+.info-box{background:var(--light);border-left:4px solid var(--accent);border-radius:0 7px 7px 0;padding:10px 14px;font-size:.84rem;color:#2a3a4a;line-height:1.65;margin-bottom:14px;}
+.avert{background:#fff8e1;border-left:4px solid #f0c040;border-radius:0 7px 7px 0;padding:10px 14px;font-size:.84rem;color:#6b4e00;line-height:1.6;margin-bottom:14px;}
+.grille-champs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px;}
+.champ label{display:block;font-size:.74rem;font-weight:700;color:#3a4a60;margin-bottom:4px;}
+.champ input,.champ select,.champ textarea{width:100%;border:1.5px solid var(--border);border-radius:6px;padding:7px 10px;font:inherit;font-size:.88rem;background:#fff;color:var(--text);}
+.champ textarea{min-height:70px;resize:vertical;}
+.btn{border:2px solid var(--blue);background:#fff;color:var(--blue);border-radius:7px;padding:6px 14px;font:600 .82rem 'Segoe UI',Arial,sans-serif;cursor:pointer;min-height:36px;}
+.btn:hover{background:var(--blue);color:#fff;}
+.btn.p{background:var(--blue);color:#fff;}
+.btn.ok{background:var(--green);border-color:var(--green);color:#fff;}
+.btn.r{border-color:var(--red);color:var(--red);}
+.btn.r:hover{background:var(--red);color:#fff;}
+.ligne{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0;}
+table.t{width:100%;border-collapse:collapse;font-size:.82rem;margin-bottom:10px;}
+table.t th{background:#f0f5fb;color:#3a4a60;text-align:left;padding:7px 8px;border-bottom:2px solid var(--border);font-size:.74rem;}
+table.t td{padding:5px 8px;border-bottom:1px solid #e6eef7;vertical-align:middle;}
+table.t input,table.t select{border:1.5px solid var(--border);border-radius:5px;padding:4px 6px;font:inherit;font-size:.8rem;background:#fff;width:100%;}
+table.t input[type=time]{width:96px;}
+table.t tr.total td{font-weight:700;background:#f7fafe;}
+.num{text-align:right;white-space:nowrap;}
+.pastille{display:inline-block;border-radius:12px;padding:2px 10px;font-size:.74rem;font-weight:700;}
+.p-ok{background:#e8f7ef;color:#1a7a45;} .p-non{background:#fdecec;color:#b42318;} .p-neutre{background:#eef2f7;color:#5a6a80;}
+.footer-note{text-align:center;font-size:.72rem;color:#8a9ab0;padding:14px;}
+@media print{.page-header,.nav-tabs,.no-print,.btn{display:none!important;}.tab-pane{display:none!important;padding:0 8px}.tab-pane.imp{display:block!important;}body{background:#fff}.container{box-shadow:none;margin:0;max-width:none}}
+
+.kpis{display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:#f7fafe;border:1.5px solid var(--border);border-radius:9px;padding:10px 14px;margin:6px 0 12px}
+.kpis>div{display:flex;flex-direction:column;min-width:130px}.kpis b{font-size:1.05rem;color:var(--dark)}.kpis span{font-size:.74rem;color:#5a6a80}
+.vide{color:#5a6a80;font-size:.88rem;padding:14px 0}
+.note-bas{font-size:.76rem;color:#5a6a80;padding:0 28px 18px}
+@media print{table.t input{border:none;padding:0}.champ input,.champ textarea{border:1px solid #c9d6e6}}
+</style></head>
+<body data-gm-sans-textes>
+<div class="page-header no-print"><div class="brand">Gestion <span>Mel</span></div><div style="font-size:.8rem;opacity:.8">Outil de gestion clinique</div></div>
+<div class="container" id="zone" style="max-width:1280px">
+<div class="doc-header"><h1>🦷 Grille d'observation des rendez-vous des dentistes</h1><p>Temps prévu au gabarit · temps réel au fauteuil · honoraires facturés par heure</p></div>
+<div style="padding:20px 28px">
+<div class="info-box"><b>But :</b> comparer, pour chaque traitement, le temps prévu à l'horaire, le temps réel au fauteuil et ce qui est facturé. Les écarts montrent où ajuster les gabarits de l'horaire, où le temps se perd (attentes, retards, salle pas prête) et quels traitements sont les moins rentables par heure. Observez idéalement 1 ou 2 journées complètes par dentiste.</div>
+<div class="grille-champs"><div class="champ"><label for="g_dent">Dentiste observé(e)</label><input id="g_dent" type="text"></div><div class="champ"><label for="g_date">Date</label><input id="g_date" type="date"></div><div class="champ"><label for="g_obj">Objectif de production par heure ($, facultatif)</label><input id="g_obj" type="number" step="1" placeholder="Fixé avec le dentiste"></div></div>
+<div class="sec-title">Rendez-vous de la journée</div>
+<div style="overflow-x:auto"><table class="t"><thead><tr><th>Dossier</th><th style="min-width:180px">Traitement</th><th class="num">Gabarit (min)</th><th>Début</th><th>Fin</th><th class="num">Réel (min)</th><th class="num">Attente ou retard (min)</th><th>Codes facturés</th><th class="num">Honoraires ($)</th><th class="num">Par heure</th><th class="num">Écart</th><th class="no-print"></th></tr></thead><tbody id="corps"></tbody></table></div>
+<div class="ligne no-print"><button class="btn" type="button" id="btnAjout">➕ Ajouter un rendez-vous</button></div>
+<div class="sec-title">Bilan de la journée</div>
+<div class="kpis" id="totaux"></div>
+<div class="sec-title">Par type de traitement</div>
+<div id="parTr"></div>
+<div class="sec-title">Questions</div>
+<div style="font-size:.86rem;display:flex;flex-direction:column;gap:6px;margin-bottom:10px">
+<div>Tout ce qui a été fait a-t-il été facturé, avec les bons codes? <label><input type="radio" name="q1" value="Oui"> Oui</label> <label><input type="radio" name="q1" value="Non"> Non</label></div>
+<div>Le dentiste a-t-il attendu que la salle ou le patient soit prêt? <label><input type="radio" name="q2" value="Oui"> Oui</label> <label><input type="radio" name="q2" value="Non"> Non</label></div>
+<div>Un 2e fauteuil a-t-il été utilisé pendant les anesthésies ou les étapes de l'assistante? <label><input type="radio" name="q3" value="Oui"> Oui</label> <label><input type="radio" name="q3" value="Non"> Non</label></div></div>
+<div class="champ"><label for="g_obs">Observations (gabarits à ajuster, temps perdu, idées)</label><textarea id="g_obs"></textarea></div>
+<div class="ligne no-print"><button class="btn" type="button" id="btnImp">🖨️ Imprimer (vierge ou rempli)</button><button class="btn r" type="button" id="btnVider">Commencer une nouvelle journée</button></div>
+</div>
+</div>
+<div class="footer-note">© Gestion Mel 2026. Tous droits réservés. · gestionmel.com · Outil de gestion clinique</div>
+
+<script>(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CLE='gm_grille_dentistes_v1';
+const TR=['Examen d\'urgence','Examen complet','Examen de rappel','Consultation ou plan de traitement','Obturation 1 surface','Obturation 2 ou 3 surfaces','Obturation 4 surfaces et plus','Couronne : préparation','Couronne : pose','Traitement de canal','Extraction simple','Extraction chirurgicale','Implant : chirurgie','Prothèse : étape','Détartrage','Autre'];
+let S={};try{S=JSON.parse(localStorage.getItem(CLE)||'{}')}catch(e){S={}}
+S.rv=S.rv||[];if(!S.rv.length)for(let i=0;i<6;i++)S.rv.push({});
+const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}};
+const mins=(a,b)=>{if(!a||!b)return null;const[h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number);let d=(h2*60+m2)-(h1*60+m1);if(d<0)d+=1440;return d;};
+const fmt=n=>n==null||isNaN(n)?'':(Math.round(n*100)/100).toLocaleString('fr-CA',{maximumFractionDigits:2});
+function ligne(r,k){return `<tr data-r="${k}"><td><input type="text" data-f="dos" value="${esc(r.dos||'')}" placeholder="n°" style="width:70px"></td>
+<td><select data-f="tr"><option value="">Choisir</option>${TR.map(t=>`<option${r.tr===t?' selected':''}>${esc(t)}</option>`).join('')}</select><input type="text" data-f="pr" value="${esc(r.pr||'')}" placeholder="Précision (dent, surfaces...)" style="margin-top:4px"></td>
+<td class="num"><input type="number" min="0" data-f="gab" value="${esc(r.gab||'')}" style="width:64px"></td>
+<td><input type="time" data-f="d" value="${esc(r.d||'')}"></td><td><input type="time" data-f="f" value="${esc(r.f||'')}"></td>
+<td class="num"><input type="number" min="0" data-f="m" value="${esc(r.m||'')}" style="width:64px"></td>
+<td class="num"><input type="number" min="0" data-f="att" value="${esc(r.att||'')}" style="width:64px"></td>
+<td><input type="text" data-f="codes" value="${esc(r.codes||'')}" placeholder="Codes" style="min-width:110px"></td>
+<td class="num"><input type="number" step="0.01" min="0" data-f="mt" value="${esc(r.mt||'')}" style="width:90px"></td>
+<td class="num" data-ph></td><td class="num" data-ec></td>
+<td class="no-print"><button type="button" class="btn r" data-sup="${k}" style="min-height:26px;padding:2px 8px">✕</button></td></tr>`;}
+function construire(){$('corps').innerHTML=S.rv.map(ligne).join('');calculer();}
+function lire(){document.querySelectorAll('tr[data-r]').forEach(tr=>{const r=S.rv[+tr.dataset.r]=S.rv[+tr.dataset.r]||{};tr.querySelectorAll('[data-f]').forEach(el=>r[el.dataset.f]=el.value);});
+ ['g_dent','g_date','g_obj','g_obs'].forEach(id=>S[id]=$(id).value);['q1','q2','q3'].forEach(q=>{const x=document.querySelector(`input[name=${q}]:checked`);S[q]=x?x.value:'';});sauver();}
+function calculer(){let tm=0,tg=0,tmt=0,tatt=0;const par={};const obj=parseFloat($('g_obj').value)||0;
+ document.querySelectorAll('tr[data-r]').forEach(tr=>{const r=S.rv[+tr.dataset.r]||{};const m=tr.querySelector('[data-f=m]');const x=mins(r.d,r.f);if(x!=null&&document.activeElement!==m){m.value=x;r.m=String(x);}
+  const reel=parseFloat(m.value)||0,gab=parseFloat(r.gab)||0,mt=parseFloat(r.mt)||0,att=parseFloat(r.att)||0;
+  const ph=reel&&mt?mt/reel*60:0;tr.querySelector('[data-ph]').innerHTML=ph?`<span class="pastille ${obj?(ph>=obj?'p-ok':'p-non'):'p-neutre'}">${fmt(ph)} $</span>`:'';
+  tr.querySelector('[data-ec]').textContent=reel&&gab?((reel-gab>0?'+':'')+(reel-gab)+' min'):'';
+  tm+=reel;tg+=gab;tmt+=mt;tatt+=att;
+  if(r.tr&&reel){const p=par[r.tr]=par[r.tr]||{n:0,reel:0,gab:0,ng:0,mt:0};p.n++;p.reel+=reel;if(gab){p.gab+=gab;p.ng++;}p.mt+=mt;}});
+ const ph=tm&&tmt?tmt/tm*60:0;
+ $('totaux').innerHTML=`<div><b>${tm} min</b><span>temps réel au fauteuil</span></div><div><b>${tg} min</b><span>temps prévu au gabarit</span></div><div><b>${tatt} min</b><span>attentes et retards</span></div><div><b>${fmt(tmt)} $</b><span>honoraires facturés</span></div><div><b>${ph?fmt(ph)+' $':'–'}</b><span>facturé par heure réelle</span></div>${obj&&ph?`<div>${ph>=obj?'<span class="pastille p-ok">Objectif atteint</span>':'<span class="pastille p-non">Sous l\'objectif de '+fmt(obj)+' $</span>'}</div>`:''}`;
+ const lignes=Object.keys(par).sort().map(t=>{const p=par[t];return `<tr><td>${esc(t)}</td><td class="num">${p.n}</td><td class="num">${p.ng?fmt(p.gab/p.ng)+' min':''}</td><td class="num">${fmt(p.reel/p.n)} min</td><td class="num">${p.ng?((p.reel/p.n-p.gab/p.ng)>0?'+':'')+fmt(p.reel/p.n-p.gab/p.ng)+' min':''}</td><td class="num">${p.mt?fmt(p.mt/p.reel*60)+' $':''}</td></tr>`}).join('');
+ $('parTr').innerHTML=lignes?`<table class="t"><thead><tr><th>Traitement</th><th class="num">Rendez-vous</th><th class="num">Gabarit moyen</th><th class="num">Réel moyen</th><th class="num">Écart</th><th class="num">Facturé par heure</th></tr></thead><tbody>${lignes}</tbody></table>`:'<p class="vide">Le résumé apparaît dès qu\'un traitement et son temps réel sont inscrits.</p>';
+ sauver();}
+document.addEventListener('input',e=>{if(e.target.closest('#zone')){lire();calculer();}});
+document.addEventListener('change',e=>{if(e.target.closest('#zone')){lire();calculer();}});
+document.addEventListener('click',e=>{const s=e.target.closest('[data-sup]');if(s){lire();S.rv.splice(+s.dataset.sup,1);sauver();construire();}});
+$('btnAjout').onclick=()=>{lire();S.rv.push({});sauver();construire();};
+$('btnImp').onclick=()=>window.print();
+$('btnVider').onclick=()=>{if(!confirm('Effacer cette journée d\'observation pour en commencer une autre?'))return;S={rv:[{},{},{},{},{},{}],g_dent:$('g_dent').value,g_obj:$('g_obj').value};sauver();['g_date','g_obs'].forEach(id=>$(id).value='');document.querySelectorAll('#zone input[type=radio]').forEach(r=>r.checked=false);$('g_date').value=new Date().toISOString().slice(0,10);construire();};
+['g_dent','g_date','g_obj','g_obs'].forEach(id=>{if(S[id]!==undefined)$(id).value=S[id];});
+['q1','q2','q3'].forEach(q=>{if(S[q]){const r=document.querySelector(`input[name=${q}][value="${S[q]}"]`);if(r)r.checked=true;}});
+if(!$('g_date').value)$('g_date').value=new Date().toISOString().slice(0,10);
+construire();
+})();
+</script>
+<script src="gm-outils.js"></script>
+</body></html>
