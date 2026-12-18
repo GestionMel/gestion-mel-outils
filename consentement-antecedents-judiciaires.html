@@ -73,7 +73,7 @@
     <div class="section-title">Vos renseignements personnels (Loi 25)</div>
     <ul class="liste">
       <li>Le résultat sert uniquement à la décision d'embauche pour ce poste.</li>
-      <li>Seule la personne responsable du dossier y a accès. Il est gardé à part, hors de votre dossier d'employé.</li>
+      <li>Seule la personne responsable du dossier y a accès. Le document reçu est gardé à part, hors de votre dossier d'employé : seules la date et la conclusion de la vérification y sont notées.</li>
       <li>Le résultat est détruit de façon sécuritaire au plus tard <input type="text" style="width:70px;display:inline-block;padding:3px 6px" value="30"> jours après la décision. Seul ce formulaire de consentement est conservé.</li>
       <li>Un antécédent ne mène jamais à un refus automatique. Avant toute décision, la clinique vous en parlera et vous pourrez donner vos explications.</li>
       <li>Vous pouvez consulter et faire corriger les renseignements qui vous concernent.</li>
@@ -95,6 +95,15 @@
       <div class="field"><label class="l">Date</label><input type="date"></div>
     </div>
   </div>
+  <div class="section">
+    <div class="section-title">Résultat de la vérification (à remplir par la clinique)</div>
+    <div class="grid">
+      <div class="field"><label class="l">Date du résultat</label><input type="date"></div>
+      <div class="field"><label class="l">Organisme</label><input type="text" placeholder="Service de police ou firme"></div>
+      <div class="field full"><label class="l">Conclusion</label><select><option value="">À venir</option><option>Aucun antécédent judiciaire</option><option>Antécédent analysé : aucun lien avec l'emploi</option><option>Antécédent analysé : décision documentée à part (dossier confidentiel)</option></select></div>
+    </div>
+    <div class="tip-box">Seule cette mention va au dossier de l'employée. Le certificat reçu reste dans un dossier confidentiel à part, puis il est détruit à la fin du délai.</div>
+  </div>
   <div class="actions"><button class="btn btn-secondary" type="button" onclick="window.print()">🖨️ Imprimer / Sauvegarder en PDF</button></div>
   <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com | Document RH</div>
 </div>
@@ -112,7 +121,7 @@
     <div class="etape"><div class="etape-num">3</div><div><h3>Faire signer le consentement</h3><p>Expliquez le formulaire, laissez la personne le lire et répondez à ses questions. Sans consentement écrit, aucune vérification.</p></div></div>
     <div class="etape"><div class="etape-num">4</div><div><h3>Demander la vérification</h3><p>Choisissez une des 3 façons décrites ci-dessous, sous « Faire la vérification auprès des autorités ».</p></div></div>
     <div class="etape"><div class="etape-num">5</div><div><h3>Si le résultat montre un antécédent</h3><p>Pas de refus automatique. Rencontrez la personne, écoutez ses explications, puis faites l'analyse du lien avec l'emploi (3e onglet). Gardez une trace écrite de votre raisonnement.</p></div></div>
-    <div class="etape"><div class="etape-num">6</div><div><h3>Protéger et détruire</h3><p>Gardez le résultat à part, sous clé ou dans un dossier protégé, hors du dossier d'employé. Détruisez-le dans le délai inscrit au formulaire. Seul le consentement signé va au dossier.</p></div></div>
+    <div class="etape"><div class="etape-num">6</div><div><h3>Noter, protéger et détruire</h3><p>Remplissez la section « Résultat de la vérification » du formulaire (date, organisme, conclusion) : le consentement et cette mention vont au dossier de l'employée. Le certificat reçu, et l'analyse s'il y a lieu, vont dans un dossier confidentiel à part (sous clé ou protégé), puis sont détruits dans le délai inscrit au formulaire.</p></div></div>
   </div>
   <div class="section">
     <div class="section-title">Faire la vérification auprès des autorités</div>
