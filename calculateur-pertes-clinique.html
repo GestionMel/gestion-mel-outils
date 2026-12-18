@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculateur gratuit : combien votre clinique perd-elle chaque année? | Gestion Mel</title>
+<meta name="description" content="Rendez-vous manqués, ouvertures à l'horaire, codes non facturés, rendez-vous trop longs, roulement : calculez en 2 minutes ce que votre clinique dentaire pourrait récupérer chaque année. Gratuit, sans inscription.">
+<meta property="og:title" content="Combien votre clinique dentaire perd-elle chaque année?">
+<meta property="og:description" content="Calculateur gratuit, 2 minutes, sans inscription.">
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#010119;--card:#0a1236;--line:#1d2b5c;--blue:#00BFFF;--teal:#27ABC2;--b2:#2683E0;--ink:#F7F7F7;--muted:#a8b6d4;--ok:#2ecc8f;--mid:#f5b942;--bad:#ff6b6b}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Poppins,system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:32px 18px 40px}
+.brand{text-align:center;margin-bottom:6px;font-family:'Kaushan Script',cursive;font-size:26px;color:var(--ink)}
+.brand span{color:var(--blue)}
+.slogan{text-align:center;font-size:11px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:28px}
+h1{font-family:'Kaushan Script',cursive;font-weight:400;color:var(--blue);font-size:clamp(30px,6vw,44px);line-height:1.15;text-align:center;margin-bottom:12px}
+.lead{text-align:center;color:var(--teal);font-weight:500;margin-bottom:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+.intro p{margin-bottom:12px}
+.pills{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:18px 0 22px}
+.pill{border:1px solid var(--teal);color:var(--teal);border-radius:999px;padding:6px 14px;font-size:14px}
+.btn{display:inline-block;background:var(--blue);color:var(--bg);border:0;border-radius:999px;padding:14px 26px;font:600 16px Poppins,sans-serif;cursor:pointer;text-decoration:none;text-align:center;min-height:48px}
+.btn:hover{filter:brightness(1.08)}
+.btn.sec{background:transparent;color:var(--blue);border:2px solid var(--blue)}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.center{text-align:center}
+.progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:10px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--blue));transition:width .3s}
+.count{font-size:14px;color:var(--muted);margin-bottom:14px;display:flex;justify-content:space-between}
+.theme{color:var(--teal);font-weight:600}
+.q{font-size:19px;font-weight:500;margin-bottom:20px;min-height:84px}
+.opts{display:grid;gap:12px}
+.opt{background:transparent;border:2px solid var(--line);color:var(--ink);border-radius:14px;padding:14px 18px;font:500 16px Poppins,sans-serif;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--blue);background:rgba(0,191,255,.06)}
+.back{background:none;border:0;color:var(--muted);font:14px Poppins,sans-serif;cursor:pointer;margin-top:16px;text-decoration:underline}
+.score{font-family:'Kaushan Script',cursive;font-size:64px;line-height:1;color:var(--blue);text-align:center;margin:8px 0}
+.score small{font-size:28px;color:var(--muted)}
+.verdict{text-align:center;font-size:22px;font-weight:600;margin-bottom:10px}
+.verdict-txt{text-align:center;margin-bottom:22px}
+.bars{display:grid;gap:14px;margin:10px 0 24px}
+.bar b{display:flex;justify-content:space-between;font-weight:500;margin-bottom:6px}
+.bar .t{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:99px}
+h2{font-family:'Kaushan Script',cursive;font-weight:400;color:var(--blue);font-size:28px;margin:26px 0 12px}
+.weak{list-style:none;display:grid;gap:12px}
+.weak li{border-left:4px solid var(--mid);background:rgba(255,255,255,.03);border-radius:0 12px 12px 0;padding:12px 14px}
+.weak li.no{border-left-color:var(--bad)}
+.weak li b{display:block;margin-bottom:4px}
+.weak li span{color:var(--muted);font-size:15px}
+.cta{margin-top:26px;text-align:center;border:1px solid var(--teal);border-radius:18px;padding:24px;background:linear-gradient(160deg,rgba(39,171,194,.12),rgba(0,191,255,.04))}
+.cta p{margin-bottom:16px}
+.cta .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hidden{display:none}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:34px}
+footer a{color:var(--teal)}
+@media print{body{background:#fff;color:#000}.card,.cta{border-color:#ccc;background:#fff}.btn,.back,#restart{display:none}}
+
+.etape h3{font-size:20px;font-weight:600;margin-bottom:6px}
+.etape .pq{color:var(--muted);font-size:15px;margin-bottom:16px}
+.champs{display:grid;gap:14px;margin-bottom:8px}
+.champs label{display:block;font-weight:500;margin-bottom:6px}
+.champs .lig{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.champs input{width:130px;background:#060c2a;border:2px solid var(--line);border-radius:12px;color:var(--ink);font:600 18px Poppins,sans-serif;padding:10px 12px}
+.champs input:focus{outline:none;border-color:var(--blue)}
+.champs .u{color:var(--muted)}
+.sugg{font-size:13px;color:var(--muted);margin-top:4px}
+.sous{background:rgba(255,255,255,.03);border-radius:12px;padding:10px 14px;font-size:15px;margin:12px 0 4px}
+.sous b{color:var(--blue)}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+.gros{font-family:'Kaushan Script',cursive;font-size:clamp(44px,10vw,64px);line-height:1.1;color:var(--blue);text-align:center;margin:6px 0}
+.moitie{text-align:center;margin:8px 0 22px}
+.moitie b{color:var(--ok)}
+.bar .t i{background:linear-gradient(90deg,var(--teal),var(--blue))}
+.bar b span:last-child{white-space:nowrap;margin-left:10px}
+.note{font-size:13px;color:var(--muted);text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">Gestion <span>Mel</span></div>
+  <div class="slogan">Optimiser. Structurer. Performer.</div>
+
+  <section id="start">
+    <h1>Votre clinique perd-elle du temps et de l'argent sans le savoir?</h1>
+    <p class="lead">Le calculateur gratuit des pertes de votre clinique dentaire</p>
+    <div class="card intro">
+      <p>Rendez-vous manqués, ouvertures à l'horaire, rendez-vous qui s'étirent, codes oubliés, départs d'employées : ce sont souvent de petites fuites qui, additionnées, coûtent cher à la fin de l'année.</p>
+      <p>Répondez à 5 questions. Des valeurs moyennes sont déjà inscrites : gardez-les si vous ne savez pas, ou remplacez-les par vos chiffres.</p>
+      <div class="pills"><span class="pill">5 questions</span><span class="pill">2 minutes</span><span class="pill">Gratuit, sans inscription</span></div>
+      <p class="center"><button class="btn" id="go" type="button">Calculer mes pertes</button></p>
+    </div>
+  </section>
+
+  <section id="quiz" class="hidden" aria-live="polite">
+    <div class="card">
+      <div class="progress"><i id="bar"></i></div>
+      <div class="count"><span id="num"></span><span class="theme" id="theme"></span></div>
+      <div class="etape" id="etape"></div>
+      <div class="nav"><button class="back" id="prev" type="button">Question précédente</button><button class="btn" id="next" type="button">Suivant</button></div>
+    </div>
+  </section>
+
+  <section id="result" class="hidden">
+    <div class="card">
+      <p class="center" style="color:var(--muted)">Votre clinique pourrait récupérer environ</p>
+      <div class="gros"><span id="total"></span></div>
+      <p class="center" style="font-weight:600;margin-bottom:4px">par année</p>
+      <p class="moitie">Et en corrigeant seulement la moitié de ces fuites : <b id="moitie"></b> de plus chaque année.</p>
+      <h2>D'où viennent ces pertes</h2>
+      <div class="bars" id="detail"></div>
+      <div class="cta">
+        <p><b>Et maintenant?</b><br>Chacune de ces fuites se corrige avec de meilleures façons de faire. Faites le mini-diagnostic gratuit pour voir si votre clinique est bien structurée, ou évaluez-la en profondeur pour obtenir un plan d'action concret.</p>
+        <div class="btns">
+          <a class="btn" href="mini-diagnostic-clinique.html" target="_blank" rel="noopener">Faire le mini-diagnostic gratuit</a>
+          <a class="btn sec" href="https://gestionmel.com/diagnostic-1" target="_blank" rel="noopener">Évaluer ma clinique en profondeur</a>
+        </div>
+      </div>
+      <p class="note">Estimation basée sur 48 semaines de travail par année et sur les valeurs inscrites. Le résultat réel varie selon votre clinique.</p>
+      <p class="center" style="margin-top:12px"><button class="back" id="restart" type="button">Recommencer le calcul</button></p>
+    </div>
+  </section>
+
+  <footer>Aucune réponse n'est enregistrée : votre résultat reste sur votre écran.<br><a href="https://gestionmel.com" target="_blank" rel="noopener">gestionmel.com</a> · © Gestion Mel 2026. Tous droits réservés.</footer>
+</div>
+<script>
+(function(){
+const SEM=48;
+const E=[
+ {th:"Rendez-vous manqués",t:"Combien de rendez-vous manqués ou annulés à la dernière minute restent vides chaque semaine?",p:"Ceux qui n'ont pas pu être remplacés par un autre patient.",c:[["rv","Rendez-vous non comblés par semaine",5,"rendez-vous"],["val","Valeur moyenne d'un rendez-vous",150,"$"]],f:v=>v.rv*v.val*SEM,nom:"Rendez-vous manqués non comblés"},
+ {th:"Ouvertures à l'horaire",t:"Combien d'heures restent vides à l'horaire chaque semaine, en plus des rendez-vous manqués?",p:"Des plages jamais réservées, en hygiène comme au fauteuil des dentistes.",c:[["h","Heures vides par semaine",4,"heures"],["ph","Production moyenne par heure",160,"$"]],f:v=>v.h*v.ph*SEM,nom:"Ouvertures à l'horaire"},
+ {th:"Rendez-vous trop longs",t:"De combien de minutes, en moyenne, vos rendez-vous dépassent-ils le temps qu'ils devraient prendre?",p:"Attente du dentiste, salle pas prête, étapes qui s'étirent : ce temps payé n'est pas facturé.",c:[["min","Minutes de trop par rendez-vous",5,"minutes"],["nb","Rendez-vous par semaine (toute la clinique)",60,"rendez-vous"],["ph2","Production moyenne par heure",160,"$"]],f:v=>v.min/60*v.nb*v.ph2*SEM,nom:"Temps perdu pendant les rendez-vous"},
+ {th:"Codes non facturés",t:"Sur 10 rendez-vous, combien ont un code oublié ou des unités sous-facturées?",p:"Fluorure, radiographie, unité de détartrage, examen : un petit oubli répété chaque semaine.",c:[["sur10","Rendez-vous sur 10",1,"sur 10"],["oubli","Montant moyen oublié",40,"$"],["nb2","Rendez-vous par semaine (toute la clinique)",60,"rendez-vous"]],f:v=>v.sur10/10*v.nb2*v.oubli*SEM,nom:"Codes non facturés"},
+ {th:"Roulement de l'équipe",t:"Combien d'employées ont quitté la clinique au cours des 12 derniers mois?",p:"Chaque départ coûte en recrutement, en formation, en heures de chevauchement et en productivité perdue.",c:[["dep","Départs dans la dernière année",2,"départs"],["cout","Coût moyen d'un départ",5000,"$"]],f:v=>v.dep*v.cout,nom:"Départs d'employées"}
+];
+const $=id=>document.getElementById(id);
+const V={};E.forEach(e=>e.c.forEach(c=>V[c[0]]=c[2]));
+let i=0;
+const show=id=>['start','quiz','result'].forEach(s=>$(s).classList.toggle('hidden',s!==id));
+const fmt=n=>Math.round(n).toLocaleString('fr-CA')+'\u00a0$';
+function lire(){E[i].c.forEach(c=>{const x=parseFloat(String($('f_'+c[0]).value).replace(',','.'));V[c[0]]=isNaN(x)||x<0?0:x;});}
+function sous(){lire();$('sous').innerHTML='Ce que ça représente : environ <b>'+fmt(E[i].f(V))+'</b> par année.';}
+function render(){
+  const e=E[i];$('bar').style.width=(i/E.length*100)+'%';$('num').textContent='Question '+(i+1)+' sur '+E.length;$('theme').textContent=e.th;
+  $('etape').innerHTML='<h3>'+e.t+'</h3><p class="pq">'+e.p+'</p><div class="champs">'+e.c.map(c=>'<div><label for="f_'+c[0]+'">'+c[1]+'</label><div class="lig"><input id="f_'+c[0]+'" type="number" min="0" step="any" inputmode="decimal" value="'+V[c[0]]+'"><span class="u">'+c[3]+'</span></div><div class="sugg">Valeur moyenne suggérée : '+c[2].toLocaleString('fr-CA')+(c[3]==='$'?' $':' '+c[3])+'</div></div>').join('')+'</div><div class="sous" id="sous"></div>';
+  e.c.forEach(c=>$('f_'+c[0]).addEventListener('input',sous));sous();
+  $('prev').style.visibility=i===0?'hidden':'visible';$('next').textContent=i===E.length-1?'Voir mon résultat':'Suivant';
+}
+function resultat(){
+  const parts=E.map(e=>[e.nom,e.f(V)]);const t=parts.reduce((s,p)=>s+p[1],0),mx=Math.max(1,...parts.map(p=>p[1]));
+  $('total').textContent=fmt(t);$('moitie').textContent=fmt(t/2);
+  $('detail').innerHTML=parts.sort((a,b)=>b[1]-a[1]).map(p=>'<div class="bar"><b><span>'+p[0]+'</span><span>'+fmt(p[1])+'</span></b><div class="t"><i style="width:'+(p[1]/mx*100)+'%"></i></div></div>').join('');
+  show('result');window.scrollTo({top:0,behavior:'smooth'});
+}
+$('go').addEventListener('click',()=>{i=0;render();show('quiz');});
+$('next').addEventListener('click',()=>{lire();if(i<E.length-1){i++;render();window.scrollTo({top:0});}else{$('bar').style.width='100%';resultat();}});
+$('prev').addEventListener('click',()=>{lire();if(i>0){i--;render();}});
+$('restart').addEventListener('click',()=>{show('start');window.scrollTo({top:0});});
+})();
+</script>
+</body>
+</html>
