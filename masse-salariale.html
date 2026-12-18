@@ -76,7 +76,7 @@ details.taux .grille{margin-top:12px}
   <div class="logo">Gestion<span>Mel</span></div>
   <div class="entete-titre">
     <h1>Calculateur de masse salariale</h1>
-    <p>Le coût réel de votre équipe, et son poids dans vos revenus</p>
+    <p>Le coût réel de votre équipe, son poids dans vos revenus et la rentabilité de vos hygiénistes</p>
   </div>
 </div>
 
@@ -87,6 +87,8 @@ details.taux .grille{margin-top:12px}
     <div class="field"><label for="p-periode">Période analysée</label><input type="text" id="p-periode" data-p="periode" placeholder="ex : Année 2027"></div>
     <div class="field"><label for="p-revenus">Revenus de la clinique ($ par année)</label><input type="text" inputmode="decimal" id="p-revenus" data-p="revenus" placeholder="ex : 1 500 000"><small>Encaissements de l'année, avant la part des dentistes.</small></div>
     <div class="field"><label for="p-annee">Taux des charges</label><select id="p-annee" data-p="annee"><option value="2027">2027</option><option value="2026">2026</option></select><small>Les taux officiels se remplissent seuls.</small></div>
+    <div class="field"><label for="p-exam">Prix de l'examen de rappel ($)</label><input type="text" inputmode="decimal" id="p-exam" data-p="exam" placeholder="ex : 118"><small>Pour la rentabilité des hygiénistes.</small></div>
+    <div class="field"><label for="p-partdent">Part du dentiste sur l'examen (%)</label><input type="text" inputmode="decimal" id="p-partdent" data-p="partdent" placeholder="40"><small>Pourcentage versé au dentiste sur sa production.</small></div>
     <div class="field"><label for="p-feries">Jours fériés payés</label><input type="text" inputmode="decimal" id="p-feries" data-p="feries" placeholder="8"><small>8 au Québec.</small></div>
   </div>
   <details class="taux no-print">
@@ -130,8 +132,13 @@ details.taux .grille{margin-top:12px}
     <div class="card-title">4. Ce que ça veut dire</div>
     <div class="lecture" id="r-lecture"></div>
   </div>
+  <div class="card" id="c-hyg" style="display:none">
+    <div class="card-title">5. Rentabilité des hygiénistes</div>
+    <div class="tab-wrap"><table class="t" id="r-hyg"></table></div>
+    <div class="lecture" id="r-hyg-lec" style="margin-top:10px"></div>
+  </div>
   <div class="card">
-    <div class="card-title">5. Simuler les hausses de salaire</div>
+    <div class="card-title">6. Simuler les hausses de salaire</div>
     <div class="grille" style="max-width:520px">
       <div class="field"><label for="p-hausse">Hausse à simuler (%)</label><input type="text" inputmode="decimal" id="p-hausse" data-p="hausse" placeholder="ex : 3"></div>
       <div class="field"><label for="p-cible">Ratio visé (%)</label><input type="text" inputmode="decimal" id="p-cible" data-p="cible" placeholder="ex : 28"></div>
@@ -151,7 +158,7 @@ var TAUX={
   '2026':{rrq:6.30,rrq2:4.00,exemp:3500,mga:74600,mga2:85000,ae:1.82,aemax:68900,rqap:0.602,rqapmax:103000,cnt:0.06},
   '2027':{rrq:6.30,rrq2:4.00,exemp:3500,mga:76700,mga2:87400,ae:1.806,aemax:70800,rqap:0.602,rqapmax:106000,cnt:0.06}
 };
-function nouvelle(){return {nom:'',poste:'',taux:'',heures:'',annuel:'',vac:'4',primes:'',assur:'',reer:'',form:'',autres:'',remp:false,tremp:''};}
+function nouvelle(){return {nom:'',poste:'',taux:'',heures:'',annuel:'',vac:'4',primes:'',assur:'',reer:'',form:'',autres:'',remp:false,tremp:'',hprod:'',hexam:'',hpat:'',hpct:''};}
 var etat={p:{periode:'',revenus:'',annee:'2027',feries:'8',hausse:'',cible:''},t:Object.assign({cnesst:''},TAUX['2027']),e:[nouvelle()]};
 
 function lire(){try{var o=JSON.parse(localStorage.getItem(CLE)||'null');if(o&&o.p&&o.t&&o.e){etat=o;if(!etat.e.length)etat.e=[nouvelle()];}}catch(e){}}
@@ -239,6 +246,15 @@ function fiches(){
       '<div class="grille" data-remp="'+i+'" style="margin-top:8px;'+(x.remp?'':'display:none')+'">'+
         champ(i,'tremp','Coût du remplacement ($ l\'heure)','ex : 90','Tout compris (agence) ou taux de la remplaçante + 15 %. Vide : son taux + 15 %.','n')+
       '</div>'+
+      '<div data-hyg="'+i+'" style="'+(/hygi/i.test(x.poste)?'':'display:none')+'">'+
+        '<div class="sous">Rentabilité en hygiène (pour l\'année)</div>'+
+        '<div class="grille">'+
+          champ(i,'hprod','Sa production ($)','ex : 95 000','Ses codes seulement (sommaire des honoraires, par opérateur).','n')+
+          champ(i,'hexam','Examens de ses patients ($)','facultatif','Examens de rappel facturés à ses patients, souvent au nom du dentiste.','n')+
+          champ(i,'hpat','Ou nombre de patients vus','ex : 540','Si le montant des examens est inconnu : nombre × prix de l\'examen (section 1).','n')+
+          champ(i,'hpct','Temps en hygiène (%)','100','Moins de 100 % si elle fait aussi de la coordination.','n')+
+        '</div>'+
+      '</div>'+
       '<div class="emp-res" data-res="'+i+'"></div>'+
     '</div>';
   });
@@ -300,14 +316,36 @@ function majResultats(){
     L+='<p><b>Repère :</b> de 25 % à 30 % des revenus, avantages compris, sans la rémunération des dentistes. Le ratio baisse quand les revenus augmentent plus vite que les salaires.</p>';
   }else L+='<p>Inscrivez vos revenus de l\'année (section 1) pour connaître votre ratio de masse salariale.</p>';
   var hy=R.L.filter(function(o){return /hygi/i.test(o.x.poste)&&o.parH>0&&o.b.tx>0;});
-  if(hy.length){
-    L+='<p><b>Hygiénistes :</b> ';
-    L+=hy.map(function(o){return esc(o.x.nom||'Hygiéniste')+' coûte '+fmt2(o.parH)+' l\'heure travaillée. Repère : ses rendez-vous devraient rapporter de '+fmt(o.b.tx*4)+' à '+fmt(o.b.tx*5)+' l\'heure, soit 4 à 5 fois son taux, examen compris';}).join('. ')+'.</p>';
-  }
+  if(hy.length&&!hygiene(R))L+='<p><b>Hygiénistes :</b> inscrivez leur production dans leur fiche pour voir leur rentabilité (section 5).</p>';
   if(T.remp>0)L+='<p><b>Remplacements :</b> les vacances des employées remplacées coûtent '+fmt(T.remp)+' de plus. Pour les autres, les vacances sont déjà comprises dans leur salaire : leur travail est absorbé par l\'équipe ou reporté.</p>';
   L+='<p><b>Pourquoi le taux horaire ne suffit pas :</b> une employée coûte en moyenne '+pc(T.brut?(T.ch+T.av)/T.brut*100:0)+' de plus que son salaire, avant même de compter les heures payées sans être travaillées.</p>';
   document.getElementById('r-lecture').innerHTML=L;
   simuler(R);
+}
+function hygiene(R){
+  var c=document.getElementById('c-hyg'),ex=num(etat.p.exam),pd=a(etat.p.partdent)?40:num(etat.p.partdent);
+  var H=R.L.filter(function(o){return /hygi/i.test(o.x.poste)&&num(o.x.hprod)>0&&o.hTrav>0&&o.b.tx>0;});
+  if(!H.length){c.style.display='none';return false;}
+  c.style.display='block';
+  var t='<tr><th>Hygiéniste</th><th>Heures en hygiène</th><th>Production par heure</th><th>Avec les examens</th><th>Fois son taux</th><th>Cible (4 à 5 fois)</th><th>Reste à la clinique</th></tr>',lec='',sansEx=false;
+  H.forEach(function(o){
+    var x=o.x,pct=a(x.hpct)?100:num(x.hpct),hh=o.hTrav*pct/100,pr=num(x.hprod);
+    var exm=num(x.hexam)>0?num(x.hexam):(num(x.hpat)>0&&ex>0?num(x.hpat)*ex:0);
+    if(!exm)sansEx=true;
+    var ph=pr/hh,pe=(pr+exm)/hh,f=pe/o.b.tx,c4=o.b.tx*4,c5=o.b.tx*5;
+    var reste=pr+exm*(1-pd/100)-o.cout*pct/100;
+    var n=f>=4?'ok':(f>=3?'warn':'danger');
+    o.hyg={hh:hh,pe:pe,f:f,reste:reste};
+    t+='<tr><td><b>'+esc(x.nom||'Hygiéniste')+'</b><span class="poste">'+fmt2(o.b.tx)+' l\'heure</span></td><td>'+Math.round(hh).toLocaleString('fr-CA').replace(/\s/g,'\u00a0')+'\u00a0h</td><td>'+fmt2(ph)+'</td><td><b>'+fmt2(pe)+'</b></td><td class="'+n+'"><b>'+f.toLocaleString('fr-CA',{maximumFractionDigits:1})+' fois</b></td><td>'+fmt(c4)+' à '+fmt(c5)+'</td><td>'+fmt(reste)+'</td></tr>';
+    if(f<4)lec+='<p><b>'+esc(x.nom||'Hygiéniste')+'</b> rapporte '+fmt2(pe)+' l\'heure. À 4 fois son taux ('+fmt(c4)+' l\'heure), ses heures d\'hygiène rapporteraient environ <b>'+fmt((c4-pe)*hh)+' de plus par année</b>.</p>';
+    else lec+='<p><b>'+esc(x.nom||'Hygiéniste')+'</b> atteint la cible : '+fmt2(pe)+' l\'heure, soit '+f.toLocaleString('fr-CA',{maximumFractionDigits:1})+' fois son taux.</p>';
+  });
+  document.getElementById('r-hyg').innerHTML=t;
+  lec+='<p><b>Comment lire :</b> la production par heure divise sa production par ses heures réellement travaillées en hygiène (sans les vacances ni les fériés). On ajoute ensuite les examens de ses patients, parce que l\'examen fait partie du rendez-vous complet, même s\'il est inscrit au nom du dentiste. Repère : un rendez-vous d\'hygiène complet devrait rapporter 4 à 5 fois le taux de l\'hygiéniste. Le reste à la clinique enlève la part du dentiste sur l\'examen ('+pd+' %) et le coût complet de l\'hygiéniste.</p>';
+  if(sansEx)lec+='<p class="vide">Pour au moins une hygiéniste, les examens ne sont pas comptés : inscrivez le montant des examens de ses patients, ou le nombre de patients et le prix de l\'examen (section 1).</p>';
+  lec+='<p><b>Si le résultat est bas, regardez d\'abord :</b> les ouvertures à son horaire, la durée des rendez-vous, les codes non facturés (polissage, fluor, unités de détartrage) et les examens qui ne sont pas faits pendant son rendez-vous. Observer quelques rendez-vous, montre en main, aide à trouver où le temps se perd.</p>';
+  document.getElementById('r-hyg-lec').innerHTML=lec;
+  return true;
 }
 function simuler(R){
   var el=document.getElementById('r-simul'),hs=num(etat.p.hausse),cb=num(etat.p.cible),rev=num(etat.p.revenus),s='';
@@ -342,6 +380,7 @@ document.addEventListener('input',function(e){
     var i=+el.getAttribute('data-i'),k=el.getAttribute('data-k');
     etat.e[i][k]=el.type==='checkbox'?el.checked:el.value;
     if(k==='remp'){var g=document.querySelector('[data-remp="'+i+'"]');if(g)g.style.display=el.checked?'':'none';}
+    if(k==='poste'){var hb=document.querySelector('[data-hyg="'+i+'"]');if(hb)hb.style.display=/hygi/i.test(el.value)?'':'none';}
   }else return;
   sauver();majResultats();
 });
