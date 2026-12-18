@@ -1175,7 +1175,7 @@
     var b = boiteSimple('<h3 style="margin-top:0">❓ Besoin d\'aide?</h3>' +
       '<p><a href="' + guide + '" target="_blank" rel="noopener" style="display:inline-block;background:#27ABC2;color:#fff;font-weight:600;text-decoration:none;padding:9px 16px;border-radius:8px">📘 Voir comment fonctionne cet outil</a></p>' +
       '<p style="font-size:.85rem;color:#5a6a80;margin-top:-4px">Le Guide des outils s\'ouvre dans un nouvel onglet : installation, boutons communs et fiche de chaque outil.</p>' +
-      '<p><strong>Vous préférez qu\'on s\'occupe de tout?</strong> Gestion Mel peut installer et configurer vos outils à distance, par visioconférence (195 $ l\'heure, par tranches de 30 minutes), ou directement dans votre clinique.</p>' +
+      '<p><strong>Vous préférez qu\'on s\'occupe de tout?</strong> Gestion Mel peut installer et configurer vos outils à distance, par visioconférence (195 $ l\'heure, facturé par tranches de 30 minutes, soit 97,50 $ par demi-heure), ou directement dans votre clinique.</p>' +
       '<p><strong>Un outil ne fonctionne pas comme prévu?</strong> Écrivez en décrivant le problème (une capture d\'écran aide beaucoup). La correction d\'un bogue est gratuite.</p>' +
       '<p><strong>Un changement n\'apparaît pas?</strong> Rechargez la page au complet : <strong>Ctrl + Maj + R</strong> sur ordinateur (Cmd + Maj + R sur Mac).</p>' +
       '<p style="font-size:.82rem;color:#5a6a80;margin:0 0 6px">Courriel : <strong>info@gestionmel.com</strong></p>' +
