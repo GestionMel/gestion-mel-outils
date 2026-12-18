@@ -1,59 +1,74 @@
 <!DOCTYPE html>
-<!-- saved from url=(0087)file:///C:/Users/Portable02/Downloads/calculateur_masse_salariale_gestionmel%20(1).html -->
 <html lang="fr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Calculateur de masse salariale | Gestion Mel</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Source+Sans+3:wght@300;400;500;600&display=swap');
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Source Sans 3',sans-serif;background:#f0f2f7;color:#1c2333;font-size:14px}
-.wrap{max-width:860px;margin:0 auto;padding:24px 16px 50px}
+body{font-family:'Source Sans 3',sans-serif;background:#f0f2f7;color:#1c2333;font-size:15px;line-height:1.45}
+.wrap{max-width:920px;margin:0 auto;padding:24px 16px 50px}
 .entete{background:#0a0e1a;border-radius:14px;padding:22px 28px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .logo{font-family:'Playfair Display',serif;font-size:26px;font-weight:600;color:white}
 .logo span{color:#2d8fcf}
-.entete-titre h1{font-family:'Playfair Display',serif;font-size:18px;font-weight:500;color:white;text-align:right}
-.entete-titre p{color:#8899bb;font-size:12px;margin-top:3px;text-align:right}
+.entete-titre h1{font-family:'Playfair Display',serif;font-size:19px;font-weight:500;color:white;text-align:right}
+.entete-titre p{color:#8899bb;font-size:13px;margin-top:3px;text-align:right}
 .card{background:white;border-radius:12px;border:1px solid #dde2ea;padding:22px 26px;margin-bottom:16px}
-.card-title{font-family:'Playfair Display',serif;font-size:16px;font-weight:500;color:#1a6fa8;margin-bottom:16px;padding-bottom:10px;border-bottom:1.5px solid #f0f2f7}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
-.field{margin-bottom:10px}
-.field label{display:block;font-size:11px;font-weight:600;color:#5a6278;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
-.field input{width:100%;padding:8px 10px;border:1px solid #dde2ea;border-radius:8px;font-family:'Source Sans 3',sans-serif;font-size:14px;color:#1c2333}
-.field input:focus{outline:none;border-color:#1a6fa8}
-.calc-btn{background:#1a6fa8;color:white;border:none;border-radius:8px;padding:10px 24px;font-size:14px;font-weight:500;cursor:pointer;font-family:'Source Sans 3',sans-serif;margin-top:8px}
-.calc-btn:hover{background:#2d8fcf}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
-.metric{background:#f5f6f8;border-radius:10px;padding:14px}
-.metric-label{font-size:11px;color:#5a6278;margin-bottom:4px}
-.metric-val{font-size:22px;font-weight:600;color:#1c2333}
+.card-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:500;color:#1a6fa8;margin-bottom:14px;padding-bottom:10px;border-bottom:1.5px solid #f0f2f7}
+.intro{font-size:14.5px;color:#2a3550;margin-bottom:6px}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 14px}
+.field label{display:block;font-size:12px;font-weight:600;color:#5a6278;text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px}
+.field input,.field select{width:100%;padding:9px 10px;border:1px solid #cfd6e2;border-radius:8px;font-family:inherit;font-size:15px;color:#1c2333;background:#fff}
+.field input:focus,.field select:focus{outline:none;border-color:#1a6fa8;box-shadow:0 0 0 3px rgba(26,111,168,.12)}
+.field small{display:block;font-size:12px;color:#7a8296;margin-top:3px;line-height:1.35}
+.note{margin-top:14px;background:#f4f8ff;border-left:3px solid #1a6fa8;border-radius:6px;padding:11px 15px;font-size:13.5px;line-height:1.6;color:#2a3550}
+.note b{color:#0d2a4a}
+.emp{border:1px solid #dde2ea;border-radius:12px;padding:16px 18px 14px;margin-bottom:14px;background:#fbfcfe}
+.emp-tete{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.emp-num{font-family:'Playfair Display',serif;font-size:16px;color:#1a6fa8}
+.emp-res{font-size:13.5px;color:#2a3550;background:#eef4fb;border-radius:8px;padding:8px 12px;margin-top:12px}
+.emp-res b{color:#0d2a4a}
+.sous{font-size:12px;font-weight:600;color:#1a6fa8;text-transform:uppercase;letter-spacing:.04em;margin:14px 0 8px}
+.case{display:flex;align-items:center;gap:8px;font-size:14px;color:#2a3550;cursor:pointer;margin-top:4px}
+.case input{width:18px;height:18px;accent-color:#1a6fa8}
+.btn{background:#1a6fa8;color:white;border:none;border-radius:8px;padding:11px 22px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn:hover{background:#2d8fcf}
+.btn-sec{background:#fff;color:#1a6fa8;border:1.5px dashed #1a6fa8;border-radius:8px;padding:10px 18px;font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn-sec:hover{background:#f4f8ff}
+.btn-x{background:none;border:1px solid #f1c4c4;color:#b42318;border-radius:7px;padding:5px 10px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn-x:hover{background:#fdecec}
+.btn-lien{background:none;border:none;color:#7a8296;font-size:13px;text-decoration:underline;cursor:pointer;font-family:inherit;margin-left:auto}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:4px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:6px 0 16px}
+.metric{background:#f5f6f8;border-radius:10px;padding:14px 16px}
+.metric-label{font-size:12.5px;color:#5a6278;margin-bottom:4px}
+.metric-val{font-size:22px;font-weight:600;color:#1c2333;white-space:nowrap}
+.metric-sub{font-size:12.5px;color:#5a6278;margin-top:2px}
+.metric.cle{background:#0d2a4a}.metric.cle .metric-label,.metric.cle .metric-sub{color:#b9c7dc}.metric.cle .metric-val{color:#fff}
 .ok{color:#1a8a5e!important}.warn{color:#ba7517!important}.danger{color:#c0392b!important}
-.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:500}
-.badge-ok{background:#e6f7f1;color:#085041}
-.badge-warn{background:#faeeda;color:#633806}
-.badge-danger{background:#fcebeb;color:#791f1f}
-.add-btn{background:none;border:1px solid #dde2ea;border-radius:8px;padding:6px 14px;font-size:12px;color:#5a6278;cursor:pointer;margin-bottom:12px}
-.add-btn:hover{background:#f5f6f8}
-.del-btn{background:none;border:none;cursor:pointer;color:#c0392b;font-size:14px;padding:2px 6px}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#5a6278;margin-top:12px}
-.legend-item{display:flex;align-items:center;gap:5px}
-.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.badge{display:inline-block;padding:3px 11px;border-radius:20px;font-size:13px;font-weight:600}
+.badge-ok{background:#e6f7f1;color:#085041}.badge-warn{background:#faeeda;color:#633806}.badge-danger{background:#fcebeb;color:#791f1f}
+.tab-wrap{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;margin:6px 0 4px;font-size:14px}
+table.t th{background:#f5f6f8;font-size:11.5px;font-weight:600;color:#5a6278;text-transform:uppercase;padding:8px 9px;text-align:right;border-bottom:1px solid #dde2ea;white-space:nowrap}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t td{padding:8px 9px;border-bottom:1px solid #eef0f4;text-align:right;white-space:nowrap}
+table.t td:first-child{white-space:normal}
+table.t tr.tot td{font-weight:700;border-top:2px solid #1a6fa8;border-bottom:none;background:#f8fafd}
+.poste{display:block;font-size:12.5px;color:#7a8296}
+.lecture{font-size:14.5px;line-height:1.65;color:#2a3550}
+.lecture p{margin-bottom:9px}
+details.taux{margin-top:14px;border:1px solid #dde2ea;border-radius:10px;padding:10px 14px;background:#fbfcfe}
+details.taux summary{cursor:pointer;font-weight:600;color:#1a6fa8;font-size:14.5px}
+details.taux .grille{margin-top:12px}
+.vide{color:#7a8296;font-size:14px;padding:6px 0}
 .bas{background:#0a0e1a;border-radius:10px;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;margin-top:16px}
-.bas-copy{font-size:11px;color:#5a6a88}
+.bas-copy{font-size:12px;color:#8a9ab8}
 .bas-logo{font-family:'Playfair Display',serif;font-size:16px;font-weight:600;color:white}
 .bas-logo span{color:#2d8fcf}
-table.t{width:100%;border-collapse:collapse;margin-bottom:12px}
-table.t th{background:#f5f6f8;font-size:11px;font-weight:600;color:#5a6278;text-transform:uppercase;padding:8px 10px;text-align:left;border-bottom:1px solid #dde2ea}
-table.t td{padding:7px 8px;border-bottom:1px solid #f5f6f8;font-size:13px}
-table.t input{width:100%;border:none;background:transparent;font-family:'Source Sans 3',sans-serif;font-size:13px;color:#1c2333;padding:2px 4px}
-table.t input:focus{outline:1px solid #1a6fa8;border-radius:4px;background:white}
-.res-row{display:grid;gap:8px;padding:8px 0;border-bottom:1px solid #f5f6f8;font-size:13px;align-items:center}
-.res-row:last-child{border-bottom:none}
-.res-head{font-size:11px;font-weight:600;color:#5a6278;text-transform:uppercase}
+@media (max-width:600px){.card{padding:18px 16px}.entete-titre h1,.entete-titre p{text-align:left}.metric-val{font-size:20px}}
+@media print{body{background:#fff;font-size:12.5px}.wrap{max-width:none;padding:0}.no-print,.btn,.btn-sec,.btn-x,.btn-lien{display:none!important}.card,.emp{break-inside:avoid;border-color:#ccd}details.taux{display:none}.field input,.field select{border:none;padding:2px 0;font-weight:600}}
 </style>
-<style id="gm-print-entete">@media print{.doc-header,.doc-header *,.entete,.entete *,.header,.header *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}}</style>
-<style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
+<style id="gm-print-entete">@media print{.doc-header,.doc-header *,.entete,.entete *,.header,.header *,.metric.cle{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}}</style>
 </head>
 <body data-gm-barre="Calculateur de masse salariale" data-gm-textes>
 <div class="wrap">
@@ -61,77 +76,296 @@ table.t input:focus{outline:1px solid #1a6fa8;border-radius:4px;background:white
   <div class="logo">Gestion<span>Mel</span></div>
   <div class="entete-titre">
     <h1>Calculateur de masse salariale</h1>
-    <p>Clinique dentaire : coût total de l'équipe</p>
+    <p>Le coût réel de votre équipe, et son poids dans vos revenus</p>
   </div>
 </div>
 
 <div class="card">
-  <div class="card-title">Paramètres</div>
-  <div class="grid2">
-    <div class="field"><label>Période analysée</label><input type="text" id="periode" value="Année 2026"></div>
-    <div class="field"><label>Avantages sociaux par défaut (%)</label><input type="number" id="avantages" value="15" min="0" max="100"></div>
+  <div class="card-title">1. Votre clinique</div>
+  <p class="intro">Inscrivez vos revenus pour connaître le ratio de la masse salariale. Tout se calcule au fur et à mesure, et vos données restent enregistrées sur cet appareil.</p>
+  <div class="grille" style="margin-top:12px">
+    <div class="field"><label for="p-periode">Période analysée</label><input type="text" id="p-periode" data-p="periode" placeholder="ex : Année 2027"></div>
+    <div class="field"><label for="p-revenus">Revenus de la clinique ($ par année)</label><input type="text" inputmode="decimal" id="p-revenus" data-p="revenus" placeholder="ex : 1 500 000"><small>Encaissements de l'année, avant la part des dentistes.</small></div>
+    <div class="field"><label for="p-annee">Taux des charges</label><select id="p-annee" data-p="annee"><option value="2027">2027</option><option value="2026">2026</option></select><small>Les taux officiels se remplissent seuls.</small></div>
+    <div class="field"><label for="p-feries">Jours fériés payés</label><input type="text" inputmode="decimal" id="p-feries" data-p="feries" placeholder="8"><small>8 au Québec.</small></div>
   </div>
-  <div style="margin-top:12px;background:#f4f8ff;border-left:3px solid #1a6fa8;border-radius:6px;padding:10px 14px;font-size:12.5px;line-height:1.6;color:#2a3550">
-    <b>Pourquoi 15 % par défaut ?</b> C'est une estimation du coût de l'employeur en plus du salaire.<br>
-    • <b>Cotisations obligatoires de l'employeur, environ 10 à 11 % :</b> Régime de rentes du Québec (RRQ), assurance-emploi, Régime québécois d'assurance parentale (RQAP), Fonds des services de santé (FSS) et CNESST (normes du travail, santé et sécurité).<br>
-    • <b>Autres avantages, environ 4 à 5 % :</b> assurance collective, REER collectif, uniformes, formation continue, stationnement, etc.<br>
-    <b>Ajustez selon votre clinique :</b> environ 11 à 12 % sans assurance collective, et jusqu'à 18 à 20 % avec un régime d'assurance généreux. Votre technicienne comptable peut vous donner le pourcentage réel à partir de vos relevés de paie. Les taux changent chaque année.
-  </div>
+  <details class="taux no-print">
+    <summary>Voir ou modifier les taux des charges de l'employeur</summary>
+    <div class="grille">
+      <div class="field"><label>RRQ, 1er palier (%)</label><input type="text" inputmode="decimal" data-t="rrq"></div>
+      <div class="field"><label>RRQ, 2e palier (%)</label><input type="text" inputmode="decimal" data-t="rrq2"></div>
+      <div class="field"><label>Exemption RRQ ($)</label><input type="text" inputmode="decimal" data-t="exemp"></div>
+      <div class="field"><label>Maximum RRQ, 1er palier ($)</label><input type="text" inputmode="decimal" data-t="mga"></div>
+      <div class="field"><label>Maximum RRQ, 2e palier ($)</label><input type="text" inputmode="decimal" data-t="mga2"></div>
+      <div class="field"><label>Assurance-emploi (%)</label><input type="text" inputmode="decimal" data-t="ae"></div>
+      <div class="field"><label>Maximum assurance-emploi ($)</label><input type="text" inputmode="decimal" data-t="aemax"></div>
+      <div class="field"><label>RQAP (%)</label><input type="text" inputmode="decimal" data-t="rqap"></div>
+      <div class="field"><label>Maximum RQAP et CNT ($)</label><input type="text" inputmode="decimal" data-t="rqapmax"></div>
+      <div class="field"><label>Normes du travail, CNT (%)</label><input type="text" inputmode="decimal" data-t="cnt"></div>
+      <div class="field"><label>CNESST (%)</label><input type="text" inputmode="decimal" data-t="cnesst" placeholder="selon votre avis"><small>Taux de votre avis de cotisation de la CNESST.</small></div>
+    </div>
+    <div class="note">Le <b>Fonds des services de santé (FSS)</b> se calcule seul selon la masse salariale totale : 1,65 % jusqu'à 1 000 000 $, puis un taux qui augmente graduellement (secteur des services). Votre technicienne comptable peut confirmer vos taux à partir de vos relevés de paie.</div>
+  </details>
 </div>
 
 <div class="card">
-  <div class="card-title">Employés et salaires</div>
-  <table class="t">
-    <thead><tr><th>Nom</th><th>Poste</th><th>Salaire annuel ($)</th><th>Avantages (%)</th><th></th></tr></thead>
-    <tbody id="employes"><tr><td><input type="text" value="" placeholder="Prénom Nom" oninput="emps[0].nom=this.value"></td><td><input type="text" value="" placeholder="ex : Secrétaire" oninput="emps[0].poste=this.value"></td><td><input type="number" value="" placeholder="ex : 42000" min="0" oninput="emps[0].sal=this.value"></td><td><input type="number" value="15" min="0" max="100" oninput="emps[0].av=this.value"></td><td><button class="del-btn" onclick="suppEmp(0)">✕</button></td></tr><tr><td><input type="text" value="" placeholder="Prénom Nom" oninput="emps[1].nom=this.value"></td><td><input type="text" value="" placeholder="ex : Secrétaire" oninput="emps[1].poste=this.value"></td><td><input type="number" value="" placeholder="ex : 42000" min="0" oninput="emps[1].sal=this.value"></td><td><input type="number" value="15" min="0" max="100" oninput="emps[1].av=this.value"></td><td><button class="del-btn" onclick="suppEmp(1)">✕</button></td></tr></tbody>
-  </table>
-  <button class="add-btn" onclick="ajouterEmp()">+ Ajouter un employé</button><br>
-  <button class="calc-btn" onclick="calculer()">Calculer la masse salariale</button>
+  <div class="card-title">2. Votre équipe</div>
+  <p class="intro">Une fiche par employée, sans les dentistes. Les champs d'avantages sont facultatifs.</p>
+  <div id="employes" style="margin-top:14px"></div>
+  <div class="actions no-print">
+    <button type="button" class="btn-sec" id="b-ajout">+ Ajouter une employée</button>
+    <button type="button" class="btn" id="b-voir">Voir les résultats</button>
+    <button type="button" class="btn-lien" id="b-effacer">Tout effacer</button>
+  </div>
 </div>
 
-<div id="results" style="display:none">
+<div id="resultats" style="display:none">
   <div class="card">
-    <div class="card-title">Résultats : <span id="res-periode"></span></div>
-    <div class="metrics" id="metrics"></div>
-    <div id="detail"></div>
+    <div class="card-title">3. Résultats : <span id="r-periode"></span></div>
+    <div class="metrics" id="r-metrics"></div>
+    <div class="tab-wrap"><table class="t" id="r-table"></table></div>
+    <div class="note" id="r-charges"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">4. Ce que ça veut dire</div>
+    <div class="lecture" id="r-lecture"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">5. Simuler les hausses de salaire</div>
+    <div class="grille" style="max-width:520px">
+      <div class="field"><label for="p-hausse">Hausse à simuler (%)</label><input type="text" inputmode="decimal" id="p-hausse" data-p="hausse" placeholder="ex : 3"></div>
+      <div class="field"><label for="p-cible">Ratio visé (%)</label><input type="text" inputmode="decimal" id="p-cible" data-p="cible" placeholder="ex : 28"></div>
+    </div>
+    <div class="lecture" id="r-simul" style="margin-top:10px"></div>
   </div>
 </div>
 
 <div class="bas"><span class="bas-copy">© Gestion Mel 2026. Tous droits réservés.</span><div class="bas-logo">Gestion<span>Mel</span></div></div>
 </div>
-<script>
-let emps=[{nom:"",poste:"",sal:"",av:""},{nom:"",poste:"",sal:"",av:""}];
-function rendu(){
-  const avd=document.getElementById("avantages").value||15;
-  const tb=document.getElementById("employes");tb.innerHTML="";
-  emps.forEach((e,i)=>{
-    const tr=document.createElement("tr");
-    tr.innerHTML=`<td><input type="text" value="${e.nom}" placeholder="Prénom Nom" oninput="emps[${i}].nom=this.value"></td><td><input type="text" value="${e.poste}" placeholder="ex : Secrétaire" oninput="emps[${i}].poste=this.value"></td><td><input type="number" value="${e.sal}" placeholder="ex : 42000" min="0" oninput="emps[${i}].sal=this.value"></td><td><input type="number" value="${e.av||avd}" min="0" max="100" oninput="emps[${i}].av=this.value"></td><td><button class="del-btn" onclick="suppEmp(${i})">✕</button></td>`;
-    tb.appendChild(tr);
-  });
-}
-function ajouterEmp(){const avd=document.getElementById("avantages").value||15;emps.push({nom:"",poste:"",sal:"",av:avd});rendu();}
-function suppEmp(i){if(emps.length>1){emps.splice(i,1);rendu();}}
-function fmt(v){return v.toLocaleString("fr-CA",{style:"currency",currency:"CAD",maximumFractionDigits:0});}
-function calculer(){
-  const p=document.getElementById("periode").value||"Période";
-  let totS=0,totA=0,totM=0,cnt=0,det="";
-  emps.forEach(e=>{
-    const s=parseFloat(e.sal)||0;
-    const av=parseFloat(e.av)||15;
-    if(s>0){cnt++;const a=s*(av/100);const tot=s+a;totS+=s;totA+=a;totM+=tot;det+=`<div class="res-row" style="grid-template-columns:1fr 1fr 120px;border-bottom:1px solid #f5f6f8;padding:8px 0;font-size:13px"><div>${e.nom||"Employé"}${e.poste?" - "+e.poste:""}</div><div style="color:#5a6278">Avantages : ${fmt(a)}</div><div style="font-weight:600;text-align:right">${fmt(tot)}</div></div>`;}
-  });
-  if(!cnt)return;
-  document.getElementById("res-periode").textContent=p;
-  document.getElementById("metrics").innerHTML=`
-    <div class="metric"><div class="metric-label">Masse salariale totale</div><div class="metric-val" style="font-size:18px">${fmt(totM)}</div></div>
-    <div class="metric"><div class="metric-label">Salaires bruts</div><div class="metric-val" style="font-size:18px">${fmt(totS)}</div></div>
-    <div class="metric"><div class="metric-label">Avantages sociaux</div><div class="metric-val" style="font-size:18px">${fmt(totA)}</div></div>`;
-  document.getElementById("detail").innerHTML=`<div style="margin-top:12px"><div class="res-row res-head" style="grid-template-columns:1fr 1fr 120px;padding:6px 0;font-size:11px"><div>Employé</div><div>Avantages</div><div style="text-align:right">Total</div></div>${det}<div class="res-row" style="grid-template-columns:1fr 120px;padding:10px 0;font-size:13px;border-top:2px solid #1a6fa8;margin-top:4px"><span style="font-weight:600">Coût mensuel moyen</span><span style="font-weight:600;text-align:right">${fmt(totM/12)}</span></div><div class="res-row" style="grid-template-columns:1fr 120px;padding:6px 0;font-size:13px"><span style="color:#5a6278">Coût moyen par employé</span><span style="font-weight:600;text-align:right">${fmt(totM/cnt)}</span></div></div>`;
-  document.getElementById("results").style.display="block";
-}
-rendu();
-</script>
 
+<script>
+(function(){
+'use strict';
+var CLE='gm_masse_salariale_v2';
+var TAUX={
+  '2026':{rrq:6.30,rrq2:4.00,exemp:3500,mga:74600,mga2:85000,ae:1.82,aemax:68900,rqap:0.602,rqapmax:103000,cnt:0.06},
+  '2027':{rrq:6.30,rrq2:4.00,exemp:3500,mga:76700,mga2:87400,ae:1.806,aemax:70800,rqap:0.602,rqapmax:106000,cnt:0.06}
+};
+function nouvelle(){return {nom:'',poste:'',taux:'',heures:'',annuel:'',vac:'4',primes:'',assur:'',reer:'',form:'',autres:'',remp:false,tremp:''};}
+var etat={p:{periode:'',revenus:'',annee:'2027',feries:'8',hausse:'',cible:''},t:Object.assign({cnesst:''},TAUX['2027']),e:[nouvelle()]};
+
+function lire(){try{var o=JSON.parse(localStorage.getItem(CLE)||'null');if(o&&o.p&&o.t&&o.e){etat=o;if(!etat.e.length)etat.e=[nouvelle()];}}catch(e){}}
+var minu=null;
+function sauver(){clearTimeout(minu);minu=setTimeout(function(){try{localStorage.setItem(CLE,JSON.stringify(etat));}catch(e){}},300);}
+
+function num(v){if(v===null||v===undefined)return 0;var s=String(v).replace(/\s|\u00a0|\$/g,'').replace(',','.');var n=parseFloat(s);return isFinite(n)?n:0;}
+function a(v){return v===''||v===null||v===undefined;}
+function fmt(v){return Math.round(v).toLocaleString('fr-CA').replace(/\s/g,'\u00a0')+'\u00a0$';}
+function fmt2(v){return v.toLocaleString('fr-CA',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/\s/g,'\u00a0')+'\u00a0$';}
+function pc(v,d){return v.toLocaleString('fr-CA',{minimumFractionDigits:d===undefined?1:d,maximumFractionDigits:d===undefined?1:d})+'\u00a0%';}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function hm(h){var hh=Math.floor(h),mm=Math.round((h-hh)*60);if(mm===60){hh++;mm=0;}return hh+'\u00a0h'+(mm?'\u00a0'+(mm<10?'0':'')+mm:'');}
+
+/* ---------- Calculs ---------- */
+function tauxFSS(ms){if(ms<=1000000)return 1.65;if(ms<7800000)return 1.2662+0.3838*ms/1000000;return 4.26;}
+function charges(b,T,fss){
+  var t=function(k){return num(T[k]);};
+  var rrq=t('rrq')/100*Math.max(0,Math.min(b,t('mga'))-t('exemp'))+t('rrq2')/100*Math.max(0,Math.min(b,t('mga2'))-t('mga'));
+  var ae=t('ae')/100*Math.min(b,t('aemax'));
+  var rqap=t('rqap')/100*Math.min(b,t('rqapmax'));
+  var cnt=t('cnt')/100*Math.min(b,t('rqapmax'));
+  var f=fss/100*b;
+  var cn=t('cnesst')/100*b;
+  return {rrq:rrq,ae:ae,rqap:rqap,cnt:cnt,fss:f,cnesst:cn,tot:rrq+ae+rqap+cnt+f+cn};
+}
+function brutDe(x,hausse){
+  var k=1+(hausse||0)/100;
+  var v=num(x.vac)/100, sv=num(x.vac)/2, h=num(x.heures), tx=num(x.taux)*k, an=num(x.annuel)*k, pr=num(x.primes)*k;
+  var reg, vacs;
+  if(an>0){reg=an;vacs=pr*v;}
+  else{reg=tx*h*Math.max(0,52-sv);vacs=v*(reg+pr);}
+  return {reg:reg,primes:pr,vacs:vacs,brut:reg+pr+vacs,tx:an>0&&h>0?an/(h*52):tx,h:h,sv:sv};
+}
+function calculer(hausse){
+  var T=etat.t, fer=a(etat.p.feries)?8:num(etat.p.feries);
+  var L=etat.e.map(function(x){return {x:x,b:brutDe(x,hausse)};}).filter(function(o){return o.b.brut>0;});
+  var ms=L.reduce(function(s,o){return s+o.b.brut;},0);
+  var fss=tauxFSS(ms);
+  var tot={brut:0,vacs:0,ch:0,av:0,remp:0,cout:0,rrq:0,ae:0,rqap:0,cnt:0,fss:0,cnesst:0};
+  L.forEach(function(o){
+    var x=o.x,b=o.b,c=charges(b.brut,T,fss);
+    var reer=num(x.reer)/100*b.brut;
+    var av=num(x.assur)+reer+num(x.form)+num(x.autres);
+    var hTrav=b.h>0?Math.max(0,b.h*(52-b.sv)-fer*b.h/5):0;
+    var remp=0;
+    if(x.remp&&b.h>0){var tr=a(x.tremp)?b.tx*1.15:num(x.tremp);remp=tr*b.h*b.sv;}
+    var cout=b.brut+c.tot+av;
+    o.c=c;o.reer=reer;o.av=av;o.hTrav=hTrav;o.remp=remp;o.cout=cout;o.parH=hTrav>0?cout/hTrav:0;
+    tot.brut+=b.brut;tot.vacs+=b.vacs;tot.ch+=c.tot;tot.av+=av;tot.remp+=remp;tot.cout+=cout+remp;
+    ['rrq','ae','rqap','cnt','fss','cnesst'].forEach(function(k){tot[k]+=c[k];});
+  });
+  return {L:L,tot:tot,fss:fss,fer:fer};
+}
+
+/* ---------- Affichage des fiches ---------- */
+var VACS=[['4','4 % (2 semaines)'],['6','6 % (3 semaines)'],['8','8 % (4 semaines)'],['10','10 % (5 semaines)'],['12','12 % (6 semaines)']];
+function champ(i,k,lab,ph,aide,type){
+  var v=etat.e[i][k];
+  return '<div class="field"><label>'+lab+'</label><input type="text" '+(type==='n'?'inputmode="decimal" ':'')+'data-i="'+i+'" data-k="'+k+'" value="'+esc(v)+'" placeholder="'+esc(ph||'')+'">'+(aide?'<small>'+aide+'</small>':'')+'</div>';
+}
+function fiches(){
+  var h='';
+  etat.e.forEach(function(x,i){
+    var opts=VACS.map(function(o){return '<option value="'+o[0]+'"'+(String(x.vac)===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('');
+    h+='<div class="emp" data-emp="'+i+'">'+
+      '<div class="emp-tete"><span class="emp-num">Employée '+(i+1)+'</span>'+(etat.e.length>1?'<button type="button" class="btn-x no-print" data-suppr="'+i+'">✕ Retirer</button>':'')+'</div>'+
+      '<div class="grille">'+
+        champ(i,'nom','Nom','Prénom Nom')+
+        champ(i,'poste','Poste','ex : Hygiéniste')+
+        champ(i,'taux','Taux horaire ($)','ex : 32','','n')+
+        champ(i,'heures','Heures par semaine','ex : 35','Horaire habituel.','n')+
+        '<div class="field"><label>Vacances</label><select data-i="'+i+'" data-k="vac">'+opts+'</select></div>'+
+        champ(i,'annuel','Ou salaire annuel fixe ($)','facultatif','Seulement si elle est payée au salaire, pas à l\'heure.','n')+
+      '</div>'+
+      '<div class="sous">Primes et avantages (par année)</div>'+
+      '<div class="grille">'+
+        champ(i,'primes','Primes et bonis ($)','ex : 1 000','Les vacances s\'appliquent aussi aux primes.','n')+
+        champ(i,'assur','Assurance collective ($)','ex : 1 600','Part de l\'employeur seulement.','n')+
+        champ(i,'reer','REER payé par l\'employeur (%)','ex : 3','','n')+
+        champ(i,'form','Formation et ordre professionnel ($)','ex : 1 075','Cours, congrès, cotisation à l\'ordre.','n')+
+        champ(i,'autres','Autres avantages ($)','ex : 1 400','Stationnement, uniformes, cellulaire...','n')+
+      '</div>'+
+      '<label class="case"><input type="checkbox" data-i="'+i+'" data-k="remp"'+(x.remp?' checked':'')+'> Remplacée pendant ses vacances (par une collègue ou une agence)</label>'+
+      '<div class="grille" data-remp="'+i+'" style="margin-top:8px;'+(x.remp?'':'display:none')+'">'+
+        champ(i,'tremp','Coût du remplacement ($ l\'heure)','ex : 90','Tout compris (agence) ou taux de la remplaçante + 15 %. Vide : son taux + 15 %.','n')+
+      '</div>'+
+      '<div class="emp-res" data-res="'+i+'"></div>'+
+    '</div>';
+  });
+  document.getElementById('employes').innerHTML=h;
+}
+
+/* ---------- Résultats ---------- */
+function niveau(r){
+  if(r<=25)return ['badge-ok','Très bien','ok'];
+  if(r<=30)return ['badge-warn','Dans la moyenne','warn'];
+  return ['badge-danger','Élevé : à analyser','danger'];
+}
+function majResultats(){
+  var R=calculer(0), rev=num(etat.p.revenus);
+  // résumé sur chaque fiche
+  etat.e.forEach(function(x,i){
+    var el=document.querySelector('[data-res="'+i+'"]');if(!el)return;
+    var o=R.L.filter(function(z){return z.x===x;})[0];
+    if(!o){el.innerHTML='Inscrivez le taux horaire et les heures (ou le salaire annuel) pour voir son coût.';return;}
+    var s='Coût pour la clinique : <b>'+fmt(o.cout)+'</b> par année';
+    if(o.parH>0)s+=' · <b>'+fmt2(o.parH)+'</b> par heure réellement travaillée';
+    if(o.b.tx>0&&o.parH>0)s+=' ('+(o.parH/o.b.tx).toLocaleString('fr-CA',{maximumFractionDigits:2})+' fois son taux)';
+    if(o.remp>0)s+=' · remplacement : '+fmt(o.remp);
+    el.innerHTML=s;
+  });
+  var box=document.getElementById('resultats');
+  if(!R.L.length){box.style.display='none';return;}
+  box.style.display='block';
+  var T=R.tot;
+  document.getElementById('r-periode').textContent=etat.p.periode||'Période';
+  var m='<div class="metric cle"><div class="metric-label">Masse salariale totale</div><div class="metric-val">'+fmt(T.cout)+'</div><div class="metric-sub">'+fmt(T.cout/12)+' par mois</div></div>';
+  if(rev>0){var r=T.cout/rev*100,n=niveau(r);m+='<div class="metric"><div class="metric-label">Ratio sur les revenus</div><div class="metric-val '+n[2]+'">'+pc(r)+'</div><div class="metric-sub"><span class="badge '+n[0]+'">'+n[1]+'</span></div></div>';}
+  m+='<div class="metric"><div class="metric-label">Salaires, vacances et primes</div><div class="metric-val">'+fmt(T.brut)+'</div><div class="metric-sub">dont '+fmt(T.vacs)+' de vacances</div></div>';
+  m+='<div class="metric"><div class="metric-label">Charges de l\'employeur</div><div class="metric-val">'+fmt(T.ch)+'</div><div class="metric-sub">'+pc(T.brut?T.ch/T.brut*100:0)+' des salaires</div></div>';
+  m+='<div class="metric"><div class="metric-label">Avantages sociaux</div><div class="metric-val">'+fmt(T.av)+'</div><div class="metric-sub">'+pc(T.brut?T.av/T.brut*100:0)+' des salaires</div></div>';
+  if(T.remp>0)m+='<div class="metric"><div class="metric-label">Remplacements des vacances</div><div class="metric-val">'+fmt(T.remp)+'</div><div class="metric-sub">compris dans le total</div></div>';
+  document.getElementById('r-metrics').innerHTML=m;
+
+  var t='<tr><th>Employée</th><th>Salaire et vacances</th><th>Charges</th><th>Avantages</th><th>Coût total</th><th>Par heure travaillée</th></tr>';
+  R.L.forEach(function(o){
+    t+='<tr><td><b>'+esc(o.x.nom||'Employée')+'</b>'+(o.x.poste?'<span class="poste">'+esc(o.x.poste)+'</span>':'')+'</td><td>'+fmt(o.b.brut)+'</td><td>'+fmt(o.c.tot)+'</td><td>'+(o.av?fmt(o.av):'–')+'</td><td><b>'+fmt(o.cout+o.remp)+'</b></td><td>'+(o.parH?fmt2(o.parH):'–')+'</td></tr>';
+  });
+  t+='<tr class="tot"><td>Total, '+R.L.length+' employée'+(R.L.length>1?'s':'')+'</td><td>'+fmt(T.brut)+'</td><td>'+fmt(T.ch)+'</td><td>'+fmt(T.av)+'</td><td>'+fmt(T.cout)+'</td><td></td></tr>';
+  document.getElementById('r-table').innerHTML=t;
+
+  var cn=num(etat.t.cnesst);
+  document.getElementById('r-charges').innerHTML='<b>Détail des charges de l\'employeur :</b> RRQ '+fmt(T.rrq)+' · assurance-emploi '+fmt(T.ae)+' · RQAP '+fmt(T.rqap)+' · FSS '+fmt(T.fss)+' ('+pc(R.fss,2)+') · normes du travail '+fmt(T.cnt)+(cn?' · CNESST '+fmt(T.cnesst):'')+'.'+
+    (cn?'':'<br><b>CNESST non comprise :</b> inscrivez votre taux dans les taux des charges (section 1) pour l\'ajouter.')+
+    '<br>Le coût par heure travaillée exclut les semaines de vacances et les '+R.fer+' jours fériés : ce sont des heures payées, mais pas travaillées.';
+
+  // Lecture
+  var L='';
+  if(rev>0){
+    var r2=T.cout/rev*100;
+    L+='<p><b>Votre masse salariale représente '+pc(r2)+' de vos revenus.</b> ';
+    if(r2<=25)L+='C\'est un très bon résultat. Vérifiez seulement que l\'équipe suffit à la demande : un ratio très bas peut aussi vouloir dire des employées surchargées.</p>';
+    else if(r2<=30)L+='C\'est dans la moyenne des cliniques dentaires. Le meilleur levier reste la productivité : des horaires bien remplis et tous les codes facturés.</p>';
+    else L+='C\'est élevé. Avant de toucher aux salaires, regardez la productivité : ouvertures à l\'horaire, rendez-vous manqués, durée des rendez-vous, codes non facturés et prix à jour.</p>';
+    L+='<p><b>Repère :</b> de 25 % à 30 % des revenus, avantages compris, sans la rémunération des dentistes. Le ratio baisse quand les revenus augmentent plus vite que les salaires.</p>';
+  }else L+='<p>Inscrivez vos revenus de l\'année (section 1) pour connaître votre ratio de masse salariale.</p>';
+  var hy=R.L.filter(function(o){return /hygi/i.test(o.x.poste)&&o.parH>0&&o.b.tx>0;});
+  if(hy.length){
+    L+='<p><b>Hygiénistes :</b> ';
+    L+=hy.map(function(o){return esc(o.x.nom||'Hygiéniste')+' coûte '+fmt2(o.parH)+' l\'heure travaillée. Repère : ses rendez-vous devraient rapporter de '+fmt(o.b.tx*4)+' à '+fmt(o.b.tx*5)+' l\'heure, soit 4 à 5 fois son taux, examen compris';}).join('. ')+'.</p>';
+  }
+  if(T.remp>0)L+='<p><b>Remplacements :</b> les vacances des employées remplacées coûtent '+fmt(T.remp)+' de plus. Pour les autres, les vacances sont déjà comprises dans leur salaire : leur travail est absorbé par l\'équipe ou reporté.</p>';
+  L+='<p><b>Pourquoi le taux horaire ne suffit pas :</b> une employée coûte en moyenne '+pc(T.brut?(T.ch+T.av)/T.brut*100:0)+' de plus que son salaire, avant même de compter les heures payées sans être travaillées.</p>';
+  document.getElementById('r-lecture').innerHTML=L;
+  simuler(R);
+}
+function simuler(R){
+  var el=document.getElementById('r-simul'),hs=num(etat.p.hausse),cb=num(etat.p.cible),rev=num(etat.p.revenus),s='';
+  var un=calculer(0).tot.cout;
+  var plus1=(function(){var sauv=etat.e.map(function(x){return x.taux;});etat.e.forEach(function(x){if(num(x.taux)>0&&!(num(x.annuel)>0))x.taux=String(num(x.taux)+1);});var c=calculer(0).tot.cout;etat.e.forEach(function(x,i){x.taux=sauv[i];});return c-un;})();
+  if(plus1>0)s+='<p><b>1 $ de plus l\'heure pour toute l\'équipe</b> coûte environ '+fmt(plus1)+' par année, charges comprises.</p>';
+  if(hs){
+    var H=calculer(hs).tot.cout;
+    s+='<p><b>Une hausse de '+pc(hs)+'</b> coûterait '+fmt(H-un)+' de plus par année. Masse salariale : '+fmt(H)+(rev>0?', soit '+pc(H/rev*100)+' des revenus':'')+'.';
+    if(rev>0)s+=' Pour garder le ratio actuel, les revenus devraient atteindre '+fmt(rev*H/un)+' (+'+fmt(rev*H/un-rev)+').';
+    s+='</p>';
+  }
+  if(cb&&rev>0){
+    s+='<p><b>Pour un ratio de '+pc(cb)+'</b> avec l\'équipe actuelle, les revenus devraient être de '+fmt(un/(cb/100))+(un/(cb/100)>rev?' ('+fmt(un/(cb/100)-rev)+' de plus qu\'aujourd\'hui).':', ce que vous dépassez déjà.')+'</p>';
+  }
+  if(!s)s='<p class="vide">Inscrivez une hausse à simuler, par exemple 3 %.</p>';
+  el.innerHTML=s;
+}
+
+/* ---------- Paramètres et événements ---------- */
+function remplirParams(){
+  document.querySelectorAll('[data-p]').forEach(function(el){el.value=etat.p[el.getAttribute('data-p')]||(el.tagName==='SELECT'?el.options[0].value:'');});
+  document.querySelectorAll('[data-t]').forEach(function(el){var k=el.getAttribute('data-t');el.value=a(etat.t[k])?'':String(etat.t[k]).replace('.',',');});
+}
+document.addEventListener('input',function(e){
+  var el=e.target;
+  if(el.hasAttribute('data-p')){
+    etat.p[el.getAttribute('data-p')]=el.value;
+    if(el.id==='p-annee'){var c=etat.t.cnesst;etat.t=Object.assign({cnesst:c},TAUX[el.value]);remplirParams();}
+  }else if(el.hasAttribute('data-t')){etat.t[el.getAttribute('data-t')]=el.value;}
+  else if(el.hasAttribute('data-k')){
+    var i=+el.getAttribute('data-i'),k=el.getAttribute('data-k');
+    etat.e[i][k]=el.type==='checkbox'?el.checked:el.value;
+    if(k==='remp'){var g=document.querySelector('[data-remp="'+i+'"]');if(g)g.style.display=el.checked?'':'none';}
+  }else return;
+  sauver();majResultats();
+});
+document.addEventListener('change',function(e){if(e.target.tagName==='SELECT'||e.target.type==='checkbox'){e.target.dispatchEvent(new Event('input',{bubbles:true}));}});
+document.addEventListener('click',function(e){
+  var s=e.target.closest&&e.target.closest('[data-suppr]');
+  if(s){var i=+s.getAttribute('data-suppr');etat.e.splice(i,1);fiches();sauver();majResultats();}
+});
+document.getElementById('b-ajout').addEventListener('click',function(){
+  var d=etat.e[etat.e.length-1],n=nouvelle();
+  if(d){n.assur=d.assur;n.reer=d.reer;}
+  etat.e.push(n);fiches();sauver();majResultats();
+  var f=document.querySelectorAll('.emp');f=f[f.length-1];if(f){f.scrollIntoView({behavior:'smooth',block:'start'});var inp=f.querySelector('input');if(inp)inp.focus({preventScroll:true});}
+});
+document.getElementById('b-voir').addEventListener('click',function(){majResultats();var r=document.getElementById('resultats');if(r.style.display!=='none')r.scrollIntoView({behavior:'smooth'});});
+document.getElementById('b-effacer').addEventListener('click',function(){
+  if(!confirm('Effacer toutes les données de ce calculateur sur cet appareil?'))return;
+  try{localStorage.removeItem(CLE);}catch(e){}
+  etat={p:{periode:'',revenus:'',annee:'2027',feries:'8',hausse:'',cible:''},t:Object.assign({cnesst:''},TAUX['2027']),e:[nouvelle()]};
+  remplirParams();fiches();majResultats();
+});
+lire();remplirParams();fiches();majResultats();
+window.GM_MASSE={calculer:calculer,etat:function(){return etat;}};
+})();
+</script>
 <script src="gm-outils.js"></script>
 </body></html>
