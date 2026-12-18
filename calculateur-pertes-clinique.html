@@ -41,6 +41,10 @@ h1{font-family:'Kaushan Script',cursive;font-weight:400;color:var(--blue);font-s
 .verdict{text-align:center;font-size:22px;font-weight:600;margin-bottom:10px}
 .verdict-txt{text-align:center;margin-bottom:22px}
 .bars{display:grid;gap:14px;margin:10px 0 24px}
+.attente{margin:18px 0 6px;text-align:center;border:1px dashed var(--teal);border-radius:14px;padding:14px}
+.attente p{color:var(--muted);margin:0}
+.gros2{font-family:'Kaushan Script',cursive;font-size:38px;line-height:1.2;color:var(--teal)}
+.grp{color:var(--teal);font-weight:600;font-size:15px;text-transform:uppercase;letter-spacing:1px;margin:14px 0 4px}
 .bar b{display:flex;justify-content:space-between;font-weight:500;margin-bottom:6px}
 .bar .t{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
 .bar .t i{display:block;height:100%;border-radius:99px}
@@ -87,9 +91,9 @@ footer a{color:var(--teal)}
     <h1>Votre clinique perd-elle du temps et de l'argent sans le savoir?</h1>
     <p class="lead">Le calculateur gratuit des pertes de votre clinique dentaire</p>
     <div class="card intro">
-      <p>Rendez-vous manqués, ouvertures à l'horaire, rendez-vous qui s'étirent, codes oubliés, départs d'employées : ce sont souvent de petites fuites qui, additionnées, coûtent cher à la fin de l'année.</p>
-      <p>Répondez à 5 questions. Des valeurs moyennes sont déjà inscrites : gardez-les si vous ne savez pas, ou remplacez-les par vos chiffres.</p>
-      <div class="pills"><span class="pill">5 questions</span><span class="pill">2 minutes</span><span class="pill">Gratuit, sans inscription</span></div>
+      <p>Rendez-vous manqués, ouvertures à l'horaire, rappels en retard, traitements non planifiés, mauvaises créances, départs d'employées : ce sont souvent de petites fuites qui, additionnées, coûtent cher à la fin de l'année.</p>
+      <p>Répondez à 6 questions. Gardez votre logiciel dentaire ouvert : la plupart des réponses s'y trouvent en quelques clics. Des valeurs moyennes sont déjà inscrites : gardez-les si vous ne savez pas, ou remplacez-les par vos chiffres.</p>
+      <div class="pills"><span class="pill">6 questions</span><span class="pill">5 minutes</span><span class="pill">Gratuit, sans inscription</span></div>
       <p class="center"><button class="btn" id="go" type="button">Calculer mes pertes</button></p>
     </div>
   </section>
@@ -109,8 +113,9 @@ footer a{color:var(--teal)}
       <div class="gros"><span id="total"></span></div>
       <p class="center" style="font-weight:600;margin-bottom:4px">par année</p>
       <p class="moitie">Et en corrigeant seulement la moitié de ces fuites : <b id="moitie"></b> de plus chaque année.</p>
+      <div class="attente"><p>Et environ</p><div class="gros2" id="attente"></div><p>attendent dans vos dossiers : des patients et des traitements à remettre à l'horaire.</p></div>
       <h2>D'où viennent ces pertes</h2>
-      <div class="bars" id="detail"></div>
+      <div id="detail"></div>
       <div class="cta">
         <p><b>Et maintenant?</b><br>Chacune de ces fuites se corrige avec de meilleures façons de faire. Faites le mini-diagnostic gratuit pour voir si votre clinique est bien structurée, ou évaluez-la en profondeur pour obtenir un plan d'action concret.</p>
         <div class="btns">
@@ -118,7 +123,7 @@ footer a{color:var(--teal)}
           <a class="btn sec" href="https://gestionmel.com/diagnostic-1" target="_blank" rel="noopener">Évaluer ma clinique en profondeur</a>
         </div>
       </div>
-      <p class="note">Estimation basée sur 48 semaines de travail par année et sur les valeurs inscrites. Le résultat réel varie selon votre clinique.</p>
+      <p class="note">Estimation basée sur 48 semaines de travail par année et sur les valeurs inscrites. Les rappels en retard et les traitements non planifiés ne sont pas des pertes annuelles : c'est de l'argent à aller chercher. Le résultat réel varie selon votre clinique.</p>
       <p class="center" style="margin-top:12px"><button class="back" id="restart" type="button">Recommencer le calcul</button></p>
     </div>
   </section>
@@ -129,11 +134,12 @@ footer a{color:var(--teal)}
 (function(){
 const SEM=48;
 const E=[
- {th:"Rendez-vous manqués",t:"Combien de rendez-vous manqués ou annulés à la dernière minute restent vides chaque semaine?",p:"Ceux qui n'ont pas pu être remplacés par un autre patient.",c:[["rv","Rendez-vous non comblés par semaine",5,"rendez-vous"],["val","Valeur moyenne d'un rendez-vous",150,"$"]],f:v=>v.rv*v.val*SEM,nom:"Rendez-vous manqués non comblés"},
- {th:"Ouvertures à l'horaire",t:"Combien d'heures restent vides à l'horaire chaque semaine, en plus des rendez-vous manqués?",p:"Des plages jamais réservées, en hygiène comme au fauteuil des dentistes.",c:[["h","Heures vides par semaine",4,"heures"],["ph","Production moyenne par heure",160,"$"]],f:v=>v.h*v.ph*SEM,nom:"Ouvertures à l'horaire"},
- {th:"Rendez-vous trop longs",t:"De combien de minutes, en moyenne, vos rendez-vous dépassent-ils le temps qu'ils devraient prendre?",p:"Attente du dentiste, salle pas prête, étapes qui s'étirent : ce temps payé n'est pas facturé.",c:[["min","Minutes de trop par rendez-vous",5,"minutes"],["nb","Rendez-vous par semaine (toute la clinique)",60,"rendez-vous"],["ph2","Production moyenne par heure",160,"$"]],f:v=>v.min/60*v.nb*v.ph2*SEM,nom:"Temps perdu pendant les rendez-vous"},
- {th:"Codes non facturés",t:"Sur 10 rendez-vous, combien ont un code oublié ou des unités sous-facturées?",p:"Fluorure, radiographie, unité de détartrage, examen : un petit oubli répété chaque semaine.",c:[["sur10","Rendez-vous sur 10",1,"sur 10"],["oubli","Montant moyen oublié",40,"$"],["nb2","Rendez-vous par semaine (toute la clinique)",60,"rendez-vous"]],f:v=>v.sur10/10*v.nb2*v.oubli*SEM,nom:"Codes non facturés"},
- {th:"Roulement de l'équipe",t:"Combien d'employées ont quitté la clinique au cours des 12 derniers mois?",p:"Chaque départ coûte en recrutement, en formation, en heures de chevauchement et en productivité perdue.",c:[["dep","Départs dans la dernière année",2,"départs"],["cout","Coût moyen d'un départ",5000,"$"]],f:v=>v.dep*v.cout,nom:"Départs d'employées"}
+ {th:"Rendez-vous manqués",t:"Regardez l'horaire de la semaine dernière : combien de rendez-vous ont été manqués ou annulés à la dernière minute, sans être remplacés?",p:"Votre logiciel dentaire les affiche dans l'horaire ou dans le rapport des rendez-vous manqués. Si la semaine dernière n'était pas habituelle (congé, tempête), prenez une semaine normale.",c:[["rv","Rendez-vous non remplacés la semaine dernière",5,"rendez-vous"],["val","Valeur moyenne d'un rendez-vous",150,"$"]],f:v=>v.rv*v.val*SEM,nom:"Rendez-vous manqués non remplacés"},
+ {th:"Ouvertures à l'horaire",t:"Dans l'horaire de la semaine dernière, combien d'heures sont restées ouvertes, sans aucun patient?",p:"Additionnez les plages libres de tous les fauteuils, en hygiène comme chez les dentistes. Ne comptez pas les rendez-vous manqués de la question 1.",c:[["h","Heures ouvertes la semaine dernière",4,"heures"],["ph","Production moyenne par heure",160,"$"]],f:v=>v.h*v.ph*SEM,nom:"Ouvertures à l'horaire"},
+ {th:"Rappels en retard",a:1,t:"Combien de patients sont en retard de plus de 3 mois sur leur rendez-vous d'hygiène, sans rendez-vous à l'horaire?",p:"Votre logiciel dentaire vous donne ce nombre dans la liste des rappels.",c:[["rap","Patients en retard sur leur rappel",40,"patients"],["vh","Valeur d'une visite d'hygiène (examen, détartrage, radiographies)",250,"$"]],f:v=>v.rap*v.vh,nom:"Patients en retard sur leur rappel"},
+ {th:"Traitements non planifiés",a:1,t:"Combien de patients ont un plan de traitement accepté, mais aucun rendez-vous fixé pour le faire?",p:"Votre logiciel dentaire vous donne ce nombre dans le rapport des traitements planifiés.",c:[["pt","Plans de traitement sans rendez-vous",15,"patients"],["vt","Valeur moyenne d'un plan de traitement",400,"$"]],f:v=>v.pt*v.vt,nom:"Traitements acceptés sans rendez-vous"},
+ {th:"Mauvaises créances",t:"Combien d'argent votre clinique a-t-elle perdu en mauvaises créances au cours des 12 derniers mois?",p:"Les soldes radiés, abandonnés ou envoyés en recouvrement. Votre logiciel dentaire ou votre comptable peut vous donner ce montant.",c:[["mc","Mauvaises créances dans la dernière année",3000,"$"]],f:v=>v.mc,nom:"Mauvaises créances"},
+ {th:"Roulement de l'équipe",t:"Combien d'employées ont quitté la clinique au cours des 12 derniers mois?",p:"Le coût suggéré est une estimation prudente pour une secrétaire ou une assistante : affichage du poste, entrevues, environ 2 semaines de formation où 2 personnes sont payées pour un même poste, puis quelques mois à un rythme plus lent. Pour une hygiéniste, le coût est plus élevé.",c:[["dep","Départs dans la dernière année",2,"départs"],["cout","Coût moyen d'un départ",5000,"$"]],f:v=>v.dep*v.cout,nom:"Départs d'employées"}
 ];
 const $=id=>document.getElementById(id);
 const V={};E.forEach(e=>e.c.forEach(c=>V[c[0]]=c[2]));
@@ -141,7 +147,7 @@ let i=0;
 const show=id=>['start','quiz','result'].forEach(s=>$(s).classList.toggle('hidden',s!==id));
 const fmt=n=>Math.round(n).toLocaleString('fr-CA')+'\u00a0$';
 function lire(){E[i].c.forEach(c=>{const x=parseFloat(String($('f_'+c[0]).value).replace(',','.'));V[c[0]]=isNaN(x)||x<0?0:x;});}
-function sous(){lire();$('sous').innerHTML='Ce que ça représente : environ <b>'+fmt(E[i].f(V))+'</b> par année.';}
+function sous(){lire();$('sous').innerHTML='Ce que ça représente : environ <b>'+fmt(E[i].f(V))+'</b> '+(E[i].a?'qui attendent dans vos dossiers.':'par année.');}
 function render(){
   const e=E[i];$('bar').style.width=(i/E.length*100)+'%';$('num').textContent='Question '+(i+1)+' sur '+E.length;$('theme').textContent=e.th;
   $('etape').innerHTML='<h3>'+e.t+'</h3><p class="pq">'+e.p+'</p><div class="champs">'+e.c.map(c=>'<div><label for="f_'+c[0]+'">'+c[1]+'</label><div class="lig"><input id="f_'+c[0]+'" type="number" min="0" step="any" inputmode="decimal" value="'+V[c[0]]+'"><span class="u">'+c[3]+'</span></div><div class="sugg">Valeur moyenne suggérée : '+c[2].toLocaleString('fr-CA')+(c[3]==='$'?' $':' '+c[3])+'</div></div>').join('')+'</div><div class="sous" id="sous"></div>';
@@ -149,9 +155,11 @@ function render(){
   $('prev').style.visibility=i===0?'hidden':'visible';$('next').textContent=i===E.length-1?'Voir mon résultat':'Suivant';
 }
 function resultat(){
-  const parts=E.map(e=>[e.nom,e.f(V)]);const t=parts.reduce((s,p)=>s+p[1],0),mx=Math.max(1,...parts.map(p=>p[1]));
-  $('total').textContent=fmt(t);$('moitie').textContent=fmt(t/2);
-  $('detail').innerHTML=parts.sort((a,b)=>b[1]-a[1]).map(p=>'<div class="bar"><b><span>'+p[0]+'</span><span>'+fmt(p[1])+'</span></b><div class="t"><i style="width:'+(p[1]/mx*100)+'%"></i></div></div>').join('');
+  const parts=E.map(e=>[e.nom,e.f(V),!!e.a]);const mx=Math.max(1,...parts.map(p=>p[1]));
+  const an=parts.filter(p=>!p[2]),at=parts.filter(p=>p[2]);const t=an.reduce((s,p)=>s+p[1],0),ta=at.reduce((s,p)=>s+p[1],0);
+  $('total').textContent=fmt(t);$('moitie').textContent=fmt(t/2);$('attente').textContent=fmt(ta);
+  const barres=l=>'<div class="bars">'+l.sort((a,b)=>b[1]-a[1]).map(p=>'<div class="bar"><b><span>'+p[0]+'</span><span>'+fmt(p[1])+'</span></b><div class="t"><i style="width:'+(p[1]/mx*100)+'%"></i></div></div>').join('')+'</div>';
+  $('detail').innerHTML='<div class="grp">Pertes par année</div>'+barres(an)+'<div class="grp">Argent en attente dans vos dossiers</div>'+barres(at);
   show('result');window.scrollTo({top:0,behavior:'smooth'});
 }
 $('go').addEventListener('click',()=>{i=0;render();show('quiz');});
