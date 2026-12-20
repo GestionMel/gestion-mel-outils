@@ -161,7 +161,7 @@
     }
     function formulaire() {
       zone.innerHTML = '<div class="gmd-form"><h4>📎 Ajouter un document au dossier</h4><div class="gmd-g">' +
-        '<div class="gmd-f full"><label>Fichier (PDF, JPG ou PNG, 10 Mo au maximum)</label><input type="file" class="gmd-fic" accept="application/pdf,image/jpeg,image/png"></div>' +
+        '<div class="gmd-f full"><label>Fichier (PDF, JPG ou PNG, 10 Mo au maximum)</label><input type="file" class="gmd-fic" accept="image/*,application/pdf"></div>' +
         '<div class="gmd-f"><label>Type de document</label><select class="gmd-type">' + TYPES.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + '</select></div>' +
         '<div class="gmd-f"><label>Date du document</label><input type="date" class="gmd-date" value="' + aujourdhui() + '"></div>' +
         '<div class="gmd-f full"><label>Titre</label><input type="text" class="gmd-titre" placeholder="Ex. : Contrat de travail signé"></div></div>' +
@@ -220,7 +220,7 @@
     var owner = null;
     try { owner = localStorage.getItem('gestionmel_clinique_token'); } catch (e) {}
     if (!owner) { alert('Pour relier cet appareil à votre clinique, ouvrez d\'abord l\'outil « Fiche d\'information employé » une fois sur cet appareil (dans votre portail), puis revenez ici.'); return; }
-    var sigs = document.querySelectorAll('.gm-sig'), vides = 0;
+    var sigs = Array.prototype.filter.call(document.querySelectorAll('.gm-sig'), function (z) { return z.offsetParent !== null && !z.closest('.gmd-fond,.gm-ctl,[hidden]'); }), vides = 0;
     sigs.forEach(function (z) { if (z.estVide && z.estVide()) vides++; });
     var f = boite('<h3>📁 Enregistrer dans le dossier de l\'employé</h3><p>Une copie PDF de ce document, avec les signatures, sera déposée dans le dossier de l\'employé(e), dans la « Fiche d\'information employé ».' +
       (sigs.length && vides ? '<br><strong>⚠️ ' + vides + ' zone' + (vides > 1 ? 's' : '') + ' de signature vide' + (vides > 1 ? 's' : '') + '.</strong>' : '') + '</p>' +
