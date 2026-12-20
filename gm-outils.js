@@ -415,8 +415,9 @@
     document.querySelectorAll('input').forEach(function (i) {
       var t = (i.getAttribute('type') || 'text').toLowerCase();
       if (t !== 'text' || i.closest(EXCLU)) return;
+      if (i.getAttribute('data-gm-sig')) return;  /* déjà transformée : évite les zones en double (20 décembre 2026) */
       var suiv = i.nextElementSibling;
-      if (suiv && suiv.classList.contains('gm-sig')) return;
+      if (suiv && suiv.classList.contains('gm-sig')) { i.setAttribute('data-gm-sig', '1'); return; }
       var boite = i.closest('.field,.champ,.ff,.sfield,.sig-field,.sig-f,.form-group,.fg,td,li') || i.parentElement;
       var lab = boite ? boite.querySelector('label') : null;
       if (lab && boite.querySelectorAll('input[type=text],input:not([type])').length > 1 && lab.htmlFor !== i.id) lab = null;
@@ -425,7 +426,7 @@
       if (/signature/i.test(texte)) { if (NON.test(propre(texte))) return; lbl = propre(texte); }
       else if (/signature/i.test(ph)) { lbl = 'Signature' + (texte ? ' : ' + propre(texte) : ''); }
       else return;
-      i.style.display = 'none';
+      i.style.display = 'none'; i.setAttribute('data-gm-sig', '1');
       i.parentNode.insertBefore(zone(lbl), i.nextSibling);
     });
     /* 2. Lignes écrites « Signature ______ » */
