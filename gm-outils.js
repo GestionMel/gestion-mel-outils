@@ -294,9 +294,10 @@
     if (GM.majBoutonEmp) GM.majBoutonEmp();
     var r = document.getElementById('gmBtnReset'); if (r) r.addEventListener('click', GM.reinitialiser);
     var ba = document.getElementById('gmBtnAide'); if (ba) ba.addEventListener('click', GM.aide);
-    document.getElementById('gmBtnPrint').addEventListener('click', function () { setEdition(false); window.print(); });
+    document.getElementById('gmBtnPrint').addEventListener('click', function () { setEdition(false); GM.imprimer(); });
     document.getElementById('gmBtnPdf').addEventListener('click', function () {
       setEdition(false);
+      if (GM.dansApp) return GM.panneauPdf();
       alert('Pour enregistrer en PDF : dans la fenêtre qui va s\'ouvrir, choisissez « Enregistrer au format PDF » (ou « Microsoft Print to PDF ») comme imprimante, puis cliquez sur Enregistrer.');
       window.print();
     });
@@ -966,6 +967,162 @@
     }).then(function (r) { if (r.error) throw r.error; return r.data; });
   };
   GM.jeton = function () { try { var t = localStorage.getItem(CLE_JETON); return t && /^[0-9a-f-]{36}$/i.test(t) ? t : null; } catch (e) { return null; } };
+
+  /* ---------- PDF, impression et « 📤 Envoyer à la clinique », aussi dans l'application Thinkific (20 décembre 2026) ----------
+     Dans l'application, l'impression et les fenêtres d'alerte sont bloquées : on crée le PDF nous-mêmes. */
+  var UA = navigator.userAgent || '';
+  GM.dansApp = /; wv\)|Thinkific/i.test(UA) || (/iPhone|iPad|iPod/.test(UA) && !/Safari\//.test(UA)) ||
+    (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1 && !/Safari\//.test(UA));
+  var impressionVue = false, printOrig = window.print;
+  window.addEventListener('beforeprint', function () { impressionVue = true; });
+  GM.imprimer = function () {
+    impressionVue = false;
+    if (GM.dansApp || !printOrig) { GM.panneauPdf(); return; }
+    var t0 = Date.now();
+    try { printOrig.call(window); } catch (e) { GM.panneauPdf(); return; }
+    setTimeout(function () { if (!impressionVue && Date.now() - t0 < 3000) GM.panneauPdf(); }, 1200);
+  };
+  try { window.print = GM.imprimer; } catch (e) {}
+  GM.titreDocument = function () {
+    var h = document.querySelector('.doc-header h1, .container h1, h1');
+    var t = (h ? h.textContent : document.title) || 'Document';
+    return t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 140) || 'Document';
+  };
+  function chargerScript(src, test) {
+    return new Promise(function (ok, ko) {
+      if (test()) return ok();
+      var s = document.createElement('script'); s.src = src;
+      s.onload = function () { test() ? ok() : ko(new Error('chargement')); }; s.onerror = function () { ko(new Error('chargement')); };
+      document.head.appendChild(s);
+    });
+  }
+  /* Crée le PDF de la page (comme l'impression), retourne un Blob */
+  GM.genererPdf = function (leger) {
+    return chargerScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js', function () { return !!window.html2pdf; }).then(function () {
+      if (GM.edition) GM.edition(false);
+      GM.preparerImpression();
+      document.body.classList.add('gm-capture');
+      var txt = '';
+      Array.prototype.forEach.call(document.styleSheets, function (sh) {
+        var regles; try { regles = sh.cssRules; } catch (e) { return; }
+        Array.prototype.forEach.call(regles || [], function (r) {
+          if (r.media && /print/.test(r.media.mediaText || '') && r.cssRules) Array.prototype.forEach.call(r.cssRules, function (x) { txt += x.cssText + '\n'; });
+        });
+      });
+      txt += '.gm-capture ::placeholder{color:transparent!important;opacity:0!important}.gm-capture ::-webkit-input-placeholder{color:transparent!important}\n';
+      var simu = document.createElement('style'); simu.textContent = txt; document.head.appendChild(simu);
+      var nettoyer = function () { document.body.classList.remove('gm-capture'); simu.remove(); };
+      var cible = document.querySelector('[data-gm-pdf]') || document.querySelector('.container') || document.body;
+      var opt = { margin: [8, 8, 10, 8], filename: 'document.pdf', image: { type: 'jpeg', quality: leger ? 0.8 : 0.92 },
+        html2canvas: { scale: leger ? 1.35 : 1.6, useCORS: true, backgroundColor: '#ffffff', scrollY: 0 },
+        jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['.gm-sig', 'tr', '.sig-block', '.signature-section'] } };
+      return window.html2pdf().set(opt).from(cible).outputPdf('blob').then(function (b) { nettoyer(); return new Blob([b], { type: 'application/pdf' }); },
+        function (e) { nettoyer(); throw e; });
+    });
+  };
+  function nomFichier(t) { return String(t || 'document').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120) + '.pdf'; }
+  GM.telechargerPdf = function (blob, nom) {
+    nom = nomFichier(nom);
+    try {
+      var fi = new File([blob], nom, { type: 'application/pdf' });
+      if ((GM.dansApp || navigator.maxTouchPoints > 1) && navigator.canShare && navigator.canShare({ files: [fi] })) return navigator.share({ files: [fi], title: nom }).catch(function () {});
+    } catch (e) {}
+    var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = nom;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+  };
+  function enBase64(blob) {
+    return new Promise(function (ok, ko) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.onerror = ko; r.readAsDataURL(blob); });
+  }
+  function aDesSignatures() {
+    return Array.prototype.some.call(document.querySelectorAll('.gm-sig'), function (z) { return z.offsetParent !== null && !z.closest('.gm-ctl,[hidden]'); });
+  }
+  /* Fenêtre « Imprimer ou enregistrer » : remplace l'impression quand elle est bloquée */
+  GM.panneauPdf = function () {
+    var vieux = document.querySelector('.gm-panneau-pdf'); if (vieux) vieux.remove();
+    var patient = !GM.dossier, sig = aDesSignatures();
+    var f = boiteSimple('<h3>📄 Imprimer ou enregistrer ce document</h3>' +
+      '<p>' + (GM.dansApp ? 'Dans l\'application, l\'impression n\'est pas offerte. ' : 'L\'impression ne s\'est pas ouverte. ') + 'Choisissez plutôt :</p>' +
+      '<div style="display:flex;flex-direction:column;gap:8px">' +
+      (patient ? '<button type="button" class="p" data-a="clin">📤 Envoyer à la clinique</button><div style="font-size:.76rem;color:#5a6a80;margin:-4px 0 4px">Le PDF' + (sig ? ' signé' : '') + ' arrive à l\'ordinateur de la clinique, dans l\'outil Documents patients à distance, onglet « 📥 Documents reçus ».</div>' : '') +
+      (GM.dossier ? '<button type="button" class="p" data-a="dos">📁 Enregistrer dans le dossier de l\'employé(e)</button>' : '') +
+      '<button type="button" data-a="tel">⬇️ Créer le PDF sur cet appareil</button>' +
+      '<p class="gm-pmsg" style="margin:4px 0 0;font-size:.8rem"></p></div>' +
+      '<div class="act"><button type="button" data-a="n">Fermer</button></div>');
+    f.classList.add('gm-panneau-pdf');
+    var m = f.querySelector('.gm-pmsg');
+    function fermer() { f.remove(); try { window.dispatchEvent(new Event('afterprint')); } catch (e) {} }
+    f.addEventListener('click', function (e) {
+      var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) return;
+      if (a === 'n') return fermer();
+      if (a === 'clin') { fermer(); return GM.envoyerClinique(); }
+      if (a === 'dos') { fermer(); var b = document.getElementById('gmBtnDossier'); if (b) b.click(); else if (GM.dossier.versDossier) GM.dossier.versDossier(); return; }
+      if (a === 'tel') {
+        e.target.disabled = true; m.style.color = '#5a6a80'; m.textContent = 'Création du PDF...';
+        GM.genererPdf(false).then(function (blob) {
+          GM.telechargerPdf(blob, GM.titreDocument());
+          m.style.color = '#0b6e4f';
+          m.textContent = '✅ PDF créé. Si rien ne s\'ouvre sur cet appareil, utilisez plutôt ' + (patient ? '« Envoyer à la clinique »' : '« Enregistrer dans le dossier »') + '.';
+          e.target.disabled = false;
+        }, function (er) { console.error(er); m.style.color = '#b42318'; m.textContent = 'Le PDF n\'a pas pu être créé. Vérifiez la connexion Internet et réessayez.'; e.target.disabled = false; });
+      }
+    });
+  };
+  /* Envoyer le document (signé) en PDF dans « Documents reçus » de la clinique */
+  GM.envoyerClinique = function () {
+    if (!GM.jeton()) { var f0 = boiteSimple('<h3>📤 Envoyer à la clinique</h3><p>' + messageJeton() + '</p><div class="act"><button type="button" class="p" data-a="n">OK</button></div>'); f0.querySelector('[data-a=n]').onclick = function () { f0.remove(); }; return; }
+    var sigs = Array.prototype.filter.call(document.querySelectorAll('.gm-sig'), function (z) { return z.offsetParent !== null && !z.closest('.gm-ctl,[hidden]'); });
+    var vides = sigs.filter(function (z) { return z.estVide && z.estVide(); }).length;
+    var f = boiteSimple('<h3>📤 Envoyer à la clinique</h3>' +
+      '<p>Une copie PDF de ce document' + (sigs.length ? ', avec les signatures,' : '') + ' sera envoyée dans l\'outil Documents patients à distance, onglet « 📥 Documents reçus ». La secrétaire pourra l\'ouvrir à son ordinateur et la transférer au dossier du patient.' +
+      (vides ? '<br><strong style="color:#b42318">⚠️ ' + vides + ' zone' + (vides > 1 ? 's' : '') + ' de signature vide' + (vides > 1 ? 's' : '') + '.</strong>' : '') + '</p>' +
+      '<label>Nom du patient</label><input type="text" class="gm-e1" placeholder="Prénom et nom">' +
+      '<label>Date de naissance du patient</label><input type="date" class="gm-e2">' +
+      '<label>Titre du document</label><input type="text" class="gm-e3">' +
+      '<p class="gm-pmsg" style="margin:8px 0 0"></p>' +
+      '<div class="act"><button type="button" data-a="n">Annuler</button><button type="button" class="p" data-a="o">📤 Envoyer</button></div>');
+    var m = f.querySelector('.gm-pmsg'), bo = f.querySelector('[data-a=o]');
+    f.querySelector('.gm-e3').value = GM.titreDocument();
+    f.querySelector('[data-a=n]').onclick = function () { f.remove(); };
+    bo.onclick = function () {
+      var nom = f.querySelector('.gm-e1').value.trim(), nais = f.querySelector('.gm-e2').value.trim(), titre = f.querySelector('.gm-e3').value.trim() || GM.titreDocument();
+      m.style.color = '#b42318';
+      if (!nom) return (m.textContent = 'Inscrivez le nom du patient.');
+      var jma = nais.match(/^(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](\d{4})$/);
+      if (jma) nais = jma[3] + '-' + ('0' + jma[2]).slice(-2) + '-' + ('0' + jma[1]).slice(-2);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(nais) || isNaN(new Date(nais + 'T12:00:00'))) return (m.textContent = 'Inscrivez la date de naissance du patient (jour/mois/année).');
+      bo.disabled = true; m.style.color = '#5a6a80'; m.textContent = 'Création du PDF...';
+      f.style.visibility = 'hidden';
+      GM.genererPdf(true).then(function (blob) {
+        f.style.visibility = '';
+        if (blob.size > 2900000) throw { erreur: 'trop_gros' };
+        m.textContent = 'Envoi en cours...';
+        return enBase64(blob).then(function (b64) {
+          return GM.rpc('dp_deposer_outil', { p_owner_token: GM.jeton(), p_appareil: GM.appareil(), p_titre: titre, p_nom: nom, p_naissance: nais, p_pdf: b64 });
+        });
+      }).then(function (r) {
+        if (!r || !r.ok) throw r || {};
+        f.querySelector('.gm-prof').innerHTML = '<h3>✅ Envoyé à la clinique</h3><p>Le document de <strong>' + escH(nom) + '</strong> est dans l\'outil Documents patients à distance, onglet « 📥 Documents reçus ». À l\'ordinateur, ouvrez-le, enregistrez le PDF dans le dossier du patient de votre logiciel dentaire, puis cliquez sur « Marquer comme transféré ».</p><div class="act"><button type="button" class="p">OK</button></div>';
+        f.querySelector('.gm-prof button').onclick = function () { f.remove(); };
+      }).catch(function (e) {
+        console.error(e); f.style.visibility = ''; bo.disabled = false; m.style.color = '#b42318';
+        var er = e && e.erreur;
+        m.textContent = er === 'appareil' ? 'Cet appareil n\'est pas relié à la clinique. Reliez-le dans « 🏥 Ma clinique », section « Mes appareils ».'
+          : er === 'trop_gros' ? 'Ce document est trop volumineux pour être envoyé. Enregistrez-le à l\'ordinateur.'
+          : er === 'trop_envois' ? 'Limite d\'envois atteinte pour l\'heure. Réessayez plus tard.'
+          : (e && (e.code === 'PGRST202' || /dp_deposer_outil/.test(e.message || ''))) ? 'Cette fonction n\'est pas encore activée pour votre clinique. Communiquez avec Gestion Mel.'
+          : 'Envoi impossible. Vérifiez la connexion Internet et réessayez.';
+      });
+    };
+  };
+  /* Bouton « 📤 Envoyer à la clinique » dans la barre des outils signés qui ne sont pas des documents d'employés */
+  GM.boutonClinique = function () {
+    if (GM.dossier || document.getElementById('gmBtnClin') || document.body.hasAttribute('data-gm-sans-envoi')) return;
+    var barre = document.querySelector('.gm-barre'); if (!barre || !aDesSignatures()) return;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'gmBtnClin'; b.textContent = '📤 Envoyer à la clinique';
+    b.title = 'Envoyer ce document signé à l\'ordinateur de la clinique (Documents reçus)';
+    b.addEventListener('click', function () { if (GM.edition) GM.edition(false); GM.envoyerClinique(); });
+    var p = document.getElementById('gmBtnPrint'); barre.insertBefore(b, p || null);
+  };
   function boiteSimple(html) {
     var f = document.createElement('div'); f.className = 'gm-prof-fond gm-ctl'; f.style.zIndex = '10001';
     f.innerHTML = '<div class="gm-prof">' + html + '</div>'; document.body.appendChild(f); return f;
@@ -1560,6 +1717,7 @@
     GM.preparerSignatures();
     document.querySelectorAll('.gm-sig').forEach(GM.signature);
     GM.surveillerSignatures();
+    setTimeout(function () { try { GM.boutonClinique(); } catch (e) {} }, 900);
     GM.preparerDatesNaissance();
     setInterval(function () { try { GM.preparerDatesNaissance(); GM.proposerCourrielNotif(); } catch (e) {} }, 1500);
     if (document.body.hasAttribute('data-gm-barre')) GM.barre({ info: document.body.getAttribute('data-gm-barre') || undefined });

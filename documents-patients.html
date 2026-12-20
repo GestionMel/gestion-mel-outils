@@ -532,7 +532,7 @@ async function chargerListe() {
   $('nbRecus').textContent = att ? '(' + att + ' à transférer)' : '';
   if (!docs.length) { $('liste').innerHTML = '<div class="vide">Aucun document reçu pour le moment.<br>Dans l\'onglet « Lien et configuration », copiez votre lien pour l\'ajouter à vos confirmations de rendez-vous.</div>'; return; }
   $('liste').innerHTML = '<table class="liste"><thead><tr><th>Reçu le</th><th>Patient</th><th>Né(e) le</th><th>Document</th><th>Statut</th><th class="no-print"></th></tr></thead><tbody>' +
-    docs.map(d => '<tr><td>' + dth(d.recu_le) + '</td><td><strong>' + esc(d.nom) + '</strong></td><td>' + esc(d.naissance || '') + '</td><td>' + esc((d.docs && d.docs.length) ? nomsDocs(d.docs) : (d.type === 'nouveau' ? 'Questionnaire médical' : 'Mise à jour') + ' + Loi 25') + '</td>' +
+    docs.map(d => '<tr><td>' + dth(d.recu_le) + '</td><td><strong>' + esc(d.nom) + '</strong></td><td>' + esc(d.naissance || '') + '</td><td>' + esc((d.docs || []).includes('outil') ? '📤 ' + (d.titre || 'Document signé à la clinique') : (d.docs && d.docs.length) ? nomsDocs(d.docs) : (d.type === 'nouveau' ? 'Questionnaire médical' : 'Mise à jour') + ' + Loi 25') + '</td>' +
       '<td>' + (d.statut === 'transfere' ? '<span class="pastille p-transfere">Transféré</span><div style="font-size:.72rem;color:#8a9ab0">Effacé le ' + dt(d.expire_le) + '</div>' : '<span class="pastille p-recu">À transférer</span>') + '</td>' +
       '<td class="no-print"><button class="btn s" data-voir="' + d.id + '">Ouvrir</button></td></tr>').join('') + '</tbody></table>';
 }
@@ -542,6 +542,7 @@ async function ouvrir(id) {
   let d;
   try { d = await rpc('dp_lire', { p_cle: cle, p_id: id }); if (!d || !d.ok) throw d; } catch (e) { return alert('Impossible d\'ouvrir ce document.'); }
   const x = d.documents || {};
+  if (x.source === 'outil' && x.pdf) return ouvrirPdfOutil(d, x);
   const ligne = l => { const oui = l.r === 'Oui'; return '<div class="q"><div class="l">' + esc(l.q) + '</div><div class="r' + (oui ? ' oui' : '') + '">' + esc(l.r) + '</div></div>'; };
   $('zoneListe').classList.add('cache'); $('zoneConfig').classList.add('cache'); $('zoneEnvoyer').classList.add('cache');
   $('vue').classList.remove('cache');
@@ -573,6 +574,32 @@ async function ouvrir(id) {
   $('vPdf').onclick = () => { const t = document.title; document.title = (d.nom || 'Patient') + ' - ' + (x.titre || 'Documents') + ' - ' + (d.recu_le || '').slice(0, 10); window.print(); setTimeout(() => document.title = t, 1000); };
   $('vTrans').onclick = async () => { try { await rpc('dp_transferer', { p_cle: cle, p_id: d.id, p_transfere: d.statut !== 'transfere' }); $('vRetour').click(); } catch (e) { alert('Connexion impossible.'); } };
   $('vSuppr').onclick = async () => { if (!confirm('Supprimer définitivement les documents de ' + d.nom + '? Assurez-vous qu\'ils sont déjà dans le dossier du patient. Cette action ne peut pas être annulée.')) return; try { await rpc('dp_supprimer', { p_cle: cle, p_id: d.id }); $('vRetour').click(); } catch (e) { alert('Connexion impossible.'); } };
+}
+
+// Document signé à la clinique, envoyé d'un outil avec « 📤 Envoyer à la clinique » (20 décembre 2026)
+function ouvrirPdfOutil(d, x) {
+  let blob;
+  try { const bin = atob(x.pdf), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); blob = new Blob([u], { type: 'application/pdf' }); }
+  catch (e) { return alert('Impossible d\'ouvrir ce document.'); }
+  const url = URL.createObjectURL(blob);
+  const nom = ((d.nom || 'Patient') + ' - ' + (x.titre || 'Document') + ' - ' + (d.recu_le || '').slice(0, 10)).replace(/[\\/:*?"<>|]/g, '') + '.pdf';
+  $('zoneListe').classList.add('cache'); $('zoneConfig').classList.add('cache'); $('zoneEnvoyer').classList.add('cache');
+  $('vue').classList.remove('cache');
+  $('vue').innerHTML = '<div class="ligne no-print" style="margin-bottom:14px"><button class="btn s" id="vRetour">← Retour à la liste</button><button class="btn" id="vPdf">📄 Enregistrer le PDF</button><button class="btn s" id="vOuvrir">🔎 Ouvrir dans un onglet</button>' +
+    (d.statut === 'transfere' ? '<button class="btn s" id="vTrans">↩️ Remettre « À transférer »</button>' : '<button class="btn v" id="vTrans">✅ Marquer comme transféré</button>') +
+    '<button class="btn r" id="vSuppr">🗑️ Supprimer</button></div>' +
+    '<div class="doc"><h2>' + esc(x.titre || 'Document signé à la clinique') + '</h2>' +
+    '<div class="q"><div class="l">Patient</div><div class="r">' + esc(d.nom) + '</div></div>' +
+    '<div class="q"><div class="l">Date de naissance</div><div class="r">' + esc(d.naissance || '') + '</div></div>' +
+    '<div class="q"><div class="l">Reçu le</div><div class="r">' + dth(d.recu_le) + ' (signé à la clinique, envoyé d\'une tablette ou d\'un poste)</div></div>' +
+    '<object data="' + url + '" type="application/pdf" style="width:100%;height:75vh;border:1px solid #d0dff0;border-radius:8px;margin-top:14px"><p style="font-size:.86rem">L\'aperçu n\'est pas offert ici : cliquez sur « 📄 Enregistrer le PDF ».</p></object>' +
+    '<p style="font-size:.7rem;color:#8a9ab0;margin-top:18px">Document envoyé par le bouton « Envoyer à la clinique » d\'un outil Gestion Mel. © Gestion Mel 2026. Tous droits réservés.</p></div>';
+  scrollTo(0, 0);
+  $('vRetour').onclick = () => { URL.revokeObjectURL(url); montrerZone('liste'); chargerListe(); };
+  $('vPdf').onclick = () => { const a = document.createElement('a'); a.href = url; a.download = nom; document.body.appendChild(a); a.click(); a.remove(); };
+  $('vOuvrir').onclick = () => window.open(url, '_blank');
+  $('vTrans').onclick = async () => { try { await rpc('dp_transferer', { p_cle: cle, p_id: d.id, p_transfere: d.statut !== 'transfere' }); $('vRetour').click(); } catch (e) { alert('Connexion impossible.'); } };
+  $('vSuppr').onclick = async () => { if (!confirm('Supprimer définitivement le document de ' + d.nom + '? Assurez-vous qu\'il est déjà dans le dossier du patient. Cette action ne peut pas être annulée.')) return; try { await rpc('dp_supprimer', { p_cle: cle, p_id: d.id }); $('vRetour').click(); } catch (e) { alert('Connexion impossible.'); } };
 }
 
 (async function init() {
