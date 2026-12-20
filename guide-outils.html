@@ -75,6 +75,12 @@ footer{text-align:center;color:var(--gris);font-size:.85rem;padding:24px 10px 40
   .pied-impr{display:block!important;text-align:center;font-size:.8rem;color:#555;margin-top:30px}
 }
 .pied-impr{display:none}
+.tutos{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:10px}
+.tuto{background:#fff;border:1px solid var(--bord);border-radius:14px;padding:14px}
+.tuto h3{margin:0 0 4px;font-size:1.02rem}.tuto p{margin:0 0 10px;font-size:.9rem;color:var(--gris)}
+.tuto video,.vid{width:100%;border-radius:10px;background:#0d1b2a;display:block}
+.vid{margin:10px 0}
+@media print{.tutos,.vid{display:none}}
 </style>
 </head>
 <body data-gm-sans-licence>
@@ -85,6 +91,7 @@ footer{text-align:center;color:var(--gris);font-size:.85rem;padding:24px 10px 40
 </header>
 <nav class="sommaire">
   <a href="#demarrer">🚀 Bien démarrer</a>
+  <a href="#tutoriels">🎬 Tutoriels</a>
   <a href="#boutons">🧰 Les boutons</a>
   <a href="#outils">📚 Outil par outil</a>
   <a href="#aide">❓ Besoin d'aide</a>
@@ -131,6 +138,17 @@ footer{text-align:center;color:var(--gris);font-size:.85rem;padding:24px 10px 40
       <li>Un changement n'apparaît pas? Rechargez la page au complet : <b>Ctrl + Maj + R</b> (Cmd + Maj + R sur Mac).</li>
       <li>Le bouton « Terminer et continuer » de l'Académie est sans danger : il passe simplement à l'outil suivant.</li>
     </ul>
+  </div>
+</section>
+
+<section id="tutoriels">
+  <h2>🎬 Tutoriels</h2>
+  <p class="intro">De courtes vidéos, sans son, avec les étapes écrites à l'écran. Les exemples utilisent une clinique fictive.</p>
+  <div class="tutos">
+    <div class="tuto"><h3>1. Ouvrir le portail et relier un appareil</h3><p>Ordinateur, réception, tablette : une seule fois par appareil. Avec le mot de passe secret de la gestionnaire.</p><video controls preload="none" playsinline poster="videos/tutoriel-1.jpg" src="videos/tutoriel-1-relier-appareil.mp4"></video></div>
+    <div class="tuto"><h3>2. Remplir « Ma clinique »</h3><p>Vos renseignements et votre logo, repris automatiquement dans tous vos outils.</p><video controls preload="none" playsinline poster="videos/tutoriel-2.jpg" src="videos/tutoriel-2-ma-clinique.mp4"></video></div>
+    <div class="tuto"><h3>3. Créer le dossier d'une employée</h3><p>Dans l'outil Fiches et dossiers des employés.</p><video controls preload="none" playsinline poster="videos/tutoriel-3.jpg" src="videos/tutoriel-3-dossier-employee.mp4"></video></div>
+    <div class="tuto"><h3>4. Faire signer à l'écran et ranger dans le dossier</h3><p>Signature au stylet sur la tablette, puis copie PDF dans le dossier de l'employée.</p><video controls preload="none" playsinline poster="videos/tutoriel-4.jpg" src="videos/tutoriel-4-signer-ranger.mp4"></video></div>
   </div>
 </section>
 
@@ -353,7 +371,8 @@ window.GUIDE_FICHES = {
       if (f){
         h += '<p class="but"><b>À quoi ça sert :</b> ' + f.but + '</p>';
         if (f.qui) h += '<p class="qui">👥 ' + esc(f.qui) + '</p>';
-        if (f.video) h += '<div class="video">🎬 Vidéo explicative à venir (sans son, avec les étapes à l\'écran)</div>';
+        if (typeof f.video === 'string') h += '<video class="vid" controls preload="none" playsinline src="videos/' + f.video + '.mp4" poster="videos/' + f.video + '.jpg"></video>';
+        else if (f.video) h += '<div class="video">🎬 Vidéo explicative à venir (sans son, avec les étapes à l\'écran)</div>';
         h += '<ol>' + f.etapes.map(function(e){ return '<li>' + e + '</li>'; }).join('') + '</ol>';
         if (f.astuces && f.astuces.length) h += '<div class="astuce">💡 ' + f.astuces.join('<br>💡 ') + '</div>';
         h += '<div class="actions"><button class="btn" type="button" data-impr>🖨️ Imprimer cette fiche</button></div>';
