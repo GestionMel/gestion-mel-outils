@@ -495,6 +495,7 @@ window.gmAcces = (function () {
 
 <style id="gm-print-entete">@media print{.doc-header,.doc-header *,.entete,.entete *,.header,.header *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}}</style>
 <style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
+<style>.crit-x{margin-left:auto;background:none;border:none;color:#c0392b;cursor:pointer;font-size:14px;padding:2px 6px}.critere-nom{display:flex;gap:8px;align-items:center}[data-ck]:focus{outline:2px solid #27abc2;border-radius:4px;background:#f4fbfd}.crit-actions{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}.crit-aide{width:100%;font-size:13px;color:#5a6a80;margin:0 0 4px}@media print{.crit-x,.crit-actions{display:none!important}}</style>
 </head>
 <body data-gm-rh data-gm-dossier="Évaluation">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -799,17 +800,88 @@ let empStatut = 'aucun', empLien = null, empTermineLe = null, partieVisible = tr
 let liste = [];
 
 // ---------------- CRITÈRES ET NOTES ----------------
+/* Critères propres au poste (21 décembre 2026) : ajoutés aux 15 critères généraux selon le poste inscrit.
+   La liste est modifiable par la gestionnaire (modifier, ajouter, supprimer) et gardée avec l'évaluation. */
+const CRIT_POSTE = {
+  hygieniste: { titre: 'Hygiéniste dentaire', c: [
+    ['hyg1', 'Respect du temps prévu aux rendez-vous', "Termine ses rendez-vous dans le temps prévu au gabarit, sans retarder le patient suivant."],
+    ['hyg2', 'Inscription complète des actes', "Inscrit tous les actes faits (unités de détartrage selon le temps réel, fluorure, radiographies selon les intervalles) pour qu'ils soient facturés."],
+    ['hyg3', 'Évaluation et dépistage', "Fait la charte parodontale et le dépistage selon les protocoles, et note clairement ses observations au dossier."],
+    ['hyg4', 'Rappels et prochain rendez-vous', "S'assure que chaque patient repart avec son prochain rappel fixé."],
+    ['hyg5', 'Enseignement et plans de traitement', "Explique au patient ses besoins et l'encourage à accepter le plan de traitement recommandé par le dentiste."]] },
+  assistante: { titre: 'Assistante dentaire', c: [
+    ['ass1', 'Préparation et montage des salles', "Prépare la salle et le matériel avant chaque rendez-vous, selon les listes de montage."],
+    ['ass2', 'Assistance au fauteuil', "Anticipe les besoins du dentiste et aide à respecter le temps prévu des traitements."],
+    ['ass3', 'Prévention des infections', "Applique les protocoles de désinfection et de stérilisation en tout temps."],
+    ['ass4', 'Tenue des dossiers', "Complète les notes et les informations au dossier avec exactitude."],
+    ['ass5', 'Gestion du matériel', "Signale les bas niveaux de stock et participe à l'inventaire."]] },
+  secretaire: { titre: 'Secrétaire dentaire', c: [
+    ['sec1', "Gestion de l'horaire", "Comble rapidement les ouvertures (liste prioritaire, rappels) et optimise l'horaire des dentistes et des hygiénistes."],
+    ['sec2', 'Confirmations et annulations', "Confirme les rendez-vous et applique la politique d'annulation de la clinique."],
+    ['sec3', 'Facturation et assurances', "Facture correctement, transmet les réclamations et fait le suivi des refus et de la délégation de paiement."],
+    ['sec4', 'Comptes à recevoir et fin de journée', "Fait le suivi des soldes des patients et balance la fin de journée sans écart."],
+    ['sec5', 'Planification des traitements', "Planifie les traitements acceptés et les rappels sans délai."]] },
+  sterilisation: { titre: 'Stérilisation', c: [
+    ['ste1', 'Respect des protocoles de stérilisation', "Applique les étapes de nettoyage, d'emballage et de stérilisation selon les normes."],
+    ['ste2', 'Tenue des registres', "Remplit les registres de stérilisation (cycles, tests) sans oubli."],
+    ['ste3', 'Roulement des instruments', "S'assure que les instruments sont prêts à temps pour les salles."],
+    ['ste4', 'Ouverture, fermeture et entretien des salles', "Ouvre et ferme les salles, nettoie les filtres, monte et démonte les salles."],
+    ['ste5', 'Sécurité et SIMDUT', "Manipule les produits selon les fiches de données de sécurité et signale tout incident."]] },
+  coordination: { titre: 'Coordination et gestion', c: [
+    ['coo1', 'Suivi des plans de traitement', "Présente les plans de traitement et en fait le suivi jusqu'à leur acceptation."],
+    ['coo2', 'Organisation et échéances', "Respecte les échéances administratives et suit les priorités de la direction."],
+    ['coo3', "Soutien à l'équipe", "Répond aux questions de l'équipe et aide à régler les problèmes du quotidien."],
+    ['coo4', 'Communication avec la direction', "Informe la direction des enjeux, avec des faits et des solutions."]] }
+};
+function groupesPoste(p) {
+  p = (p || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const g = [];
+  if (/hygien/.test(p)) g.push('hygieniste');
+  if (/assist/.test(p)) g.push('assistante');
+  if (/secret|recept|accueil/.test(p)) g.push('secretaire');
+  if (/steril|urdm|preposee/.test(p)) g.push('sterilisation');
+  if (/coordo|coordin|gestion|gerant|direct/.test(p)) g.push('coordination');
+  return g;
+}
+function critDefaut() {
+  const L = criteres.map((c, i) => ({ k: String(i), nom: c.nom, def: c.def }));
+  groupesPoste(infos.poste).forEach(g => {
+    let perso = null; try { perso = JSON.parse(localStorage.getItem('gm_eval_crit_' + g) || 'null'); } catch (e) {}
+    (perso || CRIT_POSTE[g].c.map(x => ({ k: 'p_' + x[0], nom: x[1], def: x[2] }))).forEach(c => L.push(Object.assign({}, c, { g })));
+  });
+  return L;
+}
+function listeCrit() { return (infos.crit && infos.crit.length) ? infos.crit : critDefaut(); }
+function critModifiable() { return !modeEmploye && (typeof empStatut === 'undefined' || empStatut === 'aucun'); }
+function escC(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])); }
 function rendreCriteres() {
-  $('criteres-employe').innerHTML = criteres.map((c, i) => `
-    <div class="critere" id="crit-${i}">
-      <div class="critere-nom"><span>${c.nom}</span><span class="prec" id="prec-${i}" hidden></span></div>
-      <div class="critere-def">${c.def}</div>
+  const L = listeCrit(), edit = critModifiable();
+  let h = '', gPrec = null;
+  L.forEach(c => {
+    const g = c.g || null;
+    if (g !== gPrec && g) h += `<div class="eval-section-titre" style="margin-top:18px">Critères propres au poste : ${escC((CRIT_POSTE[g] || {}).titre || g)}</div>`;
+    if (g !== gPrec && !g && gPrec) h += `<div class="eval-section-titre" style="margin-top:18px">Autres critères</div>`;
+    gPrec = g;
+    const i = c.k;
+    h += `<div class="critere" id="crit-${i}">
+      <div class="critere-nom"><span${edit ? ` contenteditable="true" data-ck="${i}" data-cf="nom"` : ''}>${escC(c.nom)}</span><span class="prec" id="prec-${i}" hidden></span>${edit ? `<button type="button" class="crit-x gestion-seul no-print" data-sup="${i}" title="Supprimer ce critère">✕</button>` : ''}</div>
+      <div class="critere-def"${edit ? ` contenteditable="true" data-ck="${i}" data-cf="def"` : ''}>${escC(c.def)}</div>
       <div class="critere-notes">
         ${[1,2,3,4].map(n => `<button type="button" class="note-btn" id="btn-${i}-${n}" data-i="${i}" data-n="${n}">${n}</button>`).join('')}
         <button type="button" class="note-btn na" id="btn-${i}-na" data-i="${i}" data-n="na">N/A</button>
       </div>
-    </div>`).join('');
+    </div>`;
+  });
+  if (edit) h += `<div class="crit-actions gestion-seul no-print">
+      <p class="crit-aide">✏️ Cliquez sur le nom ou la description d'un critère pour le modifier. Les critères propres au poste s'ajoutent selon le « Poste occupé » (hygiéniste, assistante, secrétaire, stérilisation, coordination). Les critères ne sont plus modifiables une fois le lien envoyé à l'employé(e).</p>
+      <button type="button" class="btn btn-second btn-sm" data-crit="ajouter">＋ Ajouter un critère</button>
+      ${groupesPoste(infos.poste).length ? '<button type="button" class="btn btn-second btn-sm" data-crit="garder">📌 Garder ces critères pour ce poste</button>' : ''}
+      <button type="button" class="btn btn-second btn-sm" data-crit="origine">↺ Critères d'origine</button>
+    </div>`;
+  $('criteres-employe').innerHTML = h;
 }
+function figerCrit() { if (!infos.crit || !infos.crit.length) infos.crit = critDefaut().map(c => Object.assign({}, c)); infos.critPerso = true; }
+function apresCrit() { rendreCriteres(); listeCrit().forEach(c => marquerNote(c.k)); calculerMoyenne(); planifier(); }
 
 function marquerNote(idx) {
   const val = partie.notes[idx];
@@ -847,7 +919,9 @@ function remplir() {
   document.querySelectorAll('[data-k]').forEach(el => el.value = champs[el.dataset.k] || '');
   document.querySelectorAll('[data-p]').forEach(el => el.value = partie.champs[el.dataset.p] || '');
   ['sat1', 'sat2'].forEach(n => document.querySelectorAll(`input[name="${n}"]`).forEach(r => r.checked = r.value === champs[n]));
-  criteres.forEach((c, i) => marquerNote(i));
+  if (!modeEmploye && !infos.critPerso) infos.crit = critDefaut();
+  rendreCriteres();
+  listeCrit().forEach(c => marquerNote(c.k));
   calculerMoyenne();
 }
 
@@ -1006,7 +1080,7 @@ function courriel() {
 let jetonComparaison = 0;
 async function comparer() {
   const boite = $('comparaison'), moi = jetonComparaison = jetonComparaison + 1;
-  criteres.forEach((c, i) => { $('prec-' + i).hidden = true; });
+  listeCrit().forEach(c => { const i = c.k; $('prec-' + i).hidden = true; });
   boite.innerHTML = '';
   if (modeEmploye || !record) return;
   const p = precedente({ record_token: record, nom: infos.nom, date: infos.date }, liste);
@@ -1027,7 +1101,7 @@ async function comparer() {
     const r = await appel('eval_annuelle_get', { p_owner_token: cle, p_record_token: p.record_token });
     if (moi !== jetonComparaison || !r || !r.ok || !r.partie_employe) return;
     const notes = r.partie_employe.notes || {};
-    criteres.forEach((c, i) => {
+    listeCrit().forEach(c => { const i = c.k;
       const v = notes[i];
       if (v === undefined) return;
       const el = $('prec-' + i);
@@ -1073,7 +1147,7 @@ async function supprimer() {
 
 // ---------------- MODE EMPLOYÉ(E) ----------------
 async function transmettre() {
-  const manquants = criteres.map((c, i) => i).filter(i => partie.notes[i] === undefined);
+  const manquants = listeCrit().map(c => c.k).filter(i => partie.notes[i] === undefined);
   if (manquants.length) {
     manquants.forEach(i => $('crit-' + i).classList.add('manque'));
     if (!confirm(`Il reste ${manquants.length} critère(s) sans note (encadrés en orange). Transmettre quand même?`)) {
@@ -1136,9 +1210,43 @@ async function initEmploye() {
 
 // ---------------- ÉVÉNEMENTS ----------------
 function brancherFormulaire() {
+  $('criteres-employe').addEventListener('input', ev => {
+    const el = ev.target.closest('[data-ck]'); if (!el || !critModifiable()) return;
+    figerCrit();
+    const c = infos.crit.find(x => x.k === el.dataset.ck); if (c) c[el.dataset.cf] = el.textContent.trim();
+    planifier();
+  });
+  $('criteres-employe').addEventListener('click', ev => {
+    if (!critModifiable()) return;
+    const sup = ev.target.closest('[data-sup]');
+    if (sup) { const k = sup.dataset.sup; const c = listeCrit().find(x => x.k === k);
+      if (!confirm('Supprimer le critère « ' + (c ? c.nom : '') + ' » de cette évaluation?')) return;
+      figerCrit(); infos.crit = infos.crit.filter(x => x.k !== k); delete partie.notes[k]; apresCrit(); return; }
+    const a = ev.target.closest('[data-crit]'); if (!a) return;
+    if (a.dataset.crit === 'ajouter') {
+      figerCrit(); const k = 'c_' + Date.now().toString(36);
+      infos.crit.push({ k, nom: 'Nouveau critère', def: "Décrivez ce qui est attendu de l'employé(e)." }); apresCrit();
+      const el = document.querySelector(`[data-ck="${k}"][data-cf="nom"]`); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); document.getSelection().selectAllChildren(el); }
+    } else if (a.dataset.crit === 'garder') {
+      const L = listeCrit(); groupesPoste(infos.poste).forEach(g => { try { localStorage.setItem('gm_eval_crit_' + g, JSON.stringify(L.filter(c => c.g === g).map(c => ({ k: c.k, nom: c.nom, def: c.def })))); } catch (e) {} });
+      alert('📌 Ces critères seront proposés pour les prochaines évaluations de ce poste, sur cet appareil.');
+    } else if (a.dataset.crit === 'origine') {
+      if (!confirm("Revenir aux critères d'origine pour ce poste? Vos critères modifiés, ajoutés ou supprimés dans cette évaluation seront remplacés.")) return;
+      groupesPoste(infos.poste).forEach(g => { try { localStorage.removeItem('gm_eval_crit_' + g); } catch (e) {} });
+      infos.critPerso = false; infos.crit = critDefaut(); apresCrit();
+    }
+  });
+  let tPoste = null;
+  const majPoste = () => { clearTimeout(tPoste); tPoste = setTimeout(() => {
+    if (infos.critPerso || !critModifiable()) return;
+    const avant = listeCrit().map(c => c.k).join(','), apres = critDefaut();
+    if (apres.map(c => c.k).join(',') === avant) return;
+    infos.crit = apres; apresCrit();
+  }, 350); };
+  if (!modeEmploye) document.querySelectorAll('input[data-i="poste"]').forEach(el => { el.addEventListener('input', majPoste); el.addEventListener('change', majPoste); });
   $('criteres-employe').addEventListener('click', ev => {
     const b = ev.target.closest('.note-btn'); if (!b || b.disabled) return;
-    setNote(+b.dataset.i, b.dataset.n === 'na' ? 'na' : +b.dataset.n);
+    setNote(b.dataset.i, b.dataset.n === 'na' ? 'na' : +b.dataset.n);
   });
   document.querySelectorAll('[data-p]').forEach(el => {
     const maj = () => { partie.champs[el.dataset.p] = el.value; planifier(); };
