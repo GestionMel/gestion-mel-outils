@@ -526,7 +526,7 @@ function sync(inputId, selector) {
 
 function syncDate(inputId, selector) {
   const val = document.getElementById(inputId).value;
-  if (!val) return;
+  if (!val) { document.querySelectorAll(selector).forEach(el => el.textContent = el.getAttribute('data-placeholder') || '____________'); return; }
   const d = new Date(val + 'T12:00:00');
   const formatted = d.toLocaleDateString('fr-CA', { year:'numeric', month:'long', day:'numeric' });
   document.querySelectorAll(selector).forEach(el => el.textContent = formatted);
@@ -671,10 +671,12 @@ function addBenefit(btn){
   taBenef(tb); const f0=tb.lastElementChild.querySelector('textarea,input'); if(f0) f0.focus(); save();
 }
 // ===== SAUVEGARDE SUR CET ORDINATEUR =====
-let saveTimer=null;
+let saveTimer=null, gele=false;
 function save(){
   clearTimeout(saveTimer);
+  if(gele) return;
   saveTimer=setTimeout(()=>{
+    if(gele) return;
     try{
       document.querySelectorAll('.paper input').forEach(i=>{
         if(i.type==='checkbox'){ i.checked ? i.setAttribute('checked','') : i.removeAttribute('checked'); }
@@ -687,6 +689,35 @@ function save(){
     }catch(e){}
   },400);
 }
+/* Modèle 📌 de la clinique : garde les clauses ajoutées, retirées ou modifiées (sur tous les appareils reliés),
+   jamais les renseignements de l'employé(e) ni les signatures */
+function figerPaper(){
+  document.querySelectorAll('.paper input').forEach(i=>{
+    if(i.type==='checkbox'){ i.checked ? i.setAttribute('checked','') : i.removeAttribute('checked'); }
+    else i.setAttribute('value', i.value);
+  });
+  document.querySelectorAll('.paper textarea').forEach(t=>{ t.textContent=t.value; });
+}
+window.gmEtatModele = {
+  lire(){
+    figerPaper();
+    const c=document.querySelector('.paper').cloneNode(true);
+    c.querySelectorAll('[class]').forEach(el=>{ if([...el.classList].some(k=>/^s-/.test(k))) el.textContent=''; });
+    c.querySelectorAll('.gm-sig').forEach(d=>{ const lab=d.getAttribute('data-label'); [...d.attributes].forEach(at=>d.removeAttribute(at.name)); d.className='gm-sig'; if(lab) d.setAttribute('data-label',lab); d.innerHTML=''; });
+    c.querySelectorAll('.gm-initiales,.gm-date-txt').forEach(el=>{ if('value' in el) el.removeAttribute('value'); });
+    return { paper: c.innerHTML };
+  },
+  ecrire(e){
+    gele=true; clearTimeout(saveTimer);
+    let cur={}; try{ cur=JSON.parse(localStorage.getItem(STORE_KEY)||'{}')||{}; }catch(er){}
+    localStorage.setItem(STORE_KEY, JSON.stringify({paper:e.paper, fields:cur.fields||{}}));
+  },
+  apres(){
+    document.querySelectorAll('.fields-bar input:not([type=file]), .fields-bar select').forEach(x=>x.dispatchEvent(new Event('input',{bubbles:true})));
+    save();
+  },
+  enCours(){ const e=document.getElementById('f_employe'); return !!(e && e.value.trim()); }
+};
 function resetContrat(){
   if(!confirm('Effacer tout le contrat (informations et clauses) et recommencer à neuf ?')) return;
   try{ localStorage.removeItem(STORE_KEY); }catch(e){}

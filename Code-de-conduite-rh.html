@@ -286,9 +286,12 @@ function delArticle(btn){ btn.closest('.article').remove(); renumber(); }
 function syncClinic(){ q('#clinicName').textContent = q('#f_clinic').value; save(); }
 
 let timer = null;
+let gele = false;
 function save(){
   clearTimeout(timer);
+  if (gele) return;
   timer = setTimeout(() => {
+    if (gele) return;
     try {
       const f = {}; qa('input[id]').forEach(i => f[i.id] = i.value);
       const arts = qa('.container .article').map(a => a.outerHTML).join('');
@@ -296,6 +299,17 @@ function save(){
     } catch(e) {}
   }, 400);
 }
+/* Modèle 📌 de la clinique : garde les articles ajoutés, retirés ou modifiés, sur tous les appareils reliés */
+window.gmEtatModele = {
+  lire(){ return { arts: qa('.container .article').map(a => a.outerHTML).join('') }; },
+  ecrire(e){
+    gele = true; clearTimeout(timer);
+    let cur = {}; try { cur = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(er) {}
+    localStorage.setItem(KEY, JSON.stringify({ arts: e.arts, f: cur.f || {} }));
+  },
+  apres(){ const c = q('#f_clinic'), n = q('#clinicName'); if (c && n) n.textContent = c.value; save(); },
+  enCours(){ const e = document.getElementById('sig1'); return !!(e && e.value.trim()); }
+};
 function resetDoc(){
   if (!confirm('Revenir au modèle de départ ? Vos modifications et vos articles ajoutés seront effacés.')) return;
   try { localStorage.removeItem(KEY); } catch(e) {}

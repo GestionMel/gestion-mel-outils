@@ -904,17 +904,34 @@
     } finally { GM.__application = false; }
     memoriserPage();
   }
-  GM.remettreAuModele = function () {
+  /* Pages qui gardent leur propre structure (clauses du contrat, articles du code de conduite) :
+     le modèle 📌 garde aussi cette structure (m.etat). On l'écrit dans la page, on recharge,
+     puis on applique les valeurs du modèle et on vide les renseignements de l'employé(e). */
+  var CLE_APRES = 'gm_apres_modele:' + PAGE;
+  GM.remettreAuModele = function (apresRecharge) {
     var m = lireJ(CLE_MOD);
+    if (!apresRecharge && m && m.etat && window.gmEtatModele && gmEtatModele.ecrire) {
+      try {
+        gmEtatModele.ecrire(m.etat);
+        sessionStorage.setItem(CLE_APRES, '1');
+        ecrireJ(CLE_PGEN, generation());
+        setTimeout(function () { location.reload(); }, 60);
+        return;
+      } catch (e) {}
+    }
     appliquerValeurs(m ? m.v : {}, true);
     GM.remplirProfils(true);
+    if (window.gmEtatModele && gmEtatModele.apres) { try { gmEtatModele.apres(); } catch (e) {} }
     memoriserPage();
   };
   GM.demarrerParEmploye = function () {
     if (!GM.__parEmploye) return;
     pagePropre = Array.prototype.some.call(document.scripts, function (s) { return !s.src && /localStorage\.setItem/.test(s.textContent); });
-    var gen = generation(), sv = lireJ(CLE_VAL), m = lireJ(CLE_MOD), pg = lireJ(CLE_PGEN);
-    if (pagePropre) {
+    var gen = generation(), sv = lireJ(CLE_VAL), m = lireJ(CLE_MOD), pg = lireJ(CLE_PGEN), apres = false;
+    try { apres = sessionStorage.getItem(CLE_APRES) === '1'; sessionStorage.removeItem(CLE_APRES); } catch (e) {}
+    if (apres) {
+      GM.remettreAuModele(true);
+    } else if (pagePropre) {
       if (pg !== null && pg !== gen) GM.remettreAuModele();
     } else if (sv && sv.gen === gen) {
       appliquerValeurs(sv.v, false); GM.remplirProfils(false);
@@ -944,7 +961,7 @@
     f.addEventListener('click', function (e) {
       var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) { if (e.target === f) f.remove(); return; }
       if (a === 'annuler') return f.remove();
-      if (a === 'ok') { var mo = { date: Date.now(), v: lireValeurs(true) }; ecrireJ(CLE_MOD, mo); f.remove(); GM.pousser('modele:' + PAGE, mo, 'ce modèle').then(function (enLigne) { if (enLigne) alert('📌 Modèle enregistré, aussi en ligne pour tous vos appareils. Ce document reviendra à ce modèle pour chaque nouvel(le) employé(e).'); }); return; }
+      if (a === 'ok') { var mo = { date: Date.now(), v: lireValeurs(true) }; if (window.gmEtatModele && gmEtatModele.lire) { try { mo.etat = gmEtatModele.lire(); } catch (er) {} } ecrireJ(CLE_MOD, mo); f.remove(); GM.pousser('modele:' + PAGE, mo, 'ce modèle').then(function (enLigne) { if (enLigne) alert('📌 Modèle enregistré, aussi en ligne pour tous vos appareils. Ce document reviendra à ce modèle pour chaque nouvel(le) employé(e).'); }); return; }
       if (a === 'revenir') { if (!confirm('Remplacer le contenu actuel par le modèle de votre clinique?')) return; f.remove(); GM.remettreAuModele(); return; }
       if (a === 'suppr') { if (!confirm('Supprimer le modèle de ce document? Le contenu actuel ne change pas.')) return; ecrireJ(CLE_MOD, null); f.remove(); GM.pousser('modele:' + PAGE, null, 'la suppression du modèle'); }
     });
@@ -1184,6 +1201,7 @@
         if (GM.__parEmploye && !GM.__touche && !avant && mo.v && mo.v.v) {
           var sv = lireJ(CLE_VAL);
           if (!pagePropre && (!sv || sv.gen !== generation())) GM.remettreAuModele();
+          else if (pagePropre && mo.v.etat && window.gmEtatModele && !(gmEtatModele.enCours && gmEtatModele.enCours())) GM.remettreAuModele();
           else completerModele(mo.v.v);
         }
       } else if (!mo && m['modele:' + PAGE]) { ecrireJ(CLE_MOD, null); delete m['modele:' + PAGE]; chg = true; }
