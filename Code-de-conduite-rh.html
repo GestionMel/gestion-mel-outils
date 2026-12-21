@@ -79,7 +79,7 @@
     <div class="bank-title">🧩 Adapter le code de conduite à votre clinique</div>
     <div class="bank-help">Cliquez dans n'importe quel texte pour le modifier. Chaque règle a un bouton <b>Retirer</b> (elle ne sera pas imprimée) et <b>Remettre</b>. Vous pouvez ajouter une règle dans un article, un article tout prêt ci-dessous, ou votre propre article. La numérotation se met à jour toute seule, et vos changements sont conservés sur cet ordinateur.</div>
     <div class="bank-list" id="bankList"></div>
-    <div class="bank-actions"><button class="sbtn" onclick="addArticle()">＋ Ajouter un article personnalisé</button><button class="sbtn" onclick="resetDoc()">↺ Revenir au modèle de départ</button></div>
+    <div class="bank-actions"><button class="sbtn" onclick="toutAjouter()">✓ Tout ajouter</button><button class="sbtn" onclick="addArticle()">＋ Ajouter un article personnalisé</button><button class="sbtn" onclick="resetDoc()">↺ Revenir au modèle de départ</button></div>
   </div>
 
   <div class="article" data-std="1">
@@ -241,7 +241,8 @@ function renderBank(){
     const btn = document.createElement('button');
     btn.className = 'bank-btn' + (added ? ' added' : '');
     btn.textContent = (added ? '✓ ' : '＋ ') + b.t;
-    if (!added) btn.onclick = () => addBank(b.id);
+    if (added) btn.title = 'Cliquez pour voir cet article dans le code';
+    btn.onclick = added ? () => voirArticle(b.id) : () => addBank(b.id);
     list.appendChild(btn);
   });
 }
@@ -254,7 +255,17 @@ function addBank(id){
   const b = BANK.find(x => x.id === id);
   insertBeforeConsequences(articleHTML(b.id, b.t, b.intro, b.items));
   renumber();
-  const a = q('.article[data-bank="' + id + '"]'); if (a) a.scrollIntoView({behavior:'smooth', block:'center'});
+  /* Pas de défilement : on peut tout sélectionner, puis aller voir chaque article (en vert) */
+}
+function voirArticle(id){
+  const a = q('.article[data-bank="' + id + '"]'); if (!a) return;
+  a.scrollIntoView({behavior:'smooth', block:'center'});
+  a.style.transition = 'box-shadow .3s'; a.style.boxShadow = '0 0 0 3px #f5b400';
+  setTimeout(() => { a.style.boxShadow = ''; }, 1600);
+}
+function toutAjouter(){
+  BANK.forEach(b => { if (!q('.article[data-bank="' + b.id + '"]')) { insertBeforeConsequences(articleHTML(b.id, b.t, b.intro, b.items)); } });
+  renumber();
 }
 function addArticle(){
   insertBeforeConsequences(articleHTML(null, 'Titre de l\'article', 'Écrivez ici une courte introduction.', ['Écrivez votre règle ici.']));

@@ -1782,3 +1782,29 @@
     conteneur.insertBefore(b, conteneur.firstChild);
   };
 })();
+
+/* Suggestions (placeholder) très pâles et en italique, pour ne pas les confondre avec une réponse ;
+   NAS mis en forme automatiquement (123 456 789). © Gestion Mel 2026 */
+(function () {
+  try {
+    var st = document.createElement('style');
+    st.textContent = 'input::placeholder,textarea::placeholder{color:#c3cad3!important;opacity:1!important;font-style:italic!important}' +
+      '@media print{input::placeholder,textarea::placeholder{color:transparent!important}}';
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
+  function estNAS(el) {
+    if (!el || el.tagName !== 'INPUT' || (el.type && el.type !== 'text')) return false;
+    var id = (el.id || '') + ' ' + (el.name || '');
+    if (/(^|[_\s-])nas($|[_\s-])/i.test(id)) return true;
+    var l = el.id && document.querySelector('label[for="' + el.id + '"]');
+    var t = (l ? l.textContent : '') + ' ' + (el.getAttribute('aria-label') || '');
+    if (!l && el.parentElement) { var pl = el.parentElement.querySelector('label'); if (pl) t += ' ' + pl.textContent; }
+    return /assurance sociale|\bNAS\b/i.test(t);
+  }
+  document.addEventListener('input', function (e) {
+    var el = e.target; if (!estNAS(el)) return;
+    var d = el.value.replace(/\D/g, '').slice(0, 9);
+    var f = d.replace(/^(\d{3})(\d{1,3})?(\d{1,3})?$/, function (m, a, b, c) { return a + (b ? ' ' + b : '') + (c ? ' ' + c : ''); });
+    if (f !== el.value) { el.value = f; try { el.setSelectionRange(f.length, f.length); } catch (x) {} }
+  }, true);
+})();
