@@ -502,7 +502,9 @@ window.gmAcces = (function () {
 
 <style id="gm-print-entete">@media print{.doc-header,.doc-header *,.entete,.entete *,.header,.header *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}}</style>
 <style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
-<style>.req{color:#c0392b;font-weight:700;margin-left:3px}.champ.manque textarea,.champ.manque input[type=text],.champ.manque input[type=date],.champ.manque .radio-group{border-color:var(--orange)!important;box-shadow:0 0 0 2px #fde7c8}.oblig-note{font-size:13px;color:#5a6a80;margin:0 0 14px}
+<style>.mode-employe #gmCta{display:none!important}body.gm-pdf-employe #panneau-employeur,body.gm-pdf-employeur #panneau-employe{display:none!important}
+.dos-choix{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}.dos-choix button{text-align:left;border:1.5px solid #d0dff0;background:#fff;border-radius:8px;padding:11px 14px;cursor:pointer;font-family:inherit;font-size:.92rem}.dos-choix button:hover{border-color:#1a6abf;background:#f4f8ff}.dos-choix small{display:block;color:#5a6a80;font-size:.8rem;margin-top:2px}.dos-choix .ok small{color:#14532d}.dos-choix .ko small{color:#9a5b00}
+.req{color:#c0392b;font-weight:700;margin-left:3px}.champ.manque textarea,.champ.manque input[type=text],.champ.manque input[type=date],.champ.manque .radio-group{border-color:var(--orange)!important;box-shadow:0 0 0 2px #fde7c8}.oblig-note{font-size:13px;color:#5a6a80;margin:0 0 14px}
 .crit-groupe{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:#3a4a5c;background:#f4f8ff;border:1px solid #d6e2ef;border-radius:8px;padding:8px 12px;margin-bottom:14px}.crit-groupe select{padding:6px 8px;border:1px solid #c9d6e6;border-radius:6px;font-family:inherit;font-size:13px}.crit-groupe a{color:var(--bleu);font-weight:600;text-decoration:none}
 #vCrit .cfg-intro{font-size:14px;color:#3a4a5c;line-height:1.55;margin:0 0 14px}#critPostes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}#critPostes button{border:1.5px solid #c9d6e6;background:white;border-radius:20px;padding:7px 14px;font-family:inherit;font-size:13px;font-weight:600;color:#3a4a5c;cursor:pointer}#critPostes button.on{background:var(--bleu);border-color:var(--bleu);color:white}
 .cfg-bloc{background:white;border:1px solid #d6e2ef;border-radius:12px;padding:18px 20px;margin-bottom:14px}.cfg-bloc h3{margin:0 0 6px;font-size:16px}.cfg-aide{font-size:13px;color:#5a6a80;margin:0 0 12px}
@@ -757,12 +759,12 @@ window.gmAcces = (function () {
         <div class="section-titre"><div class="section-num">10</div><h2>Signatures</h2></div>
         <div class="grille2" style="margin-top:8px">
           <div>
-            <div class="champ"><label>Signature de l'employé(e)</label><input type="text" data-k="sig_employe" placeholder="Nom complet"></div>
+            <div class="champ"><label>Nom de l'employé(e)</label><input type="text" data-k="sig_employe" placeholder="Nom complet"></div>
             <div class="champ"><label>Date</label><input type="date" data-k="sig_employe_date"></div>
             <div class="sig-bloc">Signature</div>
           </div>
           <div>
-            <div class="champ"><label>Signature de l'employeur ou du gestionnaire</label><input type="text" data-k="sig_employeur" placeholder="Nom complet"></div>
+            <div class="champ"><label>Nom de l'employeur ou du gestionnaire</label><input type="text" data-k="sig_employeur" placeholder="Nom complet"></div>
             <div class="champ"><label>Date</label><input type="date" data-k="sig_employeur_date"></div>
             <div class="sig-bloc">Signature</div>
           </div>
@@ -996,6 +998,7 @@ function remplir() {
   document.querySelectorAll('[data-k]').forEach(el => el.value = champs[el.dataset.k] || '');
   document.querySelectorAll('[data-p]').forEach(el => el.value = partie.champs[el.dataset.p] || '');
   ['sat1', 'sat2'].forEach(n => document.querySelectorAll(`input[name="${n}"]`).forEach(r => r.checked = r.value === champs[n]));
+  if (!modeEmploye) nomsSignature();
   if (!modeEmploye && !infos.critPerso) infos.crit = critDefaut();
   rendreCriteres();
   listeCrit().forEach(c => marquerNote(c.k));
@@ -1338,10 +1341,11 @@ function champsEmployeOblig() {
     return true;
   });
 }
-function marquerManque(el, manque) { const ch = el.closest('.champ'); if (ch) ch.classList.toggle('manque', manque); }
+let marquer = true;
+function marquerManque(el, manque) { if (!marquer) return; const ch = el.closest('.champ'); if (ch) ch.classList.toggle('manque', manque); }
 function manquantsEmploye() {
   const m = [];
-  listeCrit().forEach(c => { const v = partie.notes[c.k]; const manque = v === undefined || v === null || v === ''; $('crit-' + c.k) && $('crit-' + c.k).classList.toggle('manque', manque); if (manque) m.push($('crit-' + c.k)); });
+  listeCrit().forEach(c => { const v = partie.notes[c.k]; const manque = v === undefined || v === null || v === ''; if (marquer && $('crit-' + c.k)) $('crit-' + c.k).classList.toggle('manque', manque); if (manque) m.push($('crit-' + c.k)); });
   document.querySelectorAll('#panneau-employe [data-p]').forEach(el => marquerManque(el, false));
   champsEmployeOblig().forEach(el => { const vide = !String(el.value || '').trim(); marquerManque(el, vide); if (vide) m.push(el); });
   return m.filter(Boolean);
@@ -1365,25 +1369,53 @@ function ajouterAsterisques() {
   document.addEventListener('input', e => { const ch = e.target.closest && e.target.closest('.champ.manque'); if (ch && String(e.target.value || '').trim()) ch.classList.remove('manque'); });
   document.addEventListener('change', e => { if (e.target.type === 'radio') { const ch = e.target.closest('.champ.manque'); if (ch) ch.classList.remove('manque'); } });
 }
-/* Avant d'enregistrer dans le dossier de l'employé : tout doit être complet */
+/* Noms sous les signatures : remplis d'avance (employé(e) de l'évaluation, gestionnaire de « Ma clinique ») */
+function nomGestionnaire() {
+  try { const p = JSON.parse(localStorage.getItem('gm_profil_clinique_v1') || '{}'); return (p.gestionnaire || p.proprietaire || '').trim(); } catch (e) { return ''; }
+}
+let nomPrec = null;
+function nomsSignature() {
+  const e = document.querySelector('[data-k="sig_employe"]'), g = document.querySelector('[data-k="sig_employeur"]');
+  if (e && infos.nom && (!champs.sig_employe || champs.sig_employe === nomPrec)) { e.value = champs.sig_employe = infos.nom; }
+  nomPrec = infos.nom || null;
+  const ng = nomGestionnaire();
+  if (g && ng && !champs.sig_employeur) { g.value = champs.sig_employeur = ng; }
+}
+/* Enregistrer dans le dossier : la partie employé, la partie employeur ou les deux, chacune quand elle est prête */
 GM.avantDossier = function () {
   if (modeEmploye) return true;
-  if (empStatut === 'envoye') {
-    alert("L'autoévaluation de l'employé(e) n'est pas encore reçue.\n\nAttendez qu'il ou elle ait cliqué sur « Transmettre », complétez la partie employeur, puis enregistrez l'évaluation dans son dossier. Une seule copie, complète, sera ainsi déposée.");
-    return false;
-  }
-  const me = manquantsEmploye(), mr = manquantsEmployeur();
-  if (me.length || mr.length) {
-    alert('Il reste des réponses obligatoires à compléter avant d\'enregistrer dans le dossier :\n\n' +
-      (me.length ? '• Partie employé : ' + me.length + ' réponse' + (me.length > 1 ? 's' : '') + '\n' : '') +
-      (mr.length ? '• Partie employeur : ' + mr.length + ' réponse' + (mr.length > 1 ? 's' : '') + '\n' : '') +
-      '\nElles sont encadrées en orange.');
-    if (me.length) allerA(me[0], 'employe'); else allerA(mr[0], 'employeur');
-    return false;
-  }
-  return true;
+  marquer = false;
+  const attente = empStatut === 'envoye', me = manquantsEmploye(), mr = manquantsEmployeur();
+  marquer = true;
+  const etat = (n, att) => att ? '<small>⏳ En attente de l\'employé(e) : pas encore reçue</small>' : n ? `<small>⚠️ ${n} réponse${n > 1 ? 's' : ''} à compléter</small>` : '<small>✅ Prête à enregistrer</small>';
+  const okE = !attente && !me.length, okR = !mr.length;
+  return new Promise(fin => {
+    const f = document.createElement('div'); f.className = 'gmd-fond gm-ctl';
+    f.innerHTML = `<div class="gmd-boite"><h3>📁 Que voulez-vous enregistrer?</h3>
+      <p>Chaque partie peut être enregistrée dans le dossier quand elle est prête, ou les deux ensemble à la fin.</p>
+      <div class="dos-choix">
+        <button type="button" data-c="employe" class="${okE ? 'ok' : 'ko'}">👤 Partie employé (autoévaluation)${etat(me.length, attente)}</button>
+        <button type="button" data-c="employeur" class="${okR ? 'ok' : 'ko'}">🏢 Partie employeur${etat(mr.length, false)}</button>
+        <button type="button" data-c="tout" class="${okE && okR ? 'ok' : 'ko'}">📄 Évaluation complète (les 2 parties)${okE && okR ? '<small>✅ Prête à enregistrer</small>' : '<small>Possible quand les 2 parties sont prêtes</small>'}</button>
+      </div>
+      <div class="gmd-act"><button type="button" class="gmd-b" data-c="annuler">Annuler</button></div></div>`;
+    document.body.appendChild(f);
+    f.addEventListener('click', e => {
+      const b = e.target.closest('[data-c]'); if (!b) return;
+      const c = b.dataset.c; f.remove();
+      if (c === 'annuler') return fin(false);
+      const nom = infos.nom ? ' : ' + infos.nom : '';
+      if ((c === 'employe' || c === 'tout') && attente) {
+        alert("L'autoévaluation n'est pas encore reçue. Attendez que l'employé(e) clique sur « Transmettre », puis enregistrez sa partie."); return fin(false);
+      }
+      if (c === 'employe' || c === 'tout') { const m = manquantsEmploye(); if (m.length) { alert(`Partie employé : il reste ${m.length} réponse${m.length > 1 ? 's' : ''} à compléter (encadrée${m.length > 1 ? 's' : ''} en orange).`); allerA(m[0], 'employe'); return fin(false); } }
+      if (c === 'employeur' || c === 'tout') { const m = manquantsEmployeur(); if (m.length) { alert(`Partie employeur : il reste ${m.length} réponse${m.length > 1 ? 's' : ''} à compléter (encadrée${m.length > 1 ? 's' : ''} en orange).`); allerA(m[0], 'employeur'); return fin(false); } }
+      if (c === 'employe') return fin({ classe: 'gm-pdf-employe', titre: 'Évaluation annuelle, partie employé' + nom });
+      if (c === 'employeur') return fin({ classe: 'gm-pdf-employeur', titre: 'Évaluation annuelle, partie employeur' + nom });
+      fin({ titre: 'Évaluation annuelle complète signée' + nom });
+    });
+  });
 };
-
 // ---------------- MODE EMPLOYÉ(E) ----------------
 async function transmettre() {
   const manquants = manquantsEmploye();
@@ -1518,6 +1550,7 @@ function brancherGestion() {
     const maj = () => {
       infos[el.dataset.i] = el.value;
       document.querySelectorAll(`input[data-i="${el.dataset.i}"]`).forEach(x => { if (x !== el) x.value = el.value; });
+      if (el.dataset.i === 'nom') nomsSignature();
       planifier();
     };
     el.addEventListener('input', maj);

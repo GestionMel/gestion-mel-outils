@@ -197,11 +197,12 @@
     var f = document.createElement('div'); f.className = 'gmd-fond gm-ctl'; f.innerHTML = '<div class="gmd-boite">' + html + '</div>';
     document.body.appendChild(f); return f;
   }
-  function genererPdf() {
+  function genererPdf(opts) {
+    var classe = opts && opts.classe;
     return charger('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js', function () { return !!window.html2pdf; }).then(function () {
       if (GM.edition) GM.edition(false);
       if (GM.preparerImpression) GM.preparerImpression();
-      document.body.classList.add('gm-capture');
+      document.body.classList.add('gm-capture'); if (classe) document.body.classList.add(classe);
       // reproduire la mise en page d'impression pendant la capture
       var txt = '';
       Array.prototype.forEach.call(document.styleSheets, function (sh) {
@@ -215,7 +216,7 @@
       // les exemples gris (« ex. : 20 $/h ») ne doivent pas paraître dans le PDF
       var exemples = [];
       Array.prototype.forEach.call(cible.querySelectorAll('input[placeholder],textarea[placeholder]'), function (el) { if (!el.value) { exemples.push([el, el.getAttribute('placeholder')]); el.setAttribute('placeholder', ''); } });
-      var nettoyer = function () { document.body.classList.remove('gm-capture'); simu.remove(); exemples.forEach(function (x) { x[0].setAttribute('placeholder', x[1]); }); };
+      var nettoyer = function () { document.body.classList.remove('gm-capture'); if (classe) document.body.classList.remove(classe); simu.remove(); exemples.forEach(function (x) { x[0].setAttribute('placeholder', x[1]); }); };
       var opt = { margin: [8, 8, 10, 8], filename: 'document.pdf', image: { type: 'jpeg', quality: 0.92 }, html2canvas: { scale: 1.6, useCORS: true, backgroundColor: '#ffffff', scrollY: 0 },
         jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['.gm-sig', 'tr', '.sig-block', '.signature-section'] } };
       return window.html2pdf().set(opt).from(cible).outputPdf('blob').then(function (b) {
@@ -238,8 +239,12 @@
     return { nom: el && el.value ? el.value.trim() : '', poste: po && po.value ? po.value.trim() : '' };
   }
   function versDossier(typeDoc, mode) {
-    var voir = mode === 'voir';
-    if (!voir && typeof GM.avantDossier === 'function') { try { if (GM.avantDossier() === false) return; } catch (e) { console.error(e); } }
+    var voir = mode === 'voir', opts = (mode && typeof mode === 'object') ? mode : null;
+    if (!voir && !opts && typeof GM.avantDossier === 'function') {
+      var av; try { av = GM.avantDossier(); } catch (e) { console.error(e); av = true; }
+      Promise.resolve(av).then(function (x) { if (x === false || x == null) return; versDossier(typeDoc, x === true ? {} : x); });
+      return;
+    }
     var owner = null;
     try { owner = localStorage.getItem('gestionmel_clinique_token'); } catch (e) {}
     if (!owner) { alert('Pour relier cet appareil à votre clinique, ouvrez d\'abord l\'outil « Fiche d\'information employé » une fois sur cet appareil (dans votre portail), puis revenez ici.'); return; }
@@ -260,7 +265,7 @@
         '<div class="gmd-zl"></div>' +
         '<div class="gmd-g"><div class="gmd-f"><label>Type</label><select class="gmd-type">' + TYPES.map(function (t) { return '<option' + (t === typeDoc ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></div>' +
         '<div class="gmd-f"><label>Date</label><input type="date" class="gmd-date" value="' + aujourdhui() + '"></div>' +
-        '<div class="gmd-f full"><label>Titre</label><input type="text" class="gmd-titre" value="' + esc(titreSigne(typeDoc || 'Document')) + '"></div></div>' +
+        '<div class="gmd-f full"><label>Titre</label><input type="text" class="gmd-titre" value="' + esc((opts && opts.titre) || titreSigne(typeDoc || 'Document')) + '"></div></div>' +
         '<div class="gmd-pr"><i></i></div><div class="gmd-msg"></div><div class="gmd-act"><button type="button" class="gmd-b gmd-ann">' + (voir ? 'Fermer' : 'Annuler') + '</button><button type="button" class="gmd-b gmd-voir"' + (voir ? ' style="background:#1a6abf;color:#fff"' : '') + ' disabled>📂 Voir son dossier</button><button type="button" class="gmd-b p gmd-ok" disabled>Enregistrer</button></div>';
       var ok = f.querySelector('.gmd-ok'), vo = f.querySelector('.gmd-voir'), m2 = f.querySelector('.gmd-msg'), pr = f.querySelector('.gmd-pr'), bar = pr.querySelector('i');
       if (voir) { f.querySelector('.gmd-g').style.display = 'none'; ok.style.display = 'none'; }
@@ -338,7 +343,7 @@
         ok.disabled = true; m2.className = 'gmd-msg ok'; m2.textContent = 'Préparation du PDF...'; pr.style.display = 'block'; bar.style.width = '5%';
         var titre = f.querySelector('.gmd-titre').value.trim() || typeDoc, type = f.querySelector('.gmd-type').value, date = f.querySelector('.gmd-date').value;
         f.style.display = 'none';
-        genererPdf().then(function (blob) {
+        genererPdf(opts).then(function (blob) {
           f.style.display = ''; m2.textContent = 'Envoi dans le dossier...';
           return televerser({ recordToken: choix.record_token, pin: pin, blob: blob, type: type, titre: titre, date: date, nomFichier: titre.replace(/[\\/:*?"<>|]/g, '') + '.pdf', source: 'signature' }, function (p) { bar.style.width = Math.round(5 + p * 95) + '%'; });
         }).then(function () {
