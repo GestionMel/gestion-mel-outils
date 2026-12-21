@@ -994,6 +994,7 @@ function showTab(n) {
   document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===n));
   window.scrollTo({top:0,behavior:'smooth'});
   if (n===1) renderEmpSelector();
+  if (n===2) buildDashboard();  /* l'onglet affiche toujours les scores à jour */
 }
 
 // =====================================================================
