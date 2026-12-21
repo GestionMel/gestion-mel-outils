@@ -961,7 +961,7 @@
     f.addEventListener('click', function (e) {
       var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) { if (e.target === f) f.remove(); return; }
       if (a === 'annuler') return f.remove();
-      if (a === 'ok') { var mo = { date: Date.now(), v: lireValeurs(true) }; if (window.gmEtatModele && gmEtatModele.lire) { try { mo.etat = gmEtatModele.lire(); } catch (er) {} } ecrireJ(CLE_MOD, mo); f.remove(); GM.pousser('modele:' + PAGE, mo, 'ce modèle').then(function (enLigne) { if (enLigne) alert('📌 Modèle enregistré, aussi en ligne pour tous vos appareils. Ce document reviendra à ce modèle pour chaque nouvel(le) employé(e).'); }); return; }
+      if (a === 'ok') { var mo = { date: Date.now(), v: lireValeurs(true) }; if (window.gmEtatModele && gmEtatModele.lire) { try { mo.etat = gmEtatModele.lire(); } catch (er) {} } ecrireJ(CLE_MOD, mo); f.remove(); GM.pousser('modele:' + PAGE, mo, 'ce modèle').then(function (enLigne) { if (enLigne && GM.avantagesEnLigne && GM.avantagesEnLigne()) GM.pousser('avantages', GM.avantagesEnLigne(), 'les avantages sociaux'); if (enLigne) alert('📌 Modèle enregistré, aussi en ligne pour tous vos appareils. Ce document reviendra à ce modèle pour chaque nouvel(le) employé(e).'); }); return; }
       if (a === 'revenir') { if (!confirm('Remplacer le contenu actuel par le modèle de votre clinique?')) return; f.remove(); GM.remettreAuModele(); return; }
       if (a === 'suppr') { if (!confirm('Supprimer le modèle de ce document? Le contenu actuel ne change pas.')) return; ecrireJ(CLE_MOD, null); f.remove(); GM.pousser('modele:' + PAGE, null, 'la suppression du modèle'); }
     });
@@ -1195,6 +1195,8 @@
       var d = r.donnees || {}, m = syncMeta(), chg = false;
       var cli = d.clinique;
       if (cli && cli.maj !== m.clinique) { ecrireP(CLE_CLI, cli.v || {}); m.clinique = cli.maj; chg = true; GM.remplirProfils(false); try { document.dispatchEvent(new Event('gm-profil')); } catch (er) {} }
+      var av = d.avantages;
+      if (av && av.maj !== m.avantages) { m.avantages = av.maj; chg = true; if (GM.recevoirAvantages) GM.recevoirAvantages(av.v); }
       var mo = d['modele:' + PAGE];
       if (mo && mo.maj !== m['modele:' + PAGE]) {
         var avant = lireJ(CLE_MOD); ecrireJ(CLE_MOD, mo.v); m['modele:' + PAGE] = mo.maj; chg = true;
@@ -1825,4 +1827,81 @@
     var f = d.replace(/^(\d{3})(\d{1,3})?(\d{1,3})?$/, function (m, a, b, c) { return a + (b ? ' ' + b : '') + (c ? ' ' + c : ''); });
     if (f !== el.value) { el.value = f; try { el.setSelectionRange(f.length, f.length); } catch (x) {} }
   }, true);
+})();
+
+/* ---------- Avantages sociaux partagés (21 décembre 2026) ----------
+   Lettre d'offre d'emploi, Contrat de travail (4.3) et Guide de l'employé (section 7) :
+   ce qu'on coche dans l'un se remplit dans les autres. Gardé sur l'appareil, et en ligne
+   avec le 📌 Modèle (toutes les tablettes reliées). */
+(function () {
+  if (!window.GM) return;
+  var CLE = 'gm_avantages_v1', enCours = false;
+  function lire() { try { return JSON.parse(localStorage.getItem(CLE) || 'null') || { a: {} }; } catch (e) { return { a: {} }; } }
+  function ecrire(o) { o.maj = Date.now(); try { localStorage.setItem(CLE, JSON.stringify(o)); } catch (e) {} }
+  function norm(t) { return (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]+/g, ' ').trim(); }
+  function lignes() {
+    var L = [];
+    document.querySelectorAll('#benBody tr').forEach(function (tr) {
+      var n = tr.querySelector('td.bn'); if (!n || n.querySelector('input')) return;
+      L.push({ k: norm(n.textContent), cb: tr.querySelector('input[type=checkbox]'), d: tr.querySelector('input[type=text], textarea'), c: null });
+    });
+    document.querySelectorAll('.benefits-table tbody tr').forEach(function (tr) {
+      var td = tr.cells && tr.cells[0]; if (!td || td.querySelector('input,textarea')) return;
+      var t = tr.querySelectorAll('textarea, input[type=text]');
+      L.push({ k: norm(td.textContent), cb: tr.querySelector('input[type=checkbox]'), c: t[0] || null, d: t[1] || null });
+    });
+    return L.filter(function (x) { return x.k && x.cb; });
+  }
+  function selectGuide() {
+    var s = null;
+    document.querySelectorAll('.field').forEach(function (f) { var l = f.querySelector('label'); if (l && /assurances collectives offertes/i.test(l.textContent)) s = f.querySelector('select'); });
+    return s;
+  }
+  function poser(el, v, prop) {
+    if (!el) return;
+    if (prop === 'checked') { if (el.checked === v) return; el.checked = v; }
+    else { if (el.value === v) return; el.value = v; }
+    el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  GM.appliquerAvantages = function () {
+    var st = lire().a; if (!Object.keys(st).length) return;
+    enCours = true;
+    try {
+      lignes().forEach(function (x) {
+        var e = st[x.k]; if (!e) return;
+        poser(x.cb, !!e.o, 'checked');
+        if (x.d && !x.d.value.trim() && e.d) poser(x.d, e.d);
+        if (x.c && !x.c.value.trim() && e.c) poser(x.c, e.c);
+      });
+      var s = selectGuide(), a = st['assurance collective'];
+      if (s && a) { if (a.o && s.value === 'Non') poser(s, 'Oui'); else if (!a.o) poser(s, 'Non'); }
+    } finally { enCours = false; }
+  };
+  function noter(e) {
+    if (enCours || GM.__application) return;
+    var t = e.target; if (!t || !t.closest) return;
+    var o = lire(), chg = false;
+    if (t.closest('#benBody, .benefits-table')) {
+      lignes().forEach(function (x) {
+        if (!x.cb.closest('tr').contains(t)) return;
+        var v = o.a[x.k] || {};
+        v.o = x.cb.checked;
+        if (x.d) v.d = x.d.value.trim();
+        if (x.c) v.c = x.c.value.trim();
+        o.a[x.k] = v; chg = true;
+      });
+    } else if (t.tagName === 'SELECT' && t === selectGuide()) {
+      if (t.value === 'Oui' || t.value === 'Non') { var v = o.a['assurance collective'] || {}; v.o = t.value === 'Oui'; o.a['assurance collective'] = v; chg = true; }
+    }
+    if (chg) ecrire(o);
+  }
+  GM.avantagesEnLigne = function () { var o = lire(); return Object.keys(o.a).length ? o : null; };
+  GM.recevoirAvantages = function (v) { if (!v || !v.a) return; try { localStorage.setItem(CLE, JSON.stringify(v)); } catch (e) {} GM.appliquerAvantages(); };
+  function demarrer() {
+    if (!lignes().length && !selectGuide()) return;
+    document.addEventListener('change', noter, true);
+    document.addEventListener('input', noter, true);
+    setTimeout(GM.appliquerAvantages, 500);
+  }
+  if (document.readyState === 'complete') demarrer(); else window.addEventListener('load', demarrer);
 })();
