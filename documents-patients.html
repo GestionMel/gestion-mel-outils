@@ -387,6 +387,14 @@ window.gmAcces = (function () {
         <div class="champ"><label for="cfgNom">Nom de la clinique affiché aux patients</label><input type="text" id="cfgNom" placeholder="Ex. : Clinique dentaire des Rivières"></div>
         <div class="champ"><label for="notifEmail">Courriel qui reçoit l'avis « Nouveaux documents reçus »</label><input type="email" id="notifEmail" placeholder="Ex. : info@votreclinique.ca"></div>
         <div class="ligne" style="margin:6px 0 12px"><label style="display:flex;gap:8px;align-items:center;font-size:.9rem"><input type="checkbox" id="cfgActif"> Lien actif (les patients peuvent envoyer leurs documents)</label></div>
+        <div class="sec-title" style="margin-top:14px;font-size:.95rem">Avis Loi 25 et Politique d'annulation envoyés aux patients</div>
+        <p style="font-size:.84rem;color:#3a4a60;margin:4px 0 10px">Le patient lit et signe les mêmes documents que ceux des outils « Avis Loi 25 » et « Politique d'annulation et de rendez-vous manqué ». Ces renseignements y apparaissent.</p>
+        <div class="champ"><label for="iResp">Responsable de la protection des renseignements personnels</label><input type="text" id="iResp" placeholder="Nom et titre"></div>
+        <div class="champ"><label for="iCourrielRp">Courriel du responsable</label><input type="email" id="iCourrielRp" placeholder="Ex. : admin@votreclinique.ca"></div>
+        <div class="champ"><label for="iTel">Téléphone de la clinique</label><input type="tel" id="iTel" placeholder="Ex. : 418-000-0000"></div>
+        <div class="champ"><label for="iCourriel">Courriel de la clinique (pour annuler un rendez-vous)</label><input type="email" id="iCourriel" placeholder="Ex. : info@votreclinique.ca"></div>
+        <div class="champ"><label>Frais pour un rendez-vous manqué (laissez vide si la clinique n'en charge pas)</label>
+          <div class="ligne" style="gap:10px;font-size:.88rem;align-items:center;flex-wrap:wrap">Moins de 60 min : <input type="text" id="iF1" style="width:70px"> $ · 60 à 90 min : <input type="text" id="iF2" style="width:70px"> $ · Plus de 90 min : <input type="text" id="iF3" style="width:70px"> $</div></div>
         <div class="avert">Le courriel d'avis ne contient aucun renseignement sur le patient : seulement « Nouveaux documents reçus ». Les documents se consultent ici, protégés par mot de passe.</div>
         <div class="ligne"><button class="btn" id="btnSauver">💾 Enregistrer</button><button class="btn r" id="btnNouveauLien">🔄 Changer le lien</button><span id="cfgMsg" style="font-size:.84rem"></span></div>
         <p style="font-size:.78rem;color:#5a6a80;margin-top:10px">« Changer le lien » désactive l'ancien lien (par exemple, s'il a été partagé par erreur). Il faudra mettre le nouveau dans votre courriel de confirmation.</p>
@@ -463,6 +471,13 @@ function afficherConfig() {
   $('cfgNom').value = cfg.nom_clinique || p.nom || '';
   $('notifEmail').value = cfg.notification_email || p.courriel || '';
   $('cfgActif').checked = cfg.actif !== false;
+  const inf = cfg.infos || {};
+  $('iResp').value = inf.responsable || p.gestionnaire || '';
+  $('iCourrielRp').value = inf.courriel_rp || p.courrielGestion || p.courriel || '';
+  $('iTel').value = inf.telephone || p.telephone || '';
+  $('iCourriel').value = inf.courriel || p.courriel || '';
+  $('iF1').value = inf.frais1 || ''; $('iF2').value = inf.frais2 || ''; $('iF3').value = inf.frais3 || '';
+  ['iResp', 'iCourrielRp', 'iTel', 'iCourriel', 'iF1', 'iF2', 'iF3'].forEach(id => { $(id).disabled = !cfg.gest; });
   const q = $('qr'); q.innerHTML = '';
   if (window.GM && GM.qrDans) GM.qrDans(q, lienGeneral(), 160); else q.textContent = 'Code QR indisponible.';
   ['cfgNom', 'notifEmail', 'cfgActif', 'btnSauver', 'btnNouveauLien'].forEach(id => { $(id).disabled = !cfg.gest; });
@@ -477,6 +492,10 @@ $('btnSauver').onclick = async () => {
     const r = await rpc('dp_config_sauver', { p_cle: cle, p_actif: $('cfgActif').checked, p_email: $('notifEmail').value, p_nom_clinique: $('cfgNom').value });
     if (!r || !r.ok) throw r;
     cfg.actif = $('cfgActif').checked; cfg.notification_email = $('notifEmail').value.trim(); cfg.nom_clinique = $('cfgNom').value.trim();
+    const infos = { responsable: $('iResp').value, courriel_rp: $('iCourrielRp').value, telephone: $('iTel').value, courriel: $('iCourriel').value, frais1: $('iF1').value, frais2: $('iF2').value, frais3: $('iF3').value };
+    const r2 = await rpc('dp_infos_sauver', { p_cle: cle, p_infos: infos });
+    if (!r2 || !r2.ok) throw (r2 || {});
+    cfg.infos = infos;
     $('cfgMsg').style.color = 'var(--green)'; $('cfgMsg').textContent = '✅ Enregistré';
   } catch (e) { $('cfgMsg').style.color = 'var(--red)'; $('cfgMsg').textContent = '⚠️ ' + (e && e.erreur === 'gestionnaire' ? 'Réservé à la gestionnaire.' : 'Connexion impossible.'); }
 };
@@ -561,6 +580,12 @@ async function ouvrir(id) {
     '<div class="sig"><div style="font-size:.86rem">Signé par : <strong>' + esc(x.signature && x.signature.nom) + '</strong>, le ' + esc(x.signature && x.signature.date) + '</div>' +
     (x.signature && /^data:image\/(png|jpeg);base64,/.test(x.signature.image || '') ? '<img alt="Signature" src="' + x.signature.image + '">' : '') + '</div>' +
     '<p style="font-size:.7rem;color:#8a9ab0;margin-top:18px">Document rempli et signé en ligne par le patient, transmis par l\'outil Documents patients à distance de Gestion Mel. © Gestion Mel 2026. Tous droits réservés.</p>';
+  const vraiDoc = (dc, accord) => '<div style="font-size:.84rem;color:#5a6a80;margin:10px 0 4px">' + esc(dc.sous || '') + '</div>' +
+    (dc.infos || []).map(y => '<div class="q"><div class="l">' + esc(y[0]) + '</div><div class="r">' + esc(y[1]) + '</div></div>').join('') +
+    (dc.sections || []).map(se => '<h3>' + esc(se.t) + '</h3>' + (se.p || []).map(t => '<p style="font-size:.86rem;margin:6px 0;line-height:1.5">' + esc(t) + '</p>').join('') +
+      ((se.l || []).length ? '<ul style="font-size:.86rem;margin:4px 0 8px 20px;line-height:1.5">' + se.l.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '') +
+      (se.p2 || []).map(t => '<p style="font-size:.86rem;margin:6px 0;line-height:1.5">' + esc(t) + '</p>').join('')).join('') +
+    '<h3>Accusé de lecture</h3><div class="q"><div class="l">' + esc(dc.accuse || '') + '</div><div class="r">' + (accord ? '✅ Accepté' : 'Non') + '</div></div>';
   const pieces = [];
   if ((x.sections || []).length || x.type === 'nouveau' || x.type === 'actuel') {
     const t = (x.docs || []).includes('maj') || x.type === 'actuel' ? 'Mise à jour du dossier' : 'Questionnaire médical';
@@ -576,10 +601,12 @@ async function ouvrir(id) {
       (x.sections || []).map(s => '<h3>' + esc(s.titre) + '</h3>' + (s.lignes.length ? s.lignes.map(ligne).join('') : '<div class="q"><div class="l">Aucune réponse</div></div>')).join('') +
       signe(x.declaration || '') });
   }
-  if (x.loi25) pieces.push({ t: 'Consentement Loi 25', h: entete('Consentement à la protection des renseignements personnels (Loi 25)') +
+  if (x.loi25 && x.loi25.doc) pieces.push({ t: 'Avis Loi 25', h: entete(x.loi25.doc.titre) + vraiDoc(x.loi25.doc, x.loi25.accord) + signe('') });
+  else if (x.loi25) pieces.push({ t: 'Consentement Loi 25', h: entete('Consentement à la protection des renseignements personnels (Loi 25)') +
     '<h3>Avis lu par le patient (version décembre 2026)</h3>' + avisL.map(p => '<p style="font-size:.86rem;margin:6px 0;line-height:1.5">' + esc(p) + '</p>').join('') +
     '<div class="q"><div class="l">' + esc(consL) + '</div><div class="r">' + (x.loi25.accord ? '✅ Accepté' : 'Non') + '</div></div>' + signe('') });
-  if (x.annulation) pieces.push({ t: 'Politique d\'annulation', h: entete('Politique d\'annulation : engagement du patient') +
+  if (x.annulation && x.annulation.doc) pieces.push({ t: 'Politique d\'annulation', h: entete(x.annulation.doc.titre) + vraiDoc(x.annulation.doc, x.annulation.accord) + signe('') });
+  else if (x.annulation) pieces.push({ t: 'Politique d\'annulation', h: entete('Politique d\'annulation : engagement du patient') +
     '<h3>Politique lue par le patient (version décembre 2026)</h3>' + avisA.map(p => '<p style="font-size:.86rem;margin:6px 0;line-height:1.5">' + esc(p) + '</p>').join('') +
     '<div class="q"><div class="l">' + esc(consA) + '</div><div class="r">' + (x.annulation.accord ? '✅ Accepté' : 'Non') + '</div></div>' + signe('') });
   $('vue').innerHTML = '<div class="ligne no-print" style="margin-bottom:8px"><button class="btn s" id="vRetour">← Retour à la liste</button>' +

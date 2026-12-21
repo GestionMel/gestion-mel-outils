@@ -39,6 +39,7 @@
   .note{background:#e8f4fd;border-left:4px solid var(--bleu);border-radius:6px;padding:12px 14px;font-size:.9rem;margin:10px 0 16px;}
   .avis{background:#f8fafc;border:1px solid var(--bord);border-radius:8px;padding:14px 16px;font-size:.9rem;margin-bottom:14px;}
   .avis p{margin-bottom:8px;}
+  .avis h3{font-size:.95rem;margin:14px 0 6px;color:#1a6abf}.avis ul{margin:0 0 8px 20px}.avis .ci{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--bord);padding:4px 0}.avis .ci span:first-child{color:#5a6a80}.avis .sous{font-size:.82rem;color:#5a6a80;margin-bottom:10px}
   .btns{display:flex;gap:10px;justify-content:space-between;margin-top:22px;flex-wrap:wrap;}
   .btn{border:none;border-radius:8px;padding:13px 22px;font-size:1rem;font-weight:700;font-family:inherit;cursor:pointer;}
   .btn-p{background:var(--bleu);color:#fff;flex:1;min-width:180px;}
@@ -72,7 +73,7 @@
   const AVEC_ANNUL = params.has('a');
   let docsFixes = null, personnel = false;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  let clinique = 'la clinique';
+  let clinique = 'la clinique', infosC = {};
 
   const QUESTIONS_SANTE = ['Êtes-vous présentement sous les soins d\'un médecin?', 'Avez-vous pris des médicaments au cours des 6 derniers mois?', 'Avez-vous eu une perte ou un gain de poids marqué?', 'Êtes-vous enceinte?', 'Prenez-vous des anovulants (pilule contraceptive)?', 'Troubles cardiaques?', 'Fièvre rhumatismale?', 'Saignements prolongés?', 'Anémie?', 'Tension artérielle haute ou basse?', 'Rhumes fréquents ou sinusite?', 'Tuberculose ou problèmes pulmonaires?', 'Troubles digestifs?', 'Ulcère de l\'estomac?', 'Problèmes du foie (hépatite, cirrhose)?', 'Troubles du rein?', 'Infections transmissibles sexuellement?', 'Diabète?', 'Troubles thyroïdiens?', 'Maladies de la peau?', 'Problèmes oculaires?', 'Arthrite?', 'Épilepsie?', 'Troubles nerveux?', 'Maux de tête fréquents?', 'Étourdissements ou évanouissements?', 'Maux d\'oreilles?', 'Rhume des foins?', 'Asthme?', 'Fumez-vous ou vapotez-vous?', 'Radiothérapie ou chimiothérapie?', 'Êtes-vous atteint(e) du sida ou séropositif(ve)?', 'Prothèses articulaires (hanche, genou)?', 'Allergie à la pénicilline?', 'Allergie à l\'aspirine?', 'Allergie à la codéine?', 'Allergie à l\'anesthésie locale?', 'Hospitalisations ou chirurgies?'];
   const QUESTIONS_DENT = ['Démonstration d\'hygiène buccale', 'Traitement des gencives', 'Traitements d\'orthodontie', 'Traitement de canal', 'Obturations (plombages)', 'Couronnes ou ponts', 'Prothèses complètes ou partielles', 'Chirurgie buccale ou extraction', 'Implants dentaires', 'Radiographies dentaires'];
@@ -223,28 +224,46 @@
     };
   }
 
-  // Textes complets de l'avis Loi 25 et de la politique d'annulation (affichés au patient et gardés avec ses documents)
-  function parasLoi25(h) {
-    const c = h ? '<strong>' + esc(clinique) + '</strong>' : clinique;
-    return [c + ' recueille les renseignements nécessaires pour vous offrir des soins dentaires sécuritaires, au moyen du questionnaire que vous venez de remplir.',
-      'Vos renseignements sont conservés dans votre dossier dentaire, sur des supports dont l\'accès est protégé. La clinique ne les communique pas à des tiers, sauf si c\'est nécessaire à vos soins, par exemple à un laboratoire dentaire ou à votre compagnie d\'assurance pour la réclamation de vos traitements.',
-      'Ce formulaire en ligne est fourni par Gestion Mel, un fournisseur de la clinique. Vos réponses sont hébergées au Canada, accessibles seulement à la clinique, puis effacées du système de transmission 30 jours après leur ajout à votre dossier.' + (personnel ? ' Votre adresse courriel a servi à vous envoyer ce lien par un service d\'envoi de courriels situé aux États-Unis.' : ''),
-      'Vous pouvez en tout temps demander à consulter, corriger ou retirer vos renseignements, ou retirer votre consentement, en écrivant à la personne responsable de la protection des renseignements personnels de la clinique. Le retrait de votre consentement pourrait toutefois empêcher la clinique de vous offrir des soins adéquats.',
-      'Votre dossier dentaire est conservé 5 ans après la dernière inscription, puis détruit de façon confidentielle.'];
+  // Les vrais documents des outils « Avis Loi 25 » et « Politique d'annulation et de rendez-vous manqué »,
+  // avec les renseignements de la clinique (onglet « Liens et configuration »). Gardés tels quels avec les documents du patient.
+  function argent(f) { f = String(f || '').trim(); return f ? (/\$/.test(f) ? f : f + ' $') : ''; }
+  function docLoi25() {
+    const i = infosC || {};
+    return { titre: 'La clinique vous informe sur la Loi 25', sous: 'Protection des renseignements personnels : Loi modernisant des dispositions législatives en matière de protection des renseignements personnels',
+      infos: [['Nom de la clinique', clinique], ['Responsable de la protection des RP', i.responsable || ''], ['Courriel du responsable', i.courriel_rp || ''], ['Téléphone', i.telephone || '']].filter(x => x[1]),
+      sections: [
+        { t: 'Renseignements personnels collectés', p: ['La clinique dentaire doit collecter les renseignements personnels nécessaires à la prestation de soins dentaires au moyen du questionnaire médicodentaire confidentiel qui vous est présenté pour signature.', 'Le questionnaire médicodentaire confidentiel est conservé dans votre dossier dentaire, et votre dossier dentaire est conservé sur supports numériques dont les accès sont contrôlés au moyen de codes d\'accès sécurisés.', 'Nous ne partageons pas vos renseignements personnels avec des tiers, sauf si cela est nécessaire pour la prestation de services dentaires, comme avec des laboratoires dentaires ou avec des compagnies d\'assurances pour la réclamation des traitements reçus.'] },
+        { t: 'Vos droits', p: ['Vous disposez d\'un droit d\'accès, de modification ou de suppression de vos informations personnelles. Vous pouvez retirer votre consentement à la collecte et à l\'utilisation de vos renseignements personnels à tout moment.', 'Si vous souhaitez exercer l\'un de vos droits ou formuler une plainte, veuillez en faire la demande par écrit à la personne responsable de la protection des renseignements personnels de la clinique.', 'Cependant, sachez que cela pourrait empêcher la clinique de vous fournir des services dentaires adéquats.'] },
+        { t: 'Durée de conservation', p: ['Votre dossier dentaire est conservé cinq (5) ans suivant la dernière inscription ou insertion à ce dossier, conformément à la loi et aux règlements de l\'ODQ. À l\'issue de ce délai, il sera détruit de manière à en préserver la confidentialité.'] },
+        { t: 'Transmission en ligne', p: ['Ce formulaire en ligne est fourni par Gestion Mel, un fournisseur de la clinique. Vos réponses sont hébergées au Canada, accessibles seulement à la clinique, puis effacées du système de transmission 30 jours après leur ajout à votre dossier.' + (personnel ? ' Votre adresse courriel a servi à vous envoyer ce lien par un service d\'envoi de courriels situé aux États-Unis.' : '')] },
+        { t: 'Consentement', p: ['À la lecture de ce document, vous donnez votre consentement à l\'utilisation et à la divulgation de vos renseignements personnels à la clinique dentaire dans le but de recevoir des services dentaires.'] }],
+      accuse: 'J\'ai lu et compris cet avis sur la protection de mes renseignements personnels, et je consens à leur utilisation par la clinique pour recevoir des services dentaires.' };
   }
-  function consentLoi25() { return 'J\'ai lu et compris cet avis, et je consens à ce que ' + clinique + ' utilise mes renseignements personnels pour me fournir des soins dentaires.'; }
-  function parasAnnul(h) {
-    const c = h ? '<strong>' + esc(clinique) + '</strong>' : clinique, dl = h ? '<strong>' + DELAI + ' heures à l\'avance</strong>' : DELAI + ' heures à l\'avance';
-    return ['Chaque rendez-vous est réservé pour vous, et du temps professionnel lui est consacré. Si vous devez annuler ou déplacer votre rendez-vous, merci d\'aviser ' + c + ' au moins ' + dl + ', par téléphone ou par courriel. Ce préavis permet d\'offrir la plage à un autre patient qui attend.',
-      'Après 2 rendez-vous manqués sans préavis, la clinique pourra cesser de vous offrir des rendez-vous à l\'avance et vous inscrire seulement sur sa liste de rendez-vous de dernière minute.'];
+  function docAnnul() {
+    const i = infosC || {}, f = [argent(i.frais1), argent(i.frais2), argent(i.frais3)], avecFrais = f.some(x => x);
+    const aviser = [i.telephone ? 'Par téléphone : ' + i.telephone : 'Par téléphone', i.courriel ? 'Par courriel : ' + i.courriel : 'Par courriel', 'En laissant un message sur notre répondeur'];
+    const nos = [];
+    if (avecFrais) nos.push({ p: ['Un rendez-vous manqué sans préavis ou annulé avec moins de 24 heures d\'avis pourra entraîner des frais d\'annulation selon la durée du rendez-vous prévu :'], l: [['Rendez-vous de moins de 60 min', f[0]], ['Rendez-vous de 60 à 90 min', f[1]], ['Rendez-vous de plus de 90 min', f[2]]].filter(x => x[1]).map(x => x[0] + ' : ' + x[1]) });
+    return { titre: 'Politique d\'annulation et de rendez-vous manqué', sous: 'À lire et signer lors de votre inscription à la clinique',
+      infos: [['Nom de la clinique', clinique]],
+      sections: [
+        { t: 'Notre engagement envers vous', p: ['Notre clinique s\'engage à vous offrir des soins de qualité dans les meilleurs délais. Chaque rendez-vous est réservé spécialement pour vous et du temps professionnel lui est dédié. C\'est pourquoi nous vous demandons de respecter la politique suivante.'] },
+        { t: '📅 Annulation ou report', p: ['Nous vous demandons de nous aviser au minimum ' + DELAI + ' heures à l\'avance si vous devez annuler ou reporter votre rendez-vous.' + (DELAI < 72 ? ' Pour les rendez-vous de plus de 90 minutes, un préavis de 72 heures est requis.' : '')] },
+        { t: '📞 Comment nous aviser', l: aviser },
+        { t: '⚠️ Rendez-vous manqué (no-show)', p: (nos[0] ? nos[0].p : []).concat([]), l: nos[0] ? nos[0].l : [], p2: ['Après 2 rendez-vous manqués sans préavis, la clinique se réserve le droit de ne plus offrir de rendez-vous à l\'avance et d\'inscrire le (la) patient(e) sur une liste d\'attente pour les désistements de dernière minute seulement.'] }],
+      accuse: 'J\'ai lu et compris la politique d\'annulation de la clinique. Je m\'engage à respecter les délais de préavis demandés' + (avecFrais ? ' et comprends que des frais pourront s\'appliquer en cas de non-respect.' : '.') };
   }
-  function consentAnnul() { return 'J\'ai lu et compris la politique d\'annulation de ' + clinique + ', et je m\'engage à respecter le préavis demandé.'; }
+  function docHtml(d) {
+    return '<div class="avis"><div class="sous">' + esc(d.sous) + '</div>' +
+      d.infos.map(x => '<div class="ci"><span>' + esc(x[0]) + '</span><strong>' + esc(x[1]) + '</strong></div>').join('') +
+      d.sections.map(se => '<h3>' + esc(se.t) + '</h3>' + (se.p || []).map(t => '<p>' + esc(t) + '</p>').join('') + ((se.l || []).length ? '<ul>' + se.l.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '') + (se.p2 || []).map(t => '<p>' + esc(t) + '</p>').join('')).join('') + '</div>';
+  }
+  function texteBrut(d) { return d.sections.map(se => (se.p || []).concat(se.l || [], se.p2 || []).join(' ')); }
 
   // Étape 2 : consentement Loi 25
   function ecran2() {
-    app.innerHTML = etapes('loi25') + '<h1>Protection de vos renseignements personnels</h1>' +
-      '<div class="avis">' + parasLoi25(true).map(t => '<p>' + t + '</p>').join('') + '</div>' +
-      '<div class="champ"><div class="choix"><label style="align-items:flex-start"><input type="checkbox" id="f_loi25"' + (etat.loi25 ? ' checked' : '') + ' style="margin-top:3px"> <span>J\'ai lu et compris cet avis, et je consens à ce que ' + esc(clinique) + ' utilise mes renseignements personnels pour me fournir des soins dentaires.</span></label></div></div>' +
+    app.innerHTML = etapes('loi25') + '<h1>' + esc(docLoi25().titre) + '</h1>' + docHtml(docLoi25()) +
+      '<div class="champ"><div class="choix"><label style="align-items:flex-start"><input type="checkbox" id="f_loi25"' + (etat.loi25 ? ' checked' : '') + ' style="margin-top:3px"> <span>' + esc(docLoi25().accuse) + '</span></label></div></div>' +
       '<div class="err"></div><div class="btns"><button class="btn btn-s" id="prec">Retour</button><button class="btn btn-p" id="suiv">Continuer</button></div>';
     scrollTo(0, 0);
     document.getElementById('prec').onclick = () => { etat.loi25 = document.getElementById('f_loi25').checked; aller('loi25', -1); };
@@ -257,9 +276,8 @@
 
   // Étape : engagement de la politique d'annulation
   function ecranA() {
-    app.innerHTML = etapes('annul') + '<h1>Politique d\'annulation</h1>' +
-      '<div class="avis">' + parasAnnul(true).map(t => '<p>' + t + '</p>').join('') + '</div>' +
-      '<div class="champ"><div class="choix"><label style="align-items:flex-start"><input type="checkbox" id="f_annul"' + (etat.annul ? ' checked' : '') + ' style="margin-top:3px"> <span>J\'ai lu et compris la politique d\'annulation de ' + esc(clinique) + ', et je m\'engage à respecter le préavis demandé.</span></label></div></div>' +
+    app.innerHTML = etapes('annul') + '<h1>' + esc(docAnnul().titre) + '</h1>' + docHtml(docAnnul()) +
+      '<div class="champ"><div class="choix"><label style="align-items:flex-start"><input type="checkbox" id="f_annul"' + (etat.annul ? ' checked' : '') + ' style="margin-top:3px"> <span>' + esc(docAnnul().accuse) + '</span></label></div></div>' +
       '<div class="err"></div><div class="btns"><button class="btn btn-s" id="prec">Retour</button><button class="btn btn-p" id="suiv">Continuer</button></div>';
     scrollTo(0, 0);
     document.getElementById('prec').onclick = () => { etat.annul = document.getElementById('f_annul').checked; aller('annul', -1); };
@@ -302,8 +320,8 @@
         titre: VALIDES.filter(d => docsChoisis().includes(d)).map(d => ({ questionnaire: 'Questionnaire médical', maj: 'Mise à jour du dossier', loi25: 'Consentement Loi 25', annulation: 'Politique d\'annulation' })[d]).join(' + '),
         docs: docsChoisis(),
         sections: sections.map(s => ({ titre: s.titre, lignes: s.champs.map(c => ({ q: c.label, r: etat.rep[c.id] || '' })).filter(l => l.r) })),
-        loi25: aLoi25() ? { accord: !!etat.loi25, texte: 'Avis de protection des renseignements personnels lu et accepté (version décembre 2026).', avis: parasLoi25(false), consentement: consentLoi25() } : null,
-        annulation: aAnnul() ? { accord: !!etat.annul, delai: DELAI, texte: 'Politique d\'annulation lue et acceptée : préavis d\'au moins ' + DELAI + ' heures pour annuler ou déplacer un rendez-vous; après 2 rendez-vous manqués sans préavis, rendez-vous de dernière minute seulement (version décembre 2026).', avis: parasAnnul(false), consentement: consentAnnul() } : null,
+        loi25: aLoi25() ? { accord: !!etat.loi25, texte: 'Avis de protection des renseignements personnels lu et accepté (version décembre 2026).', avis: texteBrut(docLoi25()), consentement: docLoi25().accuse, doc: docLoi25() } : null,
+        annulation: aAnnul() ? { accord: !!etat.annul, delai: DELAI, texte: 'Politique d\'annulation lue et acceptée : préavis d\'au moins ' + DELAI + ' heures pour annuler ou déplacer un rendez-vous; après 2 rendez-vous manqués sans préavis, rendez-vous de dernière minute seulement (version décembre 2026).', avis: texteBrut(docAnnul()), consentement: docAnnul().accuse, doc: docAnnul() } : null,
         declaration: 'Je déclare avoir répondu au meilleur de ma connaissance et je m\'engage à aviser la clinique de tout changement de mon état de santé.',
         signature: { nom: signom, date: new Date().toLocaleDateString('en-CA'), image: t.toDataURL('image/jpeg', 0.7) }
       };
@@ -339,7 +357,7 @@
           ['Lien inactif', 'Ce lien n\'est plus actif. Communiquez avec votre clinique dentaire pour remplir vos documents.'];
         app.innerHTML = '<h1>' + m[0] + '</h1><p class="aide">' + m[1] + '</p>'; return;
       }
-      personnel = !!data.personnel;
+      personnel = !!data.personnel; infosC = data.infos || {};
       if (data.docs && data.docs.length) { docsFixes = VALIDES.filter(d => data.docs.includes(d)); if (AVEC_ANNUL && !docsFixes.includes('annulation')) docsFixes.push('annulation'); }
       else if (params.get('d')) { const d = params.get('d').split(',').filter(x => VALIDES.includes(x)); if (d.includes('questionnaire') && d.includes('maj')) d.splice(d.indexOf('maj'), 1); if (d.length) docsFixes = d; }
       if (data.nom) { const p = String(data.nom).trim().split(/\s+/); etat.id.prenom = p.shift() || ''; etat.id.nom = p.join(' '); }
