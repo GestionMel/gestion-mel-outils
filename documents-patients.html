@@ -393,7 +393,7 @@ window.gmAcces = (function () {
         <div class="champ"><label for="iCourrielRp">Courriel du responsable</label><input type="email" id="iCourrielRp" placeholder="Ex. : admin@votreclinique.ca"></div>
         <div class="champ"><label for="iTel">Téléphone de la clinique</label><input type="tel" id="iTel" placeholder="Ex. : 418-000-0000"></div>
         <div class="champ"><label for="iCourriel">Courriel de la clinique (pour annuler un rendez-vous)</label><input type="email" id="iCourriel" placeholder="Ex. : info@votreclinique.ca"></div>
-        <div class="champ"><label>Frais pour un rendez-vous manqué (laissez vide si la clinique n'en charge pas)</label>
+        <div class="champ"><label>Frais pour un rendez-vous manqué (75 $ par défaut ; inscrivez 0 si la clinique n'en charge pas)</label>
           <div class="ligne" style="gap:10px;font-size:.88rem;align-items:center;flex-wrap:wrap">Moins de 60 min : <input type="text" id="iF1" style="width:70px"> $ · 60 à 90 min : <input type="text" id="iF2" style="width:70px"> $ · Plus de 90 min : <input type="text" id="iF3" style="width:70px"> $</div></div>
         <div class="avert">Le courriel d'avis ne contient aucun renseignement sur le patient : seulement « Nouveaux documents reçus ». Les documents se consultent ici, protégés par mot de passe.</div>
         <div class="ligne"><button class="btn" id="btnSauver">💾 Enregistrer</button><button class="btn r" id="btnNouveauLien">🔄 Changer le lien</button><span id="cfgMsg" style="font-size:.84rem"></span></div>
@@ -476,7 +476,7 @@ function afficherConfig() {
   $('iCourrielRp').value = inf.courriel_rp || p.courrielGestion || p.courriel || '';
   $('iTel').value = inf.telephone || p.telephone || '';
   $('iCourriel').value = inf.courriel || p.courriel || '';
-  $('iF1').value = inf.frais1 || ''; $('iF2').value = inf.frais2 || ''; $('iF3').value = inf.frais3 || '';
+  $('iF1').value = inf.frais1 || '75'; $('iF2').value = inf.frais2 || '75'; $('iF3').value = inf.frais3 || '75';
   ['iResp', 'iCourrielRp', 'iTel', 'iCourriel', 'iF1', 'iF2', 'iF3'].forEach(id => { $(id).disabled = !cfg.gest; });
   const q = $('qr'); q.innerHTML = '';
   if (window.GM && GM.qrDans) GM.qrDans(q, lienGeneral(), 160); else q.textContent = 'Code QR indisponible.';

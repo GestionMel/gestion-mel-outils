@@ -226,7 +226,7 @@
 
   // Les vrais documents des outils « Avis Loi 25 » et « Politique d'annulation et de rendez-vous manqué »,
   // avec les renseignements de la clinique (onglet « Liens et configuration »). Gardés tels quels avec les documents du patient.
-  function argent(f) { f = String(f || '').trim(); return f ? (/\$/.test(f) ? f : f + ' $') : ''; }
+  function argent(f) { f = String(f == null || String(f).trim() === '' ? '75' : f).trim(); if (/^0+([.,]0+)?\s*\$?$/.test(f)) return ''; return /\$/.test(f) ? f : f + ' $'; }
   function docLoi25() {
     const i = infosC || {};
     return { titre: 'La clinique vous informe sur la Loi 25', sous: 'Protection des renseignements personnels : Loi modernisant des dispositions législatives en matière de protection des renseignements personnels',
