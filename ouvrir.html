@@ -10,11 +10,11 @@
   var PORTAIL = 'https://academie.gestionmel.com/hub/library';
   var OUTILS = {
     'documents-patients': 'https://academie.gestionmel.com/courses/take/new-course-73/multimedia/80558372-documents-patients-a-distance',
-    'conge': '',
-    'fiche-employe': '',
-    'incident': '',
-    'plainte': '',
-    'suggestion': ''
+    'conge': 'https://academie.gestionmel.com/courses/take/new-course-17/multimedia/74389642-formulaire-de-demande-de-conge',
+    'fiche-employe': 'https://academie.gestionmel.com/courses/take/new-course-15/multimedia/74389486-fiches-et-dossiers-des-employes',
+    'incident': 'https://academie.gestionmel.com/courses/take/registre-incidents-confidentialite-loi-25/multimedia/80441288-registre-des-incidents-de-confidentialite-loi-25',
+    'plainte': 'https://academie.gestionmel.com/courses/take/new-course-69/multimedia/74422861-registre-de-suivi-des-plaintes-patients',
+    'suggestion': 'https://academie.gestionmel.com/courses/take/new-course-120/multimedia/75275664-boite-a-suggestion-en-clinique-dentaire'
   };
   var o = new URLSearchParams(location.search).get('o') || '';
   var url = OUTILS[o] || PORTAIL;
