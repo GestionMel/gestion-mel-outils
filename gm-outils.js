@@ -269,7 +269,7 @@
     if (document.getElementById('gmBarre')) return;
     var b = document.createElement('div'); b.id = 'gmBarre'; b.className = 'gm-barre gm-ctl';
     var h = '<span class="gm-info">' + (opts.info || 'Outil Gestion Mel') + '</span>';
-    /* Ma clinique et Employé(e) en premier (suggestion de Dr Battah, 11 décembre 2026) */
+    /* Ma clinique et Employé(e) en premier (11 décembre 2026) */
     if (!GM.__sansProfil) {
       h += '<button type="button" id="gmBtnClinique" title="Informations de la clinique, remplies automatiquement dans tous les outils">🏥 Ma clinique</button>';
       if (GM.__pageRH) h += '<button type="button" id="gmBtnEmp" title="Employé(e) en cours : ses informations se remplissent dans les documents">👤 Employé(e)</button>';
