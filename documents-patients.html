@@ -563,7 +563,7 @@ async function ouvrir(id) {
   const x = d.documents || {};
   if (x.source === 'outil' && x.pdf) return ouvrirPdfOutil(d, x);
   const telF = (q, r) => { if (!/t[ée]l[ée]phone|cellulaire/i.test(q || '')) return r; const d = String(r || '').replace(/\D/g, ''); return /^\d{10}$/.test(d) && !/[a-z]/i.test(r) ? d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6) : r; };
-  const ligne = l => { const oui = l.r === 'Oui'; return '<div class="q"><div class="l">' + esc(l.q) + '</div><div class="r' + (oui ? ' oui' : '') + '">' + esc(telF(l.q, l.r)) + '</div></div>'; };
+  const ligne = l => { const oui = /^Oui\b/.test(l.r || ''); return '<div class="q"><div class="l">' + esc(l.q) + '</div><div class="r' + (oui ? ' oui' : '') + '">' + esc(telF(l.q, l.r)) + '</div></div>'; };
   $('zoneListe').classList.add('cache'); $('zoneConfig').classList.add('cache'); $('zoneEnvoyer').classList.add('cache');
   $('vue').classList.remove('cache');
   const clin = cfg.nom_clinique || 'la clinique';
@@ -591,7 +591,7 @@ async function ouvrir(id) {
     const t = (x.docs || []).includes('maj') || x.type === 'actuel' ? 'Mise à jour du dossier' : 'Questionnaire médical';
     pieces.push({ t, h: entete(t) +
       (function () {
-        const oui = []; (x.sections || []).forEach(s => s.lignes.forEach(l => { if (l.r === 'Oui' && /santé|apnée/i.test(s.titre)) oui.push(l.q); }));
+        const oui = []; (x.sections || []).forEach(s => s.lignes.forEach(l => { if (/^Oui\b/.test(l.r || '') && /santé|apnée/i.test(s.titre)) oui.push(l.q + (l.r.length > 3 ? ' (' + l.r.replace(/^Oui\s*:\s*/, '') + ')' : '')); }));
         const prec = []; (x.sections || []).forEach(s => s.lignes.forEach(l => { if (/^(Si vous prenez des médicaments|Précisions|Nouvelles|Nouveaux|Hospitalisations)/.test(l.q) && l.r && !/^aucun/i.test(l.r)) prec.push(l.q + ' : ' + l.r); }));
         if (!oui.length && !prec.length) return '';
         return '<div style="background:#fef2f2;border-left:4px solid var(--red);border-radius:6px;padding:10px 14px;margin:14px 0 4px;font-size:.86rem"><strong style="color:var(--red)">⚠️ À l\'attention du dentiste</strong>' +

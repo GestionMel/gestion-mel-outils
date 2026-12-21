@@ -35,7 +35,7 @@
   .on{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eef2f8;}
   .on .q{flex:1;font-size:.95rem;}
   .on .choix label{padding:7px 12px;}
-  .on.manque .q{color:var(--rouge);font-weight:600;}
+  .on.manque .q,.onp.manque .lbl,.onp.manque .plus label{color:var(--rouge);font-weight:600;}
   .note{background:#e8f4fd;border-left:4px solid var(--bleu);border-radius:6px;padding:12px 14px;font-size:.9rem;margin:10px 0 16px;}
   .avis{background:#f8fafc;border:1px solid var(--bord);border-radius:8px;padding:14px 16px;font-size:.9rem;margin-bottom:14px;}
   .avis p{margin-bottom:8px;}
@@ -96,7 +96,7 @@
         { id: 'ramqexp', label: 'Date d\'expiration de la carte', type: 'text', ph: 'MM/AAAA' },
         { id: 'tuteur', label: 'Si le patient est mineur : nom du parent ou tuteur', type: 'text', large: 1 },
         { id: 'assur', label: 'Avez-vous une assurance dentaire?', type: 'radio', options: ['Oui', 'Non'], req: 1 },
-        { id: 'compagnie', label: 'Compagnie d\'assurance', type: 'text' },
+        { id: 'compagnie', label: 'Compagnie d\'assurance', type: 'text', si: ['assur', /^Oui/] },
         { id: 'raison', label: 'Raison de votre visite', type: 'text', large: 1 },
         { id: 'connu', label: 'Comment avez-vous connu la clinique?', type: 'text', large: 1 }
       ] },
@@ -104,7 +104,7 @@
         { id: 'poids', label: 'Poids', type: 'text' },
         { id: 'taille', label: 'Taille', type: 'text' }
       ].concat(QUESTIONS_SANTE.map((q, i) => ({ id: 's' + (i + 1), label: (i + 1) + '. ' + q, type: 'ouinon', req: 1 }))).concat([
-        { id: 'medics', label: 'Si vous prenez des médicaments, lesquels? (nom et dose si possible)', type: 'textarea', large: 1 },
+        { id: 'medics', label: 'Si vous prenez des médicaments, lesquels? (nom et dose si possible)', type: 'textarea', large: 1, si: ['s2', /^Oui/] },
         { id: 'precisions', label: 'Précisions pour toute réponse « Oui » ci-dessus', type: 'textarea', large: 1 }
       ]) },
       { titre: 'Vos antécédents dentaires', champs: [
@@ -120,25 +120,25 @@
     return [
       { titre: 'Vos coordonnées', aide: 'Remplissez seulement ce qui a changé depuis votre dernière visite.', champs: [
         { id: 'chg', label: 'Vos coordonnées ont-elles changé?', type: 'radio', options: ['Non, aucun changement', 'Oui'], req: 1 },
-        { id: 'adresse', label: 'Nouvelle adresse', type: 'text', large: 1 },
-        { id: 'ville', label: 'Ville', type: 'text' },
-        { id: 'cp', label: 'Code postal', type: 'text' },
-        { id: 'cell', label: 'Téléphone cellulaire', type: 'tel' },
-        { id: 'teldom', label: 'Téléphone à la maison', type: 'tel' },
-        { id: 'teltrav', label: 'Téléphone au travail', type: 'tel' },
-        { id: 'courriel', label: 'Courriel', type: 'email' }
+        { id: 'adresse', label: 'Nouvelle adresse', type: 'text', large: 1, si: ['chg', /^Oui/] },
+        { id: 'ville', label: 'Ville', type: 'text', si: ['chg', /^Oui/] },
+        { id: 'cp', label: 'Code postal', type: 'text', si: ['chg', /^Oui/] },
+        { id: 'cell', label: 'Téléphone cellulaire', type: 'tel', si: ['chg', /^Oui/] },
+        { id: 'teldom', label: 'Téléphone à la maison', type: 'tel', si: ['chg', /^Oui/] },
+        { id: 'teltrav', label: 'Téléphone au travail', type: 'tel', si: ['chg', /^Oui/] },
+        { id: 'courriel', label: 'Courriel', type: 'email', si: ['chg', /^Oui/] }
       ] },
       { titre: 'Votre assurance dentaire', champs: [
         { id: 'assurchg', label: 'Votre assurance a-t-elle changé?', type: 'radio', options: ['Non', 'Oui : nouvelle assurance', 'Oui : je n\'ai plus d\'assurance'], req: 1 },
-        { id: 'compagnie', label: 'Nouvelle compagnie', type: 'text' },
-        { id: 'certificat', label: 'Numéro de certificat', type: 'text' },
-        { id: 'groupe', label: 'Numéro de groupe', type: 'text' }
+        { id: 'compagnie', label: 'Nouvelle compagnie', type: 'text', si: ['assurchg', /nouvelle/] },
+        { id: 'certificat', label: 'Numéro de certificat', type: 'text', si: ['assurchg', /nouvelle/] },
+        { id: 'groupe', label: 'Numéro de groupe', type: 'text', si: ['assurchg', /nouvelle/] }
       ] },
-      { titre: 'Votre santé depuis votre dernière visite', aide: 'Inscrivez « aucun changement » si rien n\'a changé.', champs: [
-        { id: 'conditions', label: 'Nouvelles conditions médicales diagnostiquées', type: 'text', large: 1, req: 1 },
-        { id: 'medics', label: 'Nouveaux médicaments ou changements de traitement', type: 'textarea', large: 1, req: 1 },
-        { id: 'allergies', label: 'Nouvelles allergies ou réactions à un médicament', type: 'text', large: 1, req: 1 },
-        { id: 'hospit', label: 'Hospitalisations ou chirurgies', type: 'text', large: 1, req: 1 },
+      { titre: 'Votre santé depuis votre dernière visite', aide: 'Répondez Oui ou Non. Si c\'est oui, précisez.', champs: [
+        { id: 'conditions', label: 'Avez-vous de nouvelles conditions médicales diagnostiquées?', type: 'ouinonplus', req: 1, precision: 'Lesquelles?' },
+        { id: 'medics', label: 'Avez-vous de nouveaux médicaments ou des changements de traitement?', type: 'ouinonplus', req: 1, precision: 'Lesquels? (nom et dose si possible)' },
+        { id: 'allergies', label: 'Avez-vous de nouvelles allergies ou réactions à un médicament?', type: 'ouinonplus', req: 1, precision: 'Lesquelles?' },
+        { id: 'hospit', label: 'Avez-vous eu des hospitalisations ou des chirurgies?', type: 'ouinonplus', req: 1, precision: 'Lesquelles et quand?' },
         { id: 'enceinte', label: 'Êtes-vous enceinte?', type: 'radio', options: ['Non', 'Oui', 'Je préfère ne pas répondre'] },
         { id: 'medecin', label: 'Avez-vous changé de médecin de famille?', type: 'radio', options: ['Non', 'Oui : nouveau médecin', 'Je n\'ai plus de médecin'] }
       ] }
@@ -156,8 +156,16 @@
   function parcours() { return ['id'].concat(aFormulaire() ? ['form'] : [], aLoi25() ? ['loi25'] : [], aAnnul() ? ['annul'] : [], ['sig']); }
   function etapes(cle) { const p = parcours(), n = p.indexOf(cle); let h = '<div class="etapes">'; p.forEach((x, i) => { h += '<span' + (i <= n ? ' class="fait"' : '') + '></span>'; }); return h + '</div>'; }
   function aller(depuis, sens) { const p = parcours(), i = p.indexOf(depuis) + sens, c = p[i]; ({ id: ecran0, form: ecran1, loi25: ecran2, annul: ecranA, sig: ecran3 })[c](); }
+  function siOk(c) { if (!c.si) return true; const v = etat.rep[c.si[0]] || ''; return c.si[1].test(v); }
   function champHtml(c) {
+    const h = champHtml0(c);
+    return c.si ? '<div class="cond" data-si="' + c.si[0] + '" data-id="' + c.id + '" style="grid-column:1/-1;display:' + (siOk(c) ? 'block' : 'none') + '">' + h + '</div>' : h;
+  }
+  function champHtml0(c) {
     const v = etat.rep[c.id] || '';
+    if (c.type === 'ouinonplus') return '<div class="champ onp" data-q="' + c.id + '" style="grid-column:1/-1"><div class="lbl' + (c.req ? ' req' : '') + '">' + esc(c.label) + '</div><div class="choix">' +
+      ['Non', 'Oui'].map(o => '<label><input type="radio" name="f_' + c.id + '" value="' + o + '"' + (v === o ? ' checked' : '') + '> ' + o + '</label>').join('') + '</div>' +
+      '<div class="plus" id="p_' + c.id + '" style="margin-top:8px;display:' + (v === 'Oui' ? 'block' : 'none') + '"><label for="f_' + c.id + '_p" class="req">' + esc(c.precision || 'Précisez') + '</label><textarea id="f_' + c.id + '_p">' + esc(etat.rep[c.id + '_p'] || '') + '</textarea></div></div>';
     const lab = '<label for="f_' + c.id + '" class="' + (c.req ? 'req' : '') + '">' + esc(c.label) + '</label>';
     if (c.type === 'ouinon') return '<div class="on" data-q="' + c.id + '"><div class="q' + (c.req ? ' req' : '') + '">' + esc(c.label) + '</div><div class="choix">' +
       ['Oui', 'Non'].map(o => '<label><input type="radio" name="f_' + c.id + '" value="' + o + '"' + (v === o ? ' checked' : '') + '> ' + o + '</label>').join('') + '</div></div>';
@@ -168,9 +176,11 @@
   }
   function lireChamps() {
     sections.forEach(s => s.champs.forEach(c => {
-      if (c.type === 'ouinon' || c.type === 'radio') { const r = app.querySelector('input[name="f_' + c.id + '"]:checked'); if (r) etat.rep[c.id] = r.value; }
+      if (c.type === 'ouinon' || c.type === 'radio' || c.type === 'ouinonplus') { const r = app.querySelector('input[name="f_' + c.id + '"]:checked'); if (r) etat.rep[c.id] = r.value; }
       else { const el = document.getElementById('f_' + c.id); if (el) etat.rep[c.id] = el.value.trim(); }
+      if (c.type === 'ouinonplus') { const el = document.getElementById('f_' + c.id + '_p'); if (el) etat.rep[c.id + '_p'] = etat.rep[c.id] === 'Oui' ? el.value.trim() : ''; }
     }));
+    sections.forEach(s => s.champs.forEach(c => { if (c.si && !siOk(c)) etat.rep[c.id] = ''; }));
   }
   function erreur(m) { const e = app.querySelector('.err'); if (!e) return alert(m); e.innerHTML = m; e.style.display = m ? 'block' : 'none'; if (m) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 
@@ -206,19 +216,26 @@
     sections.forEach(s => {
       h += '<h2>' + esc(s.titre) + '</h2>' + (s.aide ? '<p class="aide">' + esc(s.aide) + '</p>' : '');
       const simples = s.champs.filter(c => c.type !== 'ouinon'), on = s.champs.filter(c => c.type === 'ouinon');
-      const avant = simples.filter(c => !/medics|precisions|apnee/.test(c.id)), apres = simples.filter(c => /medics|precisions|apnee/.test(c.id));
+      const fin = c => /medics|precisions|apnee/.test(c.id) && c.type !== 'ouinonplus', avant = simples.filter(c => !fin(c)), apres = simples.filter(fin);
       h += '<div class="grille">' + avant.map(champHtml).join('') + '</div>';
       h += on.map(champHtml).join('');
       h += '<div class="grille" style="margin-top:12px">' + apres.map(champHtml).join('') + '</div>';
     });
     h += '<div class="err"></div><div class="btns"><button class="btn btn-s" id="prec">Retour</button><button class="btn btn-p" id="suiv">Continuer</button></div>';
     app.innerHTML = h; scrollTo(0, 0);
+    app.onchange = ev => {
+      const t = ev.target; if (!t || t.type !== 'radio') return;
+      const id = t.name.replace(/^f_/, '');
+      const plus = document.getElementById('p_' + id); if (plus) plus.style.display = t.value === 'Oui' ? 'block' : 'none';
+      etat.rep[id] = t.value;
+      app.querySelectorAll('.cond[data-si="' + id + '"]').forEach(d => { const c = sections.flatMap(x => x.champs).find(x => x.id === d.dataset.id); d.style.display = c && siOk(c) ? 'block' : 'none'; });
+    };
     document.getElementById('prec').onclick = () => { lireChamps(); aller('form', -1); };
     document.getElementById('suiv').onclick = () => {
       lireChamps();
-      app.querySelectorAll('.on.manque').forEach(x => x.classList.remove('manque'));
+      app.querySelectorAll('.manque').forEach(x => x.classList.remove('manque'));
       const manque = [];
-      sections.forEach(s => s.champs.forEach(c => { if (c.req && !etat.rep[c.id]) { manque.push(c); const q = app.querySelector('.on[data-q="' + c.id + '"]'); if (q) q.classList.add('manque'); } }));
+      sections.forEach(s => s.champs.forEach(c => { if (c.type === 'ouinonplus' && etat.rep[c.id] === 'Oui' && !etat.rep[c.id + '_p']) { manque.push({ label: c.precision || 'Précisez' }); const q = app.querySelector('[data-q="' + c.id + '"]'); if (q) q.classList.add('manque'); } if (c.req && !etat.rep[c.id]) { manque.push(c); const q = app.querySelector('[data-q="' + c.id + '"]'); if (q) q.classList.add('manque'); } }));
       if (manque.length) return erreur('Il manque ' + manque.length + ' réponse' + (manque.length > 1 ? 's' : '') + ' obligatoire' + (manque.length > 1 ? 's' : '') + ', dont : « ' + esc(manque[0].label) + ' ».');
       aller('form', 1);
     };
@@ -319,7 +336,7 @@
         identite: { prenom: etat.id.prenom, nom: etat.id.nom, naissance: etat.id.naissance },
         titre: VALIDES.filter(d => docsChoisis().includes(d)).map(d => ({ questionnaire: 'Questionnaire médical', maj: 'Mise à jour du dossier', loi25: 'Consentement Loi 25', annulation: 'Politique d\'annulation' })[d]).join(' + '),
         docs: docsChoisis(),
-        sections: sections.map(s => ({ titre: s.titre, lignes: s.champs.map(c => ({ q: c.label, r: etat.rep[c.id] || '' })).filter(l => l.r) })),
+        sections: sections.map(s => ({ titre: s.titre, lignes: s.champs.map(c => ({ q: c.label, r: c.type === 'ouinonplus' && etat.rep[c.id] === 'Oui' && etat.rep[c.id + '_p'] ? 'Oui : ' + etat.rep[c.id + '_p'] : (etat.rep[c.id] || '') })).filter(l => l.r) })),
         loi25: aLoi25() ? { accord: !!etat.loi25, texte: 'Avis de protection des renseignements personnels lu et accepté (version décembre 2026).', avis: texteBrut(docLoi25()), consentement: docLoi25().accuse, doc: docLoi25() } : null,
         annulation: aAnnul() ? { accord: !!etat.annul, delai: DELAI, texte: 'Politique d\'annulation lue et acceptée : préavis d\'au moins ' + DELAI + ' heures pour annuler ou déplacer un rendez-vous; après 2 rendez-vous manqués sans préavis, rendez-vous de dernière minute seulement (version décembre 2026).', avis: texteBrut(docAnnul()), consentement: docAnnul().accuse, doc: docAnnul() } : null,
         declaration: 'Je déclare avoir répondu au meilleur de ma connaissance et je m\'engage à aviser la clinique de tout changement de mon état de santé.',
