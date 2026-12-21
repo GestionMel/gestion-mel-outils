@@ -92,18 +92,19 @@
     '.gmd-m{font-size:.76rem;color:#5a6a80}.gmd-b{border:1.5px solid #1a6abf;background:#fff;color:#1a6abf;border-radius:6px;padding:6px 10px;font-size:.78rem;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}' +
     '.gmd-b.p{background:#1a6abf;color:#fff}.gmd-b.r{border-color:#e0b4b4;color:#b42318}.gmd-vide{font-size:.85rem;color:#5a6a80;padding:10px;background:#f4f8ff;border-radius:8px}' +
     '.gmd-form{border:2px dashed #1a6abf;border-radius:10px;padding:14px;background:#f4f8ff}.gmd-form h4{font-size:.9rem;margin:0 0 10px;color:#0d1b2a}' +
-    '.gmd-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gmd-f{display:flex;flex-direction:column;gap:4px}.gmd-f.full{grid-column:1/-1}' +
+    '.gmd-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.gmd-f{display:flex;flex-direction:column;gap:4px;min-width:0}.gmd-f.full{grid-column:1/-1}' +
     '.gmd-f label{font-size:.72rem;font-weight:600;color:#5a6a80;text-transform:uppercase;letter-spacing:.4px}' +
-    '.gmd-f input,.gmd-f select{border:1.5px solid #d0dff0;border-radius:6px;padding:8px 10px;font-size:.88rem;font-family:inherit;background:#fff}' +
+    '.gmd-f input,.gmd-f select{width:100%;box-sizing:border-box;min-width:0;border:1.5px solid #d0dff0;border-radius:6px;padding:8px 10px;font-size:.88rem;font-family:inherit;background:#fff}' +
     '.gmd-pr{height:8px;border-radius:4px;background:#e3eefc;overflow:hidden;margin-top:10px;display:none}.gmd-pr i{display:block;height:100%;width:0;background:#1a6abf;transition:width .2s}' +
     '.gmd-msg{font-size:.84rem;margin-top:8px;display:none;padding:8px 12px;border-radius:6px}.gmd-msg.ok{display:block;background:#eaf6ef;color:#14532d}.gmd-msg.err{display:block;background:#fde8e8;color:#b42318}' +
     '.gmd-note{font-size:.76rem;color:#5a6a80;margin-top:8px;line-height:1.5}' +
     '.gmd-fond{position:fixed;inset:0;background:rgba(13,27,42,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}' +
-    '.gmd-boite{background:#fff;border-radius:12px;max-width:460px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.25);max-height:90vh;overflow:auto;font-family:"Segoe UI",Arial,sans-serif}' +
+    '.gmd-boite{box-sizing:border-box;background:#fff;border-radius:12px;max-width:480px;width:100%;padding:22px;overflow-x:hidden;box-shadow:0 10px 40px rgba(0,0,0,.25);max-height:90vh;overflow:auto;font-family:"Segoe UI",Arial,sans-serif}' +
     '.gmd-boite h3{margin:0 0 6px;font-size:1.05rem;color:#0d1b2a}.gmd-boite p{font-size:.84rem;color:#3a4a5c;line-height:1.5;margin:0 0 12px}' +
     '.gmd-emps{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto;margin-bottom:10px}' +
     '.gmd-emp{text-align:left;border:1.5px solid #d0dff0;background:#fff;border-radius:7px;padding:9px 12px;cursor:pointer;font-size:.88rem;font-family:inherit}' +
-    '.gmd-emp.on{border-color:#1a6abf;background:#e6f0fc;font-weight:600}.gmd-act{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}' +
+    '.gmd-emp.on{border-color:#1a6abf;background:#e6f0fc;font-weight:600}.gmd-emp.vide{color:#8a9ab0;font-style:italic}.gmd-plus{width:100%;border:1.5px dashed #1a6abf;background:#f4f8ff;color:#1a6abf;border-radius:7px;padding:9px 12px;cursor:pointer;font-size:.88rem;font-weight:600;font-family:inherit;text-align:left;margin-bottom:10px}.gmd-nouv{border:1.5px solid #1a6abf;border-radius:8px;padding:12px;background:#f4f8ff;margin-bottom:12px}.gmd-nouv h4{margin:0 0 8px;font-size:.88rem;color:#0d1b2a}.gmd-nouv .gmd-act{margin-top:10px}'+
+    '.gmd-act{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}' +
     'body.gm-capture .gm-ctl,body.gm-capture .gm-barre,body.gm-capture .gm-aide-edit,body.gm-capture .gm-x,body.gm-capture .gm-add,body.gm-capture .gm-sig-eff,body.gm-capture .gm-sig-note,body.gm-capture .no-print,body.gm-capture .actions{display:none!important}' +
     '.gmd-att{border:1.5px solid #d0dff0;border-radius:8px;padding:10px 12px;margin-bottom:12px;background:#f8fbff}.gmd-att h5{margin:0 0 8px;font-size:.78rem;color:#5a6a80;text-transform:uppercase;letter-spacing:.5px}' +
     '.gmd-chips{display:flex;flex-wrap:wrap;gap:6px}.gmd-chip{font-size:.78rem;border-radius:20px;padding:4px 10px;border:1px solid #e0b4b4;background:#fdf2f2;color:#8a2a1f}.gmd-chip.ok{border-color:#b7e0c6;background:#eaf6ef;color:#14532d}' +
@@ -117,6 +118,8 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
   }
+  function titreSigne(t) { t = String(t || 'Document'); if (/sign[ée]/i.test(t) || t === 'Autre') return t;
+    return t + (/^(Évaluation|Lettre|Formation|Plainte|Intégration|Fin |Demande|Autorisation|Description|Vérification|Attestation)/.test(t) ? ' signée' : ' signé'); }
   function aujourdhui() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 
   /* ---------- Section dans la fiche employé ---------- */
@@ -169,9 +172,9 @@
         '<div class="gmd-pr"><i></i></div><div class="gmd-msg"></div>' +
         '<div class="gmd-note">Sur une tablette ou un cellulaire, vous pouvez prendre en photo un document signé sur papier. Les documents sont protégés par votre mot de passe ; l\'employé(e) peut les consulter avec son mot de passe employé, sans pouvoir les modifier ni les supprimer.</div></div>';
       var fic = zone.querySelector('.gmd-fic'), titre = zone.querySelector('.gmd-titre'), type = zone.querySelector('.gmd-type');
-      type.addEventListener('change', function () { if (!titre.dataset.touche) titre.value = type.value + ' signé'; });
+      type.addEventListener('change', function () { if (!titre.dataset.touche) titre.value = titreSigne(type.value); });
       titre.addEventListener('input', function () { titre.dataset.touche = '1'; });
-      titre.value = type.value + ' signé';
+      titre.value = titreSigne(type.value);
       zone.querySelector('.gmd-go').addEventListener('click', function () {
         var f = fic.files && fic.files[0], msg = zone.querySelector('.gmd-msg'), pr = zone.querySelector('.gmd-pr'), bar = pr.querySelector('i'), go = this;
         msg.className = 'gmd-msg';
@@ -180,7 +183,7 @@
         if (f.size > MAX) { msg.className = 'gmd-msg err'; msg.textContent = msgErr({ erreur: 'taille' }); return; }
         go.disabled = true; pr.style.display = 'block'; bar.style.width = '5%';
         televerser({ recordToken: ctx.recordToken, pin: ctx.pin, blob: f, type: type.value, titre: titre.value.trim() || type.value, date: zone.querySelector('.gmd-date').value, nomFichier: f.name }, function (p) { bar.style.width = Math.round(5 + p * 95) + '%'; })
-          .then(function () { msg.className = 'gmd-msg ok'; msg.textContent = '✅ Document déposé dans le dossier.'; fic.value = ''; delete titre.dataset.touche; titre.value = type.value + ' signé'; rafraichir(); })
+          .then(function () { msg.className = 'gmd-msg ok'; msg.textContent = '✅ Document déposé dans le dossier.'; fic.value = ''; delete titre.dataset.touche; titre.value = titreSigne(type.value); rafraichir(); })
           .catch(function (e) { console.error(e); msg.className = 'gmd-msg err'; msg.textContent = msgErr(e); })
           .then(function () { go.disabled = false; setTimeout(function () { pr.style.display = 'none'; bar.style.width = '0'; }, 800); });
       });
@@ -216,6 +219,20 @@
       }, function (e) { nettoyer(); throw e; });
     });
   }
+  function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function decouper(nom) { var m = String(nom || '').trim().split(/\s+/); if (!m[0]) return ['', '']; return [m[0], m.slice(1).join(' ')]; }
+  function dateCourte(iso) { try { return new Date(iso).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } }
+  function trier(l) { return l.slice().sort(function (a, b) { if (!a.nom_complet !== !b.nom_complet) return a.nom_complet ? -1 : 1; return norm(a.nom_complet).localeCompare(norm(b.nom_complet)); }); }
+  /* Nom et poste de l'employé(e) inscrits dans le document ouvert (pour le choisir d'avance) */
+  function employeCourant() {
+    try { if (typeof GM.employeCourant === 'function') { var r = GM.employeCourant() || {}; if (r.nom) return { nom: String(r.nom).trim(), poste: String(r.poste || '').trim() }; } } catch (e) {}
+    var ids = ['f_employe', 'f_nomEmploye', 'nomEmp', 'nom_employe', 'nomEmploye', 'cand_nom'], el = null;
+    for (var i = 0; i < ids.length && !(el && el.value); i++) el = document.getElementById(ids[i]);
+    if (!(el && el.value)) el = document.querySelector('[data-i="nom"]');
+    if (!(el && el.value)) { var pr = document.getElementById('prenom') || document.getElementById('dd_prenom'), nm = document.getElementById('nom') || document.getElementById('dd_nom'); if (pr && nm && pr.value && nm.value) el = { value: pr.value + ' ' + nm.value }; }
+    var po = document.getElementById('f_poste') || document.getElementById('f_titrePoste') || document.querySelector('[data-i="poste"]') || document.getElementById('poste');
+    return { nom: el && el.value ? el.value.trim() : '', poste: po && po.value ? po.value.trim() : '' };
+  }
   function versDossier(typeDoc) {
     var owner = null;
     try { owner = localStorage.getItem('gestionmel_clinique_token'); } catch (e) {}
@@ -230,19 +247,74 @@
     setTimeout(function () { pinEl.focus(); }, 50);
     f.querySelector('.gmd-ann').onclick = function () { f.remove(); };
     function etape2(pin, fiches) {
-      var choix = null;
+      var choix = null, courant = employeCourant();
+      fiches = trier(fiches);
       f.querySelector('.gmd-boite').innerHTML = '<h3>📁 Choisir l\'employé(e)</h3>' +
-        (fiches.length ? '<div class="gmd-emps">' + fiches.map(function (x, k) { return '<button type="button" class="gmd-emp" data-k="' + k + '">' + esc(x.nom_complet || '(Nom non précisé)') + (x.poste ? ' <span style="color:#5a6a80;font-weight:400;">· ' + esc(x.poste) + '</span>' : '') + '</button>'; }).join('') + '</div>'
-          : '<p>Aucune fiche d\'employé pour le moment. Créez d\'abord la fiche dans l\'outil « Fiche d\'information employé ».</p>') +
+        '<div class="gmd-zl"></div>' +
         '<div class="gmd-g"><div class="gmd-f"><label>Type</label><select class="gmd-type">' + TYPES.map(function (t) { return '<option' + (t === typeDoc ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></div>' +
         '<div class="gmd-f"><label>Date</label><input type="date" class="gmd-date" value="' + aujourdhui() + '"></div>' +
-        '<div class="gmd-f full"><label>Titre</label><input type="text" class="gmd-titre" value="' + esc((typeDoc || 'Document') + ' signé') + '"></div></div>' +
+        '<div class="gmd-f full"><label>Titre</label><input type="text" class="gmd-titre" value="' + esc(titreSigne(typeDoc || 'Document')) + '"></div></div>' +
         '<div class="gmd-pr"><i></i></div><div class="gmd-msg"></div><div class="gmd-act"><button type="button" class="gmd-b gmd-ann">Annuler</button><button type="button" class="gmd-b p gmd-ok" disabled>Enregistrer</button></div>';
       var ok = f.querySelector('.gmd-ok'), m2 = f.querySelector('.gmd-msg'), pr = f.querySelector('.gmd-pr'), bar = pr.querySelector('i');
       f.querySelector('.gmd-ann').onclick = function () { f.remove(); };
-      f.querySelectorAll('.gmd-emp').forEach(function (b) {
-        b.onclick = function () { f.querySelectorAll('.gmd-emp').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); choix = fiches[+b.dataset.k]; ok.disabled = false; };
-      });
+      function choisir(k) {
+        f.querySelectorAll('.gmd-emp').forEach(function (x) { x.classList.toggle('on', +x.dataset.k === k); });
+        choix = fiches[k]; ok.disabled = false;
+        var mm = f.querySelector('.gmd-boite > .gmd-msg'); if (mm.dataset.avert) { mm.className = 'gmd-msg'; mm.style.cssText = ''; delete mm.dataset.avert; }
+      }
+      function dessinerListe(sel) {
+        var zl = f.querySelector('.gmd-zl');
+        zl.innerHTML = (fiches.length ? '<div class="gmd-emps">' + fiches.map(function (x, k) {
+            return '<button type="button" class="gmd-emp' + (x.nom_complet ? '' : ' vide') + '" data-k="' + k + '">' + (x.nom_complet ? esc(x.nom_complet) : 'Fiche vide, sans nom' + (x.maj ? ' (' + esc(dateCourte(x.maj)) + ')' : '')) + (x.poste ? ' <span style="color:#5a6a80;font-weight:400;">· ' + esc(x.poste) + '</span>' : '') + '</button>';
+          }).join('') + '</div>' : '<p>Aucune fiche d\'employé pour le moment. Ajoutez l\'employé(e) ci-dessous : sa fiche sera créée en même temps.</p>') +
+          '<button type="button" class="gmd-plus">➕ Ajouter un(e) employé(e) qui n\'a pas encore de fiche</button><div class="gmd-nz"></div>';
+        zl.querySelectorAll('.gmd-emp').forEach(function (b) { b.onclick = function () { choisir(+b.dataset.k); }; });
+        zl.querySelector('.gmd-plus').onclick = function () { formNouveau(); };
+        if (sel != null) { choisir(sel); var e = zl.querySelector('.gmd-emp.on'); if (e) e.scrollIntoView({ block: 'nearest' }); }
+      }
+      function formNouveau() {
+        var nz = f.querySelector('.gmd-nz'), pr0 = decouper(courant.nom);
+        f.querySelector('.gmd-plus').style.display = 'none';
+        nz.innerHTML = '<div class="gmd-nouv"><h4>➕ Nouvel(le) employé(e)</h4><div class="gmd-g">' +
+          '<div class="gmd-f"><label>Prénom</label><input type="text" class="gmd-np" value="' + esc(pr0[0]) + '"></div>' +
+          '<div class="gmd-f"><label>Nom de famille</label><input type="text" class="gmd-nn" value="' + esc(pr0[1]) + '"></div>' +
+          '<div class="gmd-f full"><label>Poste</label><input type="text" class="gmd-npo" value="' + esc(courant.poste || '') + '" placeholder="Ex. : Hygiéniste dentaire"></div>' +
+          '<div class="gmd-f full"><label>Courriel (facultatif)</label><input type="email" class="gmd-nc" placeholder="courriel@exemple.com"></div></div>' +
+          '<p class="gmd-note">Sa « Fiche d\'information employé » est créée avec ces informations. Le reste pourra être rempli plus tard, par vous ou par l\'employé(e).</p>' +
+          '<div class="gmd-msg gmd-nm"></div><div class="gmd-act"><button type="button" class="gmd-b gmd-nann">Annuler</button><button type="button" class="gmd-b p gmd-nok">Créer la fiche</button></div></div>';
+        var np = nz.querySelector('.gmd-np'), nn = nz.querySelector('.gmd-nn'), npo = nz.querySelector('.gmd-npo'), nc = nz.querySelector('.gmd-nc'), nm = nz.querySelector('.gmd-nm'), nok = nz.querySelector('.gmd-nok');
+        setTimeout(function () { (np.value ? nn.value ? npo : nn : np).focus(); }, 30);
+        nz.querySelector('.gmd-nann').onclick = function () { nz.innerHTML = ''; f.querySelector('.gmd-plus').style.display = ''; };
+        nok.onclick = function () {
+          var pre = np.value.trim(), nom = nn.value.trim(), courr = nc.value.trim();
+          if (!pre || !nom) { nm.className = 'gmd-msg err gmd-nm'; nm.textContent = 'Inscrivez le prénom et le nom de famille.'; return; }
+          if (courr && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(courr)) { nm.className = 'gmd-msg err gmd-nm'; nm.textContent = 'L\'adresse courriel ne semble pas valide.'; return; }
+          var complet = pre + ' ' + nom;
+          if (fiches.some(function (x) { return norm(x.nom_complet) === norm(complet); }) && !confirm('Une fiche existe déjà au nom de « ' + complet + ' ». Créer une 2e fiche quand même?')) return;
+          nok.disabled = true; nm.className = 'gmd-msg ok gmd-nm'; nm.textContent = 'Création de la fiche...';
+          var a = new Uint32Array(2); crypto.getRandomValues(a);
+          var codeTemp = 'g' + a[0].toString(36) + a[1].toString(36);
+          appel('fiche_creer', { p_owner_token: owner, p_code: codeTemp }).then(function (r) {
+            if (!r || !r.ok) throw r;
+            var det = { f_prenom: pre, f_nom: nom, f_titrePoste: npo.value.trim(), f_courriel: courr };
+            return appel('fiche_sauver', { p_record_token: r.record_token, p_code: null, p_pin: pin, p_nom_complet: complet, p_poste: npo.value.trim() || null, p_details: det })
+              .then(function (r2) { if (!r2 || !r2.ok) throw r2; return r.record_token; });
+          }).then(function (tok) {
+            fiches.push({ record_token: tok, nom_complet: complet, poste: npo.value.trim() || null, maj: new Date().toISOString() });
+            fiches = trier(fiches);
+            var k = -1; fiches.forEach(function (x, i) { if (x.record_token === tok) k = i; });
+            dessinerListe(k);
+            var m = f.querySelector('.gmd-boite > .gmd-msg'); m.className = 'gmd-msg ok'; m.textContent = '✅ Fiche de ' + complet + ' créée. Vous pouvez maintenant enregistrer le document.';
+          }).catch(function (e) { console.error(e); nok.disabled = false; nm.className = 'gmd-msg err gmd-nm'; nm.textContent = msgErr(e); });
+        };
+      }
+      var pre = -1;
+      if (courant.nom) fiches.forEach(function (x, i) { if (pre < 0 && norm(x.nom_complet) === norm(courant.nom)) pre = i; });
+      dessinerListe(pre >= 0 ? pre : null);
+      if (pre < 0 && courant.nom && !fiches.some(function (x) { return norm(x.nom_complet) === norm(courant.nom); })) {
+        var m0 = f.querySelector('.gmd-boite > .gmd-msg'); m0.className = 'gmd-msg ok'; m0.style.background = '#fff8e6'; m0.style.color = '#7a4b00'; m0.dataset.avert = '1';
+        m0.textContent = 'Aucune fiche au nom de « ' + courant.nom + ' ». Choisissez la bonne fiche ou ajoutez l\'employé(e).';
+      }
       ok.onclick = function () {
         if (!choix) return;
         ok.disabled = true; m2.className = 'gmd-msg ok'; m2.textContent = 'Préparation du PDF...'; pr.style.display = 'block'; bar.style.width = '5%';
