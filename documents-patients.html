@@ -547,32 +547,57 @@ async function ouvrir(id) {
   const ligne = l => { const oui = l.r === 'Oui'; return '<div class="q"><div class="l">' + esc(l.q) + '</div><div class="r' + (oui ? ' oui' : '') + '">' + esc(telF(l.q, l.r)) + '</div></div>'; };
   $('zoneListe').classList.add('cache'); $('zoneConfig').classList.add('cache'); $('zoneEnvoyer').classList.add('cache');
   $('vue').classList.remove('cache');
-  $('vue').innerHTML = '<div class="ligne no-print" style="margin-bottom:14px"><button class="btn s" id="vRetour">← Retour à la liste</button><button class="btn" id="vPdf">📄 Enregistrer en PDF / Imprimer</button>' +
-    (d.statut === 'transfere' ? '<button class="btn s" id="vTrans">↩️ Remettre « À transférer »</button>' : '<button class="btn v" id="vTrans">✅ Marquer comme transféré</button>') +
-    '<button class="btn r" id="vSuppr">🗑️ Supprimer</button></div>' +
-    '<div class="doc"><h2>' + esc(x.titre || 'Documents du patient') + '</h2>' +
-    '<div style="font-size:.86rem;color:#3a4a60;margin-bottom:6px">' + esc(cfg.nom_clinique || '') + '</div>' +
+  const clin = cfg.nom_clinique || 'la clinique';
+  const avisL = x.loi25 && x.loi25.avis && x.loi25.avis.length ? x.loi25.avis : [clin + ' recueille les renseignements nécessaires pour vous offrir des soins dentaires sécuritaires, au moyen du questionnaire que vous venez de remplir.', 'Vos renseignements sont conservés dans votre dossier dentaire, sur des supports dont l\'accès est protégé. La clinique ne les communique pas à des tiers, sauf si c\'est nécessaire à vos soins, par exemple à un laboratoire dentaire ou à votre compagnie d\'assurance pour la réclamation de vos traitements.', 'Ce formulaire en ligne est fourni par Gestion Mel, un fournisseur de la clinique. Vos réponses sont hébergées au Canada, accessibles seulement à la clinique, puis effacées du système de transmission 30 jours après leur ajout à votre dossier.', 'Vous pouvez en tout temps demander à consulter, corriger ou retirer vos renseignements, ou retirer votre consentement, en écrivant à la personne responsable de la protection des renseignements personnels de la clinique. Le retrait de votre consentement pourrait toutefois empêcher la clinique de vous offrir des soins adéquats.', 'Votre dossier dentaire est conservé 5 ans après la dernière inscription, puis détruit de façon confidentielle.'];
+  const consL = x.loi25 && x.loi25.consentement || ('J\'ai lu et compris cet avis, et je consens à ce que ' + clin + ' utilise mes renseignements personnels pour me fournir des soins dentaires.');
+  const dl = x.annulation && x.annulation.delai || 48;
+  const avisA = x.annulation && x.annulation.avis && x.annulation.avis.length ? x.annulation.avis : ['Chaque rendez-vous est réservé pour vous, et du temps professionnel lui est consacré. Si vous devez annuler ou déplacer votre rendez-vous, merci d\'aviser ' + clin + ' au moins ' + dl + ' heures à l\'avance, par téléphone ou par courriel. Ce préavis permet d\'offrir la plage à un autre patient qui attend.', 'Après 2 rendez-vous manqués sans préavis, la clinique pourra cesser de vous offrir des rendez-vous à l\'avance et vous inscrire seulement sur sa liste de rendez-vous de dernière minute.'];
+  const consA = x.annulation && x.annulation.consentement || ('J\'ai lu et compris la politique d\'annulation de ' + clin + ', et je m\'engage à respecter le préavis demandé.');
+  const entete = titre => '<h2>' + esc(titre) + '</h2><div style="font-size:.86rem;color:#3a4a60;margin-bottom:6px">' + esc(cfg.nom_clinique || '') + '</div>' +
     '<div class="q"><div class="l">Patient</div><div class="r">' + esc(d.nom) + '</div></div>' +
     '<div class="q"><div class="l">Date de naissance</div><div class="r">' + esc(d.naissance || '') + '</div></div>' +
-    '<div class="q"><div class="l">Reçu le</div><div class="r">' + dth(d.recu_le) + ' (rempli en ligne par le patient)</div></div>' +
-    (function () {
-      const oui = []; (x.sections || []).forEach(s => s.lignes.forEach(l => { if (l.r === 'Oui' && /santé|apnée/i.test(s.titre)) oui.push(l.q); }));
-      const prec = []; (x.sections || []).forEach(s => s.lignes.forEach(l => { if (/^(Si vous prenez des médicaments|Précisions|Nouvelles|Nouveaux|Hospitalisations)/.test(l.q) && l.r && !/^aucun/i.test(l.r)) prec.push(l.q + ' : ' + l.r); }));
-      if (!oui.length && !prec.length) return '';
-      return '<div style="background:#fef2f2;border-left:4px solid var(--red);border-radius:6px;padding:10px 14px;margin:14px 0 4px;font-size:.86rem"><strong style="color:var(--red)">⚠️ À l\'attention du dentiste</strong>' +
-        (oui.length ? '<div style="margin-top:4px">Réponses « Oui » : ' + oui.map(q => esc(q.replace(/^\d+\.\s*/, ''))).join(' · ') + '</div>' : '') +
-        prec.map(t => '<div style="margin-top:4px">' + esc(t) + '</div>').join('') + '</div>';
-    })() +
-    (x.sections || []).map(s => '<h3>' + esc(s.titre) + '</h3>' + (s.lignes.length ? s.lignes.map(ligne).join('') : '<div class="q"><div class="l">Aucune réponse</div></div>')).join('') +
-    (x.loi25 ? '<h3>Protection des renseignements personnels (Loi 25)</h3><div class="q"><div class="l">' + esc(x.loi25.texte || '') + '</div><div class="r">' + (x.loi25.accord ? '✅ Accepté' : 'Non') + '</div></div>' : '') +
-    (x.annulation ? '<h3>Politique d\'annulation</h3><div class="q"><div class="l">' + esc(x.annulation.texte || '') + '</div><div class="r">' + (x.annulation.accord ? '✅ Accepté' : 'Non') + '</div></div>' : '') +
-    '<h3>Déclaration et signature</h3><p style="font-size:.86rem;margin:6px 0">' + esc(x.declaration || '') + '</p>' +
+    '<div class="q"><div class="l">Reçu le</div><div class="r">' + dth(d.recu_le) + ' (rempli en ligne par le patient)</div></div>';
+  const signe = texte => '<h3>Signature</h3>' + (texte ? '<p style="font-size:.86rem;margin:6px 0">' + esc(texte) + '</p>' : '') +
     '<div class="sig"><div style="font-size:.86rem">Signé par : <strong>' + esc(x.signature && x.signature.nom) + '</strong>, le ' + esc(x.signature && x.signature.date) + '</div>' +
     (x.signature && /^data:image\/(png|jpeg);base64,/.test(x.signature.image || '') ? '<img alt="Signature" src="' + x.signature.image + '">' : '') + '</div>' +
-    '<p style="font-size:.7rem;color:#8a9ab0;margin-top:18px">Document rempli et signé en ligne par le patient, transmis par l\'outil Documents patients à distance de Gestion Mel. © Gestion Mel 2026. Tous droits réservés.</p></div>';
+    '<p style="font-size:.7rem;color:#8a9ab0;margin-top:18px">Document rempli et signé en ligne par le patient, transmis par l\'outil Documents patients à distance de Gestion Mel. © Gestion Mel 2026. Tous droits réservés.</p>';
+  const pieces = [];
+  if ((x.sections || []).length || x.type === 'nouveau' || x.type === 'actuel') {
+    const t = (x.docs || []).includes('maj') || x.type === 'actuel' ? 'Mise à jour du dossier' : 'Questionnaire médical';
+    pieces.push({ t, h: entete(t) +
+      (function () {
+        const oui = []; (x.sections || []).forEach(s => s.lignes.forEach(l => { if (l.r === 'Oui' && /santé|apnée/i.test(s.titre)) oui.push(l.q); }));
+        const prec = []; (x.sections || []).forEach(s => s.lignes.forEach(l => { if (/^(Si vous prenez des médicaments|Précisions|Nouvelles|Nouveaux|Hospitalisations)/.test(l.q) && l.r && !/^aucun/i.test(l.r)) prec.push(l.q + ' : ' + l.r); }));
+        if (!oui.length && !prec.length) return '';
+        return '<div style="background:#fef2f2;border-left:4px solid var(--red);border-radius:6px;padding:10px 14px;margin:14px 0 4px;font-size:.86rem"><strong style="color:var(--red)">⚠️ À l\'attention du dentiste</strong>' +
+          (oui.length ? '<div style="margin-top:4px">Réponses « Oui » : ' + oui.map(q => esc(q.replace(/^\d+\.\s*/, ''))).join(' · ') + '</div>' : '') +
+          prec.map(t => '<div style="margin-top:4px">' + esc(t) + '</div>').join('') + '</div>';
+      })() +
+      (x.sections || []).map(s => '<h3>' + esc(s.titre) + '</h3>' + (s.lignes.length ? s.lignes.map(ligne).join('') : '<div class="q"><div class="l">Aucune réponse</div></div>')).join('') +
+      signe(x.declaration || '') });
+  }
+  if (x.loi25) pieces.push({ t: 'Consentement Loi 25', h: entete('Consentement à la protection des renseignements personnels (Loi 25)') +
+    '<h3>Avis lu par le patient (version décembre 2026)</h3>' + avisL.map(p => '<p style="font-size:.86rem;margin:6px 0;line-height:1.5">' + esc(p) + '</p>').join('') +
+    '<div class="q"><div class="l">' + esc(consL) + '</div><div class="r">' + (x.loi25.accord ? '✅ Accepté' : 'Non') + '</div></div>' + signe('') });
+  if (x.annulation) pieces.push({ t: 'Politique d\'annulation', h: entete('Politique d\'annulation : engagement du patient') +
+    '<h3>Politique lue par le patient (version décembre 2026)</h3>' + avisA.map(p => '<p style="font-size:.86rem;margin:6px 0;line-height:1.5">' + esc(p) + '</p>').join('') +
+    '<div class="q"><div class="l">' + esc(consA) + '</div><div class="r">' + (x.annulation.accord ? '✅ Accepté' : 'Non') + '</div></div>' + signe('') });
+  $('vue').innerHTML = '<div class="ligne no-print" style="margin-bottom:8px"><button class="btn s" id="vRetour">← Retour à la liste</button>' +
+    (d.statut === 'transfere' ? '<button class="btn s" id="vTrans">↩️ Remettre « À transférer »</button>' : '<button class="btn v" id="vTrans">✅ Marquer comme transféré</button>') +
+    '<button class="btn r" id="vSuppr">🗑️ Supprimer</button></div>' +
+    '<div class="ligne no-print" style="margin-bottom:14px;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:.86rem;color:#3a4a60">' + (pieces.length > 1 ? pieces.length + ' documents séparés, un PDF chacun pour le dossier du patient :' : 'Enregistrer pour le dossier du patient :') + '</span>' +
+    pieces.map((pc, n) => '<button class="btn" data-pdf="' + n + '">📄 PDF : ' + esc(pc.t) + '</button>').join('') + '</div>' +
+    pieces.map((pc, n) => '<div class="doc" data-doc="' + n + '" style="margin-bottom:22px">' + pc.h + '</div>').join('');
+  if (!document.getElementById('stDocsSep')) { const st = document.createElement('style'); st.id = 'stDocsSep'; st.textContent = '@media print{.doc{break-after:page}body.imp-un .doc:not(.imp-cible){display:none!important}}'; document.head.appendChild(st); }
+  document.querySelectorAll('[data-pdf]').forEach(b => b.onclick = () => {
+    const n = b.dataset.pdf, pc = pieces[n], t = document.title;
+    document.body.classList.add('imp-un'); document.querySelectorAll('.doc[data-doc]').forEach(el => el.classList.toggle('imp-cible', el.dataset.doc === n));
+    document.title = (d.nom || 'Patient') + ' - ' + pc.t + ' - ' + (d.recu_le || '').slice(0, 10);
+    window.print();
+    setTimeout(() => { document.title = t; document.body.classList.remove('imp-un'); }, 1000);
+  });
   scrollTo(0, 0);
   $('vRetour').onclick = () => { montrerZone('liste'); chargerListe(); };
-  $('vPdf').onclick = () => { const t = document.title; document.title = (d.nom || 'Patient') + ' - ' + (x.titre || 'Documents') + ' - ' + (d.recu_le || '').slice(0, 10); window.print(); setTimeout(() => document.title = t, 1000); };
   $('vTrans').onclick = async () => { try { await rpc('dp_transferer', { p_cle: cle, p_id: d.id, p_transfere: d.statut !== 'transfere' }); $('vRetour').click(); } catch (e) { alert('Connexion impossible.'); } };
   $('vSuppr').onclick = async () => { if (!confirm('Supprimer définitivement les documents de ' + d.nom + '? Assurez-vous qu\'ils sont déjà dans le dossier du patient. Cette action ne peut pas être annulée.')) return; try { await rpc('dp_supprimer', { p_cle: cle, p_id: d.id }); $('vRetour').click(); } catch (e) { alert('Connexion impossible.'); } };
 }

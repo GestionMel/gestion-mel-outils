@@ -223,14 +223,27 @@
     };
   }
 
+  // Textes complets de l'avis Loi 25 et de la politique d'annulation (affichés au patient et gardés avec ses documents)
+  function parasLoi25(h) {
+    const c = h ? '<strong>' + esc(clinique) + '</strong>' : clinique;
+    return [c + ' recueille les renseignements nécessaires pour vous offrir des soins dentaires sécuritaires, au moyen du questionnaire que vous venez de remplir.',
+      'Vos renseignements sont conservés dans votre dossier dentaire, sur des supports dont l\'accès est protégé. La clinique ne les communique pas à des tiers, sauf si c\'est nécessaire à vos soins, par exemple à un laboratoire dentaire ou à votre compagnie d\'assurance pour la réclamation de vos traitements.',
+      'Ce formulaire en ligne est fourni par Gestion Mel, un fournisseur de la clinique. Vos réponses sont hébergées au Canada, accessibles seulement à la clinique, puis effacées du système de transmission 30 jours après leur ajout à votre dossier.' + (personnel ? ' Votre adresse courriel a servi à vous envoyer ce lien par un service d\'envoi de courriels situé aux États-Unis.' : ''),
+      'Vous pouvez en tout temps demander à consulter, corriger ou retirer vos renseignements, ou retirer votre consentement, en écrivant à la personne responsable de la protection des renseignements personnels de la clinique. Le retrait de votre consentement pourrait toutefois empêcher la clinique de vous offrir des soins adéquats.',
+      'Votre dossier dentaire est conservé 5 ans après la dernière inscription, puis détruit de façon confidentielle.'];
+  }
+  function consentLoi25() { return 'J\'ai lu et compris cet avis, et je consens à ce que ' + clinique + ' utilise mes renseignements personnels pour me fournir des soins dentaires.'; }
+  function parasAnnul(h) {
+    const c = h ? '<strong>' + esc(clinique) + '</strong>' : clinique, dl = h ? '<strong>' + DELAI + ' heures à l\'avance</strong>' : DELAI + ' heures à l\'avance';
+    return ['Chaque rendez-vous est réservé pour vous, et du temps professionnel lui est consacré. Si vous devez annuler ou déplacer votre rendez-vous, merci d\'aviser ' + c + ' au moins ' + dl + ', par téléphone ou par courriel. Ce préavis permet d\'offrir la plage à un autre patient qui attend.',
+      'Après 2 rendez-vous manqués sans préavis, la clinique pourra cesser de vous offrir des rendez-vous à l\'avance et vous inscrire seulement sur sa liste de rendez-vous de dernière minute.'];
+  }
+  function consentAnnul() { return 'J\'ai lu et compris la politique d\'annulation de ' + clinique + ', et je m\'engage à respecter le préavis demandé.'; }
+
   // Étape 2 : consentement Loi 25
   function ecran2() {
     app.innerHTML = etapes('loi25') + '<h1>Protection de vos renseignements personnels</h1>' +
-      '<div class="avis"><p><strong>' + esc(clinique) + '</strong> recueille les renseignements nécessaires pour vous offrir des soins dentaires sécuritaires, au moyen du questionnaire que vous venez de remplir.</p>' +
-      '<p>Vos renseignements sont conservés dans votre dossier dentaire, sur des supports dont l\'accès est protégé. La clinique ne les communique pas à des tiers, sauf si c\'est nécessaire à vos soins, par exemple à un laboratoire dentaire ou à votre compagnie d\'assurance pour la réclamation de vos traitements.</p>' +
-      '<p>Ce formulaire en ligne est fourni par Gestion Mel, un fournisseur de la clinique. Vos réponses sont hébergées au Canada, accessibles seulement à la clinique, puis effacées du système de transmission 30 jours après leur ajout à votre dossier.' + (personnel ? ' Votre adresse courriel a servi à vous envoyer ce lien par un service d\'envoi de courriels situé aux États-Unis.' : '') + '</p>' +
-      '<p>Vous pouvez en tout temps demander à consulter, corriger ou retirer vos renseignements, ou retirer votre consentement, en écrivant à la personne responsable de la protection des renseignements personnels de la clinique. Le retrait de votre consentement pourrait toutefois empêcher la clinique de vous offrir des soins adéquats.</p>' +
-      '<p>Votre dossier dentaire est conservé 5 ans après la dernière inscription, puis détruit de façon confidentielle.</p></div>' +
+      '<div class="avis">' + parasLoi25(true).map(t => '<p>' + t + '</p>').join('') + '</div>' +
       '<div class="champ"><div class="choix"><label style="align-items:flex-start"><input type="checkbox" id="f_loi25"' + (etat.loi25 ? ' checked' : '') + ' style="margin-top:3px"> <span>J\'ai lu et compris cet avis, et je consens à ce que ' + esc(clinique) + ' utilise mes renseignements personnels pour me fournir des soins dentaires.</span></label></div></div>' +
       '<div class="err"></div><div class="btns"><button class="btn btn-s" id="prec">Retour</button><button class="btn btn-p" id="suiv">Continuer</button></div>';
     scrollTo(0, 0);
@@ -245,8 +258,7 @@
   // Étape : engagement de la politique d'annulation
   function ecranA() {
     app.innerHTML = etapes('annul') + '<h1>Politique d\'annulation</h1>' +
-      '<div class="avis"><p>Chaque rendez-vous est réservé pour vous, et du temps professionnel lui est consacré. Si vous devez annuler ou déplacer votre rendez-vous, merci d\'aviser <strong>' + esc(clinique) + '</strong> au moins <strong>' + DELAI + ' heures à l\'avance</strong>, par téléphone ou par courriel. Ce préavis permet d\'offrir la plage à un autre patient qui attend.</p>' +
-      '<p>Après 2 rendez-vous manqués sans préavis, la clinique pourra cesser de vous offrir des rendez-vous à l\'avance et vous inscrire seulement sur sa liste de rendez-vous de dernière minute.</p></div>' +
+      '<div class="avis">' + parasAnnul(true).map(t => '<p>' + t + '</p>').join('') + '</div>' +
       '<div class="champ"><div class="choix"><label style="align-items:flex-start"><input type="checkbox" id="f_annul"' + (etat.annul ? ' checked' : '') + ' style="margin-top:3px"> <span>J\'ai lu et compris la politique d\'annulation de ' + esc(clinique) + ', et je m\'engage à respecter le préavis demandé.</span></label></div></div>' +
       '<div class="err"></div><div class="btns"><button class="btn btn-s" id="prec">Retour</button><button class="btn btn-p" id="suiv">Continuer</button></div>';
     scrollTo(0, 0);
@@ -290,8 +302,8 @@
         titre: VALIDES.filter(d => docsChoisis().includes(d)).map(d => ({ questionnaire: 'Questionnaire médical', maj: 'Mise à jour du dossier', loi25: 'Consentement Loi 25', annulation: 'Politique d\'annulation' })[d]).join(' + '),
         docs: docsChoisis(),
         sections: sections.map(s => ({ titre: s.titre, lignes: s.champs.map(c => ({ q: c.label, r: etat.rep[c.id] || '' })).filter(l => l.r) })),
-        loi25: aLoi25() ? { accord: !!etat.loi25, texte: 'Avis de protection des renseignements personnels lu et accepté (version décembre 2026).' } : null,
-        annulation: aAnnul() ? { accord: !!etat.annul, delai: DELAI, texte: 'Politique d\'annulation lue et acceptée : préavis d\'au moins ' + DELAI + ' heures pour annuler ou déplacer un rendez-vous; après 2 rendez-vous manqués sans préavis, rendez-vous de dernière minute seulement (version décembre 2026).' } : null,
+        loi25: aLoi25() ? { accord: !!etat.loi25, texte: 'Avis de protection des renseignements personnels lu et accepté (version décembre 2026).', avis: parasLoi25(false), consentement: consentLoi25() } : null,
+        annulation: aAnnul() ? { accord: !!etat.annul, delai: DELAI, texte: 'Politique d\'annulation lue et acceptée : préavis d\'au moins ' + DELAI + ' heures pour annuler ou déplacer un rendez-vous; après 2 rendez-vous manqués sans préavis, rendez-vous de dernière minute seulement (version décembre 2026).', avis: parasAnnul(false), consentement: consentAnnul() } : null,
         declaration: 'Je déclare avoir répondu au meilleur de ma connaissance et je m\'engage à aviser la clinique de tout changement de mon état de santé.',
         signature: { nom: signom, date: new Date().toLocaleDateString('en-CA'), image: t.toDataURL('image/jpeg', 0.7) }
       };
