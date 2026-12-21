@@ -231,7 +231,7 @@
 <!-- BANQUE DE CLAUSES -->
 <div class="bank no-print"><div class="bank-in">
   <div class="bank-title">🧩 Adapter les clauses du contrat</div>
-  <div class="bank-help">Cliquez sur les clauses optionnelles voulues : elles s'ajoutent au bon article, en vert, sans quitter cette liste. Cliquez ensuite sur une clause ajoutée pour aller la voir dans le contrat. Dans le contrat, chaque clause a ses boutons : <b>Retirer</b> (elle ne sera pas imprimée), <b>Remettre</b>, <b>Supprimer</b> pour une clause ajoutée. Vous pouvez aussi modifier le texte directement en cliquant dedans. La numérotation se met à jour toute seule. Vos changements sont conservés sur cet ordinateur.</div>
+  <div class="bank-help">Cliquez sur les clauses optionnelles voulues : elles s'ajoutent au bon article, en vert, sans quitter cette liste. Cliquez ensuite sur une clause ajoutée pour aller la voir dans le contrat. Dans le contrat, chaque clause a ses boutons : <b>Retirer</b> (elle ne sera pas imprimée), <b>Remettre</b>, <b>Supprimer</b> pour une clause ajoutée. Vous pouvez aussi modifier le texte directement en cliquant dedans. La numérotation se met à jour toute seule. Vos changements sont conservés sur cet appareil. <b>Avec le 1er employé, cliquez sur 📌 Modèle</b> (barre du haut) : vos clauses et vos avantages sociaux seront déjà là pour les suivants, sur toutes vos tablettes.</div>
   <div class="bank-list" id="bankList"></div>
   <div class="bank-actions">
     <button class="btn-sm" onclick="addArticle()">＋ Ajouter un article personnalisé</button>
@@ -346,7 +346,7 @@
       <div class="ctext" contenteditable="true">
         <strong>Avantages sociaux offerts :</strong>
         <div style="margin-top:8px;">
-        <table class="benefits-table">
+        <div class="no-print" style="background:#fff8e1;border-left:3px solid #f5b400;padding:6px 10px;margin:6px 0;font-size:.8rem;line-height:1.5;">💡 Cochez les mêmes avantages que dans la <b>Lettre d'offre d'emploi</b> (à faire avant le contrat). Remplissez ce tableau une fois, avec le 1er employé, puis cliquez sur <b>📌 Modèle</b> : il sera déjà rempli pour les suivants.</div><table class="benefits-table">
           <thead><tr><th>Avantage</th><th>Offert</th><th>Contribution employeur</th><th>Détails</th></tr></thead>
           <tbody>
             <tr><td>Assurance collective</td><td style="text-align:center;"><input type="checkbox"></td><td><input type="text" placeholder="ex : 50 % de la prime"></td><td><input type="text" placeholder="ex : 3 forfaits au choix (bronze, argent, or)"></td></tr>
