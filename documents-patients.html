@@ -543,7 +543,8 @@ async function ouvrir(id) {
   try { d = await rpc('dp_lire', { p_cle: cle, p_id: id }); if (!d || !d.ok) throw d; } catch (e) { return alert('Impossible d\'ouvrir ce document.'); }
   const x = d.documents || {};
   if (x.source === 'outil' && x.pdf) return ouvrirPdfOutil(d, x);
-  const ligne = l => { const oui = l.r === 'Oui'; return '<div class="q"><div class="l">' + esc(l.q) + '</div><div class="r' + (oui ? ' oui' : '') + '">' + esc(l.r) + '</div></div>'; };
+  const telF = (q, r) => { if (!/t[ée]l[ée]phone|cellulaire/i.test(q || '')) return r; const d = String(r || '').replace(/\D/g, ''); return /^\d{10}$/.test(d) && !/[a-z]/i.test(r) ? d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6) : r; };
+  const ligne = l => { const oui = l.r === 'Oui'; return '<div class="q"><div class="l">' + esc(l.q) + '</div><div class="r' + (oui ? ' oui' : '') + '">' + esc(telF(l.q, l.r)) + '</div></div>'; };
   $('zoneListe').classList.add('cache'); $('zoneConfig').classList.add('cache'); $('zoneEnvoyer').classList.add('cache');
   $('vue').classList.remove('cache');
   $('vue').innerHTML = '<div class="ligne no-print" style="margin-bottom:14px"><button class="btn s" id="vRetour">← Retour à la liste</button><button class="btn" id="vPdf">📄 Enregistrer en PDF / Imprimer</button>' +

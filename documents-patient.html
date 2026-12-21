@@ -342,5 +342,41 @@
   demarrer();
 })();
 </script>
+<script>
+/* Numéros de téléphone mis en forme automatiquement (581-849-7425). © Gestion Mel 2026 */
+(function () {
+  function libelle(el) {
+    var l = el.id && document.querySelector('label[for="' + el.id + '"]');
+    var t = (l ? l.textContent : '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.placeholder || '');
+    if (!l && el.parentElement) { var pl = el.parentElement.querySelector('label'); if (pl) t += ' ' + pl.textContent; }
+    return t;
+  }
+  function estTel(el) {
+    if (!el || el.tagName !== 'INPUT') return false;
+    var ty = (el.type || 'text').toLowerCase();
+    if (ty === 'tel') return true;
+    if (ty !== 'text') return false;
+    var t = libelle(el);
+    return /t[ée]l[ée]phone|cellulaire|\bcell\b|\bt[ée]l\.?\b/i.test(t) && !/poste|extension|courriel/i.test(t);
+  }
+  function former(v) {
+    if (/[a-z]/i.test(v)) return v;
+    var d = v.replace(/\D/g, ''), p = '';
+    if (d.length > 10 && d[0] === '1') { p = '1-'; d = d.slice(1); }
+    if (d.length > 10) return v;
+    var f = d.length > 6 ? d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6) : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d;
+    return p + f;
+  }
+  document.addEventListener('input', function (e) {
+    var el = e.target; if (!estTel(el) || (e.inputType || '').indexOf('delete') === 0) return;
+    var f = former(el.value);
+    if (f !== el.value) { el.value = f; try { el.setSelectionRange(f.length, f.length); } catch (x) {} }
+  }, true);
+  document.addEventListener('change', function (e) {
+    var el = e.target; if (!estTel(el)) return;
+    var f = former(el.value); if (f !== el.value) el.value = f;
+  }, true);
+})();
+</script>
 </body>
 </html>
