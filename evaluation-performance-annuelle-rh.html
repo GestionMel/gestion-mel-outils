@@ -502,7 +502,14 @@ window.gmAcces = (function () {
 
 <style id="gm-print-entete">@media print{.doc-header,.doc-header *,.entete,.entete *,.header,.header *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}}</style>
 <style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
-<style>.crit-x{margin-left:auto;background:none;border:none;color:#c0392b;cursor:pointer;font-size:14px;padding:2px 6px}.critere-nom{display:flex;gap:8px;align-items:center}[data-ck]:focus{outline:2px solid #27abc2;border-radius:4px;background:#f4fbfd}.crit-actions{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}.crit-aide{width:100%;font-size:13px;color:#5a6a80;margin:0 0 4px}@media print{.crit-x,.crit-actions{display:none!important}}</style>
+<style>.req{color:#c0392b;font-weight:700;margin-left:3px}.champ.manque textarea,.champ.manque input[type=text],.champ.manque input[type=date],.champ.manque .radio-group{border-color:var(--orange)!important;box-shadow:0 0 0 2px #fde7c8}.oblig-note{font-size:13px;color:#5a6a80;margin:0 0 14px}
+.crit-groupe{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:#3a4a5c;background:#f4f8ff;border:1px solid #d6e2ef;border-radius:8px;padding:8px 12px;margin-bottom:14px}.crit-groupe select{padding:6px 8px;border:1px solid #c9d6e6;border-radius:6px;font-family:inherit;font-size:13px}.crit-groupe a{color:var(--bleu);font-weight:600;text-decoration:none}
+#vCrit .cfg-intro{font-size:14px;color:#3a4a5c;line-height:1.55;margin:0 0 14px}#critPostes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}#critPostes button{border:1.5px solid #c9d6e6;background:white;border-radius:20px;padding:7px 14px;font-family:inherit;font-size:13px;font-weight:600;color:#3a4a5c;cursor:pointer}#critPostes button.on{background:var(--bleu);border-color:var(--bleu);color:white}
+.cfg-bloc{background:white;border:1px solid #d6e2ef;border-radius:12px;padding:18px 20px;margin-bottom:14px}.cfg-bloc h3{margin:0 0 6px;font-size:16px}.cfg-aide{font-size:13px;color:#5a6a80;margin:0 0 12px}
+.cfg-item{display:grid;grid-template-columns:1fr auto;gap:6px 10px;border:1px solid #e3ebf5;border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fafcff}.cfg-item input,.cfg-item textarea{width:100%;box-sizing:border-box;border:1px solid #d0dbe8;border-radius:6px;padding:7px 9px;font-family:inherit;font-size:14px}.cfg-item input{font-weight:600}.cfg-item textarea{grid-column:1/2;min-height:46px;font-size:13px}.cfg-item .cfg-x{grid-row:1/3;grid-column:2;align-self:start;background:none;border:none;color:#c0392b;font-size:16px;cursor:pointer;padding:4px 6px}
+.cfg-coche{display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:14px;border-bottom:1px solid #f0f3f7}.cfg-coche input{margin-top:3px}.cfg-coche.retire span{color:#8a9ab0;text-decoration:line-through}
+.cfg-pied{display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;bottom:0;background:#f4f7fb;padding:12px 0}.cfg-msg{font-size:13px}
+.crit-x{margin-left:auto;background:none;border:none;color:#c0392b;cursor:pointer;font-size:14px;padding:2px 6px}.critere-nom{display:flex;gap:8px;align-items:center}[data-ck]:focus{outline:2px solid #27abc2;border-radius:4px;background:#f4fbfd}.crit-actions{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}.crit-aide{width:100%;font-size:13px;color:#5a6a80;margin:0 0 4px}@media print{.crit-x,.crit-actions{display:none!important}}</style>
 </head>
 <body data-gm-rh data-gm-dossier="Évaluation">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -522,10 +529,22 @@ window.gmAcces = (function () {
   <div class="vue" id="vListe">
     <div class="liste-tete">
       <h2>📁 Mes évaluations</h2>
-      <button class="btn btn-primaire" id="btnNouvelle">+ Nouvelle évaluation</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-second" id="btnCritCfg">⚙️ Critères par poste</button><button class="btn btn-primaire" id="btnNouvelle">+ Nouvelle évaluation</button></div>
     </div>
     <input type="text" class="recherche" id="recherche" placeholder="🔍 Rechercher un employé ou un poste..." autocomplete="off">
     <div id="liste"></div>
+  </div>
+
+  <!-- ===== CRITÈRES PAR POSTE (gestionnaire) ===== -->
+  <div class="vue" id="vCrit">
+    <div class="liste-tete">
+      <h2>⚙️ Critères à évaluer, par poste</h2>
+      <button class="btn btn-second" id="btnCritRetour">← Mes évaluations</button>
+    </div>
+    <p class="cfg-intro">Choisissez un poste, puis modifiez, ajoutez ou supprimez des critères. Ils seront proposés pour les <strong>nouvelles évaluations</strong> de ce poste, sur tous les appareils de votre clinique. Les évaluations déjà commencées gardent leurs critères.<br>Le poste est reconnu selon le « Poste occupé » inscrit dans l'évaluation (hygiéniste, assistante, secrétaire ou réception, stérilisation, coordonnatrice, gestionnaire ou directrice). Vous pouvez aussi le choisir dans l'évaluation.</p>
+    <div id="critPostes"></div>
+    <div id="critEdit"></div>
+    <div class="cfg-pied"><button class="btn btn-primaire" id="btnCritSauver">💾 Enregistrer pour toute la clinique</button><span class="cfg-msg" id="critMsg"></span></div>
   </div>
 
   <!-- ===== LIEN INVALIDE (employé) ===== -->
@@ -565,6 +584,7 @@ window.gmAcces = (function () {
     <div id="panneau-employe" class="panneau actif">
 
       <div id="bandeauEmp"></div>
+      <p class="oblig-note no-print">Les questions marquées d'un <span class="req">*</span> sont obligatoires. Pour chaque critère, choisissez une note (ou N/A s'il ne s'applique pas).</p>
 
       <div class="section">
         <div class="section-titre"><div class="section-num">1</div><h2>Informations de l'employé</h2></div>
@@ -632,11 +652,11 @@ window.gmAcces = (function () {
         <div class="section-titre"><div class="section-num">8</div><h2>Requêtes</h2></div>
         <div class="eval-section-titre">Rémunération</div>
         <div class="grille2">
-          <div class="champ"><label>Salaire demandé (taux horaire ou annuel)</label><input type="text" data-p="salaire_demande" placeholder="ex. : 22 $/h ou 45 000 $/an"></div>
+          <div class="champ"><label>Salaire demandé (taux horaire ou annuel)</label><input type="text" data-p="salaire_demande" placeholder="ex. : 22 $/h, ou « Aucune »"></div>
         </div>
         <div class="champ"><label>De quelle façon justifiez-vous cette demande salariale?</label><textarea data-p="justif_salaire" placeholder="Vos arguments..."></textarea></div>
         <div class="eval-section-titre" style="margin-top:16px">Autres avantages</div>
-        <div class="champ"><label>Avez-vous une demande particulière?</label><input type="text" data-p="demande_avantage" placeholder="ex. : horaire flexible, formation..."></div>
+        <div class="champ"><label>Avez-vous une demande particulière?</label><input type="text" data-p="demande_avantage" placeholder="ex. : horaire flexible, formation, ou « Aucune »"></div>
         <div class="champ"><label>Justification de cette demande</label><textarea data-p="justif_avantage" placeholder="Vos arguments..."></textarea></div>
       </div>
 
@@ -750,8 +770,8 @@ window.gmAcces = (function () {
       </div>
     </div>
 
-    <div style="text-align:center;margin-top:20px" class="no-print">
-      <button class="btn btn-primaire" onclick="window.print()">🖨️ Imprimer / Sauvegarder en PDF</button>
+    <div style="text-align:center;margin-top:20px" class="no-print" data-gm-dossier-bas>
+      <button class="btn btn-second" onclick="window.print()">🖨️ Imprimer / Sauvegarder en PDF</button>
     </div>
   </div>
 
@@ -805,7 +825,7 @@ const modeEmploye = !!lienEmp;
 let cle = null, record = null, chargement = true, minuterie = null;
 let infos = {}, champs = {}, partie = { champs: {}, notes: {} };
 let empStatut = 'aucun', empLien = null, empTermineLe = null, partieVisible = true;
-let liste = [];
+let liste = [], enregistre = null;
 
 // ---------------- CRITÈRES ET NOTES ----------------
 /* Critères propres au poste (21 décembre 2026) : ajoutés aux 15 critères généraux selon le poste inscrit.
@@ -839,7 +859,13 @@ const CRIT_POSTE = {
     ['coo1', 'Suivi des plans de traitement', "Présente les plans de traitement et en fait le suivi jusqu'à leur acceptation."],
     ['coo2', 'Organisation et échéances', "Respecte les échéances administratives et suit les priorités de la direction."],
     ['coo3', "Soutien à l'équipe", "Répond aux questions de l'équipe et aide à régler les problèmes du quotidien."],
-    ['coo4', 'Communication avec la direction', "Informe la direction des enjeux, avec des faits et des solutions."]] }
+    ['coo4', 'Communication avec la direction', "Informe la direction des enjeux, avec des faits et des solutions."]] },
+  gestionnaire: { titre: 'Gestionnaire', c: [
+    ['ges1', "Leadership et mobilisation de l'équipe", "Donne une direction claire, reconnaît les bons coups et maintient un climat de travail sain et harmonieux."],
+    ['ges2', 'Gestion des ressources humaines', "Gère les horaires, l'embauche, l'intégration, les évaluations et les situations difficiles avec équité et dans le respect des normes du travail."],
+    ['ges3', 'Suivi financier et indicateurs', "Suit la production, les comptes à recevoir, les dépenses et la masse salariale, et propose des actions concrètes."],
+    ['ges4', 'Organisation et processus', "Met en place des façons de faire claires (protocoles, rôles, outils) et s'assure qu'elles sont appliquées."],
+    ['ges5', 'Communication avec les dentistes et la direction', "Informe les dentistes et la direction des enjeux, avec des faits et des solutions, et fait le suivi des décisions."]] }
 };
 function groupesPoste(p) {
   p = (p || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -848,15 +874,52 @@ function groupesPoste(p) {
   if (/assist/.test(p)) g.push('assistante');
   if (/secret|recept|accueil/.test(p)) g.push('secretaire');
   if (/steril|urdm|preposee/.test(p)) g.push('sterilisation');
-  if (/coordo|coordin|gestion|gerant|direct/.test(p)) g.push('coordination');
+  if (/coordo|coordin/.test(p)) g.push('coordination');
+  else if (/gestion|gerant|direct|administrat/.test(p)) g.push('gestionnaire');
   return g;
 }
+/* Groupe choisi dans l'évaluation (sinon, reconnu selon le poste inscrit) */
+function groupesEval() {
+  if (infos.groupe === 'aucun') return [];
+  if (infos.groupe && CRIT_POSTE[infos.groupe]) return [infos.groupe];
+  return groupesPoste(infos.poste);
+}
+/* Critères par poste de la clinique : gardés en ligne (tous les appareils) et sur l'appareil */
+const CLE_CFG = 'gm_eval_crit_config';
+function cfgDefaut() {
+  const postes = {}; Object.keys(CRIT_POSTE).forEach(g => { postes[g] = CRIT_POSTE[g].c.map(x => ({ k: 'p_' + x[0], nom: x[1], def: x[2] })); });
+  return { general: criteres.map((c, i) => ({ k: String(i), nom: c.nom, def: c.def })), postes, exclus: {} };
+}
+function cfgComplet(c) {
+  const d = cfgDefaut(); c = c || {};
+  return { general: Array.isArray(c.general) ? c.general : d.general, postes: Object.assign({}, d.postes, c.postes || {}), exclus: Object.assign({}, c.exclus || {}) };
+}
+function lireCfgLocal() {
+  try { const c = JSON.parse(localStorage.getItem(CLE_CFG) || 'null'); if (c) return c; } catch (e) {}
+  const p = {}; Object.keys(CRIT_POSTE).forEach(g => { try { const x = JSON.parse(localStorage.getItem('gm_eval_crit_' + g) || 'null'); if (x) p[g] = x; } catch (e) {} });
+  return Object.keys(p).length ? { postes: p } : null;
+}
+let configCrit = cfgComplet(lireCfgLocal());
+async function tirerCfg() {
+  try {
+    if (!window.GM || !GM.rpc || !GM.jeton || !GM.jeton()) return false;
+    const r = await GM.rpc('donnees_lire', { p_owner_token: GM.jeton() });
+    const x = r && r.ok && r.donnees && r.donnees.eval_criteres;
+    if (x && x.v) { configCrit = cfgComplet(x.v); try { localStorage.setItem(CLE_CFG, JSON.stringify(x.v)); } catch (e) {} return true; }
+  } catch (e) { console.warn(e); }
+  return false;
+}
+async function sauverCfg(cfg) {
+  configCrit = cfgComplet(cfg);
+  try { localStorage.setItem(CLE_CFG, JSON.stringify(configCrit)); } catch (e) {}
+  if (window.GM && GM.pousser) return await GM.pousser('eval_criteres', configCrit, 'les critères par poste');
+  return false;
+}
 function critDefaut() {
-  const L = criteres.map((c, i) => ({ k: String(i), nom: c.nom, def: c.def }));
-  groupesPoste(infos.poste).forEach(g => {
-    let perso = null; try { perso = JSON.parse(localStorage.getItem('gm_eval_crit_' + g) || 'null'); } catch (e) {}
-    (perso || CRIT_POSTE[g].c.map(x => ({ k: 'p_' + x[0], nom: x[1], def: x[2] }))).forEach(c => L.push(Object.assign({}, c, { g })));
-  });
+  const cfg = configCrit, gs = groupesEval(), ex = new Set();
+  gs.forEach(g => (cfg.exclus[g] || []).forEach(k => ex.add(k)));
+  const L = cfg.general.filter(c => !ex.has(c.k)).map(c => ({ k: c.k, nom: c.nom, def: c.def }));
+  gs.forEach(g => (cfg.postes[g] || []).forEach(c => L.push({ k: c.k, nom: c.nom, def: c.def, g })));
   return L;
 }
 function listeCrit() { return (infos.crit && infos.crit.length) ? infos.crit : critDefaut(); }
@@ -865,6 +928,12 @@ function escC(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, ch => ({
 function rendreCriteres() {
   const L = listeCrit(), edit = critModifiable();
   let h = '', gPrec = null;
+  if (edit) {
+    const auto = groupesPoste(infos.poste).map(g => CRIT_POSTE[g].titre).join(', ') || 'aucun';
+    h += `<div class="crit-groupe gestion-seul no-print">Critères propres au poste :
+      <select id="selGroupe"><option value="">Selon le poste inscrit (${escC(auto)})</option>${Object.keys(CRIT_POSTE).map(g => `<option value="${g}"${infos.groupe === g ? ' selected' : ''}>${escC(CRIT_POSTE[g].titre)}</option>`).join('')}<option value="aucun"${infos.groupe === 'aucun' ? ' selected' : ''}>Aucun (critères généraux seulement)</option></select>
+      <a href="#" id="lienCfg">⚙️ Modifier les critères par poste</a></div>`;
+  }
   L.forEach(c => {
     const g = c.g || null;
     if (g !== gPrec && g) h += `<div class="eval-section-titre" style="margin-top:18px">Critères propres au poste : ${escC((CRIT_POSTE[g] || {}).titre || g)}</div>`;
@@ -872,7 +941,7 @@ function rendreCriteres() {
     gPrec = g;
     const i = c.k;
     h += `<div class="critere" id="crit-${i}">
-      <div class="critere-nom"><span${edit ? ` contenteditable="true" data-ck="${i}" data-cf="nom"` : ''}>${escC(c.nom)}</span><span class="prec" id="prec-${i}" hidden></span>${edit ? `<button type="button" class="crit-x gestion-seul no-print" data-sup="${i}" title="Supprimer ce critère">✕</button>` : ''}</div>
+      <div class="critere-nom"><span${edit ? ` contenteditable="true" data-ck="${i}" data-cf="nom"` : ''}>${escC(c.nom)}</span><span class="req no-print">*</span><span class="prec" id="prec-${i}" hidden></span>${edit ? `<button type="button" class="crit-x gestion-seul no-print" data-sup="${i}" title="Supprimer ce critère">✕</button>` : ''}</div>
       <div class="critere-def"${edit ? ` contenteditable="true" data-ck="${i}" data-cf="def"` : ''}>${escC(c.def)}</div>
       <div class="critere-notes">
         ${[1,2,3,4].map(n => `<button type="button" class="note-btn" id="btn-${i}-${n}" data-i="${i}" data-n="${n}">${n}</button>`).join('')}
@@ -881,9 +950,9 @@ function rendreCriteres() {
     </div>`;
   });
   if (edit) h += `<div class="crit-actions gestion-seul no-print">
-      <p class="crit-aide">✏️ Cliquez sur le nom ou la description d'un critère pour le modifier. Les critères propres au poste s'ajoutent selon le « Poste occupé » (hygiéniste, assistante, secrétaire, stérilisation, coordination). Les critères ne sont plus modifiables une fois le lien envoyé à l'employé(e).</p>
+      <p class="crit-aide">✏️ Pour cette évaluation seulement : cliquez sur le nom ou la description d'un critère pour le modifier, ou sur ✕ pour le retirer. Pour changer les critères de toutes les prochaines évaluations d'un poste, utilisez « ⚙️ Critères par poste » dans « Mes évaluations ». Les critères ne sont plus modifiables une fois le lien envoyé à l'employé(e).</p>
       <button type="button" class="btn btn-second btn-sm" data-crit="ajouter">＋ Ajouter un critère</button>
-      ${groupesPoste(infos.poste).length ? '<button type="button" class="btn btn-second btn-sm" data-crit="garder">📌 Garder ces critères pour ce poste</button>' : ''}
+      ${groupesEval().length ? '<button type="button" class="btn btn-second btn-sm" data-crit="garder">📌 Garder ces critères pour ce poste</button>' : ''}
       <button type="button" class="btn btn-second btn-sm" data-crit="origine">↺ Critères d'origine</button>
     </div>`;
   $('criteres-employe').innerHTML = h;
@@ -989,6 +1058,7 @@ async function afficherListe() {
 }
 
 async function nouvelle() {
+  await tirerCfg();
   try {
     const r = await appel('eval_annuelle_creer', { p_owner_token: cle, p_donnees: { infos: { date: new Date().toISOString().slice(0, 10) }, champs: {} } });
     if (!r || !r.ok) { alert(r && r.erreur === 'limite' ? 'Vous avez atteint 500 évaluations. Supprimez-en une pour en créer une nouvelle.' : 'Impossible de créer une évaluation pour le moment.'); return; }
@@ -1054,6 +1124,7 @@ function dessinerBandeau() {
   const on = (id, f) => { const el = $(id); if (el) el.addEventListener('click', f); };
   on('btnLien', creerLien); on('btnCopier', copierLien); on('btnCourriel', courriel);
   on('btnVerifier', () => ouvrir(record)); on('btnRetirer', retirerLien); on('btnRouvrir', rouvrir); on('btnEnvoyer', envoyerCourriel);
+  if (empStatut === 'envoye' && empLien && enregistre !== empLien) { enregistre = empLien; appel('gm_lien_employe_enregistrer', { p_cle: cle, p_outil: 'eval_annuelle', p_jeton: empLien, p_nom: infos.nom || '' }).catch(() => {}); }
   if (empStatut === 'envoye' && !infos.courrielEmp && infos.nom) proposerCourriel();
 }
 
@@ -1185,15 +1256,141 @@ async function supprimer() {
   } catch (e) { console.error(e); alert('La suppression a échoué. Réessayez.'); }
 }
 
+
+// ---------------- CRITÈRES PAR POSTE (configuration de la clinique) ----------------
+let cfgT = null, cfgSel = 'general', cfgModif = false;
+const NOMS_G = () => Object.assign({ general: 'Critères généraux' }, Object.fromEntries(Object.keys(CRIT_POSTE).map(g => [g, CRIT_POSTE[g].titre])));
+function cloneCfg() { return JSON.parse(JSON.stringify(configCrit)); }
+async function ouvrirCfg() {
+  cfgT = cloneCfg(); cfgSel = 'general'; cfgModif = false; $('critMsg').textContent = '';
+  montrer('vCrit'); dessinerCfg();
+  if (await tirerCfg() && !cfgModif) { cfgT = cloneCfg(); dessinerCfg(); }
+}
+function itemsCfg(arr) {
+  return arr.map((c, i) => `<div class="cfg-item" data-idx="${i}"><input type="text" class="cfg-nom" value="${esc(c.nom)}" placeholder="Nom du critère"><button type="button" class="cfg-x" data-a="sup" title="Supprimer ce critère">✕</button><textarea class="cfg-def" placeholder="Ce qui est attendu de l'employé(e)">${esc(c.def)}</textarea></div>`).join('')
+    + `<button type="button" class="btn btn-second btn-sm" data-a="ajouter">＋ Ajouter un critère</button>`;
+}
+function dessinerCfg() {
+  const N = NOMS_G();
+  $('critPostes').innerHTML = Object.keys(N).map(g => `<button type="button" data-g="${g}" class="${g === cfgSel ? 'on' : ''}">${esc(N[g])}</button>`).join('');
+  let h = '';
+  if (cfgSel === 'general') {
+    h = `<div class="cfg-bloc"><h3>Critères généraux</h3><p class="cfg-aide">Évalués pour tous les postes. Pour en retirer un pour un poste précis, ouvrez l'onglet de ce poste.</p>${itemsCfg(cfgT.general)}</div>`;
+  } else {
+    const ex = new Set(cfgT.exclus[cfgSel] || []);
+    h = `<div class="cfg-bloc"><h3>Critères propres au poste : ${esc(N[cfgSel])}</h3><p class="cfg-aide">Ajoutés aux critères généraux pour ce poste.</p>${itemsCfg(cfgT.postes[cfgSel] || [])}
+      <div style="margin-top:10px"><button type="button" class="btn btn-second btn-sm" data-a="origine">↺ Remettre les critères d'origine de ce poste</button></div></div>
+      <div class="cfg-bloc"><h3>Critères généraux pour ce poste</h3><p class="cfg-aide">Décochez ceux qui ne s'appliquent pas à ce poste.</p>
+      ${cfgT.general.map(c => `<label class="cfg-coche${ex.has(c.k) ? ' retire' : ''}"><input type="checkbox" data-k="${esc(c.k)}"${ex.has(c.k) ? '' : ' checked'}><span>${esc(c.nom)}</span></label>`).join('')}</div>`;
+  }
+  $('critEdit').innerHTML = h;
+}
+function listeCfg() { return cfgSel === 'general' ? cfgT.general : (cfgT.postes[cfgSel] = cfgT.postes[cfgSel] || []); }
+function brancherCfg() {
+  $('btnCritCfg').addEventListener('click', ouvrirCfg);
+  $('btnCritRetour').addEventListener('click', () => { if (cfgModif && !confirm('Quitter sans enregistrer vos changements?')) return; afficherListe(); });
+  $('critPostes').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; cfgSel = b.dataset.g; dessinerCfg(); });
+  $('critEdit').addEventListener('input', e => {
+    const it = e.target.closest('.cfg-item'); if (!it) return;
+    const c = listeCfg()[+it.dataset.idx]; if (!c) return;
+    if (e.target.classList.contains('cfg-nom')) c.nom = e.target.value; else if (e.target.classList.contains('cfg-def')) c.def = e.target.value;
+    cfgModif = true; $('critMsg').textContent = '';
+  });
+  $('critEdit').addEventListener('change', e => {
+    const cb = e.target.closest('input[type=checkbox][data-k]'); if (!cb) return;
+    const ex = new Set(cfgT.exclus[cfgSel] || []); if (cb.checked) ex.delete(cb.dataset.k); else ex.add(cb.dataset.k);
+    cfgT.exclus[cfgSel] = [...ex]; cb.closest('.cfg-coche').classList.toggle('retire', !cb.checked); cfgModif = true; $('critMsg').textContent = '';
+  });
+  $('critEdit').addEventListener('click', e => {
+    const a = e.target.closest('[data-a]'); if (!a) return;
+    const L = listeCfg();
+    if (a.dataset.a === 'ajouter') {
+      L.push({ k: (cfgSel === 'general' ? 'g_' : 'p_' + cfgSel + '_') + Date.now().toString(36), nom: '', def: '' }); cfgModif = true; dessinerCfg();
+      const ins = $('critEdit').querySelectorAll('.cfg-nom'); const d = ins[ins.length - 1]; if (d) { d.scrollIntoView({ block: 'center' }); d.focus(); }
+    } else if (a.dataset.a === 'sup') {
+      const i = +a.closest('.cfg-item').dataset.idx; const c = L[i];
+      if (!confirm('Supprimer le critère « ' + (c.nom || 'sans nom') + ' »?')) return;
+      L.splice(i, 1); if (cfgSel === 'general') Object.keys(cfgT.exclus).forEach(g => { cfgT.exclus[g] = (cfgT.exclus[g] || []).filter(k => k !== c.k); });
+      cfgModif = true; dessinerCfg();
+    } else if (a.dataset.a === 'origine') {
+      if (!confirm("Remettre les critères d'origine de ce poste? Vos changements pour ce poste seront remplacés.")) return;
+      cfgT.postes[cfgSel] = cfgDefaut().postes[cfgSel]; delete cfgT.exclus[cfgSel]; cfgModif = true; dessinerCfg();
+    }
+  });
+  $('btnCritSauver').addEventListener('click', async () => {
+    const vides = [cfgT.general, ...Object.values(cfgT.postes)].some(L => L.some(c => !String(c.nom || '').trim()));
+    if (vides) { $('critMsg').style.color = 'var(--rouge)'; $('critMsg').textContent = 'Un critère n\'a pas de nom. Inscrivez son nom ou supprimez-le.'; return; }
+    const b = $('btnCritSauver'); b.disabled = true; $('critMsg').style.color = ''; $('critMsg').textContent = 'Enregistrement...';
+    const ok = await sauverCfg(cfgT); b.disabled = false;
+    cfgModif = false;
+    $('critMsg').style.color = ok ? 'var(--vert)' : 'var(--orange)';
+    $('critMsg').textContent = ok ? '✅ Enregistré pour toute la clinique. Les prochaines évaluations utiliseront ces critères.' : 'Enregistré sur cet appareil seulement.';
+  });
+}
+
+// ---------------- RÉPONSES OBLIGATOIRES ----------------
+const OBLIG_EMPLOYEUR = ['attitude', 'flexibilite', 'performance', 'equipe', 'temps', 'progres', 'rev_salaire_offert'];
+const SANS_DEMANDE = /^\s*(aucune?s?|non|n\/?a|rien|-+)\s*\.?\s*$/i;
+function champsEmployeOblig() {
+  return [...document.querySelectorAll('#panneau-employe [data-p]')].filter(el => {
+    if (el.dataset.p === 'justif_salaire') return !SANS_DEMANDE.test(partie.champs.salaire_demande || '');
+    if (el.dataset.p === 'justif_avantage') return !SANS_DEMANDE.test(partie.champs.demande_avantage || '');
+    return true;
+  });
+}
+function marquerManque(el, manque) { const ch = el.closest('.champ'); if (ch) ch.classList.toggle('manque', manque); }
+function manquantsEmploye() {
+  const m = [];
+  listeCrit().forEach(c => { const v = partie.notes[c.k]; const manque = v === undefined || v === null || v === ''; $('crit-' + c.k) && $('crit-' + c.k).classList.toggle('manque', manque); if (manque) m.push($('crit-' + c.k)); });
+  document.querySelectorAll('#panneau-employe [data-p]').forEach(el => marquerManque(el, false));
+  champsEmployeOblig().forEach(el => { const vide = !String(el.value || '').trim(); marquerManque(el, vide); if (vide) m.push(el); });
+  return m.filter(Boolean);
+}
+function manquantsEmployeur() {
+  const m = [];
+  OBLIG_EMPLOYEUR.forEach(k => { const el = document.querySelector(`#panneau-employeur [data-k="${k}"]`); if (!el) return; const vide = !String(el.value || '').trim(); marquerManque(el, vide); if (vide) m.push(el); });
+  ['sat1', 'sat2'].forEach(n => { const r = document.querySelector(`input[name="${n}"]`); if (!r) return; const vide = !document.querySelector(`input[name="${n}"]:checked`); marquerManque(r, vide); if (vide) m.push(r); });
+  ['nom', 'poste', 'date'].forEach(k => { const el = document.querySelector(`#panneau-employeur [data-i="${k}"]`); if (!el) return; const vide = !String(el.value || '').trim(); marquerManque(el, vide); if (vide) m.push(el); });
+  return m;
+}
+function allerA(el, onglet) { if (onglet) switchTab(onglet); setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); }
+function ajouterAsterisques() {
+  const lab = el => { const l = el.closest('.champ') && el.closest('.champ').querySelector('label'); if (l && !l.querySelector('.req')) l.insertAdjacentHTML('beforeend', '<span class="req no-print">*</span>'); };
+  document.querySelectorAll('#panneau-employe [data-p]').forEach(lab);
+  if (!modeEmploye) {
+    OBLIG_EMPLOYEUR.forEach(k => { const el = document.querySelector(`#panneau-employeur [data-k="${k}"]`); if (el) lab(el); });
+    ['sat1', 'sat2'].forEach(n => { const r = document.querySelector(`input[name="${n}"]`); if (r) lab(r); });
+    ['nom', 'poste', 'date'].forEach(k => document.querySelectorAll(`[data-i="${k}"]`).forEach(lab));
+  }
+  document.addEventListener('input', e => { const ch = e.target.closest && e.target.closest('.champ.manque'); if (ch && String(e.target.value || '').trim()) ch.classList.remove('manque'); });
+  document.addEventListener('change', e => { if (e.target.type === 'radio') { const ch = e.target.closest('.champ.manque'); if (ch) ch.classList.remove('manque'); } });
+}
+/* Avant d'enregistrer dans le dossier de l'employé : tout doit être complet */
+GM.avantDossier = function () {
+  if (modeEmploye) return true;
+  if (empStatut === 'envoye') {
+    alert("L'autoévaluation de l'employé(e) n'est pas encore reçue.\n\nAttendez qu'il ou elle ait cliqué sur « Transmettre », complétez la partie employeur, puis enregistrez l'évaluation dans son dossier. Une seule copie, complète, sera ainsi déposée.");
+    return false;
+  }
+  const me = manquantsEmploye(), mr = manquantsEmployeur();
+  if (me.length || mr.length) {
+    alert('Il reste des réponses obligatoires à compléter avant d\'enregistrer dans le dossier :\n\n' +
+      (me.length ? '• Partie employé : ' + me.length + ' réponse' + (me.length > 1 ? 's' : '') + '\n' : '') +
+      (mr.length ? '• Partie employeur : ' + mr.length + ' réponse' + (mr.length > 1 ? 's' : '') + '\n' : '') +
+      '\nElles sont encadrées en orange.');
+    if (me.length) allerA(me[0], 'employe'); else allerA(mr[0], 'employeur');
+    return false;
+  }
+  return true;
+};
+
 // ---------------- MODE EMPLOYÉ(E) ----------------
 async function transmettre() {
-  const manquants = listeCrit().map(c => c.k).filter(i => partie.notes[i] === undefined);
+  const manquants = manquantsEmploye();
   if (manquants.length) {
-    manquants.forEach(i => $('crit-' + i).classList.add('manque'));
-    if (!confirm(`Il reste ${manquants.length} critère(s) sans note (encadrés en orange). Transmettre quand même?`)) {
-      $('crit-' + manquants[0]).scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
+    alert(`Il reste ${manquants.length} réponse${manquants.length > 1 ? 's' : ''} obligatoire${manquants.length > 1 ? 's' : ''} à compléter (encadrée${manquants.length > 1 ? 's' : ''} en orange).\n\nPour un critère qui ne s'applique pas à votre poste, choisissez N/A. Pour une demande que vous n'avez pas, écrivez « Aucune ».`);
+    allerA(manquants[0]);
+    return;
   }
   if (!confirm('Transmettre votre autoévaluation à votre gestionnaire? Vous ne pourrez plus la modifier ensuite.')) return;
   const btn = $('btnTransmettre'); btn.disabled = true;
@@ -1206,6 +1403,7 @@ async function transmettre() {
     }
     termineEmploye();
     montrer('vMerci');
+    appel('gm_lien_employe_transmis', { p_jeton: lienEmp }).catch(() => {});
   } catch (e) { console.error(e); alert('La transmission a échoué. Vérifiez votre connexion Internet et réessayez.'); }
   finally { btn.disabled = false; }
 }
@@ -1223,6 +1421,7 @@ async function initEmploye() {
   document.title = 'Mon autoévaluation | Gestion Mel';
   rendreCriteres();
   brancherFormulaire();
+  ajouterAsterisques();
   $('btnTransmettre').addEventListener('click', transmettre);
   $('btnRevoir').addEventListener('click', () => montrer('vEdition'));
   try {
@@ -1268,13 +1467,26 @@ function brancherFormulaire() {
       infos.crit.push({ k, nom: 'Nouveau critère', def: "Décrivez ce qui est attendu de l'employé(e)." }); apresCrit();
       const el = document.querySelector(`[data-ck="${k}"][data-cf="nom"]`); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); document.getSelection().selectAllChildren(el); }
     } else if (a.dataset.crit === 'garder') {
-      const L = listeCrit(); groupesPoste(infos.poste).forEach(g => { try { localStorage.setItem('gm_eval_crit_' + g, JSON.stringify(L.filter(c => c.g === g).map(c => ({ k: c.k, nom: c.nom, def: c.def })))); } catch (e) {} });
-      alert('📌 Ces critères seront proposés pour les prochaines évaluations de ce poste, sur cet appareil.');
+      const L = listeCrit(), gs = groupesEval(), cfg = JSON.parse(JSON.stringify(configCrit));
+      const gen = new Set(cfg.general.map(c => c.k));
+      gs.forEach((g, n) => {
+        cfg.postes[g] = L.filter(c => c.g === g || (!c.g && !gen.has(c.k) && n === 0)).map(c => ({ k: c.k, nom: c.nom, def: c.def }));
+        const gardes = new Set(L.map(c => c.k)); cfg.exclus[g] = cfg.general.map(c => c.k).filter(k => !gardes.has(k));
+      });
+      sauverCfg(cfg).then(ok => { if (ok) alert('📌 Ces critères seront proposés pour les prochaines évaluations de ce poste, sur tous les appareils de votre clinique.'); });
     } else if (a.dataset.crit === 'origine') {
-      if (!confirm("Revenir aux critères d'origine pour ce poste? Vos critères modifiés, ajoutés ou supprimés dans cette évaluation seront remplacés.")) return;
-      groupesPoste(infos.poste).forEach(g => { try { localStorage.removeItem('gm_eval_crit_' + g); } catch (e) {} });
+      if (!confirm("Revenir aux critères de votre clinique pour ce poste? Les changements faits dans cette évaluation seront remplacés.")) return;
       infos.critPerso = false; infos.crit = critDefaut(); apresCrit();
     }
+  });
+  $('criteres-employe').addEventListener('change', ev => {
+    if (ev.target.id !== 'selGroupe' || !critModifiable()) return;
+    if (infos.critPerso && !confirm('Changer le groupe de critères? Les critères modifiés dans cette évaluation seront remplacés.')) { ev.target.value = infos.groupe || ''; return; }
+    infos.groupe = ev.target.value; infos.critPerso = false; infos.crit = critDefaut(); apresCrit();
+  });
+  $('criteres-employe').addEventListener('click', async ev => {
+    if (!ev.target.closest('#lienCfg')) return; ev.preventDefault();
+    if (minuterie) await sauvegarder(); ouvrirCfg();
   });
   let tPoste = null;
   const majPoste = () => { clearTimeout(tPoste); tPoste = setTimeout(() => {
@@ -1333,6 +1545,9 @@ async function initGestion() {
   cle = await gmAcces.ouvrir(sb, obtenirOwnerToken(), 'gest');
   rendreCriteres();
   brancherGestion();
+  brancherCfg();
+  ajouterAsterisques();
+  if (document.readyState === 'complete') tirerCfg(); else window.addEventListener('load', () => tirerCfg());
   const existant = params.get('evaluation');
   if (existant && /^[0-9a-f-]{36}$/i.test(existant)) await ouvrir(existant); else await afficherListe();
 }

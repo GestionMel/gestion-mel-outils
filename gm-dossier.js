@@ -108,6 +108,7 @@
     'body.gm-capture .gm-ctl,body.gm-capture .gm-barre,body.gm-capture .gm-aide-edit,body.gm-capture .gm-x,body.gm-capture .gm-add,body.gm-capture .gm-sig-eff,body.gm-capture .gm-sig-note,body.gm-capture .no-print,body.gm-capture .actions{display:none!important}' +
     '.gmd-att{border:1.5px solid #d0dff0;border-radius:8px;padding:10px 12px;margin-bottom:12px;background:#f8fbff}.gmd-att h5{margin:0 0 8px;font-size:.78rem;color:#5a6a80;text-transform:uppercase;letter-spacing:.5px}' +
     '.gmd-chips{display:flex;flex-wrap:wrap;gap:6px}.gmd-chip{font-size:.78rem;border-radius:20px;padding:4px 10px;border:1px solid #e0b4b4;background:#fdf2f2;color:#8a2a1f}.gmd-chip.ok{border-color:#b7e0c6;background:#eaf6ef;color:#14532d}' +
+    '.mode-employe .gmd-bas,.mode-employe #gmBtnDossier{display:none!important}' +
     '@media(max-width:600px){.gmd-g{grid-template-columns:1fr}.gmd-doc{flex-wrap:wrap}}@media print{.gmd-form,.gmd-b{display:none!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -210,8 +211,11 @@
         });
       });
       var simu = document.createElement('style'); simu.id = 'gmPrintSim'; simu.textContent = txt; document.head.appendChild(simu);
-      var nettoyer = function () { document.body.classList.remove('gm-capture'); simu.remove(); };
       var cible = document.querySelector('[data-gm-pdf]') || document.querySelector('.container') || document.body;
+      // les exemples gris (« ex. : 20 $/h ») ne doivent pas paraître dans le PDF
+      var exemples = [];
+      Array.prototype.forEach.call(cible.querySelectorAll('input[placeholder],textarea[placeholder]'), function (el) { if (!el.value) { exemples.push([el, el.getAttribute('placeholder')]); el.setAttribute('placeholder', ''); } });
+      var nettoyer = function () { document.body.classList.remove('gm-capture'); simu.remove(); exemples.forEach(function (x) { x[0].setAttribute('placeholder', x[1]); }); };
       var opt = { margin: [8, 8, 10, 8], filename: 'document.pdf', image: { type: 'jpeg', quality: 0.92 }, html2canvas: { scale: 1.6, useCORS: true, backgroundColor: '#ffffff', scrollY: 0 },
         jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['.gm-sig', 'tr', '.sig-block', '.signature-section'] } };
       return window.html2pdf().set(opt).from(cible).outputPdf('blob').then(function (b) {
@@ -233,14 +237,17 @@
     var po = document.getElementById('f_poste') || document.getElementById('f_titrePoste') || document.querySelector('[data-i="poste"]') || document.getElementById('poste');
     return { nom: el && el.value ? el.value.trim() : '', poste: po && po.value ? po.value.trim() : '' };
   }
-  function versDossier(typeDoc) {
+  function versDossier(typeDoc, mode) {
+    var voir = mode === 'voir';
+    if (!voir && typeof GM.avantDossier === 'function') { try { if (GM.avantDossier() === false) return; } catch (e) { console.error(e); } }
     var owner = null;
     try { owner = localStorage.getItem('gestionmel_clinique_token'); } catch (e) {}
     if (!owner) { alert('Pour relier cet appareil à votre clinique, ouvrez d\'abord l\'outil « Fiche d\'information employé » une fois sur cet appareil (dans votre portail), puis revenez ici.'); return; }
     var sigs = Array.prototype.filter.call(document.querySelectorAll('.gm-sig'), function (z) { return z.offsetParent !== null && !z.closest('.gmd-fond,.gm-ctl,[hidden]'); }), vides = 0;
     sigs.forEach(function (z) { if (z.estVide && z.estVide()) vides++; });
-    var f = boite('<h3>📁 Enregistrer dans le dossier de l\'employé</h3><p>Une copie PDF de ce document, avec les signatures, sera déposée dans le dossier de l\'employé(e), dans la « Fiche d\'information employé ».' +
-      (sigs.length && vides ? '<br><strong>⚠️ ' + vides + ' zone' + (vides > 1 ? 's' : '') + ' de signature vide' + (vides > 1 ? 's' : '') + '.</strong>' : '') + '</p>' +
+    var f = boite((voir ? '<h3>📂 Dossier de l\'employé</h3><p>Consultez les documents déposés dans le dossier d\'un(e) employé(e), ouvrez-les ou ajoutez-en.' :
+      '<h3>📁 Enregistrer dans le dossier de l\'employé</h3><p>Une copie PDF de ce document, avec les signatures, sera déposée dans le dossier de l\'employé(e), dans la « Fiche d\'information employé ».' +
+      (sigs.length && vides ? '<br><strong>⚠️ ' + vides + ' zone' + (vides > 1 ? 's' : '') + ' de signature vide' + (vides > 1 ? 's' : '') + '.</strong>' : '')) + '</p>' +
       '<div class="gmd-f"><label>Mot de passe gestionnaire</label><input type="password" class="gmd-pin" autocomplete="current-password"></div>' +
       '<div class="gmd-msg"></div><div class="gmd-act"><button type="button" class="gmd-b gmd-ann">Annuler</button><button type="button" class="gmd-b p gmd-ok">Continuer</button></div>');
     var pinEl = f.querySelector('.gmd-pin'), msg = f.querySelector('.gmd-msg');
@@ -254,12 +261,23 @@
         '<div class="gmd-g"><div class="gmd-f"><label>Type</label><select class="gmd-type">' + TYPES.map(function (t) { return '<option' + (t === typeDoc ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></div>' +
         '<div class="gmd-f"><label>Date</label><input type="date" class="gmd-date" value="' + aujourdhui() + '"></div>' +
         '<div class="gmd-f full"><label>Titre</label><input type="text" class="gmd-titre" value="' + esc(titreSigne(typeDoc || 'Document')) + '"></div></div>' +
-        '<div class="gmd-pr"><i></i></div><div class="gmd-msg"></div><div class="gmd-act"><button type="button" class="gmd-b gmd-ann">Annuler</button><button type="button" class="gmd-b p gmd-ok" disabled>Enregistrer</button></div>';
-      var ok = f.querySelector('.gmd-ok'), m2 = f.querySelector('.gmd-msg'), pr = f.querySelector('.gmd-pr'), bar = pr.querySelector('i');
+        '<div class="gmd-pr"><i></i></div><div class="gmd-msg"></div><div class="gmd-act"><button type="button" class="gmd-b gmd-ann">' + (voir ? 'Fermer' : 'Annuler') + '</button><button type="button" class="gmd-b gmd-voir"' + (voir ? ' style="background:#1a6abf;color:#fff"' : '') + ' disabled>📂 Voir son dossier</button><button type="button" class="gmd-b p gmd-ok" disabled>Enregistrer</button></div>';
+      var ok = f.querySelector('.gmd-ok'), vo = f.querySelector('.gmd-voir'), m2 = f.querySelector('.gmd-msg'), pr = f.querySelector('.gmd-pr'), bar = pr.querySelector('i');
+      if (voir) { f.querySelector('.gmd-g').style.display = 'none'; ok.style.display = 'none'; }
+      function ouvrirDossier() {
+        if (!choix) return;
+        var bx = f.querySelector('.gmd-boite'); bx.style.maxWidth = '660px';
+        bx.innerHTML = '<h3>📂 Dossier de ' + esc(choix.nom_complet || 'l\'employé(e)') + '</h3>' + (choix.poste ? '<p>' + esc(choix.poste) + '</p>' : '') + '<div class="gmd-vue"></div>' +
+          '<div class="gmd-act"><button type="button" class="gmd-b gmd-ret">← Autre employé(e)</button><button type="button" class="gmd-b p gmd-fin">Fermer</button></div>';
+        section(bx.querySelector('.gmd-vue'), { recordToken: choix.record_token, pin: pin, nomEmploye: choix.nom_complet });
+        bx.querySelector('.gmd-fin').onclick = function () { f.remove(); };
+        bx.querySelector('.gmd-ret').onclick = function () { bx.style.maxWidth = ''; etape2(pin, fiches); };
+      }
+      if (vo) vo.onclick = ouvrirDossier;
       f.querySelector('.gmd-ann').onclick = function () { f.remove(); };
       function choisir(k) {
         f.querySelectorAll('.gmd-emp').forEach(function (x) { x.classList.toggle('on', +x.dataset.k === k); });
-        choix = fiches[k]; ok.disabled = false;
+        choix = fiches[k]; ok.disabled = false; if (vo) vo.disabled = false;
         var mm = f.querySelector('.gmd-boite > .gmd-msg'); if (mm.dataset.avert) { mm.className = 'gmd-msg'; mm.style.cssText = ''; delete mm.dataset.avert; }
       }
       function dessinerListe(sel) {
@@ -342,7 +360,7 @@
     pinEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') f.querySelector('.gmd-ok').click(); });
   }
 
-  GM.dossier = { section: section, versDossier: versDossier, televerser: televerser, lister: lister, lire: lire, genererPdf: genererPdf };
+  GM.dossier = { section: section, versDossier: versDossier, voirDossier: function () { versDossier(null, 'voir'); }, televerser: televerser, lister: lister, lire: lire, genererPdf: genererPdf };
 
   function ajouterBouton() {
     var type = document.body.getAttribute('data-gm-dossier');
@@ -352,10 +370,22 @@
       var b = document.createElement('button'); b.type = 'button'; b.id = 'gmBtnDossier'; b.textContent = '📁 Enregistrer dans le dossier de l\'employé';
       b.addEventListener('click', function () { versDossier(document.body.getAttribute('data-gm-dossier') || type); });
       if (barre) { var p = document.getElementById('gmBtnPrint'); barre.insertBefore(b, p || null); }
+      // En bas de l'outil, là où on termine le document : enregistrer et voir le dossier
+      var z = document.createElement('div'); z.className = 'gm-ctl no-print gmd-bas'; z.style.cssText = 'display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0 10px;';
+      var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'gmd-b p'; b2.style.cssText = 'padding:12px 20px;font-size:.95rem;';
+      b2.textContent = '📁 Enregistrer dans le dossier de l\'employé';
+      b2.addEventListener('click', function () { versDossier(document.body.getAttribute('data-gm-dossier') || type); });
+      var b3 = document.createElement('button'); b3.type = 'button'; b3.className = 'gmd-b'; b3.style.cssText = 'padding:12px 20px;font-size:.95rem;';
+      b3.textContent = '📂 Voir le dossier d\'un(e) employé(e)';
+      b3.addEventListener('click', function () { versDossier(null, 'voir'); });
+      z.appendChild(b2); z.appendChild(b3);
+      if (!barre) b.style.display = 'none';
+      var cible = document.querySelector('[data-gm-dossier-bas]');
+      if (cible) cible.appendChild(z);
       else {
-        var z = document.createElement('div'); z.className = 'gm-ctl no-print'; z.style.cssText = 'text-align:center;margin:16px 0;';
-        b.className = 'gmd-b p'; b.style.padding = '10px 18px'; z.appendChild(b);
-        var c = document.querySelector('.container') || document.body; c.appendChild(z);
+        var c = document.querySelector('[data-gm-pdf]') || document.querySelector('.container') || document.querySelector('.page-wrap') || document.body;
+        var pied = c.querySelector(':scope > .footer-note, :scope > .footer, :scope > footer, :scope > .bas-page, :scope > .copyright');
+        if (pied) c.insertBefore(z, pied); else c.appendChild(z);
       }
     };
     setTimeout(go, 0);
