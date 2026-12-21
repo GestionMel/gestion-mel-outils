@@ -1287,7 +1287,10 @@
   GM.__msgLien = msgLien;
   function exemptLicence() {
     if (document.body.hasAttribute('data-gm-sans-licence')) return true;
-    try { var q = new URLSearchParams(location.search); if ((q.get('clinique') && !window.gmAcces) || q.get('p') === '1') return true; } catch (e) {}  // liens et QR des employés et des patients (les outils protégés par 🔑 Accès ajoutent ?clinique= eux-mêmes : ils restent vérifiés)
+    try { var q = new URLSearchParams(location.search); if ((q.get('clinique') && !window.gmAcces) || q.get('p') === '1' || q.get('s')) return true;
+      if (q.get('v') && /sondage-equipe-rh\.html$/.test(location.pathname)) return true;  // vote des employés
+      if ((q.get('e') || q.get('r')) && /consolidation-equipe-rh\.html$/.test(location.pathname)) return true;  // questionnaire des employés
+    } catch (e) {}  // liens et QR des employés et des patients (les outils protégés par 🔑 Accès ajoutent ?clinique= eux-mêmes : ils restent vérifiés)
     return /licences\.html$/.test(location.pathname);
   }
   var etatLic = null;
@@ -1658,7 +1661,7 @@
   /* ---------- Bouton bien visible pour modifier les textes ---------- */
   GM.boutonModifier = function () {
     if (document.getElementById('gmCta') || !document.querySelector('[data-gm-list],[data-gm-textes]')) return;
-    if (document.body.hasAttribute('data-gm-sans-profil')) return;
+    if (document.body.hasAttribute('data-gm-sans-profil') || exemptLicence()) return;
     var d = document.createElement('div'); d.id = 'gmCta'; d.className = 'gm-cta gm-ctl';
     d.innerHTML = '<button type="button" id="gmCtaBtn">✏️ Modifier les textes de ce document</button><span>Adaptez le document à votre clinique : cliquez sur ce bouton, puis sur le crayon <strong>✏️</strong> au bout d\'un paragraphe pour le <strong>modifier</strong>, le <strong>retirer</strong> ou en <strong>ajouter</strong> un en dessous. Vos changements restent enregistrés sur cet appareil et les crayons ne s\'impriment pas.</span>';
     var h = document.querySelector('.doc-header');
