@@ -162,6 +162,8 @@
         <div class="field"><label for="f_poste">Poste occupé</label><input type="text" id="f_poste" placeholder="Ex. : Secrétaire dentaire"></div>
         <div class="field"><label for="f_dateDemande">Date de la demande</label><input type="date" id="f_dateDemande"></div>
         <div class="field"><label for="f_noEmploye">No d'employé</label><input type="text" id="f_noEmploye" placeholder="Ex. : EMP-001"></div>
+        <div class="field full"><label for="f_courrielEmploye">Votre courriel (facultatif)</label><input type="email" id="f_courrielEmploye" maxlength="200" placeholder="nom@exemple.com" autocomplete="email">
+          <div style="font-size:.78rem;color:#6b7280;margin-top:4px;line-height:1.45">Pour recevoir un avis quand la gestionnaire aura répondu. Par souci de confidentialité, le courriel ne contient aucun détail de votre demande : vous consultez la réponse dans l'outil, avec « 🔍 Voir mes demandes ».</div></div>
       </div>
     </div>
 
@@ -208,6 +210,7 @@
       <button class="decision-btn approve" id="btnApprouve">✅ Approuvé</button>
       <button class="decision-btn refuse" id="btnRefuse">❌ Refusé</button>
     </div>
+    <div id="avisEmploye" style="display:none;margin-top:10px;font-size:.82rem;color:#1a6abf;line-height:1.5">📧 L'employé(e) a inscrit son courriel : un avis lui sera envoyé dès que vous choisissez Approuvé ou Refusé (sans aucun détail de la demande).</div>
     <div class="grid" style="margin-top:14px">
       <div class="field full"><label for="f_commentairesGest">Commentaires de la gestionnaire</label><textarea id="f_commentairesGest" placeholder="Raison du refus ou notes importantes..."></textarea></div>
       <div class="field"><label for="f_gestNom">Nom de la gestionnaire</label><input type="text" id="f_gestNom" placeholder="Prénom et nom"></div>
@@ -242,7 +245,7 @@ const SUPABASE_URL = 'https://ghwlhrhigkiuyhfbwnzh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_yhHJZkTrKuKawiX1JGOY8g_-V9eite5';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const CHAMPS_EMP = ['f_nomEmploye','f_poste','f_dateDemande','f_noEmploye','f_dateDebut','f_dateFin','f_precisions','f_sigEmp','f_sigEmpDate'];
+const CHAMPS_EMP = ['f_nomEmploye','f_poste','f_dateDemande','f_noEmploye','f_courrielEmploye','f_dateDebut','f_dateFin','f_precisions','f_sigEmp','f_sigEmpDate'];
 const CHAMPS_GEST = ['f_commentairesGest','f_gestNom','f_dateDecision','f_sigGest'];
 const FIELD_IDS = [...CHAMPS_EMP, ...CHAMPS_GEST];
 const TYPES = { vacances:'🏖️ Vacances', maladie:'🤒 Maladie', personnel:'👤 Congé personnel', ferie:'📅 Férié reporté', deuil:'🕊️ Deuil / Famille', autre:'📋 Autre' };
@@ -476,6 +479,11 @@ function selectType(el) {
 function afficherDecision() {
   $('btnApprouve').classList.toggle('selected', decision === 'approuve');
   $('btnRefuse').classList.toggle('selected', decision === 'refuse');
+  majAvisEmploye();
+}
+function majAvisEmploye() {
+  const a = $('avisEmploye'); if (!a) return;
+  a.style.display = (estGest && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(($('f_courrielEmploye').value || '').trim())) ? 'block' : 'none';
 }
 function setDecision(v) {
   if (!estGest) return;
