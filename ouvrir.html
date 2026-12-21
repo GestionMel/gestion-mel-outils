@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ouverture de l'outil | Gestion Mel</title><meta name="robots" content="noindex">
+<style>body{margin:0;font:16px/1.5 Arial,sans-serif;background:#eef4fb;color:#1a2535;display:flex;min-height:100vh;align-items:center;justify-content:center}div{background:#fff;border-radius:12px;padding:26px 30px;max-width:420px;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.08)}a{color:#1a6abf}</style>
+</head><body><div><strong>Ouverture de votre outil…</strong><p id="m">Si rien ne se passe, <a id="l" href="https://academie.gestionmel.com/hub/library">ouvrez votre portail</a>.</p></div>
+<script>
+/* Bouton « Ouvrir mon portail » des courriels de notification : mène directement au bon outil dans l'Académie.
+   On peut compléter cette liste sans toucher aux fonctions Supabase. © Gestion Mel 2026. Tous droits réservés. */
+(function () {
+  var PORTAIL = 'https://academie.gestionmel.com/hub/library';
+  var OUTILS = {
+    'documents-patients': 'https://academie.gestionmel.com/courses/take/new-course-73/multimedia/80558372-documents-patients-a-distance',
+    'conge': '',
+    'fiche-employe': '',
+    'incident': '',
+    'plainte': '',
+    'suggestion': ''
+  };
+  var o = new URLSearchParams(location.search).get('o') || '';
+  var url = OUTILS[o] || PORTAIL;
+  document.getElementById('l').href = url;
+  location.replace(url);
+})();
+</script></body></html>
