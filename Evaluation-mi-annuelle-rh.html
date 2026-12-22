@@ -72,7 +72,22 @@
   .comparaison { border: 1.5px dashed var(--accent); border-radius: 9px; padding: 12px 16px; font-size: .86rem; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
   .auto-bloc { background: var(--light); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; font-size: .86rem; line-height: 1.6; white-space: pre-wrap; }
   .auto-bloc b { display: block; font-size: .74rem; text-transform: uppercase; letter-spacing: .5px; color: #5a6a80; margin-bottom: 2px; white-space: normal; }
-  .critere-row.manque { background: #fff8f0; }
+  .critere-row.manque { background: #fff8f0; box-shadow: inset 3px 0 0 #e67e22; }
+  .req{color:#c0392b;font-weight:700;margin-left:3px}
+  .field.manque input, .field.manque textarea{border-color:#e67e22!important;box-shadow:0 0 0 2px #fde7c8}
+  .oblig-note{font-size:.8rem;color:#5a6a80;margin:8px 0 12px;clear:both}
+  .crit-groupe{font-size:.8rem;font-weight:700;color:#1a6abf;text-transform:uppercase;letter-spacing:.04em;margin:18px 0 6px}
+  .envoi{margin-top:10px;padding-top:10px;border-top:1px dashed #d0dff0}
+  .envoi input{flex:1;min-width:200px}
+  .envoi-msg{font-size:.82rem;margin-top:6px}.envoi-msg.ok{color:#14532d}.envoi-msg.err{color:#c0392b}
+  .dos-choix{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
+  .dos-choix button{text-align:left;border:1.5px solid #d0dff0;background:#fff;border-radius:8px;padding:11px 14px;cursor:pointer;font-family:inherit;font-size:.92rem}
+  .dos-choix button:hover{border-color:#1a6abf;background:#f4f8ff}
+  .dos-choix small{display:block;color:#5a6a80;font-size:.8rem;margin-top:2px}
+  .dos-choix .ok small{color:#14532d}.dos-choix .ko small{color:#9a5b00}
+  body.gm-pdf-employe #secEmp, body.gm-pdf-employe #secGrille, body.gm-pdf-employe #secForces, body.gm-pdf-employe #secAmeliorer, body.gm-pdf-employe #secObj{display:none!important}
+  body.gm-pdf-employeur #secEmp, body.gm-pdf-employeur #secAuto, body.gm-pdf-employeur .tag.auto{display:none!important}
+  body.gm-pdf-employe #secEmp, body.gm-pdf-employeur #secEmp{display:none!important}
   #secEmp:empty, #secEmp:has(#bandeauEmp:empty):has(#comparaison:empty) { display: none; }
   @media print { #secEmp, .bandeau { display: none !important; } }
   @media (max-width:600px) { .grid { grid-template-columns: 1fr; } .section, .selector-box { padding-left: 16px; padding-right: 16px; } .critere-row { grid-template-columns: 1fr; } }
@@ -390,32 +405,32 @@ window.gmAcces = (function () {
   <div class="section">
     <div class="section-title">Informations générales</div>
     <div class="grid">
-      <div class="field"><label>Nom de l'employé(e)</label><input type="text" id="f_nomEmploye" oninput="scheduleSave()" onchange="comparer()"></div>
-      <div class="field"><label>Poste occupé</label><input type="text" id="f_poste" oninput="scheduleSave()"></div>
+      <div class="field"><label>Nom de l'employé(e)</label><input type="text" id="f_nomEmploye" oninput="remplirNoms();scheduleSave()" onchange="comparer()"></div>
+      <div class="field"><label>Poste occupé</label><input type="text" id="f_poste" oninput="posteChange();scheduleSave()"></div>
       <div class="field"><label>Période évaluée</label><input type="text" id="f_periode" oninput="scheduleSave()" placeholder="Ex. : Janvier à Juin 2026"></div>
       <div class="field"><label>Date de l'évaluation</label><input type="date" id="f_dateEval" onchange="scheduleSave();comparer()"></div>
-      <div class="field"><label>Gestionnaire évaluateur</label><input type="text" id="f_evaluateur" oninput="scheduleSave()"></div>
+      <div class="field"><label>Gestionnaire évaluateur</label><input type="text" id="f_evaluateur" oninput="remplirNoms();scheduleSave()"></div>
       <div class="field"><label>Ancienneté</label><input type="text" id="f_anciennete" oninput="scheduleSave()" placeholder="Ex. : 1 an, 6 mois"></div>
     </div>
   </div>
 
-  <div class="section">
+  <div class="section" id="secGrille">
     <div class="section-title">Grille d'évaluation</div>
     <div class="legend"><span>⭐ Insatisfaisant</span><span>⭐⭐ À améliorer</span><span>⭐⭐⭐ Satisfaisant</span><span>⭐⭐⭐⭐ Très bien</span><span>⭐⭐⭐⭐⭐ Exceptionnel</span></div>
     <div style="margin-top: 16px;" id="criteresWrap"></div>
   </div>
 
-  <div class="section">
+  <div class="section" id="secForces">
     <div class="section-title">Forces et réalisations</div>
     <div class="field"><textarea id="f_forces" oninput="scheduleSave()" placeholder="Décrivez les principales forces de l'employé(e) et ses réalisations marquantes pendant la période évaluée..."></textarea></div>
   </div>
 
-  <div class="section">
+  <div class="section" id="secAmeliorer">
     <div class="section-title">Points à améliorer</div>
     <div class="field"><textarea id="f_ameliorer" oninput="scheduleSave()" placeholder="Indiquez les axes d'amélioration prioritaires et les comportements à corriger..."></textarea></div>
   </div>
 
-  <div class="section">
+  <div class="section" id="secObj">
     <div class="section-title">Objectifs pour la prochaine période</div>
     <div class="grid">
       <div class="field full"><label>Objectif 1</label><input type="text" id="f_obj1" oninput="scheduleSave()" placeholder="Ex. : Maîtriser la facturation RAMQ d'ici 3 mois"></div>
@@ -424,7 +439,7 @@ window.gmAcces = (function () {
     </div>
   </div>
 
-  <div class="section">
+  <div class="section" id="secComm">
     <div class="section-title">Commentaires de l'employé(e)</div>
     <div class="field"><textarea id="f_commentairesEmp" oninput="scheduleSave()" placeholder="L'employé(e) peut exprimer ses commentaires, ses aspirations, ses préoccupations..."></textarea></div>
   </div>
@@ -434,12 +449,12 @@ window.gmAcces = (function () {
     <div id="autoEval"></div>
   </div>
 
-  <div class="section">
+  <div class="section" id="secSig">
     <div class="section-title">Signatures</div>
     <div class="grid">
-      <div class="field"><label>Signature de l'employé(e)</label><input type="text" id="f_sigEmp" oninput="scheduleSave()" placeholder="Signature manuscrite"></div>
+      <div class="field"><label>Nom de l'employé(e)</label><input type="text" id="f_sigEmp" oninput="scheduleSave()" placeholder="Prénom et nom"></div>
       <div class="field"><label>Date</label><input type="date" id="f_sigEmpDate" onchange="scheduleSave()"></div>
-      <div class="field"><label>Signature du gestionnaire</label><input type="text" id="f_sigGest" oninput="scheduleSave()" placeholder="Signature manuscrite"></div>
+      <div class="field"><label>Nom de l'employeur ou du gestionnaire</label><input type="text" id="f_sigGest" oninput="scheduleSave()" placeholder="Prénom et nom"></div>
       <div class="field"><label>Date</label><input type="date" id="f_sigGestDate" onchange="scheduleSave()"></div>
     </div>
   </div>
@@ -460,20 +475,156 @@ const CRITERES = [
   {id:'s6', label:'Respect des politiques et protocoles', desc:'Code de conduite, hygiène, sécurité'},
 ];
 const FIELD_IDS = ['f_nomEmploye','f_poste','f_periode','f_dateEval','f_evaluateur','f_anciennete','f_forces','f_ameliorer','f_obj1','f_obj2','f_obj3','f_commentairesEmp','f_sigEmp','f_sigEmpDate','f_sigGest','f_sigGestDate'];
+/* Critères propres au poste : les mêmes que l'évaluation annuelle (configurés pour toute la clinique dans « Critères par poste ») */
+const CRIT_POSTE = {
+  hygieniste: { titre: 'Hygiéniste dentaire', c: [
+    ['hyg1', 'Respect du temps prévu aux rendez-vous', "Termine ses rendez-vous dans le temps prévu au gabarit, sans retarder le patient suivant."],
+    ['hyg2', 'Inscription complète des actes', "Inscrit tous les actes faits (unités de détartrage selon le temps réel, fluorure, radiographies selon les intervalles) pour qu'ils soient facturés."],
+    ['hyg3', 'Évaluation et dépistage', "Fait la charte parodontale et le dépistage selon les protocoles, et note clairement ses observations au dossier."],
+    ['hyg4', 'Rappels et prochain rendez-vous', "S'assure que chaque patient repart avec son prochain rappel fixé."],
+    ['hyg5', 'Enseignement et plans de traitement', "Explique au patient ses besoins et l'encourage à accepter le plan de traitement recommandé par le dentiste."]] },
+  assistante: { titre: 'Assistante dentaire', c: [
+    ['ass1', 'Préparation et montage des salles', "Prépare la salle et le matériel avant chaque rendez-vous, selon les listes de montage."],
+    ['ass2', 'Assistance au fauteuil', "Anticipe les besoins du dentiste et aide à respecter le temps prévu des traitements."],
+    ['ass3', 'Prévention des infections', "Applique les protocoles de désinfection et de stérilisation en tout temps."],
+    ['ass4', 'Tenue des dossiers', "Complète les notes et les informations au dossier avec exactitude."],
+    ['ass5', 'Gestion du matériel', "Signale les bas niveaux de stock et participe à l'inventaire."]] },
+  secretaire: { titre: 'Secrétaire dentaire', c: [
+    ['sec1', "Gestion de l'horaire", "Comble rapidement les ouvertures (liste prioritaire, rappels) et optimise l'horaire des dentistes et des hygiénistes."],
+    ['sec2', 'Confirmations et annulations', "Confirme les rendez-vous et applique la politique d'annulation de la clinique."],
+    ['sec3', 'Facturation et assurances', "Facture correctement, transmet les réclamations et fait le suivi des refus et de la délégation de paiement."],
+    ['sec4', 'Comptes à recevoir et fin de journée', "Fait le suivi des soldes des patients et balance la fin de journée sans écart."],
+    ['sec5', 'Planification des traitements', "Planifie les traitements acceptés et les rappels sans délai."]] },
+  sterilisation: { titre: 'Stérilisation', c: [
+    ['ste1', 'Respect des protocoles de stérilisation', "Applique les étapes de nettoyage, d'emballage et de stérilisation selon les normes."],
+    ['ste2', 'Tenue des registres', "Remplit les registres de stérilisation (cycles, tests) sans oubli."],
+    ['ste3', 'Roulement des instruments', "S'assure que les instruments sont prêts à temps pour les salles."],
+    ['ste4', 'Ouverture, fermeture et entretien des salles', "Ouvre et ferme les salles, nettoie les filtres, monte et démonte les salles."],
+    ['ste5', 'Sécurité et SIMDUT', "Manipule les produits selon les fiches de données de sécurité et signale tout incident."]] },
+  coordination: { titre: 'Coordination et gestion', c: [
+    ['coo1', 'Suivi des plans de traitement', "Présente les plans de traitement et en fait le suivi jusqu'à leur acceptation."],
+    ['coo2', 'Organisation et échéances', "Respecte les échéances administratives et suit les priorités de la direction."],
+    ['coo3', "Soutien à l'équipe", "Répond aux questions de l'équipe et aide à régler les problèmes du quotidien."],
+    ['coo4', 'Communication avec la direction', "Informe la direction des enjeux, avec des faits et des solutions."]] },
+  gestionnaire: { titre: 'Gestionnaire', c: [
+    ['ges1', "Leadership et mobilisation de l'équipe", "Donne une direction claire, reconnaît les bons coups et maintient un climat de travail sain et harmonieux."],
+    ['ges2', 'Gestion des ressources humaines', "Gère les horaires, l'embauche, l'intégration, les évaluations et les situations difficiles avec équité et dans le respect des normes du travail."],
+    ['ges3', 'Suivi financier et indicateurs', "Suit la production, les comptes à recevoir, les dépenses et la masse salariale, et propose des actions concrètes."],
+    ['ges4', 'Organisation et processus', "Met en place des façons de faire claires (protocoles, rôles, outils) et s'assure qu'elles sont appliquées."],
+    ['ges5', 'Communication avec les dentistes et la direction', "Informe les dentistes et la direction des enjeux, avec des faits et des solutions, et fait le suivi des décisions."]] }
+};
+function groupesPoste(p) {
+  p = (p || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const g = [];
+  if (/hygien/.test(p)) g.push('hygieniste');
+  if (/assist/.test(p)) g.push('assistante');
+  if (/secret|recept|accueil/.test(p)) g.push('secretaire');
+  if (/steril|urdm|preposee/.test(p)) g.push('sterilisation');
+  if (/coordo|coordin/.test(p)) g.push('coordination');
+  else if (/gestion|gerant|direct|administrat/.test(p)) g.push('gestionnaire');
+  return g;
+}
+let configPostes = null;
+function lireConfigPostes() {
+  try { const c = JSON.parse(localStorage.getItem('gm_eval_crit_config') || 'null'); if (c && c.postes) configPostes = c.postes; } catch (e) {}
+}
+async function tirerConfigPostes() {
+  try {
+    if (!window.GM || !GM.rpc || !GM.jeton || !GM.jeton()) return;
+    const r = await GM.rpc('donnees_lire', { p_owner_token: GM.jeton() });
+    const x = r && r.ok && r.donnees && r.donnees.eval_criteres;
+    if (x && x.v && x.v.postes) configPostes = x.v.postes;
+  } catch (e) { console.warn(e); }
+}
+function critPosteDefaut(poste) {
+  const L = [];
+  groupesPoste(poste).forEach(g => {
+    const conf = configPostes && Array.isArray(configPostes[g]) ? configPostes[g].map(c => ({ id: c.k, label: c.nom, desc: c.def || '' }))
+      : CRIT_POSTE[g].c.map(x => ({ id: 'p_' + x[0], label: x[1], desc: x[2] }));
+    conf.forEach(c => L.push(Object.assign({ g: CRIT_POSTE[g].titre }, c)));
+  });
+  return L;
+}
+let critPoste = [];
+const actifs = () => CRITERES.concat(critPoste);
+let posteMinuterie = null;
+function posteChange() {
+  if (empEtat && empEtat.existe) return; // l'employé(e) a déjà son lien : on garde les mêmes critères
+  clearTimeout(posteMinuterie);
+  posteMinuterie = setTimeout(() => { const notes = lireNotes(); critPoste = critPosteDefaut(document.getElementById('f_poste').value); buildCriteres(); remettreNotes(notes); marquerTags(); }, 600);
+}
+function remettreNotes(notes) { Object.keys(notes || {}).forEach(k => { if (notes[k]) { const r = document.getElementById(k + '-' + notes[k]); if (r) r.checked = true; } }); }
+function nomGestionnaire() {
+  try { const pr = JSON.parse(localStorage.getItem('gm_profil_clinique_v1') || 'null') || {}; return (pr.gestionnaire || pr.proprietaire || '').trim(); } catch (e) { return ''; }
+}
+function remplirNoms() {
+  const e = document.getElementById('f_sigEmp'), g = document.getElementById('f_sigGest');
+  const n = document.getElementById('f_nomEmploye').value.trim(), ev = document.getElementById('f_evaluateur').value.trim() || nomGestionnaire();
+  if (e && (!e.value.trim() || e.dataset.auto === '1') && n) { e.value = n; e.dataset.auto = '1'; }
+  if (g && (!g.value.trim() || g.dataset.auto === '1') && ev) { g.value = ev; g.dataset.auto = '1'; }
+}
+document.addEventListener('input', e => { if (e.target.id === 'f_sigEmp' || e.target.id === 'f_sigGest') e.target.dataset.auto = '0'; const f = e.target.closest && e.target.closest('.field.manque'); if (f && String(e.target.value || '').trim()) f.classList.remove('manque'); });
+document.addEventListener('change', e => { if (e.target.type === 'radio') { const r = e.target.closest('.critere-row.manque'); if (r) r.classList.remove('manque'); } });
+/* Réponses obligatoires de la partie employeur */
+const REQ_GEST = ['f_nomEmploye','f_poste','f_periode','f_dateEval','f_evaluateur','f_forces','f_ameliorer','f_obj1','f_sigEmp','f_sigEmpDate','f_sigGest','f_sigGestDate'];
+function marquerObligatoires() {
+  REQ_GEST.forEach(id => { const el = document.getElementById(id); const f = el && el.closest('.field'); const l = f && f.querySelector('label');
+    if (l && !l.querySelector('.req')) l.insertAdjacentHTML('beforeend', '<span class="req no-print">*</span>');
+    if (!l && el) { const t = el.closest('.section') && el.closest('.section').querySelector('.section-title'); if (t && !t.querySelector('.req')) t.insertAdjacentHTML('beforeend', '<span class="req no-print">*</span>'); } });
+  const tg = document.querySelector('#secGrille .section-title'); if (tg && !tg.querySelector('.req')) tg.insertAdjacentHTML('beforeend', '<span class="req no-print">*</span>');
+  if (!document.getElementById('obligNote')) [...document.querySelectorAll('#mainContainer .section-title')].find(t => /Informations/i.test(t.textContent)).insertAdjacentHTML('afterend', '<p class="oblig-note no-print" id="obligNote"><span class="req">*</span> Réponse obligatoire pour enregistrer la partie employeur dans le dossier.</p>');
+}
+function manquantsEmployeur() {
+  const m = [];
+  REQ_GEST.forEach(id => { const el = document.getElementById(id); if (el && !String(el.value || '').trim()) m.push(el.closest('.field') || el); });
+  actifs().forEach(c => { if (!document.querySelector(`input[name="${c.id}"]:checked`)) { const r = document.getElementById('row-' + c.id); if (r) m.push(r); } });
+  return m;
+}
+function allerA(el) { if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+window.GM = window.GM || {}; GM.employeCourant = () => ({ nom: document.getElementById('f_nomEmploye').value || '', poste: document.getElementById('f_poste').value || '' });
+/* Enregistrer dans le dossier : la partie employé, la partie employeur ou les deux */
+GM.avantDossier = function () {
+  if (lienEmp) return true;
+  const recue = !!partieAuto, envoyee = !!(empEtat && empEtat.existe), mr = manquantsEmployeur();
+  const etatE = recue ? '<small>✅ Prête à enregistrer</small>' : envoyee ? '<small>⏳ En attente de l\'employé(e) : pas encore reçue</small>' : '<small>Aucune autoévaluation envoyée pour cette évaluation</small>';
+  const etatR = mr.length ? `<small>⚠️ ${mr.length} réponse${mr.length > 1 ? 's' : ''} à compléter</small>` : '<small>✅ Prête à enregistrer</small>';
+  return new Promise(fin => {
+    const f = document.createElement('div'); f.className = 'gmd-fond gm-ctl';
+    f.innerHTML = `<div class="gmd-boite"><h3>📁 Que voulez-vous enregistrer?</h3>
+      <p>Chaque partie peut être enregistrée dans le dossier quand elle est prête, ou les deux ensemble à la fin.</p>
+      <div class="dos-choix">
+        <button type="button" data-c="employe" class="${recue ? 'ok' : 'ko'}">👤 Partie employé (autoévaluation)${etatE}</button>
+        <button type="button" data-c="employeur" class="${mr.length ? 'ko' : 'ok'}">🏢 Partie employeur${etatR}</button>
+        <button type="button" data-c="tout" class="${!mr.length ? 'ok' : 'ko'}">📄 Évaluation complète${!mr.length ? '<small>✅ Prête à enregistrer' + (recue ? '' : ' (sans autoévaluation)') + '</small>' : '<small>Possible quand la partie employeur est complète</small>'}</button>
+      </div>
+      <div class="gmd-act"><button type="button" class="gmd-b" data-c="annuler">Annuler</button></div></div>`;
+    document.body.appendChild(f);
+    f.addEventListener('click', e => {
+      const b = e.target.closest('[data-c]'); if (!b) return;
+      const c = b.dataset.c; f.remove();
+      if (c === 'annuler') return fin(false);
+      const n = document.getElementById('f_nomEmploye').value.trim(), nom = n ? ' : ' + n : '';
+      if (c === 'employe' && !recue) { alert(envoyee ? "L'autoévaluation n'est pas encore reçue. Attendez que l'employé(e) clique sur « Transmettre », puis enregistrez sa partie." : "Aucune autoévaluation n'a été envoyée à l'employé(e) pour cette évaluation."); return fin(false); }
+      if (c !== 'employe') { const m = manquantsEmployeur(); if (m.length) { m.forEach(x => x.classList.add('manque')); alert(`Partie employeur : il reste ${m.length} réponse${m.length > 1 ? 's' : ''} à compléter (encadrée${m.length > 1 ? 's' : ''} en orange).`); allerA(m[0]); return fin(false); } }
+      if (c === 'employe') return fin({ classe: 'gm-pdf-employe', titre: 'Évaluation mi-annuelle, partie employé' + nom });
+      if (c === 'employeur') return fin({ classe: 'gm-pdf-employeur', titre: 'Évaluation mi-annuelle, partie employeur' + nom });
+      fin({ titre: 'Évaluation mi-annuelle complète signée' + nom });
+    });
+  });
+};
 
 function buildCriteres() {
   const wrap = document.getElementById('criteresWrap');
-  wrap.innerHTML = CRITERES.map(c => `
-    <div class="critere-row">
-      <div><div class="critere-label">${c.label}</div><div class="critere-desc">${c.desc}</div><div class="tags" id="tags-${c.id}"></div></div>
-      <div class="stars" id="stars-${c.id}">
-        <input type="radio" name="${c.id}" id="${c.id}-5" value="5" onchange="scheduleSave()"><label for="${c.id}-5">★</label>
-        <input type="radio" name="${c.id}" id="${c.id}-4" value="4" onchange="scheduleSave()"><label for="${c.id}-4">★</label>
-        <input type="radio" name="${c.id}" id="${c.id}-3" value="3" onchange="scheduleSave()"><label for="${c.id}-3">★</label>
-        <input type="radio" name="${c.id}" id="${c.id}-2" value="2" onchange="scheduleSave()"><label for="${c.id}-2">★</label>
-        <input type="radio" name="${c.id}" id="${c.id}-1" value="1" onchange="scheduleSave()"><label for="${c.id}-1">★</label>
-      </div>
-    </div>`).join('');
+  let gPrec = null;
+  wrap.innerHTML = actifs().map(c => {
+    let h = '';
+    if (c.g && c.g !== gPrec) { gPrec = c.g; h += `<div class="crit-groupe">Critères propres au poste : ${esc(c.g)}</div>`; }
+    return h + `
+    <div class="critere-row" id="row-${c.id}">
+      <div><div class="critere-label">${esc(c.label)}</div><div class="critere-desc">${esc(c.desc)}</div><div class="tags" id="tags-${c.id}"></div></div>
+      <div class="stars" id="stars-${c.id}">${[5, 4, 3, 2, 1].map(n => `<input type="radio" name="${c.id}" id="${c.id}-${n}" value="${n}" onchange="scheduleSave()"><label for="${c.id}-${n}">★</label>`).join('')}</div>
+    </div>`;
+  }).join('');
 }
 
 const SUPABASE_URL = 'https://ghwlhrhigkiuyhfbwnzh.supabase.co';
@@ -535,6 +686,8 @@ async function ouvrirEval(token) {
   isLoading = true;
   partieAuto = null; precedente = null; document.getElementById('comparaison').innerHTML = ''; document.getElementById('bandeauEmp').innerHTML = ''; document.getElementById('secAuto').style.display = 'none';
   document.querySelectorAll('input[type=radio]').forEach(r => r.checked = false);
+  document.querySelectorAll('.manque').forEach(x => x.classList.remove('manque'));
+  critPoste = []; envoiInfo = null; buildCriteres();
   recordToken = token;
   const params = new URLSearchParams(window.location.search);
   params.set('eval', token);
@@ -547,7 +700,10 @@ async function ouvrirEval(token) {
     if (data && data.length > 0) {
       const d = data[0].details || {};
       FIELD_IDS.forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = d[id] || ''; });
-      CRITERES.forEach(c => {
+      envoiInfo = d.envoi || null;
+      critPoste = Array.isArray(d.critPoste) ? d.critPoste : critPosteDefaut(d.f_poste || '');
+      buildCriteres();
+      actifs().forEach(c => {
         if (d[c.id]) {
           const r = document.getElementById(`${c.id}-${d[c.id]}`);
           if (r) r.checked = true;
@@ -557,6 +713,7 @@ async function ouvrirEval(token) {
     setStatus('ok');
   } catch (e) { console.error(e); setStatus('err'); }
   isLoading = false;
+  remplirNoms(); marquerObligatoires();
   await chargerEmp();
   comparer();
 }
@@ -579,10 +736,12 @@ function scheduleSave() {
 async function doSave() {
   const details = {};
   FIELD_IDS.forEach(id => { const el = document.getElementById(id); if (el) details[id] = el.value; });
-  CRITERES.forEach(c => {
+  actifs().forEach(c => {
     const r = document.querySelector(`input[name="${c.id}"]:checked`);
     details[c.id] = r ? r.value : '';
   });
+  details.critPoste = critPoste;
+  if (envoiInfo) details.envoi = envoiInfo;
   try {
     const { error } = await sb.rpc('save_evaluation_mi_annuelle', {
       p_record_token: recordToken,
@@ -606,9 +765,27 @@ const normNom = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').to
 const fmt = n => n.toFixed(1).replace('.', ',');
 const AUTO_TEXTES = [['forces', 'Mes forces et réalisations'], ['ameliorer', 'Ce que je veux améliorer'], ['objectifs', 'Les objectifs que je propose'], ['besoins', 'Ce dont j\'ai besoin de ma gestionnaire'], ['commentaires', 'Autres commentaires']];
 async function rpc(nom, args) { const { data, error } = await sb.rpc(nom, args); if (error) throw error; return data; }
-let empEtat = null, partieAuto = null;
+let empEtat = null, partieAuto = null, envoiInfo = null, avisEnregistre = null;
+async function proposerCourriel() {
+  try { const r = await rpc('gm_employe_courriel', { p_cle: ownerToken, p_nom: document.getElementById('f_nomEmploye').value || '' }); const ch = document.getElementById('courrielEmp'); if (r && r.ok && r.courriel && ch && !ch.value) ch.value = r.courriel; } catch (e) { /* facultatif */ }
+}
+async function envoyerCourriel() {
+  const ch = document.getElementById('courrielEmp'), msg = document.getElementById('envoiMsg'), b = document.getElementById('btnEnvoyer');
+  const c = (ch.value || '').trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)) { msg.className = 'envoi-msg err'; msg.textContent = 'Inscrivez une adresse courriel valide.'; ch.focus(); return; }
+  if (envoiInfo && envoiInfo.le && !confirm('Le lien a déjà été envoyé à ' + (envoiInfo.a || "l'employé(e)") + '. L\'envoyer de nouveau à ' + c + '?')) return;
+  b.disabled = true; msg.className = 'envoi-msg'; msg.textContent = 'Envoi en cours...';
+  try {
+    const r = await rpc('gm_envoyer_lien_employe', { p_cle: ownerToken, p_outil: 'eval_mi_annuelle', p_jeton: empEtat.lien, p_courriel: c, p_nom: document.getElementById('f_nomEmploye').value || '' });
+    if (!r || !r.ok) { const e = r && r.erreur; throw new Error(e === 'courriel' ? 'Adresse courriel non valide.' : e === 'trop_envois' ? "Limite d'envois atteinte pour aujourd'hui. Copiez le lien et envoyez-le de votre courriel." : e === 'acces' ? "Accès refusé. Rouvrez l'outil à partir de votre portail." : "L'envoi a échoué. Copiez le lien et envoyez-le de votre courriel."); }
+    envoiInfo = { a: c, le: new Date().toISOString() };
+    if (saveTimer) clearTimeout(saveTimer); await doSave();
+    msg.className = 'envoi-msg ok'; msg.textContent = '✅ Lien envoyé à ' + c + ". Le courriel arrive d'ici quelques minutes (vérifier aussi les courriels indésirables).";
+  } catch (e) { console.error(e); msg.className = 'envoi-msg err'; msg.textContent = e && e.message && !/fetch|network/i.test(e.message) ? e.message : "L'envoi a échoué. Vérifiez votre connexion Internet et réessayez."; }
+  finally { b.disabled = false; }
+}
 
-function moyenneDetails(d) { const v = CRITERES.map(c => +d[c.id]).filter(x => x >= 1 && x <= 5); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
+function moyenneDetails(d) { const v = actifs().map(c => +d[c.id]).filter(x => x >= 1 && x <= 5); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
 
 async function chargerEmp() {
   const b = document.getElementById('bandeauEmp');
@@ -621,9 +798,12 @@ async function chargerEmp() {
     b.innerHTML = `<div class="bandeau bandeau-vert"><strong>✅ Autoévaluation reçue${empEtat.termine_le ? ' le ' + dateLongue(String(empEtat.termine_le).slice(0, 10)) : ''}.</strong> La note de l'employé(e) est affichée à côté de chaque critère, et ses réponses plus bas.
       <div class="rangee"><button class="btn btn-secondary btn-sm" id="btnRouvrir">Rouvrir pour l'employé(e)</button></div></div>`;
   } else if (lien) {
-    b.innerHTML = `<div class="bandeau bandeau-orange"><strong>📨 Autoévaluation envoyée, en attente de l'employé(e).</strong> Envoyez ce lien par courriel ou par texto. Vous verrez ses réponses dès qu'il ou elle les aura transmises.
-      <div class="rangee"><input type="text" readonly id="lienEmp" value="${esc(lien)}"><button class="btn btn-primary btn-sm" id="btnCopier">📋 Copier</button></div>
-      <div class="rangee"><button class="btn btn-secondary btn-sm" id="btnCourriel">✉️ Préparer un courriel</button><button class="btn btn-secondary btn-sm" id="btnVerifier">🔄 Vérifier si c'est reçu</button><button class="btn btn-danger btn-sm" id="btnRetirer">Désactiver le lien</button></div></div>`;
+    const deja = envoiInfo && envoiInfo.a ? `<div class="envoi-msg ok">✅ Lien envoyé à ${esc(envoiInfo.a)}${envoiInfo.le ? ' le ' + dateLongue(String(envoiInfo.le).slice(0, 10)) : ''}.</div>` : '';
+    b.innerHTML = `<div class="bandeau bandeau-orange"><strong>📨 Autoévaluation en attente de l'employé(e).</strong> Envoyez-lui son lien par courriel directement d'ici, ou copiez-le pour l'envoyer vous-même. Vous recevrez un avis par courriel dès qu'il ou elle l'aura transmise.
+      <div class="envoi"><div class="rangee"><input type="email" id="courrielEmp" placeholder="Courriel de l'employé(e)" value="${esc(envoiInfo && envoiInfo.a || '')}"><button class="btn btn-primary btn-sm" id="btnEnvoyer">✉️ Envoyer le lien par courriel</button></div><div class="envoi-msg" id="envoiMsg"></div>${deja}</div>
+      <div class="rangee"><input type="text" readonly id="lienEmp" value="${esc(lien)}"><button class="btn btn-secondary btn-sm" id="btnCopier">📋 Copier</button></div>
+      <div class="rangee"><button class="btn btn-secondary btn-sm" id="btnVerifier">🔄 Vérifier si c'est reçu</button><button class="btn btn-danger btn-sm" id="btnRetirer">Désactiver le lien</button></div></div>`;
+    if (avisEnregistre !== empEtat.lien) { avisEnregistre = empEtat.lien; rpc('gm_lien_employe_enregistrer', { p_cle: ownerToken, p_outil: 'eval_mi_annuelle', p_jeton: empEtat.lien, p_nom: document.getElementById('f_nomEmploye').value || '' }).catch(() => {}); }
   } else {
     b.innerHTML = `<div class="bandeau bandeau-bleu"><strong>Autoévaluation de l'employé(e) (facultatif)</strong><br>Envoyez un lien à l'employé(e) pour qu'il ou elle s'évalue sur les mêmes critères avant la rencontre. Vous pourrez comparer sa perception avec la vôtre. Le lien ne donne accès qu'à son autoévaluation.
       <div class="rangee"><button class="btn btn-primary btn-sm" id="btnLienEmp">📨 Créer le lien pour l'employé(e)</button></div></div>`;
@@ -633,17 +813,14 @@ async function chargerEmp() {
   on('btnRetirer', async () => { if (!confirm('Désactiver ce lien? L\'employé(e) ne pourra plus l\'ouvrir.')) return; await rpc('evmi_retirer', { p_owner_token: ownerToken, p_record_token: recordToken }); await chargerEmp(); });
   on('btnRouvrir', async () => { if (!confirm('Rouvrir l\'autoévaluation? L\'employé(e) pourra la modifier avec son lien, puis devra la transmettre de nouveau.')) return; await rpc('evmi_rouvrir', { p_owner_token: ownerToken, p_record_token: recordToken }); await chargerEmp(); marquerTags(); });
   on('btnCopier', async () => { const c = document.getElementById('lienEmp'); try { await navigator.clipboard.writeText(c.value); } catch (e) { c.select(); document.execCommand('copy'); } document.getElementById('btnCopier').textContent = '✅ Copié'; });
-  on('btnCourriel', () => {
-    const prenom = (document.getElementById('f_nomEmploye').value || '').trim().split(/\s+/)[0] || '';
-    const corps = `Bonjour ${prenom},\n\nEn prévision de notre rencontre d'évaluation mi-annuelle, voici le lien pour faire votre autoévaluation :\n${document.getElementById('lienEmp').value}\n\nVos réponses sont sauvegardées automatiquement. Quand vous avez terminé, cliquez sur « Transmettre ».\n\nMerci!`;
-    location.href = 'mailto:?subject=' + encodeURIComponent('Votre autoévaluation mi-annuelle') + '&body=' + encodeURIComponent(corps);
-  });
+  on('btnEnvoyer', envoyerCourriel);
+  if (document.getElementById('courrielEmp') && !document.getElementById('courrielEmp').value) proposerCourriel();
   dessinerAuto();
 }
 async function creerLienEmp() {
   if (saveTimer) { clearTimeout(saveTimer); await doSave(); }
   try {
-    const infos = { nom: document.getElementById('f_nomEmploye').value, poste: document.getElementById('f_poste').value, periode: document.getElementById('f_periode').value };
+    const infos = { nom: document.getElementById('f_nomEmploye').value, poste: document.getElementById('f_poste').value, periode: document.getElementById('f_periode').value, critPoste: critPoste };
     const r = await rpc('evmi_lien', { p_owner_token: ownerToken, p_record_token: recordToken, p_infos: infos });
     if (!r || !r.ok) throw new Error('lien');
     await chargerEmp();
@@ -682,9 +859,9 @@ async function comparer() {
   }
   marquerTags();
 }
-function lireNotes() { const o = {}; CRITERES.forEach(c => { const r = document.querySelector(`input[name="${c.id}"]:checked`); o[c.id] = r ? r.value : ''; }); return o; }
+function lireNotes() { const o = {}; actifs().forEach(c => { const r = document.querySelector(`input[name="${c.id}"]:checked`); o[c.id] = r ? r.value : ''; }); return o; }
 function marquerTags() {
-  CRITERES.forEach(c => {
+  actifs().forEach(c => {
     const el = document.getElementById('tags-' + c.id); if (!el) return;
     let h = '';
     const a = partieAuto && partieAuto.notes ? +partieAuto.notes[c.id] : 0;
@@ -718,6 +895,8 @@ async function initEmploye() {
   catch (e) { console.error(e); zone.innerHTML = '<div class="section" style="text-align:center;">⚠️ Connexion impossible. Vérifiez votre connexion Internet, puis rechargez la page.</div>'; return; }
   if (!r || !r.ok) { zone.innerHTML = '<div class="section" style="text-align:center;padding:50px 30px;"><div style="font-size:2.4rem;">🔒</div><div style="font-weight:700;font-size:1.1rem;margin:8px 0;">Ce lien n\'est plus actif</div><div style="color:#5a6a80;">Demandez un nouveau lien à votre gestionnaire.</div></div>'; return; }
   const i = r.infos || {}; empPartie = Object.assign({ notes: {} }, r.partie || {}); empPartie.notes = Object.assign({}, empPartie.notes);
+  const CRIT_E = CRITERES.concat(Array.isArray(i.critPoste) ? i.critPoste : []);
+  const REQ_E = ['forces', 'ameliorer', 'objectifs'];
   const prenom = (i.nom || '').trim().split(/\s+/)[0];
   const termine = r.statut === 'termine';
   zone.innerHTML = `
@@ -725,20 +904,23 @@ async function initEmploye() {
       <div class="grid"><div class="field"><label>Nom</label><input type="text" readonly value="${esc(i.nom)}"></div><div class="field"><label>Poste</label><input type="text" readonly value="${esc(i.poste)}"></div><div class="field full"><label>Période évaluée</label><input type="text" readonly value="${esc(i.periode)}"></div></div></div>
     <div class="section"><div class="section-title">Mon autoévaluation</div>
       <div class="legend"><span>⭐ Insatisfaisant</span><span>⭐⭐ À améliorer</span><span>⭐⭐⭐ Satisfaisant</span><span>⭐⭐⭐⭐ Très bien</span><span>⭐⭐⭐⭐⭐ Exceptionnel</span></div>
-      <div style="margin-top:16px;">${CRITERES.map(c => `<div class="critere-row" id="ec-${c.id}"><div><div class="critere-label">${c.label}</div><div class="critere-desc">${c.desc}</div></div>
+      <p class="oblig-note"><span class="req">*</span> Toutes les notes et les réflexions marquées d'un astérisque sont obligatoires.</p>
+      <div style="margin-top:16px;">${CRIT_E.map((c, ix) => `${c.g && (ix === 0 || CRIT_E[ix - 1].g !== c.g) ? `<div class="crit-groupe">Critères propres au poste : ${esc(c.g)}</div>` : ''}<div class="critere-row" id="ec-${c.id}"><div><div class="critere-label">${esc(c.label)}<span class="req">*</span></div><div class="critere-desc">${esc(c.desc)}</div></div>
         <div class="stars">${[5, 4, 3, 2, 1].map(n => `<input type="radio" name="e_${c.id}" id="e_${c.id}-${n}" value="${n}" ${+empPartie.notes[c.id] === n ? 'checked' : ''}><label for="e_${c.id}-${n}">★</label>`).join('')}</div></div>`).join('')}</div></div>
     <div class="section"><div class="section-title">Mes réflexions</div>
-      ${AUTO_TEXTES.map(([k, l]) => `<div class="field" style="margin-bottom:12px;"><label>${l}</label><textarea data-p="${k}">${esc(empPartie[k])}</textarea></div>`).join('')}</div>
+      ${AUTO_TEXTES.map(([k, l]) => `<div class="field" style="margin-bottom:12px;"><label>${l}${REQ_E.includes(k) ? '<span class="req">*</span>' : ''}</label><textarea data-p="${k}">${esc(empPartie[k])}</textarea></div>`).join('')}</div>
     ${termine ? '' : '<div class="actions" style="justify-content:center;"><button class="btn btn-vert" id="btnTransmettre">✅ J\'ai terminé : transmettre mon autoévaluation</button></div>'}`;
   if (termine) { zone.querySelectorAll('input, textarea').forEach(el => el.disabled = true); return; }
   zone.querySelectorAll('.stars input').forEach(el => el.addEventListener('change', () => { empPartie.notes[el.name.slice(2)] = el.value; document.getElementById('ec-' + el.name.slice(2)).classList.remove('manque'); empPlanifier(); }));
   zone.querySelectorAll('textarea[data-p]').forEach(el => el.addEventListener('input', () => { empPartie[el.dataset.p] = el.value; empPlanifier(); }));
   document.getElementById('btnTransmettre').addEventListener('click', async () => {
-    const manquants = CRITERES.filter(c => !empPartie.notes[c.id]);
-    if (manquants.length) { manquants.forEach(c => document.getElementById('ec-' + c.id).classList.add('manque')); if (!confirm(`Il reste ${manquants.length} critère(s) sans note. Transmettre quand même?`)) return; }
+    const manquants = CRIT_E.filter(c => !empPartie.notes[c.id]).map(c => document.getElementById('ec-' + c.id));
+    zone.querySelectorAll('textarea[data-p]').forEach(t => { if (REQ_E.includes(t.dataset.p) && !String(t.value || '').trim()) manquants.push(t.closest('.field')); });
+    if (manquants.length) { manquants.forEach(x => x && x.classList.add('manque')); alert(`Il reste ${manquants.length} réponse${manquants.length > 1 ? 's' : ''} obligatoire${manquants.length > 1 ? 's' : ''} à compléter (encadrée${manquants.length > 1 ? 's' : ''} en orange).`); manquants[0] && manquants[0].scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     if (!confirm('Transmettre votre autoévaluation à votre gestionnaire? Vous ne pourrez plus la modifier ensuite.')) return;
     if (await empSauver(true)) {
       empActif = false;
+      rpc('gm_lien_employe_transmis', { p_jeton: lienEmp }).catch(() => {});
       zone.querySelectorAll('input, textarea, #btnTransmettre').forEach(el => el.disabled = true);
       document.getElementById('empBandeau').className = 'bandeau bandeau-vert';
       document.getElementById('empBandeau').innerHTML = '<strong>✅ Merci, votre autoévaluation est transmise!</strong> Votre gestionnaire pourra en prendre connaissance pour préparer votre rencontre.';
@@ -750,9 +932,11 @@ async function initEmploye() {
 }
 
 async function initPage() {
+  lireConfigPostes();
   buildCriteres();
-  if (lienEmp) return initEmploye();
+  if (lienEmp) { document.body.classList.add('mode-employe'); return initEmploye(); }
   ownerToken = await gmAcces.ouvrir(sb, getOwnerToken(), 'gest');
+  tirerConfigPostes();
   const params = new URLSearchParams(window.location.search);
   const existing = params.get('eval');
   if (existing) { await ouvrirEval(existing); } else { await afficherListe(); }
