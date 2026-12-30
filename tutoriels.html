@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tutoriels · Gestion Mel</title>
+<style>
+:root{--marine:#0d1b2a;--bleu:#1a6abf;--gris:#5a6a80;--bord:#dbe5f1}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f7fb;color:var(--marine)}
+header{background:linear-gradient(135deg,#0d1b2a,#16324f);color:#fff;padding:26px 22px}
+header .m{font-weight:700;font-size:18px;margin-bottom:8px}header .m span{color:#4da3ff}
+header h1{margin:0 0 6px;font-size:1.6rem}header p{margin:0;color:#cfe0f5;font-size:1rem;line-height:1.5}
+main{max-width:1150px;margin:0 auto;padding:22px}
+h2{font-size:1.2rem;margin:26px 0 10px}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px}
+.t{background:#fff;border:1px solid var(--bord);border-radius:14px;padding:14px}
+.t h3{margin:0 0 4px;font-size:1.02rem;line-height:1.35}.t p{margin:0 0 10px;font-size:.9rem;color:var(--gris);line-height:1.45}
+video{width:100%;border-radius:10px;background:var(--marine);display:block}
+.lien{display:inline-block;margin-top:24px;background:var(--bleu);color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:9px}
+.note{font-size:.88rem;color:var(--gris);margin-top:8px;line-height:1.5}
+footer{text-align:center;color:var(--gris);font-size:.8rem;padding:24px}
+</style>
+</head>
+<body>
+<header>
+  <div class="m">Gestion<span>Mel</span></div>
+  <h1>🎬 Tutoriels</h1>
+  <p>De courtes vidéos, sans son, avec les étapes écrites à l'écran. Les exemples utilisent une clinique fictive. Commencez par « Bien démarrer », dans l'ordre.</p>
+</header>
+<main>
+  <div id="zones"></div>
+  <a class="lien" href="guide-outils.html" target="_blank" rel="noopener">📘 Ouvrir le Guide des outils</a>
+  <p class="note">Le bouton ❓ Aide de chaque outil ouvre aussi le Guide directement à l'outil que vous utilisez.</p>
+</main>
+<footer>© Gestion Mel 2026. Tous droits réservés.</footer>
+<script>
+var TUTOS = [
+ {
+  "groupe": "🚀 Bien démarrer",
+  "liste": [
+   {
+    "f": "tutoriel-1-relier-appareil",
+    "img": "tutoriel-1-relier-appareil",
+    "t": "1. Ouvrir le portail et relier un appareil",
+    "d": "Ordinateur, réception, tablette : une seule fois par appareil. Avec le mot de passe secret de la gestionnaire."
+   },
+   {
+    "f": "tutoriel-2-ma-clinique",
+    "img": "tutoriel-2-ma-clinique",
+    "t": "2. Remplir « Ma clinique »",
+    "d": "Vos renseignements et votre logo, repris automatiquement dans tous vos outils."
+   },
+   {
+    "f": "tutoriel-3-dossier-employee",
+    "img": "tutoriel-3-dossier-employee",
+    "t": "3. Créer le dossier d'une employée",
+    "d": "Dans l'outil Fiches et dossiers des employés."
+   },
+   {
+    "f": "tutoriel-4-signer-ranger",
+    "img": "tutoriel-4-signer-ranger",
+    "t": "4. Faire signer à l'écran et ranger dans le dossier",
+    "d": "Signature au stylet sur la tablette, puis copie PDF dans le dossier de l'employée."
+   },
+   {
+    "f": "tutoriel-6-deuxieme-employe",
+    "img": "tutoriel-6-deuxieme-employe",
+    "t": "6. Préparer les documents d'un 2e employé",
+    "d": "Le modèle 📌 de la clinique : lettre d'offre, contrat (clauses et avantages sociaux) et code de conduite déjà prêts pour chaque nouvel employé."
+   }
+  ]
+ },
+ {
+  "groupe": "🧰 Les boutons de vos outils",
+  "liste": [
+   {
+    "f": "tutoriel-5-boutons",
+    "img": "tutoriel-5-boutons",
+    "t": "5. Les boutons de vos outils",
+    "d": "Modifier les textes, Modèle, Employé(e), signature, PDF, Envoyer à la clinique, Aide : les mêmes dans tous vos documents."
+   }
+  ]
+ },
+ {
+  "groupe": "📚 Outil par outil : kit Embauche",
+  "liste": [
+   {
+    "f": "tutoriel-descriptions-postes",
+    "img": "tutoriel-descriptions-postes",
+    "t": "Descriptions de postes",
+    "d": "Les postes, les versions de la secrétaire, modifier les tâches et faire signer."
+   },
+   {
+    "f": "tutoriel-formulaires-entrevue",
+    "img": "tutoriel-formulaires-entrevue",
+    "t": "Formulaires d'entrevue",
+    "d": "Les 3 étapes d'entrevue, les questions par poste et l'évaluation."
+   },
+   {
+    "f": "tutoriel-quiz-embauche",
+    "img": "tutoriel-quiz-embauche",
+    "t": "Quiz d'embauche pour secrétaire dentaire",
+    "d": "Le test de connaissances et ses 5 modules."
+   },
+   {
+    "f": "tutoriel-suivi-candidatures",
+    "img": "tutoriel-suivi-candidatures",
+    "t": "Suivi des candidatures",
+    "d": "Une fiche par candidate et chaque étape du processus."
+   },
+   {
+    "f": "tutoriel-verification-references",
+    "img": "tutoriel-verification-references",
+    "t": "Vérification des références",
+    "d": "Le consentement et les questions aux anciens employeurs."
+   },
+   {
+    "f": "tutoriel-contrat-travail",
+    "img": "tutoriel-contrat-travail",
+    "t": "Contrat de travail",
+    "d": "Les renseignements, la banque de clauses et les signatures."
+   },
+   {
+    "f": "tutoriel-checklist-integration",
+    "img": "tutoriel-checklist-integration",
+    "t": "Checklist d'intégration",
+    "d": "Les étapes de l'accueil d'une nouvelle employée."
+   },
+   {
+    "f": "tutoriel-code-conduite",
+    "img": "tutoriel-code-conduite",
+    "t": "Code de conduite",
+    "d": "La banque d'articles, les règles et la signature."
+   },
+   {
+    "f": "tutoriel-guide-employe",
+    "img": "tutoriel-guide-employe",
+    "t": "Guide de l'employé",
+    "d": "Les 10 onglets et l'attestation signée."
+   },
+   {
+    "f": "tutoriel-suivi-apprentissage",
+    "img": "tutoriel-suivi-apprentissage",
+    "t": "Suivi d'apprentissage et d'intégration",
+    "d": "Les compétences du poste, de non débuté à maîtrisé."
+   },
+   {
+    "f": "tutoriel-6-fiches-dossiers",
+    "img": "tutoriel-6-fiches-dossiers",
+    "t": "Fiches et dossiers des employés",
+    "d": "Le dossier complet de chaque employée : fiche, documents attendus, dépôt d'un document."
+   }
+  ]
+ },
+ {
+  "groupe": "📚 Outil par outil : kit Gestion et RH",
+  "liste": [
+   {
+    "f": "tutoriel-11-conges",
+    "img": "tutoriel-11-conges",
+    "t": "Demandes de congé",
+    "d": "La demande de l'employée et la décision de la gestionnaire."
+   },
+   {
+    "f": "tutoriel-evaluation-performance",
+    "img": "tutoriel-evaluation-performance",
+    "t": "Évaluation de performance annuelle",
+    "d": "L'autoévaluation envoyée par courriel, les critères par poste et l'enregistrement au dossier."
+   },
+   {
+    "f": "tutoriel-evaluation-mi-annuelle",
+    "img": "tutoriel-evaluation-mi-annuelle",
+    "t": "Évaluation mi-annuelle",
+    "d": "Les critères par poste, le lien par courriel à l'employée et l'enregistrement au dossier."
+   },
+   {
+    "f": "tutoriel-pdi",
+    "img": "tutoriel-pdi",
+    "t": "Plan de développement individuel (PDI)",
+    "d": "Les forces, les axes d'amélioration et les objectifs suivis."
+   },
+   {
+    "f": "tutoriel-avertissement",
+    "img": "tutoriel-avertissement",
+    "t": "Avertissement disciplinaire",
+    "d": "Le niveau, les faits, les mesures correctives et les signatures."
+   },
+   {
+    "f": "tutoriel-fin-emploi",
+    "img": "tutoriel-fin-emploi",
+    "t": "Document de fin d'emploi",
+    "d": "La raison du départ, les sommes dues et la liste de vérification."
+   },
+   {
+    "f": "tutoriel-echelle-salariale",
+    "img": "tutoriel-echelle-salariale",
+    "t": "Échelle salariale et masse salariale",
+    "d": "Le marché, votre équipe, la masse salariale et l'historique."
+   },
+   {
+    "f": "tutoriel-productivite-fauteuil",
+    "img": "tutoriel-productivite-fauteuil",
+    "t": "Productivité par fauteuil",
+    "d": "La configuration, la saisie du jour et les rapports."
+   },
+   {
+    "f": "tutoriel-optimisation-horaires",
+    "img": "tutoriel-optimisation-horaires",
+    "t": "Optimisation des horaires",
+    "d": "Le personnel, l'horaire de la semaine et l'analyse de charge."
+   },
+   {
+    "f": "tutoriel-tableau-bord-kpis",
+    "img": "tutoriel-tableau-bord-kpis",
+    "t": "Tableau de bord (KPIs)",
+    "d": "Les indicateurs de la clinique, période par période."
+   },
+   {
+    "f": "tutoriel-todo-gestionnaire",
+    "img": "tutoriel-todo-gestionnaire",
+    "t": "To-do list de la gestionnaire",
+    "d": "Les tâches par priorité et la matrice d'Eisenhower."
+   },
+   {
+    "f": "tutoriel-registre-achats",
+    "img": "tutoriel-registre-achats",
+    "t": "Registre des achats et de l'inventaire",
+    "d": "L'inventaire, les minimums et la liste d'achats."
+   },
+   {
+    "f": "tutoriel-plan-action-sst",
+    "img": "tutoriel-plan-action-sst",
+    "t": "Plan d'action en SST",
+    "d": "Les risques, les mesures, les équipements et la formation."
+   },
+   {
+    "f": "tutoriel-facturation-hygieniste",
+    "img": "tutoriel-facturation-hygieniste",
+    "t": "Facturation : hygiéniste indépendante",
+    "d": "Les coordonnées, la période et le détail des services."
+   },
+   {
+    "f": "tutoriel-anciennete",
+    "img": "tutoriel-anciennete",
+    "t": "Ancienneté, vacances et reconnaissances",
+    "d": "L'ancienneté, les vacances selon votre politique et les anniversaires de service."
+   },
+   {
+    "f": "tutoriel-calendrier-reconnaissance",
+    "img": "tutoriel-calendrier-reconnaissance",
+    "t": "Calendrier de reconnaissance",
+    "d": "Les occasions de l'année, le budget et le suivi."
+   },
+   {
+    "f": "tutoriel-programme-reconnaissance",
+    "img": "tutoriel-programme-reconnaissance",
+    "t": "Programme de reconnaissance",
+    "d": "Les objectifs, les montants par ancienneté et les activités."
+   },
+   {
+    "f": "tutoriel-gabarit-reunion",
+    "img": "tutoriel-gabarit-reunion",
+    "t": "Gabarit de réunion d'équipe",
+    "d": "Le type de réunion, les présences, l'ordre du jour et les suivis."
+   },
+   {
+    "f": "tutoriel-gabarits-lettres-rh",
+    "img": "tutoriel-gabarits-lettres-rh",
+    "t": "Gabarits de lettres RH",
+    "d": "Choisir une lettre et la remplir."
+   },
+   {
+    "f": "tutoriel-registre-incidents",
+    "img": "tutoriel-registre-incidents",
+    "t": "Registre des incidents et accidents de travail",
+    "d": "Le rapport d'incident, le registre et le guide CNESST."
+   },
+   {
+    "f": "tutoriel-consultation-changement",
+    "img": "tutoriel-consultation-changement",
+    "t": "Consultation sur un changement",
+    "d": "Les 4 étapes : présenter, consulter, décider, suivre."
+   },
+   {
+    "f": "tutoriel-boite-suggestions",
+    "img": "tutoriel-boite-suggestions",
+    "t": "Boîte à suggestions",
+    "d": "La suggestion de l'employée et le tableau de bord de la gestionnaire."
+   },
+   {
+    "f": "tutoriel-masse-salariale",
+    "img": "tutoriel-masse-salariale",
+    "t": "Calculateur de la masse salariale",
+    "d": "Les revenus, les charges de l'employeur et le coût de chaque employée."
+   },
+   {
+    "f": "tutoriel-checklist-achat",
+    "img": "tutoriel-checklist-achat",
+    "t": "Checklist d'achat d'une clinique",
+    "d": "Les éléments à vérifier, phase par phase."
+   },
+   {
+    "f": "tutoriel-checklist-vente",
+    "img": "tutoriel-checklist-vente",
+    "t": "Checklist de vente d'une clinique",
+    "d": "Même fonctionnement que la checklist d'achat."
+   },
+   {
+    "f": "tutoriel-sondage-pouls",
+    "img": "tutoriel-sondage-pouls",
+    "t": "Sondage pouls : le climat d'équipe",
+    "d": "Créer le sondage, le partager par lien ou QR, et lire les résultats anonymes."
+   },
+   {
+    "f": "tutoriel-charge-mentale",
+    "img": "tutoriel-charge-mentale",
+    "t": "Analyse de la charge mentale",
+    "d": "Le sondage anonyme, les résultats par question et l'historique."
+   },
+   {
+    "f": "tutoriel-barometre",
+    "img": "tutoriel-barometre",
+    "t": "Baromètre de mobilisation",
+    "d": "Le baromètre trimestriel : lien, réponses anonymes et résultats par thème."
+   },
+   {
+    "f": "tutoriel-absenteisme",
+    "img": "tutoriel-absenteisme",
+    "t": "Calculateur du taux d'absentéisme",
+    "d": "Les jours d'absence de chacun et le taux de l'équipe."
+   },
+   {
+    "f": "tutoriel-roulement",
+    "img": "tutoriel-roulement",
+    "t": "Calculateur du taux de roulement",
+    "d": "Les départs, les embauches et le taux de roulement."
+   },
+   {
+    "f": "tutoriel-anniversaires",
+    "img": "tutoriel-anniversaires",
+    "t": "Calendrier des anniversaires",
+    "d": "Ajouter l'anniversaire de chaque membre de l'équipe."
+   },
+   {
+    "f": "tutoriel-raci",
+    "img": "tutoriel-raci",
+    "t": "Grille RACI",
+    "d": "Qui réalise, approuve, est consulté ou informé, tâche par tâche."
+   },
+   {
+    "f": "tutoriel-liste-telephones",
+    "img": "tutoriel-liste-telephones",
+    "t": "Liste téléphonique et courriel",
+    "d": "Ajouter un contact, chercher, filtrer et exporter."
+   },
+   {
+    "f": "tutoriel-plaintes-patients",
+    "img": "tutoriel-plaintes-patients",
+    "t": "Registre des plaintes patients",
+    "d": "Inscrire une plainte, la suivre et lire le tableau de bord."
+   },
+   {
+    "f": "tutoriel-accueil-dentiste",
+    "img": "tutoriel-accueil-dentiste",
+    "t": "Accueil d'un nouveau dentiste",
+    "d": "Créer la fiche d'accueil et suivre chaque démarche (RAMQ, ACDQ, logiciel...)."
+   },
+   {
+    "f": "tutoriel-sondage-equipe",
+    "img": "tutoriel-sondage-equipe",
+    "t": "Sondage d'équipe",
+    "d": "Proposer un changement, ouvrir le vote par lien et lire les résultats."
+   },
+   {
+    "f": "tutoriel-consolidation-equipe",
+    "img": "tutoriel-consolidation-equipe",
+    "t": "Consolidation d'équipe",
+    "d": "Créer la démarche, le questionnaire en ligne des employés et le tableau de bord."
+   }
+  ]
+ },
+ {
+  "groupe": "📚 Outil par outil : kit Administration et secrétariat",
+  "liste": [
+   {
+    "f": "tutoriel-7-documents-patients",
+    "img": "tutoriel-7-documents-patients",
+    "t": "Documents patients à distance",
+    "d": "Le lien au patient, les questions Oui ou Non et un PDF par document reçu."
+   },
+   {
+    "f": "tutoriel-8-suivi-quotidien",
+    "img": "tutoriel-8-suivi-quotidien",
+    "t": "Suivi quotidien et statistiques du mois",
+    "d": "Le bilan du jour, l'équipe du jour et les statistiques du mois."
+   },
+   {
+    "f": "tutoriel-9-balancement",
+    "img": "tutoriel-9-balancement",
+    "t": "Balancement des fins de journée",
+    "d": "Le dépôt du jour comparé au logiciel, le mois et le sommaire annuel."
+   },
+   {
+    "f": "tutoriel-10-comptes-recevoir",
+    "img": "tutoriel-10-comptes-recevoir",
+    "t": "Comptes à recevoir et lettres de recouvrement",
+    "d": "Le tableau de suivi et les lettres de rappel."
+   },
+   {
+    "f": "tutoriel-checklist-ouverture",
+    "img": "tutoriel-checklist-ouverture",
+    "t": "Checklist d'ouverture et de fermeture",
+    "d": "Les tâches du matin et du soir par rôle, et comment adapter la liste."
+   },
+   {
+    "f": "tutoriel-liste-prioritaire",
+    "img": "tutoriel-liste-prioritaire",
+    "t": "Liste de priorité d'attente des patients",
+    "d": "Ajouter un patient, le classement par urgence et les filtres."
+   },
+   {
+    "f": "tutoriel-todo-secretaire",
+    "img": "tutoriel-todo-secretaire",
+    "t": "To-do list du poste de secrétaire",
+    "d": "Créer sa liste personnelle et suivre chaque patient étape par étape."
+   },
+   {
+    "f": "tutoriel-petite-caisse",
+    "img": "tutoriel-petite-caisse",
+    "t": "Conciliation de la petite caisse",
+    "d": "Le compte des espèces, les factures et le résumé qui balance."
+   },
+   {
+    "f": "tutoriel-reclamations-assurance",
+    "img": "tutoriel-reclamations-assurance",
+    "t": "Suivi des réclamations d'assurance",
+    "d": "Ajouter une réclamation, changer son statut et lire le tableau de bord."
+   },
+   {
+    "f": "tutoriel-no-shows",
+    "img": "tutoriel-no-shows",
+    "t": "Protocole des absences (no-shows)",
+    "d": "Le protocole, les scripts, la politique des frais et le suivi des incidents."
+   },
+   {
+    "f": "tutoriel-confirmations",
+    "img": "tutoriel-confirmations",
+    "t": "Protocole de confirmation des rendez-vous",
+    "d": "Les canaux, les scripts et le suivi du jour des confirmations."
+   },
+   {
+    "f": "tutoriel-urgences-dentaires",
+    "img": "tutoriel-urgences-dentaires",
+    "t": "Protocole des urgences dentaires",
+    "d": "Le triage en 6 questions, les types d'urgences et le registre du jour."
+   },
+   {
+    "f": "tutoriel-lexique",
+    "img": "tutoriel-lexique",
+    "t": "Lexique dentaire",
+    "d": "Chercher un terme, filtrer par catégorie ou par lettre."
+   },
+   {
+    "f": "tutoriel-simulateur-balancement",
+    "img": "tutoriel-simulateur-balancement",
+    "t": "Simulateur de balance de fin de journée",
+    "d": "Pratiquer la conciliation avec des scénarios, puis vérifier sa balance."
+   },
+   {
+    "f": "tutoriel-incidents-confidentialite",
+    "img": "tutoriel-incidents-confidentialite",
+    "t": "Registre des incidents de confidentialité (Loi 25)",
+    "d": "Quoi faire lors d'un incident et comment l'inscrire au registre."
+   },
+   {
+    "f": "tutoriel-satisfaction-patients",
+    "img": "tutoriel-satisfaction-patients",
+    "t": "Sondage de satisfaction des patients",
+    "d": "Créer le sondage, le partager par lien, QR ou tablette, et lire les résultats."
+   }
+  ]
+ },
+ {
+  "groupe": "📚 Outil par outil : kit Clinique et soins",
+  "liste": [
+   {
+    "f": "tutoriel-charte-paro",
+    "img": "tutoriel-charte-paro",
+    "t": "Charte parodontale interactive",
+    "d": "Le code clinique, les profondeurs de poche, le saignement, la mobilité et les furcations."
+   },
+   {
+    "f": "tutoriel-sterilisation-audit",
+    "img": "tutoriel-sterilisation-audit",
+    "t": "Checklist de stérilisation et audit",
+    "d": "Le retraitement quotidien étape par étape et l'audit de conformité."
+   },
+   {
+    "f": "tutoriel-sterilisation-integre",
+    "img": "tutoriel-sterilisation-integre",
+    "t": "Registre de stérilisation : autoclave intégré",
+    "d": "Inscrire chaque charge et le résultat de l'indicateur."
+   },
+   {
+    "f": "tutoriel-sterilisation-non-integre",
+    "img": "tutoriel-sterilisation-non-integre",
+    "t": "Registre de stérilisation : autoclave non intégré",
+    "d": "Inscrire chaque charge, le cycle, la température, la pression et le résultat."
+   },
+   {
+    "f": "tutoriel-simdut",
+    "img": "tutoriel-simdut",
+    "t": "Registre SIMDUT",
+    "d": "Les produits, les fiches de données de sécurité, le guide et la formation."
+   },
+   {
+    "f": "tutoriel-montage-salles",
+    "img": "tutoriel-montage-salles",
+    "t": "Liste de montage des salles",
+    "d": "Ajouter une salle à partir d'un modèle et ajuster les items."
+   },
+   {
+    "f": "tutoriel-notes-professionnelles",
+    "img": "tutoriel-notes-professionnelles",
+    "t": "Gabarits de notes professionnelles",
+    "d": "Choisir un traitement et suivre le gabarit de note au dossier."
+   }
+  ]
+ }
+];
+var h = '';
+TUTOS.forEach(function (g) {
+  h += '<h2>' + g.groupe + '</h2><div class="grille">';
+  g.liste.forEach(function (v) {
+    h += '<div class="t"><h3>' + v.t + '</h3><p>' + v.d + '</p><video controls preload="none" playsinline poster="videos/' + v.img + '.jpg" src="videos/' + v.f + '.mp4"></video></div>';
+  });
+  h += '</div>';
+});
+document.getElementById('zones').innerHTML = h;
+</script>
+</body>
+</html>

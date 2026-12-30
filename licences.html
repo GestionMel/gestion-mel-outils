@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Licences des cliniques · Gestion Mel</title>
+<style>
+  :root { --nav:#0d1b2a; --bleu:#1a6abf; --vert:#1a7f45; --rouge:#b42318; --bord:#d0dff0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #eef4fb; color: #1a2535; }
+  header { background: var(--nav); color: #fff; padding: 16px 18px; }
+  header h1 { margin: 0; font-size: 1.15rem; } header p { margin: 4px 0 0; font-size: .8rem; opacity: .8; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  .carte { background: #fff; border-radius: 12px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(13,27,42,.07); }
+  .carte h2 { margin: 0 0 8px; font-size: 1.05rem; }
+  label { display: block; font-size: .74rem; font-weight: 700; color: #5a6a80; text-transform: uppercase; letter-spacing: .4px; margin: 12px 0 4px; }
+  input, select, textarea { width: 100%; border: 1.5px solid var(--bord); border-radius: 8px; padding: 11px 12px; font-size: 1rem; font-family: inherit; }
+  button { border: 1.5px solid var(--bleu); background: #fff; color: var(--bleu); border-radius: 8px; padding: 11px 14px; font-size: .95rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+  button.p { background: var(--bleu); color: #fff; } button.v { background: var(--vert); border-color: var(--vert); color: #fff; } button.r { border-color: #e0b4b4; color: var(--rouge); }
+  button.gros { width: 100%; padding: 16px; font-size: 1.1rem; margin-top: 14px; }
+  .msg { margin-top: 10px; font-size: .9rem; } .msg.err { color: var(--rouge); } .msg.ok { color: var(--vert); }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 12px; font-size: .74rem; font-weight: 700; }
+  .b-en_attente { background: #fff3cd; color: #7a5a00; } .b-active { background: #e3f6ea; color: var(--vert); } .b-suspendue { background: #fde8e8; color: var(--rouge); }
+  .lic { border: 1.5px solid var(--bord); border-radius: 10px; padding: 14px; margin-top: 12px; }
+  .lic.en_attente { border-color: #f0c040; background: #fffdf3; }
+  .lic h3 { margin: 0 0 4px; font-size: 1rem; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .lic .info { font-size: .85rem; color: #3a4a5c; line-height: 1.55; }
+  .lic .apps { font-size: .8rem; color: #5a6a80; margin-top: 6px; }
+  .rang { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  .rang input { width: 90px; padding: 8px; }
+  .mode { display: flex; gap: 8px; flex-wrap: wrap; }
+  .mode button.on { background: var(--nav); color: #fff; border-color: var(--nav); }
+  .petit { font-size: .8rem; color: #5a6a80; line-height: 1.5; }
+  footer { text-align: center; font-size: .74rem; color: #5a6a80; padding: 18px; }
+  .cache { display: none; }
+  .ok-mdp { color: var(--vert); font-weight: 700; } .pas-mdp { color: #7a5a00; }
+  .code { font-size: 1.5rem; font-weight: 800; letter-spacing: 4px; color: var(--nav); margin: 8px 0 2px; }
+</style>
+</head>
+<body data-gm-sans-licence>
+<header><h1>Licences des cliniques</h1><p>Page réservée à Gestion Mel</p></header>
+<main>
+  <!-- Activation en un clic (lien de la notification) -->
+  <div class="carte cache" id="zLien">
+    <h2>Licence d'une clinique</h2>
+    <div class="info" id="lienInfo">Chargement...</div>
+    <button class="v gros cache" id="btnLienActiver">✅ Activer cette licence</button>
+    <button class="r gros cache" id="btnLienSuspendre">⛔ Suspendre (achat introuvable)</button>
+    <div class="msg" id="lienMsg"></div>
+    <p class="petit" style="margin-top:12px">La licence s'active automatiquement. Vérifiez l'achat dans Thinkific (courriel ci-dessus) : si rien n'a été payé, suspendez-la. Vous pourrez la réactiver avec ce même lien.</p>
+  </div>
+
+  <!-- Connexion -->
+  <div class="carte cache" id="zConnexion">
+    <h2>🔐 Connexion</h2>
+    <label for="mdp">Mot de passe</label><input type="password" id="mdp" autocomplete="current-password">
+    <button class="p gros" id="btnConnexion">Ouvrir</button>
+    <div class="msg" id="cMsg"></div>
+    <p class="petit" style="margin-top:14px"><a href="#" id="lienDepart">Première fois? Créer mon mot de passe avec le code de départ</a></p>
+  </div>
+
+  <!-- Création du mot de passe -->
+  <div class="carte cache" id="zDepart">
+    <h2>Créer mon mot de passe</h2>
+    <p class="petit">À faire une seule fois, avec le code de départ reçu. Au moins 8 caractères.</p>
+    <label for="dCode">Code de départ</label><input type="text" id="dCode" style="text-transform:uppercase">
+    <label for="dMdp1">Nouveau mot de passe</label><input type="password" id="dMdp1" autocomplete="new-password">
+    <label for="dMdp2">Confirmer le mot de passe</label><input type="password" id="dMdp2" autocomplete="new-password">
+    <button class="p gros" id="btnDepart">Créer mon mot de passe</button>
+    <div class="msg" id="dMsg"></div>
+  </div>
+
+  <!-- Tableau de bord -->
+  <div class="cache" id="zTableau">
+    <div class="carte">
+      <h2>Mode des licences</h2>
+      <div class="mode"><button data-mode="avertissement">⚠️ Avertissement</button><button data-mode="blocage">🔒 Blocage</button></div>
+      <p class="petit" style="margin-top:8px"><strong>Avertissement :</strong> un outil sans licence affiche un message, sans bloquer. <strong>Blocage :</strong> l'outil reste fermé tant que la licence n'est pas active et que l'appareil n'est pas enregistré. Les liens et codes QR des employés ne sont jamais bloqués.</p>
+      <div class="msg" id="modeMsg"></div>
+    </div>
+    <div class="carte">
+      <h2>Cliniques <span class="petit" id="compte"></span></h2>
+      <div id="liste"></div>
+    </div>
+    <div class="carte cache" id="zOrph">
+      <h2>Dossiers sans licence</h2>
+      <p class="petit">Ces dossiers ont un mot de passe de gestionnaire et des données (fiches d'employés, Ma clinique), mais aucune licence. C'est arrivé quand une licence a été créée sur un appareil qui n'était pas relié au bon dossier. Rattachez la licence à son dossier : elle garde ses postes, et les données ne bougent pas.</p>
+      <div id="orph"></div>
+    </div>
+  </div>
+</main>
+<footer>© Gestion Mel 2026. Tous droits réservés.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = window.supabase.createClient('https://ghwlhrhigkiuyhfbwnzh.supabase.co', 'sb_publishable_yhHJZkTrKuKawiX1JGOY8g_-V9eite5');
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dt = s => s ? new Date(s).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+const STATUTS = { en_attente: 'En attente', active: 'Active', suspendue: 'Suspendue' };
+let mdp = null;
+async function appel(n, a) { const { data, error } = await sb.rpc(n, a); if (error) throw error; return data; }
+function voir(id) { ['zConnexion', 'zDepart', 'zTableau'].forEach(z => $(z).classList.toggle('cache', z !== id)); }
+function msg(el, t, ok) { el.className = 'msg ' + (ok ? 'ok' : 'err'); el.textContent = t; }
+
+/* ---------- Activation en un clic ---------- */
+const q = new URLSearchParams(location.search);
+async function lien() {
+  $('zLien').classList.remove('cache');
+  try {
+    const r = await appel('licence_lien_voir', { p_owner_token: q.get('activer'), p_cle: q.get('cle') });
+    if (!r || !r.ok) { $('lienInfo').textContent = 'Ce lien n\'est pas valide. Ouvrez la liste des cliniques ci-dessous.'; return; }
+    $('lienInfo').innerHTML = `<strong style="font-size:1.1rem">${esc(r.clinique)}</strong> <span class="badge b-${r.statut}">${STATUTS[r.statut]}</span><br>Gestionnaire : ${esc(r.gestionnaire || '')}<br>Courriel d'achat : ${esc(r.courriel || '')}<br>Postes demandés : <strong>${r.postes}</strong><br>Demande reçue le ${dt(r.cree_le)}`;
+    $('btnLienActiver').classList.toggle('cache', r.statut === 'active');
+    $('btnLienSuspendre').classList.toggle('cache', r.statut !== 'active');
+  } catch (e) { $('lienInfo').textContent = 'Connexion impossible. Vérifiez votre connexion Internet.'; }
+}
+async function lienAction(fn, txt) {
+  try {
+    const r = await appel(fn, { p_owner_token: q.get('activer'), p_cle: q.get('cle') });
+    if (r && r.ok) { msg($('lienMsg'), txt, true); lien(); } else msg($('lienMsg'), 'Action impossible avec ce lien.');
+  } catch (e) { msg($('lienMsg'), 'Connexion impossible. Réessayez.'); }
+}
+$('btnLienActiver').onclick = () => lienAction('licence_lien_activer', '✅ Licence activée.');
+$('btnLienSuspendre').onclick = () => { if (confirm('Suspendre cette licence? La clinique ne pourra plus ouvrir ses outils en mode Blocage.')) lienAction('licence_lien_suspendre', 'Licence suspendue.'); };
+
+/* ---------- Connexion ---------- */
+$('btnConnexion').onclick = async () => {
+  const v = $('mdp').value; if (!v) return $('mdp').focus();
+  try {
+    const r = await appel('admin_licences', { p_pin: v });
+    if (!r || !r.ok) return msg($('cMsg'), 'Mot de passe incorrect (après 6 essais, la page se bloque 30 minutes).');
+    mdp = v; afficher(r); voir('zTableau');
+  } catch (e) { msg($('cMsg'), 'Connexion impossible. Vérifiez votre connexion Internet.'); }
+};
+$('mdp').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnConnexion').click(); });
+$('lienDepart').onclick = e => { e.preventDefault(); voir('zDepart'); };
+$('btnDepart').onclick = async () => {
+  if ($('dMdp1').value !== $('dMdp2').value) return msg($('dMsg'), 'Les deux mots de passe ne sont pas identiques.');
+  try {
+    const r = await appel('admin_creer_mdp', { p_code_depart: $('dCode').value, p_pin: $('dMdp1').value });
+    if (!r || !r.ok) return msg($('dMsg'), r && r.erreur === 'court' ? 'Le mot de passe doit avoir au moins 8 caractères.' : r && r.erreur === 'bloque' ? 'Trop d\'essais. Réessayez dans 30 minutes.' : 'Code de départ invalide ou déjà utilisé.');
+    msg($('dMsg'), '✅ Mot de passe créé. Connectez-vous.', true);
+    setTimeout(() => voir('zConnexion'), 1200);
+  } catch (e) { msg($('dMsg'), 'Connexion impossible.'); }
+};
+
+/* ---------- Tableau ---------- */
+async function recharger() { const r = await appel('admin_licences', { p_pin: mdp }); if (r && r.ok) afficher(r); }
+function afficher(r) {
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === r.mode));
+  const l = r.licences || [];
+  const att = l.filter(x => x.statut === 'en_attente').length;
+  $('compte').textContent = `(${l.length}${att ? ' · ' + att + ' en attente' : ''})`;
+  $('liste').innerHTML = l.length ? l.map(x => `<div class="lic ${x.statut}" data-t="${x.owner_token}">
+      <h3><span>${esc(x.clinique)}</span><span class="badge b-${x.statut}">${STATUTS[x.statut]}</span></h3>
+      <div class="info">${esc(x.gestionnaire || '')} · ${esc(x.courriel || '')}<br>Demande : ${dt(x.cree_le)}${x.active_le ? ' · Activée : ' + dt(x.active_le) : ''}<br>Postes demandés : ${x.postes} · Appareils : <strong>${x.appareils.length} sur ${x.max}</strong></div>
+      <div class="apps">${x.appareils.map(a => esc(a.nom) + ' (vu le ' + dt(a.vu_le) + ')').join(' · ') || 'Aucun appareil'}</div>
+      <div class="info" style="margin-top:6px">${x.mdp ? '<span class="ok-mdp">🔐 Mot de passe gestionnaire créé</span>' : '<span class="pas-mdp">Pas de mot de passe de gestionnaire</span>'} · Données en ligne : <strong>${x.donnees || 0}</strong></div>
+      <div class="rang">
+        ${x.statut !== 'active' ? '<button class="v" data-s="active">✅ Activer</button>' : ''}
+        ${x.statut !== 'suspendue' ? '<button class="r" data-s="suspendue">Suspendre</button>' : ''}
+        <span class="petit">Maximum d'appareils</span><input type="number" min="1" max="100" value="${x.max}" class="mx"><button data-s="max">Enregistrer</button>
+      </div>
+      <label>Note</label><input type="text" class="nt" value="${esc(x.note || '')}" placeholder="Ex. : achat Thinkific du 8 décembre, kit Embauche"><div class="rang"><button data-s="note">Enregistrer la note</button></div>
+      <div class="rang"><button data-s="code">🔑 Code de dépannage (relier un appareil)</button><button data-s="mdp">🔐 Réinitialiser le mot de passe gestionnaire</button><button class="r" data-s="suppr">🗑️ Supprimer (licence en double)</button></div>
+      <div class="zcode"></div>
+    </div>`).join('') : '<p class="petit">Aucune clinique pour le moment.</p>';
+  const o = r.orphelins || [];
+  $('zOrph').classList.toggle('cache', !o.length);
+  $('orph').innerHTML = o.map(x => `<div class="lic" data-t="${x.owner_token}">
+      <h3><span>${esc(x.clinique || 'Dossier sans nom')}</span></h3>
+      <div class="info">${esc(x.courriel || '')}<br><span class="ok-mdp">🔐 Mot de passe gestionnaire créé</span> · Données en ligne : <strong>${x.donnees}</strong></div>
+      <label>Rattacher à ce dossier la licence :</label>
+      <select class="src"><option value="">Choisir la licence...</option>${l.map(y => `<option value="${y.owner_token}"${x.courriel && y.courriel && x.courriel.trim().toLowerCase() === y.courriel.trim().toLowerCase() && l.filter(z => (z.courriel || '').trim().toLowerCase() === x.courriel.trim().toLowerCase()).length === 1 ? ' selected' : ''}>${esc(y.clinique)} (${esc(y.courriel || '')}, ${dt(y.cree_le)}, ${y.appareils.length} appareil${y.appareils.length > 1 ? 's' : ''})</option>`).join('')}</select>
+      <div class="rang"><button class="p" data-o="ratt">Rattacher cette licence à ce dossier</button></div>
+    </div>`).join('');
+}
+$('orph').addEventListener('click', async e => {
+  if (e.target.dataset.o !== 'ratt') return;
+  const c = e.target.closest('.lic'), de = c.querySelector('.src').value;
+  if (!de) return alert('Choisissez d\'abord la licence à rattacher.');
+  if (!confirm('Rattacher la licence choisie à ce dossier? Ensuite, chaque appareil se relie avec le courriel de la licence et le mot de passe gestionnaire.')) return;
+  e.target.disabled = true;
+  try {
+    const r = await appel('admin_licence_rattacher', { p_pin: mdp, p_de: de, p_vers: c.dataset.t });
+    if (!r || !r.ok) alert(r && r.erreur === 'deja' ? 'Ce dossier a déjà une licence.' : 'Rattachement impossible.');
+    await recharger();
+  } catch (er) { alert('Connexion impossible. Réessayez.'); e.target.disabled = false; }
+});
+$('liste').addEventListener('click', async e => {
+  const s = e.target.dataset.s; if (!s) return;
+  const c = e.target.closest('.lic'), t = c.dataset.t;
+  if (s === 'code') {
+    e.target.disabled = true;
+    try {
+      const r = await appel('admin_code_creer', { p_pin: mdp, p_owner_token: t });
+      if (!r || !r.ok) throw r;
+      c.querySelector('.zcode').innerHTML = `<div class="code">${r.code.slice(0, 4)}-${r.code.slice(4)}</div><p class="petit">Valide 24 heures, pour un seul appareil. Sur l'appareil à relier : ouvrir un outil, « 🏥 Ma clinique », « J'ai plutôt un code », entrer ce code. Pour un autre appareil, créez un autre code.</p>`;
+    } catch (er) { alert('Impossible de créer le code. Réessayez.'); }
+    e.target.disabled = false; return;
+  }
+  if (s === 'mdp') {
+    const nom = c.querySelector('h3 span').textContent;
+    if (!confirm('Réinitialiser le mot de passe gestionnaire de « ' + nom + ' »?\n\nAvant de continuer, vérifiez que la demande vient bien de la clinique : courriel reçu de l\'adresse de la licence, et confirmation par téléphone au numéro de la clinique.\n\nLes fiches, les dossiers des employés et les données ne sont pas touchés.')) return;
+    const n1 = prompt('Mot de passe temporaire (6 caractères et plus). Vous le donnerez à la gestionnaire par téléphone, et elle le changera ensuite avec le bouton 🔑 Accès.');
+    if (n1 === null) return;
+    if (n1.length < 6) return alert('Le mot de passe doit contenir au moins 6 caractères.');
+    e.target.disabled = true;
+    try {
+      const r = await appel('admin_mdp_reinit', { p_pin: mdp, p_owner_token: t, p_nouveau: n1 });
+      if (!r || !r.ok) throw r;
+      alert('✅ Mot de passe gestionnaire réinitialisé pour « ' + nom + ' ».\n\nIl remplace l\'ancien dans tous les outils. Donnez-le à la gestionnaire par téléphone, jamais par courriel, et demandez-lui de le changer avec le bouton 🔑 Accès.');
+      await recharger();
+    } catch (er) { alert(er && er.erreur === 'admin' ? 'Votre mot de passe d\'administratrice a été refusé. Rechargez la page.' : 'Réinitialisation impossible. Avez-vous exécuté le SQL « admin_mdp_reinit » dans Supabase?'); }
+    e.target.disabled = false; return;
+  }
+  if (s === 'suppr') {
+    if (!confirm('Supprimer définitivement cette licence et sa liste d\'appareils? Les données de la clinique (fiches, documents, Ma clinique) ne sont pas touchées. Cette action ne peut pas être annulée.')) return;
+    e.target.disabled = true;
+    try { await appel('admin_licence_supprimer', { p_pin: mdp, p_owner_token: t }); await recharger(); } catch (er) { alert('Connexion impossible. Réessayez.'); e.target.disabled = false; }
+    return;
+  }
+  if (s === 'suspendue' && !confirm('Suspendre cette licence? Si le mode Blocage est activé, la clinique ne pourra plus ouvrir ses outils.')) return;
+  const args = { p_pin: mdp, p_owner_token: t, p_statut: null, p_max: null, p_note: null };
+  if (s === 'active' || s === 'suspendue') args.p_statut = s;
+  if (s === 'max') args.p_max = +c.querySelector('.mx').value || null;
+  if (s === 'note') args.p_note = c.querySelector('.nt').value;
+  e.target.disabled = true;
+  try { await appel('admin_licence_modifier', args); await recharger(); } catch (er) { alert('Connexion impossible. Réessayez.'); e.target.disabled = false; }
+});
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = async () => {
+  if (b.dataset.mode === 'blocage' && !confirm('Passer en mode Blocage? Les cliniques sans licence active ou les appareils non enregistrés ne pourront plus ouvrir les outils.')) return;
+  try { const r = await appel('admin_reglage', { p_pin: mdp, p_cle: 'mode_licence', p_valeur: b.dataset.mode }); if (r && r.ok) { msg($('modeMsg'), 'Mode enregistré.', true); recharger(); } } catch (e) { msg($('modeMsg'), 'Connexion impossible.'); }
+});
+
+if (q.get('activer') && q.get('cle')) lien(); else voir('zConnexion');
+if (q.get('activer')) voir('zConnexion');
+</script>
+</body>
+</html>

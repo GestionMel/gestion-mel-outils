@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Questionnaire de l'équipe | Gestion Mel</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bl:#1a6abf;--dk:#0d1b2a;--lt:#f4f8ff;--br:#d0dff0;--tx:#1a2535}
+*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:#eef4fb;color:var(--tx);font-size:16px;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 40px}
+.hdr{background:var(--dk);color:#fff;border-radius:12px;padding:18px 18px 16px;margin-bottom:14px}
+.logo{font-weight:800;letter-spacing:.5px;font-size:.85rem;color:#8ec5ff}.hdr h1{font-size:1.25rem;margin:6px 0 4px}.hdr p{margin:0;font-size:.9rem;color:#c9d6e5}
+.card{background:#fff;border:1.5px solid var(--br);border-radius:10px;padding:14px 15px;margin-bottom:10px}
+.intro p{margin:0 0 8px;font-size:.93rem}.intro p:last-child{margin:0}
+.sec{font-size:.78rem;font-weight:700;color:var(--bl);text-transform:uppercase;letter-spacing:.6px;margin:18px 4px 6px}
+.q{font-weight:600;font-size:.95rem;margin-bottom:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1.5px solid #e3ebf5;border-radius:8px;margin-bottom:6px;cursor:pointer;font-size:.9rem}
+.opt input{margin-top:4px;flex-shrink:0;width:18px;height:18px}.opt.nsp{color:#6b7280;font-style:italic}
+.opt:has(input:checked){border-color:var(--bl);background:var(--lt)}
+.card.done{border-color:#9cc6ef}
+label.ch{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:.93rem;cursor:pointer}label.ch input{width:18px;height:18px}
+input[type=text],textarea{width:100%;font:inherit;font-size:.93rem;padding:9px 11px;border:1.5px solid var(--br);border-radius:8px;background:var(--lt);margin-top:6px}
+textarea{min-height:80px}
+.btn{display:block;width:100%;font:inherit;font-weight:700;font-size:1rem;padding:14px;border:none;border-radius:10px;background:var(--bl);color:#fff;cursor:pointer;margin-top:8px}
+.btn:disabled{opacity:.6}
+.prog{position:sticky;top:0;z-index:5;background:#eef4fb;padding:8px 2px 6px;font-size:.8rem;color:#475569}
+.bar{height:6px;background:#dbe6f3;border-radius:4px;overflow:hidden;margin-top:4px}.bar div{height:100%;width:0;background:var(--bl);transition:width .2s}
+.msg{font-size:.85rem;color:#b91c1c;margin-top:8px;min-height:1em}
+.small{font-size:.8rem;color:#64748b}
+.foot{text-align:center;font-size:.75rem;color:#94a3b8;margin-top:24px}
+.hidden{display:none}
+</style></head><body><div class="wrap">
+<div class="hdr"><div class="logo">GESTION MEL</div><h1>Questionnaire de l'équipe</h1><p id="cl">Chargement...</p></div>
+<div id="ferme" class="card hidden"><b>Ce questionnaire n'est plus disponible.</b><p class="small" style="margin:6px 0 0">Merci quand même de votre intérêt!</p></div>
+<div id="merci" class="card hidden"><b>Merci beaucoup! 🙏</b><p style="margin:6px 0 0;font-size:.93rem">Vos réponses sont bien reçues. Elles m'aident à voir la clinique avec les yeux de toute l'équipe.</p><p class="small" style="margin:8px 0 0">Mélanie, Gestion Mel</p></div>
+<div id="form" class="hidden">
+<div class="card intro">
+<p>Bonjour! Je suis Mélanie, de Gestion Mel. J'accompagne votre clinique pour améliorer son organisation et le quotidien de toute l'équipe.</p>
+<p>Ce questionnaire prend environ <b>5 minutes</b>. Il n'y a pas de bonne ou de mauvaise réponse : répondez selon ce que vous vivez vraiment.</p>
+<p><b>Vos réponses sont confidentielles.</b> Je vois seulement les résultats regroupés de toute l'équipe, jamais les réponses d'une personne en particulier, et seulement à partir de 3 répondants. Si une question ne touche pas votre poste, choisissez « Je ne sais pas ».</p>
+</div>
+<div class="card">
+<div class="q">Comment voulez-vous répondre?</div>
+<label class="ch"><input type="radio" name="mode" value="anon" checked onchange="modeCh()"> De façon anonyme</label>
+<label class="ch"><input type="radio" name="mode" value="nom" onchange="modeCh()"> Avec mon prénom</label>
+<div id="nomBox" class="hidden"><input type="text" id="nom" maxlength="60" placeholder="Votre prénom"><p class="small" style="margin:6px 0 0">Je saurai que vous avez répondu, mais vos réponses restent regroupées avec celles des autres.</p></div>
+</div>
+<div class="prog"><span id="pTxt">0 / 28 questions</span><div class="bar"><div id="pBar"></div></div></div>
+<div id="qs"></div>
+<div class="sec">💬 Pour terminer</div>
+<div class="card"><div class="q">Si vous pouviez changer une chose à la clinique, ce serait quoi? <span class="small">(facultatif)</span></div><textarea id="sugg" maxlength="1500" placeholder="Votre idée..."></textarea></div>
+<div class="card">
+<label class="ch"><input type="checkbox" id="renc" onchange="document.getElementById('rencBox').classList.toggle('hidden',!this.checked)"> J'aimerais rencontrer Mélanie en privé</label>
+<div id="rencBox" class="hidden"><input type="text" id="rencNom" maxlength="60" placeholder="Votre prénom, pour que je puisse vous contacter"><p class="small" style="margin:6px 0 0">Votre demande de rencontre est gardée à part : elle n'est jamais reliée à vos réponses.</p></div>
+</div>
+<button class="btn" id="envoi" onclick="envoyer()">Envoyer mes réponses</button>
+<div class="msg" id="msg"></div>
+</div>
+<div class="foot">© Gestion Mel 2026. Tous droits réservés.</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const Q=[{"k": "1_1", "s": "Structure organisationnelle", "i": "🏗️", "q": "Les rôles et responsabilités de chaque employé sont-ils définis par écrit?", "o": ["Oui, descriptions de poste complètes et signées", "Partiellement définis", "Non définis, chacun fait ce qu'il peut", "Conflits de rôles fréquents"]}, {"k": "1_3", "s": "Structure organisationnelle", "i": "🏗️", "q": "Les processus et procédures sont-ils documentés?", "o": ["Oui, manuel complet et à jour", "Quelques procédures écrites", "Très peu de documentation", "Aucune documentation"]}, {"k": "1_4", "s": "Structure organisationnelle", "i": "🏗️", "q": "La vision et les objectifs sont-ils communiqués à l'équipe?", "o": ["Oui, régulièrement et clairement, avec des objectifs mesurables", "Parfois, lors de réunions", "Rarement ou jamais", "Aucun objectif défini"]}, {"k": "1_6", "s": "Structure organisationnelle", "i": "🏗️", "q": "Y a-t-il une personne responsable (personne clé) dans chaque département (secrétariat, assistantes, hygiène, stérilisation)?", "o": ["Oui, dans chaque département, il y a une personne clé", "Oui, mais seulement dans certains départements", "Non, c'est la gestionnaire qui s'occupe de tout", "Non, tout le monde fait ce qu'il peut quand il arrive un souci"]}, {"k": "2_1", "s": "Gestion des ressources humaines", "i": "👥", "q": "Y a-t-il un processus d'intégration pour les nouveaux employés?", "o": ["Oui, programme complet de 2 à 4 semaines avec accompagnement", "Quelques jours d'accompagnement informel", "On les lance dans le bain", "Aucun processus d'intégration"]}, {"k": "2_2", "s": "Gestion des ressources humaines", "i": "👥", "q": "Les évaluations de performance sont-elles faites régulièrement?", "o": ["Oui, 2 fois par année, avec un formulaire structuré et des objectifs clairs", "Informellement, sans document ni suivi", "À la date anniversaire d'embauche, l'employé(e) doit demander une rencontre pour négocier son salaire, et on en profite pour faire le bilan de l'année : on discute comme ça vient", "Seulement quand il y a un problème ou un besoin particulier"]}, {"k": "2_4", "s": "Gestion des ressources humaines", "i": "👥", "q": "Avez-vous des politiques RH écrites (absences, retards, comportements)?", "o": ["Oui, politique complète, signée par tous", "Quelques règles informelles connues", "Les règles sont verbales seulement", "Aucune politique en place"]}, {"k": "3_0", "s": "Secrétariat et Administration", "i": "📋", "q": "L'accueil téléphonique est-il professionnel et standardisé?", "o": ["Oui, script d'accueil, formation en place, suivi des appels manqués", "Variable selon la personne qui répond", "Souvent débordé, appels manqués non rappelés", "Non structuré, source de plaintes patients"]}, {"k": "3_1", "s": "Secrétariat et Administration", "i": "📋", "q": "Comment procédez-vous aux confirmations de rendez-vous?", "o": ["Système automatisé (texto/courriel) + rappel téléphonique 48 h avant", "Appels manuels la plupart du temps", "Confirmations irrégulières, seulement les gros cas", "Aucune confirmation systématique"]}, {"k": "3_2", "s": "Secrétariat et Administration", "i": "📋", "q": "Faites-vous du prébooking (prochain RDV donné au départ du patient)?", "o": ["Oui, systématiquement pour tous les patients à chaque visite", "La plupart du temps, selon le professionnel", "Rarement, laissé à l'initiative du patient", "Non, les patients rappellent eux-mêmes"]}, {"k": "3_10", "s": "Secrétariat et Administration", "i": "📋", "q": "Comment procédez-vous à l'accueil de vos patients?", "o": ["On salue le patient, on lui demande son nom, on avise la personne concernée de son arrivée et on valide avec lui les informations de son dossier (coordonnées, assurances, questionnaire médical et document Loi 25 au besoin)", "On salue le patient et on lui demande s'il a des changements à apporter à son dossier. On indique son arrivée dans le logiciel.", "On salue le patient d'un signe de tête pour lui montrer qu'on l'a vu, et il va s'asseoir dans la salle d'attente. On indique son arrivée dans le logiciel.", "Le patient entre et va s'asseoir dans la salle d'attente. On s'occupe de lui à la sortie."]}, {"k": "4_4", "s": "Gestion des rendez-vous et des horaires", "i": "📅", "q": "Y a-t-il des plages horaires dédiées aux urgences?", "o": ["Oui, plages réservées quotidiennement et gérées efficacement", "Quelques plages, pas toujours respectées", "On case les urgences où on peut, ce qui déséquilibre l'horaire", "Aucune plage, les urgences désorganisent tout"]}, {"k": "4_7", "s": "Gestion des rendez-vous et des horaires", "i": "📅", "q": "Les heures supplémentaires sont-elles contrôlées?", "o": ["Oui, rares et toujours justifiées et approuvées", "Occasionnelles, acceptées sans trop de contrôle", "Fréquentes et problématiques pour le budget", "Non contrôlées, coût important non mesuré"]}, {"k": "6_2", "s": "Répartition des tâches et des rôles", "i": "🔄", "q": "Qui s'occupe de l'inventaire et de la gestion des stocks?", "o": ["Personne désignée, protocole écrit, commandes planifiées", "Personne désignée mais sans processus formel", "Chacun commande ce qu'il voit manquer", "Aucune gestion, ruptures ou surplus fréquents"]}, {"k": "6_5", "s": "Répartition des tâches et des rôles", "i": "🔄", "q": "Y a-t-il un document de référence où chaque employé peut trouver les normes et procédures de son poste?", "o": ["Oui, guide complet et à jour pour chaque poste", "Quelques documents épars non centralisés", "Informations transmises verbalement seulement", "Rien n'est documenté, tout est dans les têtes"]}, {"k": "6_6", "s": "Répartition des tâches et des rôles", "i": "🔄", "q": "Pour les tâches connexes ou communes (stérilisation, laboratoire, déballage des commandes, etc.), la responsabilité de chaque tâche est-elle attribuée à une personne?", "o": ["Oui, chaque personne a une tâche connexe attribuée, avec une procédure clairement définie en cas d'absence", "Oui, mais de façon non officielle", "Non, tout le monde fait ces tâches dès qu'il a du temps de libre", "Non, je dois toujours demander à quelqu'un de le faire, chaque fois"]}, {"k": "7_0", "s": "Équipe et Communication", "i": "💬", "q": "Des réunions d'équipe régulières sont-elles tenues?", "o": ["Oui, chaque début de journée, on fait le tour de l'horaire et on discute des choses urgentes au besoin", "Oui, une réunion d'équipe chaque mois", "Oui, une réunion d'équipe chaque trimestre", "Rarement, seulement en cas de crise ou au besoin"]}, {"k": "7_1", "s": "Équipe et Communication", "i": "💬", "q": "L'ambiance et le climat de travail sont-ils positifs?", "o": ["Excellent : équipe soudée, motivée, peu de tension", "Bien dans l'ensemble, quelques frictions ponctuelles", "Tendu, conflits récurrents affectant la productivité", "Très difficile, le roulement est lié à l'ambiance"]}, {"k": "7_2", "s": "Équipe et Communication", "i": "💬", "q": "Les conflits interpersonnels sont-ils gérés rapidement?", "o": ["Oui, adressés rapidement par le gestionnaire avec suivi", "Parfois gérés, parfois ignorés", "Les conflits traînent et s'enveniment", "Les conflits ne sont jamais gérés directement"]}, {"k": "7_3", "s": "Équipe et Communication", "i": "💬", "q": "La communication entre les départements (clinique et admin) est-elle fluide?", "o": ["Oui, canaux clairs, peu de malentendus", "Quelques problèmes de communication récurrents", "Communication difficile, source d'erreurs et de tensions", "Cloisonnement important, chacun dans son monde"]}, {"k": "7_4", "s": "Équipe et Communication", "i": "💬", "q": "Le ou la dentiste est-il/elle accessible et impliqué(e) avec l'équipe?", "o": ["Très accessible, leader positif, communication ouverte", "Correct, parfois difficile d'approche", "Peu accessible, décisions descendantes seulement", "Source de tensions, communication problématique"]}, {"k": "7_6", "s": "Équipe et Communication", "i": "💬", "q": "De quelle façon les employés peuvent-ils faire part de leur point de vue ou donner leurs commentaires?", "o": ["Ils peuvent venir en discuter librement avec la gestionnaire, au besoin", "Ils peuvent s'exprimer lors des réunions, avec respect et de façon constructive", "Une boîte confidentielle permet d'écrire des commentaires de façon anonyme", "Aucun moyen prévu : les employés parlent régulièrement les uns des autres"]}, {"k": "8_4", "s": "Formation et Compétences", "i": "🎓", "q": "Les employés connaissent-ils les protocoles cliniques et administratifs?", "o": ["Oui, toute l'équipe est informée correctement et les applique", "La plupart les connaissent globalement", "Connaissances variables et inégales", "Non, chacun développe ses propres façons de faire"]}, {"k": "9_0", "s": "Logiciels et Technologie", "i": "💻", "q": "L'équipe utilise-t-elle le logiciel dentaire à son plein potentiel?", "o": ["Oui, utilisation avancée : production, rappels, statistiques, facturation", "Utilisation intermédiaire, beaucoup de fonctions ignorées", "Utilisation de base seulement (agenda et facturation)", "Utilisation minimale, beaucoup de processus manuels"]}, {"k": "11_0", "s": "Protocoles Cliniques et Conformité", "i": "🦷", "q": "Les protocoles de stérilisation sont-ils conformes aux normes en vigueur?", "o": ["Oui, conformes aux normes 2026, documentés, enregistrements à jour", "Conformes aux anciennes normes, mise à jour en cours", "Partiellement conformes, lacunes identifiées", "Non conformes ou normes inconnues de l'équipe"]}, {"k": "11_4", "s": "Protocoles Cliniques et Conformité", "i": "🦷", "q": "Y a-t-il un protocole d'urgence médicale connu de toute l'équipe?", "o": ["Oui, affiché, pratiqué annuellement, équipement vérifié", "Il existe mais peu pratiqué", "Peu connu, personne ne sait vraiment quoi faire", "Aucun protocole d'urgence"]}, {"k": "12_4", "s": "Gestion des stocks et de l'inventaire", "i": "📦", "q": "Les salles sont-elles montées de la même façon, avec le même matériel?", "o": ["Oui, une liste de montage écrite pour chaque type de salle, suivie par toute l'équipe", "En grande partie pareil, mais sans liste écrite", "Chacun monte sa salle à sa façon", "Aucune règle : on cherche souvent le matériel d'une salle à l'autre"]}, {"k": "12_5", "s": "Gestion des stocks et de l'inventaire", "i": "📦", "q": "Le rangement des fournitures est-il organisé et identifié?", "o": ["Oui, chaque produit a sa place étiquetée et toute l'équipe s'y retrouve", "Organisé en bonne partie, mais peu identifié", "Chacun range à sa façon : on cherche souvent", "Désorganisé : surplus et doublons fréquents"]}];
+const sb=window.supabase.createClient('https://ghwlhrhigkiuyhfbwnzh.supabase.co','sb_publishable_yhHJZkTrKuKawiX1JGOY8g_-V9eite5');
+const M=new URL(location.href).searchParams.get('m')||'';
+const ans={};
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function render(){let h='',sec='';
+  Q.forEach((x,n)=>{if(x.s!==sec){sec=x.s;h+='<div class="sec">'+x.i+' '+esc(x.s)+'</div>';}
+    h+='<div class="card" id="c_'+x.k+'"><div class="q">'+(n+1)+'. '+esc(x.q)+'</div>'+
+      x.o.map((o,i)=>'<label class="opt"><input type="radio" name="'+x.k+'" value="'+i+'" onchange="rep(\''+x.k+'\','+i+')"><span>'+esc(o)+'</span></label>').join('')+
+      '<label class="opt nsp"><input type="radio" name="'+x.k+'" value="4" onchange="rep(\''+x.k+'\',4)"><span>Je ne sais pas, ou ça ne touche pas mon poste</span></label></div>';});
+  document.getElementById('qs').innerHTML=h;}
+function rep(k,v){ans[k]=v;document.getElementById('c_'+k).classList.add('done');const n=Object.keys(ans).length;
+  document.getElementById('pTxt').textContent=n+' / '+Q.length+' questions';document.getElementById('pBar').style.width=Math.round(n/Q.length*100)+'%';}
+function modeCh(){document.getElementById('nomBox').classList.toggle('hidden',document.querySelector('input[name=mode]:checked').value!=='nom');}
+async function envoyer(){
+  const msg=document.getElementById('msg');msg.textContent='';
+  const manque=Q.filter(x=>ans[x.k]===undefined);
+  if(manque.length){msg.textContent='Il reste '+manque.length+' question'+(manque.length>1?'s':'')+' sans réponse. Vous pouvez choisir « Je ne sais pas ».';document.getElementById('c_'+manque[0].k).scrollIntoView({behavior:'smooth',block:'center'});return;}
+  const nomMode=document.querySelector('input[name=mode]:checked').value==='nom';
+  const nom=nomMode?document.getElementById('nom').value.trim():'';
+  if(nomMode&&!nom){msg.textContent='Inscrivez votre prénom, ou choisissez de répondre de façon anonyme.';return;}
+  const renc=document.getElementById('renc').checked?document.getElementById('rencNom').value.trim():'';
+  if(document.getElementById('renc').checked&&!renc){msg.textContent='Inscrivez votre prénom pour que je puisse vous rencontrer.';return;}
+  const b=document.getElementById('envoi');b.disabled=true;b.textContent='Envoi...';
+  try{const {data,error}=await sb.rpc('equipe_repondre',{p_mandat:M,p_nom:nom,p_suggestion:document.getElementById('sugg').value,p_ans:ans,p_rencontre:renc});
+    if(error)throw error;
+    if(data==='ok'){try{localStorage.setItem('gm_eq_'+M,'1');}catch(e){}document.getElementById('form').classList.add('hidden');document.getElementById('merci').classList.remove('hidden');scrollTo(0,0);}
+    else if(data==='ferme'||data==='plein'){document.getElementById('form').classList.add('hidden');document.getElementById('ferme').classList.remove('hidden');}
+    else throw new Error(data);
+  }catch(e){b.disabled=false;b.textContent='Envoyer mes réponses';msg.textContent='Oups, l’envoi n’a pas fonctionné. Vérifiez votre connexion et réessayez.';}
+}
+(async()=>{
+  try{const {data,error}=await sb.rpc('equipe_info',{p_mandat:M});if(error)throw error;
+    const r=data&&data[0];if(!r||!r.ouvert){document.getElementById('cl').textContent='';document.getElementById('ferme').classList.remove('hidden');return;}
+    document.getElementById('cl').textContent=r.nom_clinique||'';
+    let deja=false;try{deja=localStorage.getItem('gm_eq_'+M)==='1';}catch(e){}
+    if(deja){document.getElementById('merci').classList.remove('hidden');return;}
+    render();document.getElementById('form').classList.remove('hidden');
+  }catch(e){document.getElementById('cl').textContent='';document.getElementById('ferme').classList.remove('hidden');}
+})();
+</script></body></html>

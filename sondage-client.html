@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Votre avis compte | Gestion Mel</title>
+<style>
+:root{--marine:#010119;--fonce:#1a3a5c;--bleu:#1a6abf;--turq:#27abc2;--clair:#f4f8ff;--bord:#d0dff0;--texte:#1a2535;--doux:#4a5f78;--vert:#1a9e5a;--rouge:#c0392b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#eef4fb;color:var(--texte);font-size:16px;line-height:1.55}
+header{background:var(--marine);color:#fff;padding:22px 18px 26px;text-align:center}
+.logo{font-size:1.7rem;font-weight:700;letter-spacing:.5px}.logo span{color:#00bfff}
+.slogan{font-size:.85rem;color:#9fd8ea;margin-top:2px}
+main{max-width:720px;margin:-12px auto 0;padding:0 14px 40px}
+.carte{background:#fff;border:1px solid var(--bord);border-radius:14px;padding:22px 20px;margin-top:16px;box-shadow:0 2px 10px rgba(1,1,25,.05)}
+h1{font-size:1.35rem;color:var(--fonce);margin-bottom:8px}
+h2{font-size:1.08rem;color:var(--bleu);margin-bottom:12px;padding-bottom:6px;border-bottom:2px solid var(--bord)}
+p.aide{font-size:.92rem;color:var(--doux);margin-bottom:14px}
+.champ{margin-bottom:14px}
+.champ>label,.lbl{display:block;font-size:.9rem;font-weight:600;color:#3a4a60;margin-bottom:6px}
+input[type=text],input[type=email],textarea{width:100%;border:1.5px solid var(--bord);border-radius:8px;padding:11px 12px;font:inherit;background:var(--clair);color:var(--texte)}
+textarea{min-height:96px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,.choix input:focus-visible+span{outline:3px solid var(--turq);outline-offset:2px}
+.grille2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:560px){.grille2{grid-template-columns:1fr}}
+.nps{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.nps label,.etoiles label{position:relative}
+.nps input,.etoiles input,.choix input{position:absolute;opacity:0;pointer-events:none}
+.nps span{display:flex;align-items:center;justify-content:center;min-height:44px;border:1.5px solid var(--bord);border-radius:8px;font-weight:700;cursor:pointer;background:#fff}
+.nps input:checked+span{background:var(--bleu);border-color:var(--bleu);color:#fff}
+.nps-leg{display:flex;justify-content:space-between;font-size:.8rem;color:var(--doux);margin-top:4px}
+.note{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #e6eef7}
+.note:last-child{border-bottom:0}
+.note .q{flex:1 1 260px;font-size:.95rem}
+.etoiles{display:flex;gap:4px}
+.etoiles span{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1.5px solid var(--bord);border-radius:8px;font-size:1.3rem;color:#c7d4e3;cursor:pointer;background:#fff}
+.etoiles label.on span{color:#f5b400;border-color:#f5b400;background:#fffbea}
+.choix{display:grid;gap:8px}
+.choix label{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--bord);border-radius:8px;padding:11px 14px;cursor:pointer;background:#fff;font-size:.95rem}
+.choix label span::before{content:"";display:inline-block;width:16px;height:16px;border:2px solid var(--bord);border-radius:50%;margin-right:10px;vertical-align:-3px}
+.choix input:checked+span::before{border-color:var(--bleu);background:radial-gradient(var(--bleu) 45%,#fff 50%)}
+.choix label:has(input:checked){border-color:var(--bleu);background:var(--clair)}
+.manque{color:var(--rouge)!important}
+.carte.manque-bloc{border-color:var(--rouge)}
+button.envoyer{width:100%;margin-top:18px;min-height:52px;border:0;border-radius:10px;background:var(--bleu);color:#fff;font:700 1.05rem 'Segoe UI',Arial,sans-serif;cursor:pointer}
+button.envoyer:hover{background:var(--fonce)}
+button.envoyer:disabled{opacity:.6;cursor:wait}
+#erreur{display:none;margin-top:12px;color:var(--rouge);font-weight:600}
+#merci{display:none;text-align:center}
+#merci .gros{font-size:3rem}
+footer{text-align:center;color:var(--doux);font-size:.8rem;padding:6px 14px 30px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="logo">Gestion<span>Mel</span></div><div class="slogan">Optimiser. Structurer. Performer.</div></header>
+<main>
+<form id="f" novalidate>
+<div class="carte">
+<h1>Votre avis compte</h1>
+<p class="aide" id="introTxt">Merci de m'avoir fait confiance. Ce court sondage prend environ 5 minutes. Vos réponses m'aident à m'améliorer et à mieux servir les cliniques dentaires du Québec. Je suis la seule à les lire.</p>
+<div class="grille2">
+<div class="champ"><label for="repondant">Votre nom</label><input type="text" id="repondant" autocomplete="name"></div>
+<div class="champ"><label for="titre">Votre titre</label><input type="text" id="titre" placeholder="Ex. : dentiste propriétaire"></div>
+<div class="champ"><label for="clinique">Votre clinique</label><input type="text" id="clinique"></div>
+<div class="champ"><label for="courriel">Votre courriel (facultatif)</label><input type="email" id="courriel" autocomplete="email"></div>
+</div>
+</div>
+
+<div class="carte" id="blocNps">
+<h2>Recommanderiez-vous Gestion Mel à un(e) collègue? <span class="manque" aria-hidden="true">*</span></h2>
+<div class="nps" role="radiogroup" aria-label="De 0, pas du tout, à 10, certainement" id="nps"></div>
+<div class="nps-leg"><span>0 : pas du tout</span><span>10 : certainement</span></div>
+</div>
+
+<div class="carte">
+<h2>Votre appréciation</h2>
+<p class="aide">De 1 à 5 étoiles. Laissez vide ce qui ne s'applique pas à votre mandat.</p>
+<div id="notes"></div>
+</div>
+
+<div class="carte">
+<h2>En vos mots</h2>
+<div id="ouvertes"></div>
+</div>
+
+<div class="carte" id="blocTem">
+<h2>Votre témoignage</h2>
+<p class="aide">En quelques phrases, comment décririez-vous votre expérience avec Gestion Mel? Votre témoignage pourrait aider d'autres cliniques à faire le pas.</p>
+<div class="champ"><textarea id="temoignage" placeholder="Ce que j'ai le plus apprécié, ce qui a changé à ma clinique..."></textarea></div>
+<div class="lbl" id="lblCons">Puis-je publier votre témoignage sur mon site Web et mes réseaux sociaux?</div>
+<div class="choix" id="cons"></div>
+<p class="aide" style="margin:12px 0 0">Avant de le publier, je vous ferai voir la version exacte. Vous pouvez retirer votre consentement en tout temps en m'écrivant à info@gestionmel.com.</p>
+</div>
+
+<button type="submit" class="envoyer" id="btn">Envoyer mes réponses</button>
+<p id="erreur" role="alert"></p>
+</form>
+
+<div class="carte" id="merci">
+<div class="gros">💙</div>
+<h1>Merci beaucoup!</h1>
+<p class="aide" style="margin-top:8px">Vos réponses sont bien reçues. Ça me touche, et ça m'aide énormément à faire grandir Gestion Mel.</p>
+<p style="margin-top:6px;font-weight:600;color:var(--fonce)">Mélanie Fortin, Gestion Mel</p>
+</div>
+</main>
+<footer>© Gestion Mel 2026. Tous droits réservés.</footer>
+<script>
+{
+const URL_SB='https://ghwlhrhigkiuyhfbwnzh.supabase.co/rest/v1/rpc/gm_sondage_client_soumettre';
+const CLE='sb_publishable_yhHJZkTrKuKawiX1JGOY8g_-V9eite5';
+const prm=new URLSearchParams(location.search);
+const NOTES=['La qualité de mes conseils et de mes recommandations','Mon écoute et ma compréhension de la réalité de votre clinique','La clarté de mes documents, rapports et comptes rendus','Les outils du portail Gestion Mel','Ma disponibilité et le respect des délais','Le rapport qualité-prix'];
+const OUVERTES=["Qu'est-ce qui a le plus changé à votre clinique depuis le début de notre travail ensemble?","Qu'avez-vous le plus apprécié?","Qu'est-ce que je pourrais améliorer?","Y a-t-il d'autres besoins pour lesquels je pourrais vous aider?"];
+const CONS=[['nom','Oui, avec mon nom, mon titre et le nom de ma clinique'],['prenom','Oui, avec mon prénom et ma région seulement'],['anonyme','Oui, de façon anonyme (ex. : « Dentiste propriétaire, Chaudière-Appalaches »)'],['non','Non, ce témoignage est pour vous seulement']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(prm.get('c')) document.getElementById('clinique').value=prm.get('c').slice(0,120);
+if(prm.get('n')) document.getElementById('repondant').value=prm.get('n').slice(0,120);
+document.getElementById('nps').innerHTML=Array.from({length:11},(_,i)=>`<label><input type="radio" name="nps" value="${i}" aria-label="${i}"><span>${i}</span></label>`).join('');
+document.getElementById('notes').innerHTML=NOTES.map((q,k)=>`<div class="note"><div class="q">${esc(q)}</div><div class="etoiles" role="radiogroup" aria-label="${esc(q)}">${[1,2,3,4,5].map(v=>`<label data-k="${k}" data-v="${v}"><input type="radio" name="n${k}" value="${v}" aria-label="${v} sur 5"><span>★</span></label>`).join('')}</div></div>`).join('');
+document.getElementById('ouvertes').innerHTML=OUVERTES.map((q,k)=>`<div class="champ"><label for="o${k}">${esc(q)}</label><textarea id="o${k}"></textarea></div>`).join('');
+document.getElementById('cons').innerHTML=CONS.map(([v,t])=>`<label><input type="radio" name="cons" value="${v}"><span>${esc(t)}</span></label>`).join('');
+document.getElementById('notes').addEventListener('change',e=>{
+  const i=e.target;if(i.type!=='radio')return;const k=i.name.slice(1),v=+i.value;
+  document.querySelectorAll(`.etoiles label[data-k="${k}"]`).forEach(l=>l.classList.toggle('on',+l.dataset.v<=v));
+});
+const f=document.getElementById('f'),btn=document.getElementById('btn'),err=document.getElementById('erreur');
+f.addEventListener('submit',async e=>{
+  e.preventDefault();err.style.display='none';
+  document.querySelectorAll('.manque-bloc').forEach(x=>x.classList.remove('manque-bloc'));
+  const nps=f.querySelector('input[name=nps]:checked');
+  const tem=document.getElementById('temoignage').value.trim();
+  const cons=f.querySelector('input[name=cons]:checked');
+  let msg='';
+  if(!nps){document.getElementById('blocNps').classList.add('manque-bloc');msg='Indiquez si vous recommanderiez Gestion Mel (de 0 à 10).';}
+  else if(tem&&!cons){document.getElementById('blocTem').classList.add('manque-bloc');msg='Indiquez si je peux publier votre témoignage.';}
+  if(msg){err.textContent=msg;err.style.display='block';document.querySelector('.manque-bloc').scrollIntoView({behavior:'smooth',block:'center'});return;}
+  const val=id=>document.getElementById(id).value.trim();
+  const rep={
+    clinique:val('clinique'),repondant:val('repondant'),titre:val('titre'),courriel:val('courriel'),mandat:prm.get('m')||'',
+    recommandation:+nps.value,
+    notes:NOTES.map((q,k)=>{const x=f.querySelector(`input[name=n${k}]:checked`);return x?{q,r:+x.value}:null}).filter(Boolean),
+    ouvertes:OUVERTES.map((q,k)=>({q,r:val('o'+k)})),
+    temoignage:tem,
+    consentement:cons?cons.value:'',
+    consentement_texte:cons?CONS.find(c=>c[0]===cons.value)[1]:'',
+    envoye_le:new Date().toISOString()
+  };
+  btn.disabled=true;btn.textContent='Envoi en cours…';
+  try{
+    const r=await fetch(URL_SB,{method:'POST',headers:{'Content-Type':'application/json','apikey':CLE,'Authorization':'Bearer '+CLE},body:JSON.stringify({p_reponses:rep})});
+    const d=await r.json();
+    if(!r.ok||!d||!d.ok) throw new Error((d&&(d.erreur||d.message))||'Envoi impossible.');
+    f.style.display='none';document.getElementById('merci').style.display='block';window.scrollTo({top:0,behavior:'smooth'});
+  }catch(x){
+    err.textContent="Oups, l'envoi n'a pas fonctionné ("+x.message+"). Réessayez dans un instant ou écrivez-moi à info@gestionmel.com.";err.style.display='block';
+    btn.disabled=false;btn.textContent='Envoyer mes réponses';
+  }
+});
+}
+</script>
+</body>
+</html>

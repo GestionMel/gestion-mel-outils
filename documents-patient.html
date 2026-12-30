@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Vos documents avant votre rendez-vous</title>
+<style>
+  :root{--bleu:#1a6abf;--fonce:#0d1b2a;--clair:#f4f8ff;--bord:#d0dff0;--texte:#1a2535;--vert:#1a9e5a;--rouge:#c0392b;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#eef4fb;color:var(--texte);font-size:16px;line-height:1.55;}
+  .entete{background:linear-gradient(135deg,var(--fonce) 0%,#1a3a5c 100%);color:#fff;padding:18px 20px;}
+  .entete .cli{font-size:1.15rem;font-weight:700;}
+  .entete .st{font-size:.85rem;opacity:.8;margin-top:2px;}
+  .boite{max-width:720px;margin:18px auto 40px;background:#fff;border-radius:12px;box-shadow:0 4px 24px rgba(26,106,191,.10);padding:22px 20px 26px;}
+  @media(min-width:640px){.boite{padding:28px 32px 32px;}}
+  .etapes{display:flex;gap:6px;margin-bottom:18px;}
+  .etapes span{flex:1;height:6px;border-radius:3px;background:var(--bord);}
+  .etapes span.fait{background:var(--bleu);}
+  h1{font-size:1.25rem;color:var(--fonce);margin-bottom:6px;}
+  h2{font-size:1.02rem;color:var(--bleu);margin:22px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--bord);}
+  p.aide{font-size:.9rem;color:#4a5a70;margin-bottom:14px;}
+  .champ{margin-bottom:14px;}
+  .champ>label,.champ>.lbl{display:block;font-size:.85rem;font-weight:600;color:#3a4a60;margin-bottom:5px;}
+  .req::after{content:' *';color:var(--rouge);}
+  input[type=text],input[type=tel],input[type=email],input[type=date],select,textarea{width:100%;border:1.5px solid var(--bord);border-radius:8px;padding:11px 12px;font-size:1rem;font-family:inherit;background:var(--clair);color:var(--texte);}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bleu);background:#fff;}
+  textarea{min-height:80px;resize:vertical;}
+  .grille{display:grid;grid-template-columns:1fr;gap:0 14px;}
+  @media(min-width:640px){.grille{grid-template-columns:1fr 1fr;}}
+  .choix{display:flex;flex-wrap:wrap;gap:8px;}
+  .choix label{display:flex;align-items:center;gap:8px;border:1.5px solid var(--bord);border-radius:8px;padding:9px 14px;cursor:pointer;font-size:.95rem;background:#fff;}
+  .choix input{width:18px;height:18px;accent-color:var(--bleu);}
+  .choix label:has(input:checked){border-color:var(--bleu);background:#e8f0fb;}
+  .on{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eef2f8;}
+  .on .q{flex:1;font-size:.95rem;}
+  .on .choix label{padding:7px 12px;}
+  .on.manque .q,.onp.manque .lbl,.onp.manque .plus label{color:var(--rouge);font-weight:600;}
+  .note{background:#e8f4fd;border-left:4px solid var(--bleu);border-radius:6px;padding:12px 14px;font-size:.9rem;margin:10px 0 16px;}
+  .avis{background:#f8fafc;border:1px solid var(--bord);border-radius:8px;padding:14px 16px;font-size:.9rem;margin-bottom:14px;}
+  .avis p{margin-bottom:8px;}
+  .avis h3{font-size:.95rem;margin:14px 0 6px;color:#1a6abf}.avis ul{margin:0 0 8px 20px}.avis .ci{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--bord);padding:4px 0}.avis .ci span:first-child{color:#5a6a80}.avis .sous{font-size:.82rem;color:#5a6a80;margin-bottom:10px}
+  .btns{display:flex;gap:10px;justify-content:space-between;margin-top:22px;flex-wrap:wrap;}
+  .btn{border:none;border-radius:8px;padding:13px 22px;font-size:1rem;font-weight:700;font-family:inherit;cursor:pointer;}
+  .btn-p{background:var(--bleu);color:#fff;flex:1;min-width:180px;}
+  .btn-s{background:#fff;color:var(--bleu);border:1.5px solid var(--bleu);}
+  .btn:disabled{opacity:.6;cursor:wait;}
+  .err{display:none;background:#fef2f2;border:1px solid rgba(192,57,43,.3);color:var(--rouge);border-radius:8px;padding:11px 14px;font-size:.9rem;margin-top:14px;}
+  .sig{border:2px dashed var(--bord);border-radius:10px;background:#fff;touch-action:none;width:100%;height:180px;display:block;cursor:crosshair;}
+  .sig-act{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:.85rem;color:#5a6a80;}
+  .lien{background:none;border:none;color:var(--bleu);text-decoration:underline;font-family:inherit;font-size:.88rem;cursor:pointer;}
+  .fini{text-align:center;padding:20px 4px;}
+  .fini .gros{font-size:3rem;}
+  .pied{text-align:center;font-size:.75rem;color:#8a9ab0;margin:-24px auto 30px;max-width:720px;padding:0 16px;}
+  .cache{display:none!important;}
+</style>
+</head>
+<body>
+<div class="entete"><div class="cli" id="nomCli">Votre clinique dentaire</div><div class="st">Vos documents avant votre rendez-vous</div></div>
+<div class="boite" id="app"><p>Chargement...</p></div>
+<div class="pied">Formulaire sécurisé, hébergé au Canada · Outil Gestion Mel · © Gestion Mel 2026. Tous droits réservés.</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  const sb = window.supabase.createClient('https://ghwlhrhigkiuyhfbwnzh.supabase.co', 'sb_publishable_yhHJZkTrKuKawiX1JGOY8g_-V9eite5');
+  const app = document.getElementById('app');
+  const params = new URLSearchParams(location.search);
+  const lien = params.get('e') || params.get('l');
+  const VALIDES = ['questionnaire', 'maj', 'loi25', 'annulation'];
+  const NOMS_DOCS = { questionnaire: 'Questionnaire médical', maj: 'Mise à jour de votre dossier', loi25: 'Consentement Loi 25 (protection de vos renseignements)', annulation: 'Politique d\'annulation (engagement)' };
+  const DELAI = (function () { const a = parseInt(params.get('a'), 10); return a >= 12 && a <= 168 ? a : 48; })();
+  const AVEC_ANNUL = params.has('a');
+  let docsFixes = null, personnel = false;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let clinique = 'la clinique', infosC = {};
+
+  const QUESTIONS_SANTE = ['Êtes-vous présentement sous les soins d\'un médecin?', 'Avez-vous pris des médicaments au cours des 6 derniers mois?', 'Avez-vous eu une perte ou un gain de poids marqué?', 'Êtes-vous enceinte?', 'Prenez-vous des anovulants (pilule contraceptive)?', 'Troubles cardiaques?', 'Fièvre rhumatismale?', 'Saignements prolongés?', 'Anémie?', 'Tension artérielle haute ou basse?', 'Rhumes fréquents ou sinusite?', 'Tuberculose ou problèmes pulmonaires?', 'Troubles digestifs?', 'Ulcère de l\'estomac?', 'Problèmes du foie (hépatite, cirrhose)?', 'Troubles du rein?', 'Infections transmissibles sexuellement?', 'Diabète?', 'Troubles thyroïdiens?', 'Maladies de la peau?', 'Problèmes oculaires?', 'Arthrite?', 'Épilepsie?', 'Troubles nerveux?', 'Maux de tête fréquents?', 'Étourdissements ou évanouissements?', 'Maux d\'oreilles?', 'Rhume des foins?', 'Asthme?', 'Fumez-vous ou vapotez-vous?', 'Radiothérapie ou chimiothérapie?', 'Êtes-vous atteint(e) du sida ou séropositif(ve)?', 'Prothèses articulaires (hanche, genou)?', 'Allergie à la pénicilline?', 'Allergie à l\'aspirine?', 'Allergie à la codéine?', 'Allergie à l\'anesthésie locale?', 'Hospitalisations ou chirurgies?'];
+  const QUESTIONS_DENT = ['Démonstration d\'hygiène buccale', 'Traitement des gencives', 'Traitements d\'orthodontie', 'Traitement de canal', 'Obturations (plombages)', 'Couronnes ou ponts', 'Prothèses complètes ou partielles', 'Chirurgie buccale ou extraction', 'Implants dentaires', 'Radiographies dentaires'];
+  const QUESTIONS_APNEE = ['Ronflez-vous habituellement?', 'Avez-vous reçu un diagnostic d\'apnée du sommeil?', 'Portez-vous un appareil CPAP / PPC?', 'Portez-vous une orthèse d\'avancement mandibulaire?', 'Avez-vous fait une étude du sommeil (polysomnographie)?', 'Ressentez-vous une fatigue excessive le jour?', 'Vous a-t-on observé des arrêts respiratoires durant le sommeil?', 'Avez-vous souvent des maux de tête au réveil?'];
+
+  // Schéma des documents : chaque section = un titre et des champs
+  function sectionsNouveau() {
+    return [
+      { titre: 'Vos coordonnées', champs: [
+        { id: 'sexe', label: 'Sexe', type: 'radio', options: ['Féminin', 'Masculin', 'Autre'] },
+        { id: 'adresse', label: 'Adresse', type: 'text', req: 1 },
+        { id: 'app', label: 'Appartement', type: 'text' },
+        { id: 'ville', label: 'Ville', type: 'text', req: 1 },
+        { id: 'cp', label: 'Code postal', type: 'text', req: 1 },
+        { id: 'cell', label: 'Téléphone cellulaire', type: 'tel', req: 1 },
+        { id: 'teldom', label: 'Téléphone à la maison', type: 'tel' },
+        { id: 'teltrav', label: 'Téléphone au travail', type: 'tel' },
+        { id: 'courriel', label: 'Courriel', type: 'email' },
+        { id: 'ramq', label: 'Numéro d\'assurance maladie (facultatif)', type: 'text' },
+        { id: 'ramqexp', label: 'Date d\'expiration de la carte', type: 'text', ph: 'MM/AAAA' },
+        { id: 'tuteur', label: 'Si le patient est mineur : nom du parent ou tuteur', type: 'text', large: 1 },
+        { id: 'assur', label: 'Avez-vous une assurance dentaire?', type: 'radio', options: ['Oui', 'Non'], req: 1 },
+        { id: 'compagnie', label: 'Compagnie d\'assurance', type: 'text', si: ['assur', /^Oui/] },
+        { id: 'raison', label: 'Raison de votre visite', type: 'text', large: 1 },
+        { id: 'connu', label: 'Comment avez-vous connu la clinique?', type: 'text', large: 1 }
+      ] },
+      { titre: 'Votre santé', aide: 'Répondez à chaque question. Vos réponses sont confidentielles et servent à vous soigner de façon sécuritaire.', champs: [
+        { id: 'poids', label: 'Poids', type: 'text' },
+        { id: 'taille', label: 'Taille', type: 'text' }
+      ].concat(QUESTIONS_SANTE.map((q, i) => ({ id: 's' + (i + 1), label: (i + 1) + '. ' + q, type: 'ouinon', req: 1 }))).concat([
+        { id: 'medics', label: 'Si vous prenez des médicaments, lesquels? (nom et dose si possible)', type: 'textarea', large: 1, si: ['s2', /^Oui/] },
+        { id: 'precisions', label: 'Précisions pour toute réponse « Oui » ci-dessus', type: 'textarea', large: 1 }
+      ]) },
+      { titre: 'Vos antécédents dentaires', champs: [
+        { id: 'derniere', label: 'Dernière visite chez le dentiste', type: 'radio', options: ['Moins de 6 mois', '6 à 12 mois', 'Plus de 12 mois'] },
+        { id: 'traitements', label: 'Traitements reçus récemment', type: 'text', large: 1 }
+      ].concat(QUESTIONS_DENT.map((q, i) => ({ id: 'd' + (i + 1), label: q, type: 'ouinon' }))) },
+      { titre: 'Apnée du sommeil', champs: QUESTIONS_APNEE.map((q, i) => ({ id: 'a' + (i + 1), label: q, type: 'ouinon' })).concat([
+        { id: 'apnee', label: 'Précisions (apnée ou traitement en cours)', type: 'text', large: 1 }
+      ]) }
+    ];
+  }
+  function sectionsActuel() {
+    return [
+      { titre: 'Vos coordonnées', aide: 'Remplissez seulement ce qui a changé depuis votre dernière visite.', champs: [
+        { id: 'chg', label: 'Vos coordonnées ont-elles changé?', type: 'radio', options: ['Non, aucun changement', 'Oui'], req: 1 },
+        { id: 'adresse', label: 'Nouvelle adresse', type: 'text', large: 1, si: ['chg', /^Oui/] },
+        { id: 'ville', label: 'Ville', type: 'text', si: ['chg', /^Oui/] },
+        { id: 'cp', label: 'Code postal', type: 'text', si: ['chg', /^Oui/] },
+        { id: 'cell', label: 'Téléphone cellulaire', type: 'tel', si: ['chg', /^Oui/] },
+        { id: 'teldom', label: 'Téléphone à la maison', type: 'tel', si: ['chg', /^Oui/] },
+        { id: 'teltrav', label: 'Téléphone au travail', type: 'tel', si: ['chg', /^Oui/] },
+        { id: 'courriel', label: 'Courriel', type: 'email', si: ['chg', /^Oui/] }
+      ] },
+      { titre: 'Votre assurance dentaire', champs: [
+        { id: 'assurchg', label: 'Votre assurance a-t-elle changé?', type: 'radio', options: ['Non', 'Oui : nouvelle assurance', 'Oui : je n\'ai plus d\'assurance'], req: 1 },
+        { id: 'compagnie', label: 'Nouvelle compagnie', type: 'text', si: ['assurchg', /nouvelle/] },
+        { id: 'certificat', label: 'Numéro de certificat', type: 'text', si: ['assurchg', /nouvelle/] },
+        { id: 'groupe', label: 'Numéro de groupe', type: 'text', si: ['assurchg', /nouvelle/] }
+      ] },
+      { titre: 'Votre santé depuis votre dernière visite', aide: 'Répondez Oui ou Non. Si c\'est oui, précisez.', champs: [
+        { id: 'conditions', label: 'Avez-vous de nouvelles conditions médicales diagnostiquées?', type: 'ouinonplus', req: 1, precision: 'Lesquelles?' },
+        { id: 'medics', label: 'Avez-vous de nouveaux médicaments ou des changements de traitement?', type: 'ouinonplus', req: 1, precision: 'Lesquels? (nom et dose si possible)' },
+        { id: 'allergies', label: 'Avez-vous de nouvelles allergies ou réactions à un médicament?', type: 'ouinonplus', req: 1, precision: 'Lesquelles?' },
+        { id: 'hospit', label: 'Avez-vous eu des hospitalisations ou des chirurgies?', type: 'ouinonplus', req: 1, precision: 'Lesquelles et quand?' },
+        { id: 'enceinte', label: 'Êtes-vous enceinte?', type: 'radio', options: ['Non', 'Oui', 'Je préfère ne pas répondre'] },
+        { id: 'medecin', label: 'Avez-vous changé de médecin de famille?', type: 'radio', options: ['Non', 'Oui : nouveau médecin', 'Je n\'ai plus de médecin'] }
+      ] }
+    ];
+  }
+
+  const etat = { etape: 0, type: '', id: {}, rep: {}, loi25: false, annul: false, parent: '', signature: null };
+  let sections = [];
+
+  // Parcours : identification, formulaire (questionnaire ou mise à jour), Loi 25, signature
+  function docsChoisis() { return docsFixes || [etat.type === 'actuel' ? 'maj' : 'questionnaire', 'loi25'].concat(AVEC_ANNUL ? ['annulation'] : []); }
+  function aFormulaire() { const d = docsChoisis(); return d.includes('questionnaire') || d.includes('maj'); }
+  function aLoi25() { return docsChoisis().includes('loi25'); }
+  function aAnnul() { return docsChoisis().includes('annulation'); }
+  function parcours() { return ['id'].concat(aFormulaire() ? ['form'] : [], aLoi25() ? ['loi25'] : [], aAnnul() ? ['annul'] : [], ['sig']); }
+  function etapes(cle) { const p = parcours(), n = p.indexOf(cle); let h = '<div class="etapes">'; p.forEach((x, i) => { h += '<span' + (i <= n ? ' class="fait"' : '') + '></span>'; }); return h + '</div>'; }
+  function aller(depuis, sens) { const p = parcours(), i = p.indexOf(depuis) + sens, c = p[i]; ({ id: ecran0, form: ecran1, loi25: ecran2, annul: ecranA, sig: ecran3 })[c](); }
+  function siOk(c) { if (!c.si) return true; const v = etat.rep[c.si[0]] || ''; return c.si[1].test(v); }
+  function champHtml(c) {
+    const h = champHtml0(c);
+    return c.si ? '<div class="cond" data-si="' + c.si[0] + '" data-id="' + c.id + '" style="grid-column:1/-1;display:' + (siOk(c) ? 'block' : 'none') + '">' + h + '</div>' : h;
+  }
+  function champHtml0(c) {
+    const v = etat.rep[c.id] || '';
+    if (c.type === 'ouinonplus') return '<div class="champ onp" data-q="' + c.id + '" style="grid-column:1/-1"><div class="lbl' + (c.req ? ' req' : '') + '">' + esc(c.label) + '</div><div class="choix">' +
+      ['Non', 'Oui'].map(o => '<label><input type="radio" name="f_' + c.id + '" value="' + o + '"' + (v === o ? ' checked' : '') + '> ' + o + '</label>').join('') + '</div>' +
+      '<div class="plus" id="p_' + c.id + '" style="margin-top:8px;display:' + (v === 'Oui' ? 'block' : 'none') + '"><label for="f_' + c.id + '_p" class="req">' + esc(c.precision || 'Précisez') + '</label><textarea id="f_' + c.id + '_p">' + esc(etat.rep[c.id + '_p'] || '') + '</textarea></div></div>';
+    const lab = '<label for="f_' + c.id + '" class="' + (c.req ? 'req' : '') + '">' + esc(c.label) + '</label>';
+    if (c.type === 'ouinon') return '<div class="on" data-q="' + c.id + '"><div class="q' + (c.req ? ' req' : '') + '">' + esc(c.label) + '</div><div class="choix">' +
+      ['Oui', 'Non'].map(o => '<label><input type="radio" name="f_' + c.id + '" value="' + o + '"' + (v === o ? ' checked' : '') + '> ' + o + '</label>').join('') + '</div></div>';
+    if (c.type === 'radio') return '<div class="champ' + (c.large ? '' : '') + '" style="grid-column:1/-1"><div class="lbl' + (c.req ? ' req' : '') + '">' + esc(c.label) + '</div><div class="choix">' +
+      c.options.map(o => '<label><input type="radio" name="f_' + c.id + '" value="' + esc(o) + '"' + (v === o ? ' checked' : '') + '> ' + esc(o) + '</label>').join('') + '</div></div>';
+    if (c.type === 'textarea') return '<div class="champ" style="grid-column:1/-1">' + lab + '<textarea id="f_' + c.id + '">' + esc(v) + '</textarea></div>';
+    return '<div class="champ"' + (c.large ? ' style="grid-column:1/-1"' : '') + '>' + lab + '<input type="' + c.type + '" id="f_' + c.id + '" value="' + esc(v) + '"' + (c.ph ? ' placeholder="' + esc(c.ph) + '"' : '') + ' autocomplete="off"></div>';
+  }
+  function lireChamps() {
+    sections.forEach(s => s.champs.forEach(c => {
+      if (c.type === 'ouinon' || c.type === 'radio' || c.type === 'ouinonplus') { const r = app.querySelector('input[name="f_' + c.id + '"]:checked'); if (r) etat.rep[c.id] = r.value; }
+      else { const el = document.getElementById('f_' + c.id); if (el) etat.rep[c.id] = el.value.trim(); }
+      if (c.type === 'ouinonplus') { const el = document.getElementById('f_' + c.id + '_p'); if (el) etat.rep[c.id + '_p'] = etat.rep[c.id] === 'Oui' ? el.value.trim() : ''; }
+    }));
+    sections.forEach(s => s.champs.forEach(c => { if (c.si && !siOk(c)) etat.rep[c.id] = ''; }));
+  }
+  function erreur(m) { const e = app.querySelector('.err'); if (!e) return alert(m); e.innerHTML = m; e.style.display = m ? 'block' : 'none'; if (m) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+
+  // Étape 0 : accueil et identification
+  function ecran0() {
+    app.innerHTML = etapes('id') + '<h1>Bonjour!</h1><p class="aide">' + esc(clinique) + ' vous demande de remplir vos documents avant votre rendez-vous. Ça prend environ 5 à 10 minutes. Vous les signerez à l\'écran, avec le doigt ou la souris.</p>' +
+      '<div class="note">🔒 Vos réponses sont transmises de façon sécurisée à ' + esc(clinique) + ' seulement. Elles sont hébergées au Canada, puis effacées du système de transmission 30 jours après leur ajout à votre dossier.</div>' +
+      (docsFixes ? '<h2>Documents à remplir</h2><ul style="margin:0 0 12px 22px">' + VALIDES.filter(d => docsFixes.includes(d)).map(d => '<li>' + esc(NOMS_DOCS[d]) + '</li>').join('') + '</ul><h2>Le patient</h2>' :
+      '<h2>Qui remplit ce formulaire?</h2><div class="champ"><div class="lbl req">Votre situation</div><div class="choix">' +
+      '<label><input type="radio" name="type" value="nouveau"' + (etat.type === 'nouveau' ? ' checked' : '') + '> C\'est ma première visite</label>' +
+      '<label><input type="radio" name="type" value="actuel"' + (etat.type === 'actuel' ? ' checked' : '') + '> Je suis déjà patient(e)</label></div></div>') +
+      '<p class="aide">Pour un enfant, inscrivez les renseignements de l\'enfant. Le parent ou le tuteur signera à la fin.</p>' +
+      '<div class="grille"><div class="champ"><label for="f_prenom" class="req">Prénom du patient</label><input type="text" id="f_prenom" value="' + esc(etat.id.prenom || '') + '" autocomplete="given-name"></div>' +
+      '<div class="champ"><label for="f_nom" class="req">Nom de famille du patient</label><input type="text" id="f_nom" value="' + esc(etat.id.nom || '') + '" autocomplete="family-name"></div>' +
+      '<div class="champ"><label for="f_naiss" class="req">Date de naissance du patient</label><input type="date" id="f_naiss" value="' + esc(etat.id.naissance || '') + '" max="' + new Date().toISOString().slice(0, 10) + '"></div></div>' +
+      '<div class="err"></div><div class="btns"><button class="btn btn-p" id="suiv">Commencer</button></div>';
+    document.getElementById('suiv').onclick = () => {
+      const t = docsFixes ? { value: docsFixes.includes('questionnaire') ? 'nouveau' : docsFixes.includes('maj') ? 'actuel' : 'loi25' } : app.querySelector('input[name=type]:checked');
+      etat.id = { prenom: document.getElementById('f_prenom').value.trim(), nom: document.getElementById('f_nom').value.trim(), naissance: document.getElementById('f_naiss').value };
+      if (!t) return erreur('Indiquez s\'il s\'agit de votre première visite.');
+      if (!etat.id.prenom || !etat.id.nom || !etat.id.naissance) return erreur('Inscrivez le prénom, le nom et la date de naissance du patient.');
+      if (t.value !== etat.type) { etat.rep = {}; }
+      etat.type = t.value; sections = etat.type === 'nouveau' ? sectionsNouveau() : etat.type === 'actuel' ? sectionsActuel() : [];
+      aller('id', 1);
+    };
+  }
+
+  // Étape 1 : questionnaire médical ou mise à jour
+  function ecran1() {
+    etat.etape = 1;
+    let h = etapes('form') + '<h1>' + (etat.type === 'nouveau' ? 'Questionnaire médical' : 'Mise à jour de votre dossier') + '</h1>' +
+      '<p class="aide">Les champs marqués d\'un <span style="color:var(--rouge)">*</span> sont obligatoires.</p>';
+    sections.forEach(s => {
+      h += '<h2>' + esc(s.titre) + '</h2>' + (s.aide ? '<p class="aide">' + esc(s.aide) + '</p>' : '');
+      const simples = s.champs.filter(c => c.type !== 'ouinon'), on = s.champs.filter(c => c.type === 'ouinon');
+      const fin = c => /medics|precisions|apnee/.test(c.id) && c.type !== 'ouinonplus', avant = simples.filter(c => !fin(c)), apres = simples.filter(fin);
+      h += '<div class="grille">' + avant.map(champHtml).join('') + '</div>';
+      h += on.map(champHtml).join('');
+      h += '<div class="grille" style="margin-top:12px">' + apres.map(champHtml).join('') + '</div>';
+    });
+    h += '<div class="err"></div><div class="btns"><button class="btn btn-s" id="prec">Retour</button><button class="btn btn-p" id="suiv">Continuer</button></div>';
+    app.innerHTML = h; scrollTo(0, 0);
+    app.onchange = ev => {
+      const t = ev.target; if (!t || t.type !== 'radio') return;
+      const id = t.name.replace(/^f_/, '');
+      const plus = document.getElementById('p_' + id); if (plus) plus.style.display = t.value === 'Oui' ? 'block' : 'none';
+      etat.rep[id] = t.value;
+      app.querySelectorAll('.cond[data-si="' + id + '"]').forEach(d => { const c = sections.flatMap(x => x.champs).find(x => x.id === d.dataset.id); d.style.display = c && siOk(c) ? 'block' : 'none'; });
+    };
+    document.getElementById('prec').onclick = () => { lireChamps(); aller('form', -1); };
+    document.getElementById('suiv').onclick = () => {
+      lireChamps();
+      app.querySelectorAll('.manque').forEach(x => x.classList.remove('manque'));
+      const manque = [];
+      sections.forEach(s => s.champs.forEach(c => { if (c.type === 'ouinonplus' && etat.rep[c.id] === 'Oui' && !etat.rep[c.id + '_p']) { manque.push({ label: c.precision || 'Précisez' }); const q = app.querySelector('[data-q="' + c.id + '"]'); if (q) q.classList.add('manque'); } if (c.req && !etat.rep[c.id]) { manque.push(c); const q = app.querySelector('[data-q="' + c.id + '"]'); if (q) q.classList.add('manque'); } }));
+      if (manque.length) return erreur('Il manque ' + manque.length + ' réponse' + (manque.length > 1 ? 's' : '') + ' obligatoire' + (manque.length > 1 ? 's' : '') + ', dont : « ' + esc(manque[0].label) + ' ».');
+      aller('form', 1);
+    };
+  }
+
+  // Les vrais documents des outils « Avis Loi 25 » et « Politique d'annulation et de rendez-vous manqué »,
+  // avec les renseignements de la clinique (onglet « Liens et configuration »). Gardés tels quels avec les documents du patient.
+  function argent(f) { f = String(f == null || String(f).trim() === '' ? '75' : f).trim(); if (/^0+([.,]0+)?\s*\$?$/.test(f)) return ''; return /\$/.test(f) ? f : f + ' $'; }
+  function docLoi25() {
+    const i = infosC || {};
+    return { titre: 'La clinique vous informe sur la Loi 25', sous: 'Protection des renseignements personnels : Loi modernisant des dispositions législatives en matière de protection des renseignements personnels',
+      infos: [['Nom de la clinique', clinique], ['Responsable de la protection des RP', i.responsable || ''], ['Courriel du responsable', i.courriel_rp || ''], ['Téléphone', i.telephone || '']].filter(x => x[1]),
+      sections: [
+        { t: 'Renseignements personnels collectés', p: ['Pour vous soigner, la clinique a besoin de certains renseignements personnels. Elle les recueille avec le questionnaire médical que vous remplissez et signez.', 'Ce questionnaire est versé à votre dossier dentaire. Le dossier est tenu sous forme numérique, et seules les personnes autorisées peuvent l\'ouvrir, avec un code d\'accès personnel.', 'Vos renseignements ne sont transmis à personne d\'autre, sauf quand c\'est requis pour vos soins : par exemple, à un laboratoire dentaire, ou à votre assureur pour réclamer les traitements reçus.'] },
+        { t: 'Vos droits', p: ['Vous pouvez en tout temps consulter, faire corriger ou faire supprimer vos renseignements personnels. Vous pouvez aussi, quand vous le voulez, retirer votre consentement à ce qu\'ils soient recueillis et utilisés.', 'Pour faire une de ces demandes, ou pour porter plainte, écrivez à la personne responsable de la protection des renseignements personnels de la clinique (coordonnées plus haut).', 'À noter : sans certains de ces renseignements, la clinique pourrait ne plus être en mesure de vous offrir des soins appropriés.'] },
+        { t: 'Durée de conservation', p: ['Comme l\'exigent la loi et les règlements de l\'ODQ, votre dossier est gardé cinq (5) ans après la dernière note qui y a été ajoutée. Il est ensuite détruit de façon sécuritaire, sans que personne puisse en prendre connaissance.'] },
+        { t: 'Transmission en ligne', p: ['Ce formulaire en ligne est fourni par Gestion Mel, un fournisseur de la clinique. Vos réponses sont hébergées au Canada, accessibles seulement à la clinique, puis effacées du système de transmission 30 jours après leur ajout à votre dossier.' + (personnel ? ' Votre adresse courriel a servi à vous envoyer ce lien par un service d\'envoi de courriels situé aux États-Unis.' : '')] },
+        { t: 'Consentement', p: ['En lisant cet avis, vous acceptez que la clinique utilise vos renseignements personnels, et les communique au besoin comme décrit plus haut, afin de vous offrir des soins dentaires.'] }],
+      accuse: 'J\'ai lu et compris cet avis sur la protection de mes renseignements personnels, et je consens à leur utilisation par la clinique pour recevoir des services dentaires.' };
+  }
+  function docAnnul() {
+    const i = infosC || {}, f = [argent(i.frais1), argent(i.frais2), argent(i.frais3)], avecFrais = f.some(x => x);
+    const aviser = [i.telephone ? 'Par téléphone : ' + i.telephone : 'Par téléphone', i.courriel ? 'Par courriel : ' + i.courriel : 'Par courriel', 'En laissant un message sur notre répondeur'];
+    const nos = [];
+    if (avecFrais) nos.push({ p: ['Un rendez-vous manqué sans préavis ou annulé avec moins de 24 heures d\'avis pourra entraîner des frais d\'annulation selon la durée du rendez-vous prévu :'], l: [['Rendez-vous de moins de 60 min', f[0]], ['Rendez-vous de 60 à 90 min', f[1]], ['Rendez-vous de plus de 90 min', f[2]]].filter(x => x[1]).map(x => x[0] + ' : ' + x[1]) });
+    return { titre: 'Politique d\'annulation et de rendez-vous manqué', sous: 'À lire et signer lors de votre inscription à la clinique',
+      infos: [['Nom de la clinique', clinique]],
+      sections: [
+        { t: 'Notre engagement envers vous', p: ['Notre clinique s\'engage à vous offrir des soins de qualité dans les meilleurs délais. Chaque rendez-vous est réservé spécialement pour vous et du temps professionnel lui est dédié. C\'est pourquoi nous vous demandons de respecter la politique suivante.'] },
+        { t: '📅 Annulation ou report', p: ['Nous vous demandons de nous aviser au minimum ' + DELAI + ' heures à l\'avance si vous devez annuler ou reporter votre rendez-vous.' + (DELAI < 72 ? ' Pour les rendez-vous de plus de 90 minutes, un préavis de 72 heures est requis.' : '')] },
+        { t: '📞 Comment nous aviser', l: aviser },
+        { t: '⚠️ Rendez-vous manqué (no-show)', p: (nos[0] ? nos[0].p : []).concat([]), l: nos[0] ? nos[0].l : [], p2: ['Après 2 rendez-vous manqués sans préavis, la clinique se réserve le droit de ne plus offrir de rendez-vous à l\'avance et d\'inscrire le (la) patient(e) sur une liste d\'attente pour les désistements de dernière minute seulement.'] }],
+      accuse: 'J\'ai lu et compris la politique d\'annulation de la clinique. Je m\'engage à respecter les délais de préavis demandés' + (avecFrais ? ' et comprends que des frais pourront s\'appliquer en cas de non-respect.' : '.') };
+  }
+  function docHtml(d) {
+    return '<div class="avis"><div class="sous">' + esc(d.sous) + '</div>' +
+      d.infos.map(x => '<div class="ci"><span>' + esc(x[0]) + '</span><strong>' + esc(x[1]) + '</strong></div>').join('') +
+      d.sections.map(se => '<h3>' + esc(se.t) + '</h3>' + (se.p || []).map(t => '<p>' + esc(t) + '</p>').join('') + ((se.l || []).length ? '<ul>' + se.l.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '') + (se.p2 || []).map(t => '<p>' + esc(t) + '</p>').join('')).join('') + '</div>';
+  }
+  function texteBrut(d) { return d.sections.map(se => (se.p || []).concat(se.l || [], se.p2 || []).join(' ')); }
+
+  // Étape 2 : consentement Loi 25
+  function ecran2() {
+    app.innerHTML = etapes('loi25') + '<h1>' + esc(docLoi25().titre) + '</h1>' + docHtml(docLoi25()) +
+      '<div class="champ"><div class="choix"><label style="align-items:flex-start"><input type="checkbox" id="f_loi25"' + (etat.loi25 ? ' checked' : '') + ' style="margin-top:3px"> <span>' + esc(docLoi25().accuse) + '</span></label></div></div>' +
+      '<div class="err"></div><div class="btns"><button class="btn btn-s" id="prec">Retour</button><button class="btn btn-p" id="suiv">Continuer</button></div>';
+    scrollTo(0, 0);
+    document.getElementById('prec').onclick = () => { etat.loi25 = document.getElementById('f_loi25').checked; aller('loi25', -1); };
+    document.getElementById('suiv').onclick = () => {
+      etat.loi25 = document.getElementById('f_loi25').checked;
+      if (!etat.loi25) return erreur('Cochez la case pour confirmer que vous avez lu l\'avis et que vous y consentez. Sans ce consentement, remplissez plutôt vos documents à la clinique.');
+      aller('loi25', 1);
+    };
+  }
+
+  // Étape : engagement de la politique d'annulation
+  function ecranA() {
+    app.innerHTML = etapes('annul') + '<h1>' + esc(docAnnul().titre) + '</h1>' + docHtml(docAnnul()) +
+      '<div class="champ"><div class="choix"><label style="align-items:flex-start"><input type="checkbox" id="f_annul"' + (etat.annul ? ' checked' : '') + ' style="margin-top:3px"> <span>' + esc(docAnnul().accuse) + '</span></label></div></div>' +
+      '<div class="err"></div><div class="btns"><button class="btn btn-s" id="prec">Retour</button><button class="btn btn-p" id="suiv">Continuer</button></div>';
+    scrollTo(0, 0);
+    document.getElementById('prec').onclick = () => { etat.annul = document.getElementById('f_annul').checked; aller('annul', -1); };
+    document.getElementById('suiv').onclick = () => {
+      etat.annul = document.getElementById('f_annul').checked;
+      if (!etat.annul) return erreur('Cochez la case pour confirmer que vous avez lu la politique d\'annulation et que vous vous engagez à la respecter.');
+      aller('annul', 1);
+    };
+  }
+
+  // Étape 3 : déclaration et signature
+  function ecran3() {
+    const mineur = !!etat.rep.tuteur;
+    app.innerHTML = etapes('sig') + '<h1>Votre signature</h1>' +
+      '<div class="avis"><p>Je déclare avoir répondu au meilleur de ma connaissance et je m\'engage à aviser la clinique de tout changement de mon état de santé.</p></div>' +
+      '<div class="champ"><label for="f_signom" class="req">Nom de la personne qui signe</label><input type="text" id="f_signom" value="' + esc(etat.parent || (mineur ? etat.rep.tuteur : etat.id.prenom + ' ' + etat.id.nom)) + '"></div>' +
+      '<div class="champ"><div class="lbl req">Signez dans le cadre, avec le doigt ou la souris</div><canvas class="sig" id="sig"></canvas>' +
+      '<div class="sig-act"><span>Date : ' + new Date().toLocaleDateString('fr-CA') + '</span><button class="lien" id="effacer" type="button">Effacer et recommencer</button></div></div>' +
+      '<div class="err"></div><div class="btns"><button class="btn btn-s" id="prec">Retour</button><button class="btn btn-p" id="envoyer">Envoyer mes documents</button></div>';
+    scrollTo(0, 0);
+    const cv = document.getElementById('sig'), ctx = cv.getContext('2d'); let trace = false, vide = true;
+    function taille() { const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; ctx.scale(d, d); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0d1b2a'; vide = true; }
+    taille();
+    const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    cv.addEventListener('pointerdown', e => { trace = true; vide = false; cv.setPointerCapture(e.pointerId); const [x, y] = pt(e); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + .1, y + .1); ctx.stroke(); });
+    cv.addEventListener('pointermove', e => { if (!trace) return; const [x, y] = pt(e); ctx.lineTo(x, y); ctx.stroke(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => cv.addEventListener(t, () => { trace = false; }));
+    document.getElementById('effacer').onclick = () => { ctx.clearRect(0, 0, cv.width, cv.height); vide = true; };
+    document.getElementById('prec').onclick = () => { etat.parent = document.getElementById('f_signom').value.trim(); aller('sig', -1); };
+    document.getElementById('envoyer').onclick = async () => {
+      const signom = document.getElementById('f_signom').value.trim();
+      if (!signom) return erreur('Inscrivez le nom de la personne qui signe.');
+      if (vide) return erreur('Signez dans le cadre avant d\'envoyer.');
+      // Image de signature réduite (fond blanc, JPEG léger)
+      const t = document.createElement('canvas'); t.width = 600; t.height = 180; const tc = t.getContext('2d');
+      tc.fillStyle = '#fff'; tc.fillRect(0, 0, 600, 180); tc.drawImage(cv, 0, 0, 600, 180);
+      const docs = {
+        version: 1, type: etat.type, envoye_le: new Date().toISOString(),
+        identite: { prenom: etat.id.prenom, nom: etat.id.nom, naissance: etat.id.naissance },
+        titre: VALIDES.filter(d => docsChoisis().includes(d)).map(d => ({ questionnaire: 'Questionnaire médical', maj: 'Mise à jour du dossier', loi25: 'Consentement Loi 25', annulation: 'Politique d\'annulation' })[d]).join(' + '),
+        docs: docsChoisis(),
+        sections: sections.map(s => ({ titre: s.titre, lignes: s.champs.map(c => ({ q: c.label, r: c.type === 'ouinonplus' && etat.rep[c.id] === 'Oui' && etat.rep[c.id + '_p'] ? 'Oui : ' + etat.rep[c.id + '_p'] : (etat.rep[c.id] || '') })).filter(l => l.r) })),
+        loi25: aLoi25() ? { accord: !!etat.loi25, texte: 'Avis de protection des renseignements personnels lu et accepté (version décembre 2026).', avis: texteBrut(docLoi25()), consentement: docLoi25().accuse, doc: docLoi25() } : null,
+        annulation: aAnnul() ? { accord: !!etat.annul, delai: DELAI, texte: 'Politique d\'annulation lue et acceptée : préavis d\'au moins ' + DELAI + ' heures pour annuler ou déplacer un rendez-vous; après 2 rendez-vous manqués sans préavis, rendez-vous de dernière minute seulement (version décembre 2026).', avis: texteBrut(docAnnul()), consentement: docAnnul().accuse, doc: docAnnul() } : null,
+        declaration: 'Je déclare avoir répondu au meilleur de ma connaissance et je m\'engage à aviser la clinique de tout changement de mon état de santé.',
+        signature: { nom: signom, date: new Date().toLocaleDateString('en-CA'), image: t.toDataURL('image/jpeg', 0.7) }
+      };
+      const b = document.getElementById('envoyer'); b.disabled = true; b.textContent = 'Envoi en cours...'; erreur('');
+      try {
+        const { data, error } = await sb.rpc('dp_soumettre', { p_lien: lien, p_type: etat.type, p_nom: etat.id.prenom + ' ' + etat.id.nom, p_naissance: etat.id.naissance, p_documents: docs, p_docs: docsChoisis() });
+        if (error) throw error;
+        if (!data || !data.ok) throw data;
+        fini();
+      } catch (e) {
+        console.error(e);
+        b.disabled = false; b.textContent = 'Envoyer mes documents';
+        erreur(e && e.erreur === 'deja_rempli' ? 'Ces documents ont déjà été envoyés avec ce lien. Merci!' : e && e.erreur === 'expire' ? 'Ce lien est expiré. Demandez un nouveau lien à la clinique.' : e && e.erreur === 'lien' ? 'Ce lien n\'est plus actif. Communiquez avec la clinique.' : e && e.erreur === 'trop_envois' ? 'Trop d\'envois en peu de temps. Réessayez dans une heure.' : 'L\'envoi n\'a pas fonctionné. Vérifiez votre connexion Internet et réessayez. Vos réponses sont toujours là.');
+      }
+    };
+  }
+
+  function fini() {
+    app.innerHTML = '<div class="fini"><div class="gros">✅</div><h1>Merci, c\'est envoyé!</h1><p class="aide" style="margin-top:10px">Vos documents ont été transmis à ' + esc(clinique) + '. Vous n\'avez rien d\'autre à faire : à bientôt à votre rendez-vous!</p><p class="aide">Vous pouvez fermer cette page.</p></div>';
+    scrollTo(0, 0);
+    window.onbeforeunload = null;
+  }
+
+  async function demarrer() {
+    if (!lien || !/^[0-9a-f-]{36}$/i.test(lien)) { app.innerHTML = '<h1>Lien incomplet</h1><p class="aide">Ce lien est incomplet. Utilisez le lien reçu dans votre courriel de confirmation de rendez-vous, ou communiquez avec la clinique.</p>'; return; }
+    try {
+      const { data, error } = await sb.rpc('dp_lien_info', { p_lien: lien });
+      if (error) throw error;
+      if (data && data.clinique) { document.getElementById('nomCli').textContent = data.clinique; }
+      if (!data || !data.ok) {
+        const m = data && data.erreur === 'deja_rempli' ? ['Déjà envoyé', 'Vos documents ont déjà été envoyés avec ce lien. Merci! Vous n\'avez rien d\'autre à faire.'] :
+          data && data.erreur === 'expire' ? ['Lien expiré', 'Ce lien personnel est expiré. Communiquez avec votre clinique dentaire pour en recevoir un nouveau.'] :
+          ['Lien inactif', 'Ce lien n\'est plus actif. Communiquez avec votre clinique dentaire pour remplir vos documents.'];
+        app.innerHTML = '<h1>' + m[0] + '</h1><p class="aide">' + m[1] + '</p>'; return;
+      }
+      personnel = !!data.personnel; infosC = data.infos || {};
+      if (data.docs && data.docs.length) { docsFixes = VALIDES.filter(d => data.docs.includes(d)); if (AVEC_ANNUL && !docsFixes.includes('annulation')) docsFixes.push('annulation'); }
+      else if (params.get('d')) { const d = params.get('d').split(',').filter(x => VALIDES.includes(x)); if (d.includes('questionnaire') && d.includes('maj')) d.splice(d.indexOf('maj'), 1); if (d.length) docsFixes = d; }
+      if (data.nom) { const p = String(data.nom).trim().split(/\s+/); etat.id.prenom = p.shift() || ''; etat.id.nom = p.join(' '); }
+      if (data.clinique) { clinique = data.clinique; document.getElementById('nomCli').textContent = data.clinique; document.title = 'Vos documents : ' + data.clinique; }
+      window.onbeforeunload = () => (etat.etape ? true : undefined);
+      ecran0();
+    } catch (e) {
+      console.error(e);
+      app.innerHTML = '<h1>Connexion impossible</h1><p class="aide">Vérifiez votre connexion Internet, puis rechargez la page.</p>';
+    }
+  }
+  demarrer();
+})();
+</script>
+<script>
+/* Numéros de téléphone mis en forme automatiquement (581-849-7425). © Gestion Mel 2026 */
+(function () {
+  function libelle(el) {
+    var l = el.id && document.querySelector('label[for="' + el.id + '"]');
+    var t = (l ? l.textContent : '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.placeholder || '');
+    if (!l && el.parentElement) { var pl = el.parentElement.querySelector('label'); if (pl) t += ' ' + pl.textContent; }
+    return t;
+  }
+  function estTel(el) {
+    if (!el || el.tagName !== 'INPUT') return false;
+    var ty = (el.type || 'text').toLowerCase();
+    if (ty === 'tel') return true;
+    if (ty !== 'text') return false;
+    var t = libelle(el);
+    return /t[ée]l[ée]phone|cellulaire|\bcell\b|\bt[ée]l\.?\b/i.test(t) && !/poste|extension|courriel/i.test(t);
+  }
+  function former(v) {
+    if (/[a-z]/i.test(v)) return v;
+    var d = v.replace(/\D/g, ''), p = '';
+    if (d.length > 10 && d[0] === '1') { p = '1-'; d = d.slice(1); }
+    if (d.length > 10) return v;
+    var f = d.length > 6 ? d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6) : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d;
+    return p + f;
+  }
+  document.addEventListener('input', function (e) {
+    var el = e.target; if (!estTel(el) || (e.inputType || '').indexOf('delete') === 0) return;
+    var f = former(el.value);
+    if (f !== el.value) { el.value = f; try { el.setSelectionRange(f.length, f.length); } catch (x) {} }
+  }, true);
+  document.addEventListener('change', function (e) {
+    var el = e.target; if (!estTel(el)) return;
+    var f = former(el.value); if (f !== el.value) el.value = f;
+  }, true);
+})();
+</script>
+</body>
+</html>

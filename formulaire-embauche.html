@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulaire d'embauche | Gestion Mel</title>
+<style>
+  :root { --blue: #1a6abf; --dark: #0d1b2a; --accent: #2196f3; --light: #f4f8ff; --border: #d0dff0; --text: #1a2535; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #eef4fb; color: var(--text); }
+  .page-header { background: var(--dark); color: white; padding: 18px 40px; display: flex; align-items: center; justify-content: space-between; }
+  .page-header .brand { font-size: 1.5rem; font-weight: 700; }
+  .page-header .brand span { color: var(--accent); }
+  .container { max-width: 860px; margin: 30px auto; background: white; border-radius: 10px; box-shadow: 0 4px 24px rgba(26,106,191,0.10); overflow: hidden; }
+  .doc-header { background: linear-gradient(135deg, var(--dark) 0%, #1a3a5c 100%); color: white; padding: 28px 36px; }
+  .doc-header h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: 4px; }
+  .doc-header p { font-size: 0.85rem; opacity: 0.75; }
+  .section { padding: 22px 36px; border-bottom: 1px solid var(--border); }
+  .section-title { font-size: 0.8rem; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .section-title::before { content: ''; display: block; width: 3px; height: 14px; background: var(--accent); border-radius: 2px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field.full { grid-column: 1 / -1; }
+  label { font-size: 0.75rem; font-weight: 600; color: #5a6a80; text-transform: uppercase; letter-spacing: 0.5px; }
+  input, select, textarea { border: 1.5px solid var(--border); border-radius: 6px; padding: 9px 12px; font-size: 0.9rem; font-family: inherit; color: var(--text); background: var(--light); transition: border-color 0.2s; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); background: white; }
+  textarea { resize: vertical; min-height: 70px; }
+  .radio-group { display: flex; gap: 20px; flex-wrap: wrap; padding-top: 4px; }
+  .radio-group label { display: flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 400; color: var(--text); text-transform: none; letter-spacing: 0; cursor: pointer; }
+  .checkbox-group { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+  .checkbox-group label { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 400; color: var(--text); text-transform: none; letter-spacing: 0; cursor: pointer; }
+  .actions { padding: 24px 36px; background: var(--light); display: flex; gap: 12px; justify-content: flex-end; }
+  .btn { padding: 11px 28px; border-radius: 7px; font-size: 0.92rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; }
+  .btn-primary { background: var(--blue); color: white; }
+  .btn-primary:hover { background: #1558a0; }
+  .btn-secondary { background: white; color: var(--blue); border: 1.5px solid var(--blue); }
+  .note-box { background: #fff8e1; border-left: 4px solid #ffc107; border-radius: 4px; padding: 10px 14px; font-size: 0.82rem; color: #5a4a00; margin-top: 10px; }
+  .footer-note { text-align: center; font-size: 0.75rem; color: #8a9ab0; padding: 12px; }
+  @media print { body { background: white; } .page-header, .actions { display: none; } .container { box-shadow: none; margin: 0; } .section, .field, .check-item, .gm-sig, tr { break-inside: avoid; page-break-inside: avoid; } .section-title { break-after: avoid; page-break-after: avoid; } ::placeholder { color: transparent !important; } }
+  .other-in{border:none;border-bottom:1px solid var(--border);background:transparent;font-family:inherit;font-size:.88rem;padding:2px 4px;min-width:220px;}
+
+  /* ===== Onglets et autorisation de dépôt direct ===== */
+  .onglets{display:flex;gap:6px;padding:12px 36px 0;background:var(--light);border-bottom:1px solid var(--border);}
+  .onglet{border:1.5px solid var(--border);border-bottom:none;background:#e6eef8;color:#3a4a5c;border-radius:8px 8px 0 0;padding:9px 16px;font-size:.86rem;font-weight:600;cursor:pointer;font-family:inherit;}
+  .onglet.on{background:white;color:var(--blue);border-color:var(--blue);}
+  .onglet-pane{display:none;}.onglet-pane.on{display:block;}
+  .dd .grid3{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:14px;}
+  .dd .field.full{grid-column:1/-1;}
+  .dd input.chiffres{letter-spacing:3px;font-family:'Consolas','Courier New',monospace;font-size:1.05rem;}
+  .dd .hint{font-size:.74rem;color:#6a7a90;}
+  .dd .choix{display:flex;gap:18px;flex-wrap:wrap;}
+  .dd .choix label{display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:500;color:var(--text);cursor:pointer;}
+  .dd .choix input{width:17px;height:17px;accent-color:var(--blue);padding:0;}
+  .dd .cheque{margin-top:16px;border:1.5px solid var(--border);border-radius:10px;padding:14px 16px;background:#fbfdff;}
+  .dd .cheque h4{font-size:.82rem;color:var(--dark);margin-bottom:8px;}
+  .dd .cheque svg{width:100%;height:auto;max-width:620px;display:block;}
+  .dd .tip-box{background:#e8f4fd;border-left:4px solid var(--blue);border-radius:4px;padding:10px 14px;font-size:.83rem;color:#0d3a6e;margin-top:12px;line-height:1.6;}
+  .dd .warn-box{background:#fff8e1;border-left:4px solid #f0c040;border-radius:4px;padding:10px 14px;font-size:.82rem;color:#5a4300;margin-top:12px;line-height:1.6;}
+  .dd p.desc{font-size:.88rem;line-height:1.7;color:#2a3a4a;margin-bottom:12px;}
+  .dd .sigs{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:6px;}
+  .dd .sig-fb{display:none;}
+  @media(max-width:640px){.dd .grid3,.dd .sigs{grid-template-columns:1fr;}.onglets{padding:10px 14px 0;}}
+  @media print{.onglets{display:none!important;}.onglet-pane{display:none!important;}.onglet-pane.on{display:block!important;}
+    .dd .section{padding:9px 24px;}.dd .cheque{break-inside:avoid;padding:6px 10px;}.dd .cheque svg{max-width:400px;}
+    .dd input.chiffres{letter-spacing:3px;}.dd .sec-autorisation{break-inside:avoid;}}
+</style>
+<style id="gm-print-entete">@media print{.doc-header,.doc-header *,.entete,.entete *,.header,.header *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}}</style>
+<style id="gm-print-ph">@media print{::placeholder{color:transparent!important;opacity:0!important}::-webkit-input-placeholder{color:transparent!important}input[placeholder*="anuscrite"],input[placeholder*="ignature"]{min-height:42px}.footer-note{break-before:avoid;page-break-before:avoid;padding-top:4px!important;padding-bottom:0!important}.section:has(.gm-sig),.section:has(input[placeholder*="ignature"]),.section:has(.sig-box),.signature-section,.sig-section,.sig-block{break-inside:avoid;page-break-inside:avoid}}</style>
+</head>
+<body data-gm-barre="Formulaire d'embauche" data-gm-rh data-gm-dossier="Formulaire d'embauche" data-gm-par-employe data-gm-sans-modele>
+<div class="page-header">
+  <div class="brand">Gestion<span>Mel</span></div>
+  <div>Clinique dentaire : Gestion RH</div>
+</div>
+<div class="container" data-gm-textes>
+  <div class="onglets no-print">
+    <button type="button" class="onglet on" data-o="ongEmb">📋 Formulaire d'embauche</button>
+    <button type="button" class="onglet" data-o="ongDD">🏦 Autorisation de dépôt direct</button>
+  </div>
+  <div class="onglet-pane on" id="ongEmb">
+  <div class="doc-header">
+    <h1>Formulaire d'embauche</h1>
+    <p>Informations requises pour l'intégration d'un(e) nouvel(le) employé(e)</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Informations de la clinique</div>
+    <div class="grid">
+      <div class="field"><label>Nom de la clinique</label><input type="text" placeholder="Clinique Dentaire ..."></div>
+      <div class="field"><label>Gestionnaire responsable</label><input type="text" placeholder="Nom du gestionnaire"></div>
+      <div class="field"><label>Date d'embauche</label><input type="date"></div>
+      <div class="field"><label>No. d'employé attribué</label><input type="text" placeholder="Ex. : EMP-001"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Informations personnelles</div>
+    <div class="grid">
+      <div class="field"><label>Nom de famille</label><input type="text"></div>
+      <div class="field"><label>Prénom</label><input type="text"></div>
+      <div class="field"><label>Date de naissance</label><input type="date"></div>
+      <div class="field"><label>Numéro d'assurance sociale</label><input type="text" placeholder="XXX XXX XXX"></div>
+      <div class="field full"><label>Adresse résidentielle</label><input type="text" placeholder="Adresse complète"></div>
+      <div class="field"><label>Téléphone</label><input type="tel" placeholder="(xxx) xxx-xxxx"></div>
+      <div class="field"><label>Courriel personnel</label><input type="email"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Conditions d'emploi</div>
+    <div class="grid">
+      <div class="field"><label>Titre du poste</label><input type="text" placeholder="Ex. : Secrétaire dentaire"></div>
+      <div class="field"><label>Type de poste</label>
+        <div class="radio-group">
+          <label><input type="radio" name="type"> Temps plein</label>
+          <label><input type="radio" name="type"> Temps partiel</label>
+        </div>
+      </div>
+      <div class="field"><label>Taux horaire / Salaire annuel</label><input type="text" placeholder="Ex. : 22,50 $/h"></div>
+      <div class="field"><label>Fréquence de paie</label>
+        <select>
+          <option>Aux deux semaines</option>
+          <option>Hebdomadaire</option>
+          <option>Mensuel</option>
+          <option>Semi-mensuel</option>
+        </select>
+      </div>
+      <div class="field"><label>Horaire de travail</label><input type="text" placeholder="Ex. : Lun-Ven, 8h-17h"></div>
+      <div class="field"><label>Nombre d'heures / semaine</label><input type="number" placeholder="Ex. : 35"></div>
+      <div class="field"><label>Période de probation</label>
+        <select>
+          <option>3 mois</option>
+          <option>6 mois</option>
+          <option>Aucune</option>
+          <option>Autre</option>
+        </select>
+      </div>
+      <div class="field"><label>Date de fin de probation</label><input type="date"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Documents remis à l'employé(e)</div>
+    <div class="checkbox-group">
+      <label><input type="checkbox"> Contrat de travail signé</label>
+      <label><input type="checkbox"> Description de poste</label>
+      <label><input type="checkbox"> Code de conduite</label>
+      <label><input type="checkbox"> Politique de confidentialité</label>
+      <label><input type="checkbox"> Politique d'harcèlement au travail</label>
+      <label><input type="checkbox"> Manuel de l'employé (si applicable)</label>
+      <label><input type="checkbox"> Formulaire TD1 (fédéral)</label>
+      <label><input type="checkbox"> Formulaire TP-1015.3-V (provincial)</label>
+      <label><input type="checkbox"> Formulaire de dépôt direct</label>
+      <label><input type="checkbox"> Document d'intégration / accueil</label>
+      <label><input type="checkbox"> Autre : <input type="text" class="other-in" placeholder="Précisez..."></label>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Objets remis à l'employé(e) (à remettre au départ)</div>
+    <div class="checkbox-group">
+      <label><input type="checkbox"> Clés de la clinique</label>
+      <label><input type="checkbox"> Carte ou code du système d'alarme</label>
+      <label><input type="checkbox"> Carte ou passe de stationnement</label>
+      <label><input type="checkbox"> Uniformes (nombre : ____ )</label>
+      <label><input type="checkbox"> Carte d'accès ou porte-nom</label>
+      <label><input type="checkbox"> Casque téléphonique</label>
+      <label><input type="checkbox"> Matériel informatique (portable, tablette)</label>
+      <label><input type="checkbox"> Dosimètre</label>
+      <label><input type="checkbox"> Autre : <input type="text" class="other-in" placeholder="Précisez..."></label>
+      <label><input type="checkbox"> Autre : <input type="text" class="other-in" placeholder="Précisez..."></label>
+    </div>
+    <p style="font-size:.78rem;color:#5a6a80;margin-top:8px">Ces objets devront être remis à la fin de l'emploi (voir la Checklist de fin d'emploi).</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Notes importantes</div>
+    <div class="field"><textarea placeholder="Informations supplémentaires, ententes particulières, etc."></textarea></div>
+    <div class="note-box">⚠️ Ce formulaire doit être conservé dans le dossier personnel de l'employé(e) de façon sécurisée et confidentielle, conformément à la Loi 25 sur la protection des renseignements personnels.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Signatures</div>
+    <div class="grid">
+      <div class="field"><label>Signature de l'employé(e)</label><input style="display:none" type="text" placeholder="Signature manuscrite"><div class="gm-sig" data-label="Signature de l'employé(e)"></div></div>
+      <div class="field"><label>Date</label><input type="date"></div>
+      <div class="field"><label>Signature du gestionnaire</label><input style="display:none" type="text" placeholder="Signature manuscrite"><div class="gm-sig" data-label="Signature du gestionnaire"></div></div>
+      <div class="field"><label>Date</label><input type="date"></div>
+    </div>
+  </div>
+
+  </div>
+  <div class="onglet-pane dd" id="ongDD">
+  <div class="doc-header">
+    <h1>Autorisation de dépôt direct de la paie</h1>
+    <p>À remplir par l'employé(e) et à remettre à la gestionnaire avec un spécimen de chèque. Document confidentiel.</p>
+  </div>
+  <div class="section">
+    <div class="section-title">Type de demande</div>
+    <div class="choix">
+      <label><input type="radio" name="typeDemande" value="nouvelle"> Nouvelle inscription</label>
+      <label><input type="radio" name="typeDemande" value="modif"> Changement de compte</label>
+      <label><input type="radio" name="typeDemande" value="annul"> Annulation du dépôt direct</label>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Renseignements sur l'employé(e)</div>
+    <div class="grid">
+      <div class="field"><label for="dd_nom">Nom de famille</label><input type="text" id="dd_nom" placeholder="Nom"></div>
+      <div class="field"><label for="dd_prenom">Prénom</label><input type="text" id="dd_prenom" placeholder="Prénom"></div>
+      <div class="field"><label for="dd_poste">Poste</label><input type="text" id="dd_poste" placeholder="Ex. : Secrétaire dentaire"></div>
+      <div class="field"><label for="dd_noEmp">No d'employé(e) (s'il y a lieu)</label><input type="text" id="dd_noEmp" placeholder="Ex. : EMP-001"></div>
+      <div class="field full"><label for="dd_adresse">Adresse</label><input type="text" id="dd_adresse" placeholder="Numéro, rue, appartement, ville, code postal"></div>
+      <div class="field"><label for="dd_tel">Téléphone</label><input type="tel" id="dd_tel" placeholder="(418) 000-0000"></div>
+      <div class="field"><label for="dd_courriel">Courriel</label><input type="email" id="dd_courriel" placeholder="nom@exemple.com"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Renseignements bancaires</div>
+    <div class="grid">
+      <div class="field"><label for="dd_banque">Institution financière</label><input type="text" id="dd_banque" placeholder="Ex. : Desjardins, Banque Nationale"></div>
+      <div class="field"><label for="dd_succursale">Adresse de la succursale (facultatif)</label><input type="text" id="dd_succursale" placeholder="Adresse de la succursale"></div>
+    </div>
+    <div class="grid3" style="margin-top:14px;">
+      <div class="field"><label for="dd_transit">No de transit (succursale)</label><input type="text" class="chiffres" id="dd_transit" inputmode="numeric" maxlength="5" placeholder="00000"><span class="hint no-print">5 chiffres</span></div>
+      <div class="field"><label for="dd_institution">No d'institution</label><input type="text" class="chiffres" id="dd_institution" inputmode="numeric" maxlength="3" placeholder="000"><span class="hint no-print">3 chiffres (ex. : Desjardins 815)</span></div>
+      <div class="field"><label for="dd_compte">No de compte</label><input type="text" class="chiffres" id="dd_compte" inputmode="numeric" maxlength="12" placeholder="0000000"><span class="hint no-print">7 à 12 chiffres</span></div>
+    </div>
+    <div class="field" style="margin-top:14px;"><label>Type de compte</label>
+      <div class="choix"><label><input type="radio" name="typeCompte" value="cheque"> Compte chèques</label><label><input type="radio" name="typeCompte" value="epargne"> Compte d'épargne</label></div>
+    </div>
+
+    <div class="cheque">
+      <h4>Où trouver ces numéros sur un chèque?</h4>
+      <svg viewBox="0 0 620 210" role="img" aria-label="Exemple de chèque : au bas, le numéro du chèque, le numéro de transit (5 chiffres), le numéro d'institution (3 chiffres) et le numéro de compte">
+        <rect x="2" y="2" width="616" height="150" rx="10" fill="#ffffff" stroke="#b8c6d8" stroke-width="2"/>
+        <text x="24" y="34" font-size="14" font-weight="700" fill="#0d1b2a" font-family="Segoe UI, Arial">Prénom Nom</text>
+        <text x="24" y="52" font-size="11" fill="#5a6a80" font-family="Segoe UI, Arial">123, rue Exemple, Lévis (Québec)</text>
+        <text x="520" y="34" font-size="12" fill="#5a6a80" font-family="Segoe UI, Arial">No 001</text>
+        <line x1="24" y1="84" x2="440" y2="84" stroke="#d0dff0" stroke-width="2"/>
+        <rect x="460" y="66" width="130" height="26" rx="4" fill="none" stroke="#d0dff0" stroke-width="2"/>
+        <line x1="24" y1="112" x2="590" y2="112" stroke="#d0dff0" stroke-width="2"/>
+        <text x="24" y="138" font-size="17" fill="#0d1b2a" font-family="Consolas, Courier New, monospace">00001</text>
+        <rect x="104" y="120" width="78" height="26" rx="4" fill="#e3eefc" stroke="#1a6abf" stroke-width="2"/>
+        <text x="113" y="139" font-size="17" fill="#0d1b2a" font-family="Consolas, Courier New, monospace">12345</text>
+        <rect x="188" y="120" width="52" height="26" rx="4" fill="#fff4d6" stroke="#d4880f" stroke-width="2"/>
+        <text x="196" y="139" font-size="17" fill="#0d1b2a" font-family="Consolas, Courier New, monospace">815</text>
+        <rect x="252" y="120" width="120" height="26" rx="4" fill="#e6f6ec" stroke="#1a9e5a" stroke-width="2"/>
+        <text x="261" y="139" font-size="17" fill="#0d1b2a" font-family="Consolas, Courier New, monospace">1234567</text>
+        <line x1="143" y1="150" x2="143" y2="172" stroke="#1a6abf" stroke-width="2"/>
+        <text x="96" y="190" font-size="12" font-weight="700" fill="#1a6abf" font-family="Segoe UI, Arial">Transit</text>
+        <text x="86" y="205" font-size="11" fill="#5a6a80" font-family="Segoe UI, Arial">5 chiffres</text>
+        <line x1="214" y1="150" x2="214" y2="172" stroke="#d4880f" stroke-width="2"/>
+        <text x="180" y="190" font-size="12" font-weight="700" fill="#b06a00" font-family="Segoe UI, Arial">Institution</text>
+        <text x="185" y="205" font-size="11" fill="#5a6a80" font-family="Segoe UI, Arial">3 chiffres</text>
+        <line x1="312" y1="150" x2="312" y2="172" stroke="#1a9e5a" stroke-width="2"/>
+        <text x="282" y="190" font-size="12" font-weight="700" fill="#1a7a45" font-family="Segoe UI, Arial">Compte</text>
+        <text x="270" y="205" font-size="11" fill="#5a6a80" font-family="Segoe UI, Arial">7 à 12 chiffres</text>
+      </svg>
+      <div class="tip-box">📎 <strong>Joignez un spécimen de chèque</strong> (un chèque avec la mention « ANNULÉ ») <strong>ou le formulaire de dépôt direct de votre institution financière</strong>, disponible dans votre site ou votre application bancaire. Il permet de vérifier les numéros.</div>
+    </div>
+  </div>
+
+  <div class="section sec-autorisation">
+    <div class="section-title">Autorisation</div>
+    <p class="desc">J'autorise <strong class="dd-cli">la clinique</strong> à déposer ma paie, mes remboursements de dépenses et tout autre montant qui m'est dû directement dans le compte indiqué ci-dessus. J'autorise aussi la clinique à corriger, par une écriture au même compte, tout montant déposé par erreur. Cette autorisation demeure en vigueur jusqu'à ce que j'avise la gestionnaire par écrit d'un changement, au moins 10 jours avant la paie visée.</p>
+    <div class="grid">
+      <div class="field"><label for="dd_nomSig">Nom de l'employé(e)</label><input type="text" id="dd_nomSig" placeholder="Prénom et nom"></div>
+      <div class="field"><label for="dd_dateSig">Date</label><input type="date" id="dd_dateSig"></div>
+    </div>
+    <div class="sigs">
+      <div><div class="gm-sig" data-label="Signature de l'employé(e)"></div><div class="sig-fb"></div></div>
+      <div>
+        <div class="grid" style="grid-template-columns:1fr;gap:10px;">
+          <div class="field"><label for="dd_recuPar">Reçu par (gestionnaire)</label><input type="text" id="dd_recuPar" placeholder="Nom"></div>
+          <div class="field"><label for="dd_dateRecu">Date de réception</label><input type="date" id="dd_dateRecu"></div>
+          <div class="field"><label for="dd_premierePaie">En vigueur à compter de la paie du</label><input type="date" id="dd_premierePaie"></div>
+        </div>
+      </div>
+    </div>
+    <div class="warn-box">🔒 <strong>Confidentialité (Loi 25) :</strong> ces renseignements servent uniquement au paiement de la paie. Ils sont conservés de façon sécurisée dans le dossier de l'employé(e), et seules les personnes responsables de la paie y ont accès. Ne pas les transmettre par courriel non sécurisé ni par texto.</div>
+  </div>
+
+  </div>
+  <div class="actions">
+    <button class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+    <button class="btn btn-primary">💾 Sauvegarder en PDF</button>
+    <button class="btn btn-secondary no-print" id="btnTransfertFiche" type="button">➡️ Transférer dans la fiche de l'employé(e)</button>
+  </div>
+  <div class="footer-note">© Gestion Mel 2026. Tous droits réservés. | gestionmel.com | Document confidentiel | usage interne uniquement</div>
+</div>
+<script>
+(function(){
+  document.querySelectorAll('.onglet').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.onglet').forEach(x=>x.classList.toggle('on',x===b));
+    document.querySelectorAll('.onglet-pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.o));
+    document.body.setAttribute('data-gm-dossier', b.dataset.o==='ongDD' ? 'Dépôt direct' : "Formulaire d'embauche");
+    window.scrollTo(0,0);
+  }));
+  document.querySelectorAll('#ongDD input.chiffres').forEach(i=>i.addEventListener('input',()=>{ i.value=i.value.replace(/\D/g,''); }));
+  const cli=()=>{ const c=[...document.querySelectorAll('#ongEmb input')].find(i=>{const l=i.closest('.field'); return l && /clinique/i.test((l.querySelector('label')||{}).textContent||'');}); const v=c&&c.value.trim(); document.querySelectorAll('.dd-cli').forEach(s=>s.textContent=v||'la clinique'); };
+  document.addEventListener('input',cli); setTimeout(cli,600);
+  const nom=()=>{ const n=document.getElementById('dd_nomSig'); if(n.dataset.touche) return; n.value=[document.getElementById('dd_prenom').value,document.getElementById('dd_nom').value].filter(Boolean).join(' '); };
+  ['dd_nom','dd_prenom'].forEach(id=>document.getElementById(id).addEventListener('input',nom));
+  document.getElementById('dd_nomSig').addEventListener('input',e=>{ e.target.dataset.touche='1'; });
+  /* Transfert vers l'outil « Fiches et dossiers des employés » (même appareil) */
+  const CARTE = { "nom de famille":"f_nom", "prénom":"f_prenom", "date de naissance":"f_dateNaissance", "numéro d'assurance sociale":"f_nas",
+    "adresse résidentielle":"f_adresse", "téléphone":"f_telPrincipal", "courriel personnel":"f_courriel", "titre du poste":"f_titrePoste",
+    "date d'embauche":"f_dateEntree", "no. d'employé attribué":"f_noEmploye", "taux horaire / salaire annuel":"f_taux" };
+  document.getElementById('btnTransfertFiche').addEventListener('click',()=>{
+    const d = {};
+    document.querySelectorAll('#ongEmb .field').forEach(f=>{
+      const l=((f.querySelector('label')||{}).textContent||'').trim().toLowerCase(); const id=CARTE[l]; if(!id) return;
+      const i=f.querySelector('input:not([type=radio]):not([type=checkbox]):not(.gm-date-txt)'); if(i && i.value.trim()) d[id]=i.value.trim();
+      if(l==='type de poste'){}
+    });
+    const tp=[...document.querySelectorAll('#ongEmb input[type=radio][name="type"]')].find(r=>r.checked);
+    if(tp) d.typeEmploi = /partiel/i.test(tp.parentNode.textContent) ? 'temps-partiel' : 'temps-plein';
+    const v=id=>(document.getElementById(id)||{}).value||'';
+    if(v('dd_banque')) d.f_institution=v('dd_banque').trim();
+    if(v('dd_transit')) d.f_transit=v('dd_transit');
+    if(v('dd_institution')) d.f_noInstitution=v('dd_institution');
+    if(v('dd_compte')) d.f_compte=v('dd_compte');
+    if(!d.f_prenom && !d.f_nom){ alert('Inscrivez au moins le prénom et le nom de l\'employé(e) avant le transfert.'); return; }
+    try{
+      const F='gm_file_equipe_v1'; let q=[]; try{ q=JSON.parse(localStorage.getItem(F)||'[]'); }catch(x){}
+      q=q.filter(e=>!(e.prenom===(d.f_prenom||'') && e.nom===(d.f_nom||'')));
+      q.push({ ts: Date.now(), prenom: d.f_prenom||'', nom: d.f_nom||'', naissance: d.f_dateNaissance||'', tel: d.f_telPrincipal||'', courriel: d.f_courriel||'', poste: d.f_titrePoste||'' });
+      localStorage.setItem(F, JSON.stringify(q.slice(-30)));
+    }catch(e){}
+    try{ localStorage.setItem('gm_transfert_embauche_v1', JSON.stringify({ ts: Date.now(), d: d })); }catch(e){ alert('Le transfert est impossible sur cet appareil.'); return; }
+    alert('✅ Le formulaire de ' + [d.f_prenom,d.f_nom].filter(Boolean).join(' ') + ' est prêt à être transféré.\n\nOuvrez maintenant l\'outil « Fiches et dossiers des employés » sur cet appareil, puis créez ou ouvrez la fiche de l\'employé(e) : un bouton vous proposera de la remplir avec ce formulaire.\n\nSur cet appareil, le Calendrier d\'anniversaires et la Liste téléphonique vous proposeront aussi de l\'ajouter.');
+  });
+  document.querySelector('.btn.btn-primary').addEventListener('click',()=>{ alert('Dans la fenêtre qui va s\'ouvrir, choisissez « Enregistrer au format PDF » comme imprimante, puis cliquez sur Enregistrer.'); window.print(); });
+})();
+</script>
+<script src="gm-outils.js"></script>
+<script src="gm-dossier.js"></script>
+</body>
+</html>
